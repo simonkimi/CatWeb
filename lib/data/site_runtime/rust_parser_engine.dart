@@ -1,3 +1,5 @@
+import 'package:catweb/data/models/string_result.dart';
+import 'package:catweb/src/rust/models/string_result.dart' as native_value;
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/models/ffi/result/base.dart' as model;
 import 'package:catweb/data/models/ffi/result/result.dart' as model;
@@ -15,6 +17,7 @@ typedef NativeListParser = Future<native_result.ListParserResult> Function({
   required String html,
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
+  native_parser.TranslationDictionary? dictionary,
 });
 
 typedef NativeGalleryParser =
@@ -22,22 +25,27 @@ typedef NativeGalleryParser =
       required String html,
       required native.ParserConfig config,
       native_runtime.ParserRuntimeContext? runtime,
+      native_parser.TranslationDictionary? dictionary,
     });
 
 typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
   required String html,
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
+  native_parser.TranslationDictionary? dictionary,
 });
 
 /// 将 HTML 列表、画廊、阅读器的站点规则和页面结果适配到 Rust。
 /// 字段诊断保留在业务结果中；页面失败与主集合查询错误抛出 ParserException。
 final class RustParserEngine implements ParserEngine {
   const RustParserEngine({
+    this.dictionary,
     this.listParser = native_parser.parseList,
     this.galleryParser = native_parser.parseGallery,
     this.readerParser = native_parser.parseReader,
   });
+
+  final native_parser.TranslationDictionary? dictionary;
 
   final NativeListParser listParser;
   final NativeGalleryParser galleryParser;
@@ -73,6 +81,7 @@ final class RustParserEngine implements ParserEngine {
           html: job.response.bodyText,
           config: config,
           runtime: runtime,
+          dictionary: dictionary,
         ),
         cancellation,
       );
@@ -104,6 +113,7 @@ final class RustParserEngine implements ParserEngine {
           html: job.response.bodyText,
           config: config,
           runtime: runtime,
+          dictionary: dictionary,
         ),
         cancellation,
       );
@@ -132,6 +142,7 @@ final class RustParserEngine implements ParserEngine {
         html: job.response.bodyText,
         config: config,
         runtime: runtime,
+        dictionary: dictionary,
       ),
       cancellation,
     );
@@ -174,15 +185,16 @@ Future<R> _invoke<R>(
 void _validateResult(
   ParserConfig config,
   bool? success,
-  String? failure,
+  native_value.StringResult? failure,
   List<native_error.ParseError> errors,
   String? collection,
   Object source,
 ) {
   if (failure != null) {
     throw ParserException(
-      failure.trim().isEmpty ? '页面返回失败标志' : failure,
+      failure.raw().trim().isEmpty ? '页面返回失败标志' : failure.raw(),
       source,
+      failure.toModel(),
     );
   }
   if (success == false ||
@@ -292,6 +304,8 @@ native.SelectorRule _rule(SelectorRule rule) => native.SelectorRule(
   regex: rule.regex,
   replace: rule.replace,
   defaultValue: rule.defaultValue,
+  enableTranslate: rule.enableTranslate,
+  translateKey: rule.translateKey,
   script: switch (rule.script) {
     OutputSelectorScript() => const native.SelectorScript.output(),
     ReplaceSelectorScript(:final values) => native.SelectorScript.replace(
@@ -312,7 +326,8 @@ bool _hasRule(SelectorRule? rule) =>
         rule.parameter.isNotEmpty ||
         rule.regex.isNotEmpty ||
         rule.defaultValue.isNotEmpty ||
-        rule.script is! OutputSelectorScript);
+        rule.script is! OutputSelectorScript ||
+        rule.enableTranslate);
 
 model.ListParserResult _listResult(native_result.ListParserResult result) =>
     model.ListParserResult(
@@ -327,7 +342,7 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
               previewImage: _image(item.previewImage),
               badges: item.badges.map(_tag).toList(growable: false),
               tags: item.tags.map(_tag).toList(growable: false),
-              language: item.language,
+              language: item.language?.toModel(),
               idCode: item.idCode,
               paper: item.paper,
             ),
@@ -335,7 +350,7 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
           .toList(growable: false),
       nextPage: result.nextPage,
       isSuccess: result.isSuccess,
-      failMessage: result.failMessage,
+      failMessage: result.failMessage?.toModel(),
       envs: result.envs
           .map(
             (env) => model.EnvResult(
@@ -353,8 +368,11 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
           .toList(growable: false),
     );
 
-model.TagResult _tag(native_result.TagResult tag) =>
-    model.TagResult(text: tag.text, color: tag.color, category: tag.category);
+model.TagResult _tag(native_result.TagResult tag) => model.TagResult(
+  text: tag.text?.toModel(),
+  color: tag.color,
+  category: tag.category?.toModel(),
+);
 
 model.CommentResult _comment(native_result.CommentResult comment) =>
     model.CommentResult(
@@ -378,7 +396,7 @@ model.ImageReaderResult _readerResult(native_result.ImageReaderResult result) =>
       badges: result.badges.map(_tag).toList(growable: false),
       comments: result.comments.map(_comment).toList(growable: false),
       isSuccess: result.isSuccess,
-      failMessage: result.failMessage,
+      failMessage: result.failMessage?.toModel(),
       envs: result.envs
           .map(
             (env) => model.EnvResult(
@@ -412,7 +430,7 @@ model.DetailParserResult _galleryResult(
 ) => model.DetailParserResult(
   title: result.title,
   subtitle: result.subtitle,
-  language: result.language,
+  language: result.language?.toModel(),
   imageCount: result.imageCount,
   pageCount: result.pageCount,
   countPrePage: result.countPerPage,
@@ -433,7 +451,7 @@ model.DetailParserResult _galleryResult(
   comments: result.comments.map(_comment).toList(growable: false),
   nextPage: result.nextPage,
   isSuccess: result.isSuccess,
-  failMessage: result.failMessage,
+  failMessage: result.failMessage?.toModel(),
   envs: result.envs
       .map(
         (env) =>

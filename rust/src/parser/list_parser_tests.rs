@@ -84,7 +84,10 @@ fn css_fields_are_relative_to_each_item_in_document_order() {
     assert_eq!(result.items[0].subtitle.as_deref(), Some("A"));
     assert_eq!(result.items[1].id_code.as_deref(), Some("/2"));
     assert_eq!(result.items[1].upload_time.as_deref(), Some("yesterday"));
-    assert_eq!(result.items[1].language.as_deref(), Some("JP"));
+    assert_eq!(
+        result.items[1].language.as_ref().map(|value| value.raw()),
+        Some("JP")
+    );
     assert_eq!(result.items[1].paper.as_deref(), Some("paper B"));
     assert!(result.errors.is_empty());
 }
@@ -125,7 +128,13 @@ fn collections_ignore_extraction_and_transformations() {
         }),
     );
     assert_eq!(result.items.len(), 2);
-    assert_eq!(result.items[1].tags[0].text.as_deref(), Some("B"));
+    assert_eq!(
+        result.items[1].tags[0]
+            .text
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("B")
+    );
     assert!(result.errors.is_empty());
     let empty = parse("<div></div>", json!({"item": {"selector": "li"}}));
     assert!(empty.items.is_empty());
@@ -208,15 +217,39 @@ fn nested_tags_and_badges_use_their_own_node_context() {
             category: Some("b".into())
         }
     );
-    assert_eq!(result.items[1].tags[0].text.as_deref(), Some("C"));
-    assert_eq!(result.items[1].badges[0].text.as_deref(), Some("Badge two"));
+    assert_eq!(
+        result.items[1].tags[0]
+            .text
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("C")
+    );
+    assert_eq!(
+        result.items[1].badges[0]
+            .text
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("Badge two")
+    );
     assert!(result.errors.is_empty());
     let defaults = parse(
         "<li><b>Tag</b><i>Badge</i></li>",
         json!({"item": {"selector": "li"}, "tag": {"selector": "b"}, "tag.text": {}, "badge": {"selector": "i"}}),
     );
-    assert_eq!(defaults.items[0].tags[0].text.as_deref(), Some("Tag"));
-    assert_eq!(defaults.items[0].badges[0].text.as_deref(), Some("Badge"));
+    assert_eq!(
+        defaults.items[0].tags[0]
+            .text
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("Tag")
+    );
+    assert_eq!(
+        defaults.items[0].badges[0]
+            .text
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("Badge")
+    );
 }
 
 #[test]
@@ -237,7 +270,10 @@ fn metadata_and_extras_are_read_from_the_page_root() {
     let result = list_parser("<a href='/next'>Next</a><p id='success'>false</p><p id='failure'>message</p><p id='token'>value</p><li>Item</li>", &config).unwrap();
     assert_eq!(result.next_page.as_deref(), Some("/next"));
     assert_eq!(result.is_success, Some(true));
-    assert_eq!(result.fail_message.as_deref(), Some("message"));
+    assert_eq!(
+        result.fail_message.as_ref().map(|value| value.raw()),
+        Some("message")
+    );
     assert_eq!(result.items[0].title.as_deref(), Some("Item"));
     assert_eq!(result.envs.len(), 3);
     assert!(result.envs[0].global);
@@ -299,7 +335,10 @@ fn raw_html_and_defaults_preserve_existing_scalar_behavior() {
         Some("<b>中文 &amp; text</b>")
     );
     assert_eq!(result.items[0].subtitle.as_deref(), Some("fallback"));
-    assert_eq!(result.items[0].language.as_deref(), Some("EN"));
+    assert_eq!(
+        result.items[0].language.as_ref().map(|value| value.raw()),
+        Some("EN")
+    );
     assert_eq!(result.items[0].paper, None);
     assert_eq!(result.errors.len(), 1);
     assert_eq!(result.errors[0].code, ELEMENT_NOT_FOUND);
@@ -344,7 +383,10 @@ fn replacement_tables_match_the_entire_value_and_misses_use_defaults() {
             "title": {"queryType": "self", "script": {"type": "replace", "values": {"english": "EN"}}, "defaultValue": "fallback"}
         }),
     );
-    assert_eq!(result.items[0].language.as_deref(), Some("EN"));
+    assert_eq!(
+        result.items[0].language.as_ref().map(|value| value.raw()),
+        Some("EN")
+    );
     assert_eq!(result.items[1].language, None);
     assert_eq!(result.items[2].title.as_deref(), Some("fallback"));
     assert_eq!(result.errors.len(), 4);
@@ -373,7 +415,7 @@ fn javascript_is_isolated_between_fields_items_and_calls() {
                 .items
                 .iter()
                 .all(|item| item.subtitle.as_deref() == Some("undefined")
-                    && item.language.as_deref() == Some("fallback"))
+                    && item.language.as_ref().map(|value| value.raw()) == Some("fallback"))
         );
         assert_eq!(result.errors.len(), 2);
     }

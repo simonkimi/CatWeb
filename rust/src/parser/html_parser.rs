@@ -6,6 +6,7 @@ use crate::models::selector::ParserConfig;
 use super::context::HtmlContext;
 
 pub fn html_parser(html: &str, config: &ParserConfig) -> Result<HtmlParseResult, ParseError> {
+    config.validate_translation()?;
     let mut context = HtmlContext::new(html)?;
     let root = context.root;
     let mut values = HashMap::with_capacity(config.selectors.len());
@@ -40,6 +41,8 @@ mod tests {
             replace: String::new(),
             script: SelectorScript::Output,
             default_value: String::new(),
+            enable_translate: false,
+            translate_key: None,
         }
     }
 

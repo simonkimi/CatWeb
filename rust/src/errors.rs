@@ -9,6 +9,7 @@ pub const ELEMENT_NOT_FOUND: i32 = 2;
 pub const CONVERTER_ERROR: i32 = 3;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParseError {
     pub code: i32,
     pub message: String,

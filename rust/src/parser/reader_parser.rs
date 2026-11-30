@@ -1,3 +1,4 @@
+use crate::api::translation::TranslationDictionary;
 use crate::errors::ParseError;
 use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{result::ImageReaderResult, selector::ParserConfig};
@@ -17,15 +18,26 @@ pub fn reader_parser_with_runtime(
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
 ) -> Result<ImageReaderResult, ParseError> {
-    let mut context = HtmlContext::with_runtime(html, runtime)?;
+    reader_parser_with_dictionary(html, config, runtime, None)
+}
+
+pub fn reader_parser_with_dictionary(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+    dictionary: Option<TranslationDictionary>,
+) -> Result<ImageReaderResult, ParseError> {
+    config.validate_translation()?;
+    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
     let root = context.root;
-    let mut string = |key: &str| context.string(root, config.selectors.get(key), key);
     let mut result = ImageReaderResult {
-        upload_time: string("uploadTime"),
-        source: string("source"),
-        rating: string("rating"),
-        is_success: string("success").map(|_| true),
-        fail_message: string("failure"),
+        upload_time: context.string(root, config.selectors.get("uploadTime"), "uploadTime"),
+        source: context.string(root, config.selectors.get("source"), "source"),
+        rating: context.string(root, config.selectors.get("rating"), "rating"),
+        is_success: context
+            .string(root, config.selectors.get("success"), "success")
+            .map(|_| true),
+        fail_message: context.translated_string(root, config.selectors.get("failure"), "failure"),
         ..ImageReaderResult::default()
     };
     result.score = context.double(root, config.selectors.get("score"), "score");

@@ -137,7 +137,7 @@ class ListExtendedCard extends StatelessWidget {
       children: model.badges!.where((e) => e.text != null).map((e) {
         return SlimBadge(
           color: parseColorString(e.color),
-          text: e.text!,
+          text: e.text!.display(),
           fontSize: 11,
           padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
           borderRadius: 5,
@@ -158,7 +158,7 @@ class ListExtendedCard extends StatelessWidget {
             children: [
               if (model.star != null) _buildStar(context),
               if (model.tags
-                      ?.where((e) => e.text?.isNotEmpty == true)
+                      ?.where((e) => e.text?.display().isNotEmpty == true)
                       .isNotEmpty ==
                   true)
                 _buildTag(context),
@@ -174,7 +174,7 @@ class ListExtendedCard extends StatelessWidget {
                 children: [
                   if (model.language != null)
                     Text(
-                      model.language!,
+                      model.language!.display(),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 12.5,
@@ -243,12 +243,14 @@ class ListExtendedCard extends StatelessWidget {
   }
 
   Widget _buildTag(BuildContext context) {
-    final tag = model.tags!.firstWhere((e) => e.text?.isNotEmpty == true);
+    final tag = model.tags!.firstWhere(
+      (e) => e.text?.display().isNotEmpty == true,
+    );
     return Padding(
       padding: const EdgeInsets.only(top: 2),
       child: SlimBadge(
         color: parseColorString(tag.color),
-        text: tag.text!,
+        text: tag.text!.display(),
         fontSize: 11,
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
         borderRadius: 5,

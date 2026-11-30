@@ -92,7 +92,7 @@ class SubPageListFragment extends HookWidget {
         if (value.items.isEmpty) {
           final failure = value.state.failure;
           if (failure != null) {
-            return ExceptionSliver(errMsg: failure.error.toString());
+            return ExceptionSliver(errMsg: failure.displayMessage);
           }
         }
         return _buildSliverList(context);

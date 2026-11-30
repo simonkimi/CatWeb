@@ -1,7 +1,10 @@
+import 'package:catweb/data/models/string_result.dart';
+
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/loading/load_failure.dart';
 
 import 'json_values.dart';
 import 'site_definition.dart';
@@ -211,8 +214,15 @@ abstract interface class ParserEngine {
 }
 
 /// 解析失败的基础异常。
-class ParserException implements Exception {
-  const ParserException(this.message, [this.cause]);
+class ParserException implements Exception, DisplayableError {
+  const ParserException(this.message, [this.cause, this.result]);
+
+  final StringResult? result;
+  @override
+  String get displayMessage {
+    final text = result?.display();
+    return text?.trim().isNotEmpty == true ? text! : message;
+  }
 
   final String message;
   final Object? cause;

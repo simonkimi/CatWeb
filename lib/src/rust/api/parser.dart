@@ -10,6 +10,7 @@ import '../frb_generated.dart';
 import '../models/result.dart';
 import '../models/runtime.dart';
 import '../models/selector.dart';
+import '../models/string_result.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -18,10 +19,12 @@ Future<ListParserResult> parseList({
   required String html,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
+  TranslationDictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseList(
   html: html,
   config: config,
   runtime: runtime,
+  dictionary: dictionary,
 );
 
 /// Parse an HTML image reader, including all quality variants and metadata.
@@ -29,10 +32,12 @@ Future<ImageReaderResult> parseReader({
   required String html,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
+  TranslationDictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseReader(
   html: html,
   config: config,
   runtime: runtime,
+  dictionary: dictionary,
 );
 
 /// Parse an HTML gallery, including metadata, previews and comments.
@@ -40,8 +45,13 @@ Future<GalleryParserResult> parseGallery({
   required String html,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
+  TranslationDictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseGallery(
   html: html,
   config: config,
   runtime: runtime,
+  dictionary: dictionary,
 );
+
+// Rust type: RustOpaqueMoi<crate :: api :: translation :: TranslationDictionary>
+abstract class TranslationDictionary implements RustOpaqueInterface {}

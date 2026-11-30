@@ -47,7 +47,7 @@ class ViewerMain extends HookWidget {
               builder: (_, failure, _) => failure == null
                   ? const EmptyFragment()
                   : _SiteLoadFailure(
-                      message: failure.toString(),
+                      message: failure.displayMessage,
                       failedSite: siteService.failedSite,
                     ),
             );

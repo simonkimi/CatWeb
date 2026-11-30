@@ -7,8 +7,10 @@ import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
-typedef ChildWidgetBuilder =
-    Widget Function(BuildContext context, Widget child);
+typedef ChildWidgetBuilder = Widget Function(
+  BuildContext context,
+  Widget child,
+);
 
 Widget _defaultChildBuilder(BuildContext context, Widget child) => child;
 
@@ -32,7 +34,7 @@ class ImageViewer extends StatelessWidget {
       ResourceIdle<ImageResult>() ||
       ResourceLoading<ImageResult>() => _buildLoading(),
       ResourceFailure<ImageResult>(:final failure) => _buildError(
-        failure.error,
+        failure.displayMessage,
         () => loader.retry(index),
       ),
       ResourceSuccess<ImageResult>(:final value) => ImageLoader(

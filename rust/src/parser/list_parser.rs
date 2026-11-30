@@ -1,3 +1,4 @@
+use crate::api::translation::TranslationDictionary;
 use crate::errors::{PARSER_ERROR, ParseError};
 use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
@@ -20,6 +21,16 @@ pub fn list_parser_with_runtime(
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
 ) -> Result<ListParserResult, ParseError> {
+    list_parser_with_dictionary(html, config, runtime, None)
+}
+
+pub fn list_parser_with_dictionary(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+    dictionary: Option<TranslationDictionary>,
+) -> Result<ListParserResult, ParseError> {
+    config.validate_translation()?;
     let item = config
         .selectors
         .get("item")
@@ -31,14 +42,14 @@ pub fn list_parser_with_runtime(
         ));
     }
 
-    let mut context = HtmlContext::with_runtime(html, runtime)?;
+    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
     let root = context.root;
     let mut result = ListParserResult {
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),
         is_success: context
             .string(root, config.selectors.get("success"), "success")
             .map(|_| true),
-        fail_message: context.string(root, config.selectors.get("failure"), "failure"),
+        fail_message: context.translated_string(root, config.selectors.get("failure"), "failure"),
         ..ListParserResult::default()
     };
     result.envs = extras(&mut context, root, config);
@@ -49,15 +60,37 @@ pub fn list_parser_with_runtime(
         .enumerate()
     {
         let prefix = format!("items[{index}]");
-        let mut string =
-            |key: &str| context.string(node, config.selectors.get(key), &format!("{prefix}.{key}"));
         let mut item = ListParserResultItem {
-            title: string("title"),
-            subtitle: string("subtitle"),
-            upload_time: string("uploadTime"),
-            language: string("language"),
-            id_code: string("idCode"),
-            paper: string("paper"),
+            title: context.string(
+                node,
+                config.selectors.get("title"),
+                &format!("{prefix}.title"),
+            ),
+            subtitle: context.string(
+                node,
+                config.selectors.get("subtitle"),
+                &format!("{prefix}.subtitle"),
+            ),
+            upload_time: context.string(
+                node,
+                config.selectors.get("uploadTime"),
+                &format!("{prefix}.uploadTime"),
+            ),
+            language: context.translated_string(
+                node,
+                config.selectors.get("language"),
+                &format!("{prefix}.language"),
+            ),
+            id_code: context.string(
+                node,
+                config.selectors.get("idCode"),
+                &format!("{prefix}.idCode"),
+            ),
+            paper: context.string(
+                node,
+                config.selectors.get("paper"),
+                &format!("{prefix}.paper"),
+            ),
             ..ListParserResultItem::default()
         };
         item.star = context.double(

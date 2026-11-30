@@ -161,6 +161,8 @@ _SelectorRule _$SelectorRuleFromJson(Map<String, dynamic> json) =>
           ? const SelectorScript.output()
           : SelectorScript.fromJson(json['script'] as Map<String, dynamic>),
       defaultValue: json['defaultValue'] as String? ?? '',
+      enableTranslate: json['enableTranslate'] as bool? ?? false,
+      translateKey: json['translateKey'] as String?,
     );
 
 Map<String, dynamic> _$SelectorRuleToJson(_SelectorRule instance) =>
@@ -173,6 +175,8 @@ Map<String, dynamic> _$SelectorRuleToJson(_SelectorRule instance) =>
       'replace': instance.replace,
       'script': instance.script.toJson(),
       'defaultValue': instance.defaultValue,
+      'enableTranslate': instance.enableTranslate,
+      'translateKey': instance.translateKey,
     };
 
 const _$SelectorQueryTypeEnumMap = {

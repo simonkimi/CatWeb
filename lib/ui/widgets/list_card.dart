@@ -3,6 +3,7 @@ import 'package:catweb/utils/context_helper.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:catweb/ui/theme/colors.dart';
+
 import 'dark_image.dart';
 
 class SimpleCard extends StatelessWidget {
@@ -75,7 +76,7 @@ class SimpleCard extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(3),
                   child: Text(
-                    e.text!,
+                    e.text!.display(),
                     style: TextStyle(
                       height: 1,
                       fontSize: 11,

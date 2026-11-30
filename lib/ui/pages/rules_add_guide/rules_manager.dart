@@ -90,7 +90,7 @@ class SiteManager extends StatelessWidget {
         onTap: () async {
           await siteService.setNewSite(siteService.id == db.id ? null : db);
           final failure = siteService.loadFailureNotifier.value;
-          if (failure != null) BotToast.showText(text: failure.toString());
+          if (failure != null) BotToast.showText(text: failure.displayMessage);
         },
       );
     });
@@ -207,9 +207,8 @@ class SiteManager extends StatelessWidget {
         (key, value) => MapEntry(key.toString(), value),
       );
       final definition = const SiteCompiler().compileJson(json).definition;
-      final output = const JsonEncoder.withIndent(
-        '  ',
-      ).convert(definition.toJson());
+      final output = const JsonEncoder.withIndent('  ')
+          .convert(definition.toJson());
       await Clipboard.setData(ClipboardData(text: output));
       BotToast.showText(text: '规则 JSON 已复制到剪贴板');
     } catch (error) {

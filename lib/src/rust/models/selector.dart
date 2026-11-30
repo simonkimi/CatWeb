@@ -11,97 +11,41 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'selector.freezed.dart';
 
-class ExtraSelectorRule {
-  final String id;
-  final bool persistent;
-  final SelectorRule selector;
-
-  const ExtraSelectorRule({
-    required this.id,
-    required this.persistent,
-    required this.selector,
-  });
-
-  @override
-  int get hashCode => id.hashCode ^ persistent.hashCode ^ selector.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ExtraSelectorRule &&
-          runtimeType == other.runtimeType &&
-          id == other.id &&
-          persistent == other.persistent &&
-          selector == other.selector;
+@freezed
+sealed class ExtraSelectorRule with _$ExtraSelectorRule {
+  const factory ExtraSelectorRule({
+    required String id,
+    required bool persistent,
+    required SelectorRule selector,
+  }) = _ExtraSelectorRule;
 }
 
-class ParserConfig {
-  final Map<String, SelectorRule> selectors;
-  final List<ExtraSelectorRule> extras;
-
-  const ParserConfig({required this.selectors, required this.extras});
-
-  @override
-  int get hashCode => selectors.hashCode ^ extras.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ParserConfig &&
-          runtimeType == other.runtimeType &&
-          selectors == other.selectors &&
-          extras == other.extras;
+@freezed
+sealed class ParserConfig with _$ParserConfig {
+  const factory ParserConfig({
+    required Map<String, SelectorRule> selectors,
+    required List<ExtraSelectorRule> extras,
+  }) = _ParserConfig;
 }
 
 enum SelectorFunctionType { text, attribute, raw }
 
 enum SelectorQueryType { this_, css, xpath, jsonPath }
 
-class SelectorRule {
-  final String selector;
-  final SelectorQueryType queryType;
-  final SelectorFunctionType function;
-  final String parameter;
-  final String regex;
-  final String replace;
-  final SelectorScript script;
-  final String defaultValue;
-
-  const SelectorRule({
-    required this.selector,
-    required this.queryType,
-    required this.function,
-    required this.parameter,
-    required this.regex,
-    required this.replace,
-    required this.script,
-    required this.defaultValue,
-  });
-
-  @override
-  int get hashCode =>
-      selector.hashCode ^
-      queryType.hashCode ^
-      function.hashCode ^
-      parameter.hashCode ^
-      regex.hashCode ^
-      replace.hashCode ^
-      script.hashCode ^
-      defaultValue.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is SelectorRule &&
-          runtimeType == other.runtimeType &&
-          selector == other.selector &&
-          queryType == other.queryType &&
-          function == other.function &&
-          parameter == other.parameter &&
-          regex == other.regex &&
-          replace == other.replace &&
-          script == other.script &&
-          defaultValue == other.defaultValue;
+@freezed
+sealed class SelectorRule with _$SelectorRule {
+  const factory SelectorRule({
+    required String selector,
+    required SelectorQueryType queryType,
+    required SelectorFunctionType function,
+    required String parameter,
+    required String regex,
+    required String replace,
+    required SelectorScript script,
+    required String defaultValue,
+    required bool enableTranslate,
+    String? translateKey,
+  }) = _SelectorRule;
 }
 
 @freezed

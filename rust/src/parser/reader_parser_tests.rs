@@ -110,9 +110,18 @@ fn metadata_collections_and_extras_match_go_reader_result_types() {
     assert_eq!(result.source.as_deref(), Some("https://source.test/"));
     assert_eq!(result.upload_time.as_deref(), Some("Today"));
     assert_eq!(result.is_success, Some(true));
-    assert_eq!(result.tags[0].text.as_deref(), Some("Taggroup"));
-    assert_eq!(result.tags[0].category.as_deref(), Some("group"));
-    assert_eq!(result.badges[0].text.as_deref(), Some("Badge"));
+    assert_eq!(
+        result.tags[0].text.as_ref().map(|value| value.raw()),
+        Some("Taggroup")
+    );
+    assert_eq!(
+        result.tags[0].category.as_ref().map(|value| value.raw()),
+        Some("group")
+    );
+    assert_eq!(
+        result.badges[0].text.as_ref().map(|value| value.raw()),
+        Some("Badge")
+    );
     assert_eq!(result.comments[0].username.as_deref(), Some("Alice"));
     assert_eq!(result.comments[1].content.as_deref(), Some("Second"));
     assert_eq!(result.comments[1].time.as_deref(), Some("Later"));
@@ -150,7 +159,10 @@ fn broken_optional_fields_keep_other_qualities_and_path_diagnostics() {
     assert_eq!(result.image.unwrap().url.as_deref(), Some("good.jpg"));
     assert!(result.raw_image.unwrap().url.is_none());
     assert!(result.larger_image.unwrap().url.is_none());
-    assert_eq!(result.fail_message.as_deref(), Some("Blocked"));
+    assert_eq!(
+        result.fail_message.as_ref().map(|value| value.raw()),
+        Some("Blocked")
+    );
     assert_eq!(
         result
             .errors

@@ -1,3 +1,8 @@
+/// Errors that provide display text separately from their diagnostic string.
+abstract interface class DisplayableError {
+  String get displayMessage;
+}
+
 /// 加载失败所属的稳定业务分类。
 enum LoadFailureKind {
   configuration,
@@ -24,6 +29,10 @@ final class LoadFailure {
   final Object error;
   final StackTrace stackTrace;
   final bool retryable;
+
+  String get displayMessage => error is DisplayableError
+      ? (error as DisplayableError).displayMessage
+      : error.toString();
 
   @override
   String toString() => error.toString();

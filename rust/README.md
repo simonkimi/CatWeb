@@ -11,9 +11,10 @@ Flutter 的 `RustParserEngine` 已接入站点默认会话和列表页面，负�
 `parser::reader_parser(&str, &ParserConfig)` / `parseReader(html: ..., config: ...)`，
 返回 `ImageReaderResult`，已接入 Flutter 阅读页加载器。自动补全仍未实现。
 
-结果模型通过 Rust 结构体上的 `frb(dart_metadata = ("freezed"))` 标记生成
+规则、运行时快照、诊断及结果值模型统一使用 Freezed。FRB 模型通过 Rust 类型上的 `frb(dart_metadata = ("freezed"))` 标记生成
 Freezed 类型，支持 `copyWith`、集合深度比较和只读集合。重新生成时应同时
-生成 `result.freezed.dart` 和 `selector.freezed.dart`。
+生成所有对应的 `.freezed.dart` 文件。业务层 `StringResult` 同样使用 Freezed，
+JSON、值比较和 `copyWith` 由生成代码提供；同步访问与转换方法保留在模型中。
 
 配置使用当前 `ParserConfig` 格式，键名对应 `ParserSelectorKey`。
 `item` 必填；单条记录可显式使用 `self`。条目字段的 XPath 使用标准语义：
@@ -156,3 +157,50 @@ Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生
 `ParserConfig`、`SelectorScript` 的规则 JSON 格式不变。本次没有整页 JS 模式或编辑器改动。
 
 真实桥接、持久化和回滚测试见 `test/parser/rust_script_runtime_test.dart`。
+
+## StringResult 与 MDX 翻译
+
+仅 `tag.text`、`tag.category`、`badge.text`、`badge.category`、`failure`、
+`language` 使用 Freezed 的 `StringResult { raw_value, translate }`，JSON 为
+`{"rawValue":"group","translate":"社团"}`。其他字符串、数值和布尔字段保持
+原来的类型，不附加译文，也不自动查词库。Rust 和 Flutter 字符串模型保持一致，
+显示调用 `display()`，需要原始标签或分类时调用 `raw()`；分类按原文分组。
+失败异常 message/toString 保留原文，界面读取 displayMessage。
+
+SelectorRule 增加 `enableTranslate`（默认 false）和可选 `translateKey`，仅上述
+六个字段使用这些选项。查询键留空时查询最终原文；填写时必须包含 `${0}`，
+全部占位符一次性替换成最终原文。编辑器仅对这六个字段开放配置。
+标题、评论、URL、ID、颜色、分页地址、extras 和数值不受这些选项影响。
+
+```javascript
+$setTranslate($translate("group:" + $arg));
+$arg
+```
+
+`$translate(key)` 返回当前词库中的纯文本或 null，不套用 translateKey。
+`$setTranslate(string|null|undefined)` 设置当前字段译文，最后一次设置为准，
+返回 undefined 且不提前结束脚本；设置过译文且完成值为 undefined 时，保留 $arg。
+开启翻译时，有效手动译文优先，否则自动查表；关闭时忽略译文。
+手动设置值按普通文本处理。其他字段中的 $setTranslate 不附加译文，
+但可显式调用 $translate 并使用其返回值作为普通脚本输出。
+
+脚本异常或数值转换失败时，保留既有的字段回滚与默认值语义。
+支持翻译的字符串在恢复默认值后仍可查表；查表故障仅添加字段诊断并回退原文，
+不回滚已经成功的变量写入。
+
+```dart
+final dictionary = await openTranslationDictionary(path: localMdxPath);
+final parser = RustParserEngine(dictionary: dictionary);
+// 注入 SiteRenderConfigModel.parserEngine；全部解析结束后释放调用者句柄。
+// dictionary.dispose();
+```
+
+MDX 使用 mdictlib 0.2.8（要求 Rust 1.97+），正文按块读取，首次普通查询构建
+词头内存索引。每句柄预算 128 MiB、查询索引 64 MiB、单块 16 MiB、单条正文 1 MiB，
+启用校验。不启用 LZO，不提供密码、MDD、图片、样式或 @@@LINK 解析。
+HTML 释义转纯文本，移除 script/style、保留块换行并仅解码实体一次。
+本次没有导入/管理/绑定界面及绑定持久化，通过代码为站点注入独立句柄。
+
+合成词库位于 test/fixtures/mdx，可用 generate.py 重建；不含上游数据。
+设置 CATWEB_TEST_MDX 后运行 test/parser/rust_translation_test.dart，
+可验证本机 EH 词库；默认测试无需外部词库。

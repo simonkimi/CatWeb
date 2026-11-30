@@ -12,6 +12,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 
 import 'runtime.dart';
+import 'string_result.dart';
 part 'result.freezed.dart';
 
 @freezed
@@ -39,7 +40,7 @@ sealed class GalleryParserResult with _$GalleryParserResult {
   const factory GalleryParserResult({
     String? title,
     String? subtitle,
-    String? language,
+    StringResult? language,
     String? uploadTime,
     String? description,
     double? star,
@@ -53,7 +54,7 @@ sealed class GalleryParserResult with _$GalleryParserResult {
     required List<CommentResult> comments,
     String? nextPage,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
@@ -82,7 +83,7 @@ sealed class ImageReaderResult with _$ImageReaderResult {
     required List<TagResult> tags,
     required List<CommentResult> comments,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
@@ -107,7 +108,7 @@ sealed class ListParserResult with _$ListParserResult {
     required List<ListParserResultItem> items,
     String? nextPage,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
@@ -125,7 +126,7 @@ sealed class ListParserResultItem with _$ListParserResultItem {
     ImageResult? previewImage,
     required List<TagResult> badges,
     required List<TagResult> tags,
-    String? language,
+    StringResult? language,
     String? idCode,
     String? paper,
   }) = _ListParserResultItem;
@@ -133,6 +134,9 @@ sealed class ListParserResultItem with _$ListParserResultItem {
 
 @freezed
 sealed class TagResult with _$TagResult {
-  const factory TagResult({String? text, String? color, String? category}) =
-      _TagResult;
+  const factory TagResult({
+    StringResult? text,
+    String? color,
+    StringResult? category,
+  }) = _TagResult;
 }

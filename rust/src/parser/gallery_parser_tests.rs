@@ -46,7 +46,10 @@ fn page_fields_images_tags_and_extras_are_structured() {
     let result = gallery_parser(r#"<h1>Title</h1><h2>Subtitle</h2><b id="lang">EN</b><time>Today</time><p>Description</p><b id="rating">9</b><b id="count">42 images</b><b id="pages">2</b><b id="size">40</b><img src="fallback" data-src="cover.jpg" data-key="cover" width="100" height="80"><i class="tag">Tag</i><i class="badge" data-category="group">Badge</i><a href="?p=1">Next</a><b id="ok">OK</b><b id="token">secret</b>"#, &config).unwrap();
     assert_eq!(result.title.as_deref(), Some("Title"));
     assert_eq!(result.subtitle.as_deref(), Some("Subtitle"));
-    assert_eq!(result.language.as_deref(), Some("EN"));
+    assert_eq!(
+        result.language.as_ref().map(|value| value.raw()),
+        Some("EN")
+    );
     assert_eq!(result.upload_time.as_deref(), Some("Today"));
     assert_eq!(result.description.as_deref(), Some("<p>Description</p>"));
     assert_eq!(result.star, Some(4.5));
@@ -61,8 +64,14 @@ fn page_fields_images_tags_and_extras_are_structured() {
         (cover.width, cover.height, cover.x),
         (Some(100.0), Some(80.0), Some(3.0))
     );
-    assert_eq!(result.tags[0].text.as_deref(), Some("Tag"));
-    assert_eq!(result.badges[0].category.as_deref(), Some("group"));
+    assert_eq!(
+        result.tags[0].text.as_ref().map(|value| value.raw()),
+        Some("Tag")
+    );
+    assert_eq!(
+        result.badges[0].category.as_ref().map(|value| value.raw()),
+        Some("group")
+    );
     assert_eq!(result.next_page.as_deref(), Some("?p=1"));
     assert_eq!(result.is_success, Some(true));
     assert!(result.envs[0].global);
@@ -213,6 +222,9 @@ fn comment_scripts_are_isolated_and_default_tag_text_is_unchanged() {
     assert_eq!(result.comments[0].content.as_deref(), Some("A1"));
     assert_eq!(result.comments[1].content.as_deref(), Some("B1"));
     assert_eq!(result.comments[1].score.as_deref(), Some("-1"));
-    assert_eq!(result.badges[0].text.as_deref(), Some("Tag"));
+    assert_eq!(
+        result.badges[0].text.as_ref().map(|value| value.raw()),
+        Some("Tag")
+    );
     assert!(result.errors.is_empty());
 }

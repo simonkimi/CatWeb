@@ -1,3 +1,5 @@
+import 'package:catweb/data/models/ffi/result/base.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -238,12 +240,12 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       return const SizedBox();
     }
 
-    final tagMaps = <String, List<String>>{'_': []};
+    final tagMaps = <String, List<TagResult>>{'_': []};
 
     for (final tag in badges) {
-      final category = tag.category?.trim();
-      final key = category == null || category.isEmpty ? '_' : category;
-      (tagMaps[key] ??= []).add(tag.text ?? '');
+      final category = tag.category?.raw();
+      final key = category == null || category.trim().isEmpty ? '_' : category;
+      (tagMaps[key] ??= []).add(tag);
     }
 
     return Column(
@@ -257,7 +259,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
               children: [
                 if (e.key != '_') ...[
                   SlimBadge(
-                    text: e.key,
+                    text: e.value.first.category?.display() ?? e.key,
                     color: cupertinoLightColors(
                       context,
                       tagMaps.keys.toList().indexOf(e.key),
@@ -271,7 +273,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
                     runSpacing: 5,
                     children: e.value.map((e) {
                       return SlimBadge(
-                        text: e,
+                        text: e.text?.display() ?? '',
                         color: FixColor.groupedColor.resolveFrom(context),
                       );
                     }).toList(),
@@ -362,7 +364,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   Widget _buildRemaining(BuildContext context) {
     final errMsg = context.select(
-      (ViewerGalleryNotifier n) => n.pageSnapshot.failure?.error.toString(),
+      (ViewerGalleryNotifier n) => n.pageSnapshot.failure?.displayMessage,
     );
     if (errMsg != null) {
       return ExceptionSliver(
@@ -380,7 +382,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   Widget _buildLanguage(BuildContext context) {
     final language = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.language,
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.language?.display(),
     );
 
     if (language == null) return const SizedBox();

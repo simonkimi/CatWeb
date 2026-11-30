@@ -1,3 +1,4 @@
+export 'package:catweb/data/models/string_result.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
@@ -8,6 +9,7 @@ part 'result.g.dart';
 
 @freezed
 sealed class DetailPreviewItem with _$DetailPreviewItem {
+  @JsonSerializable(explicitToJson: true)
   const factory DetailPreviewItem({ImageResult? previewImage, String? target}) =
       _PreviewItem;
 
@@ -17,10 +19,11 @@ sealed class DetailPreviewItem with _$DetailPreviewItem {
 
 @freezed
 sealed class DetailParserResult with _$DetailParserResult {
+  @JsonSerializable(explicitToJson: true)
   const factory DetailParserResult({
     String? title,
     String? subtitle,
-    String? language,
+    StringResult? language,
     int? imageCount,
     String? uploadTime,
     int? countPrePage,
@@ -34,7 +37,7 @@ sealed class DetailParserResult with _$DetailParserResult {
     List<CommentResult>? comments,
     String? nextPage,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required List<ParserError> errors,
   }) = _DetailParserResult;
@@ -45,6 +48,7 @@ sealed class DetailParserResult with _$DetailParserResult {
 
 @freezed
 sealed class AutoCompleteResultItem with _$AutoCompleteResultItem {
+  @JsonSerializable(explicitToJson: true)
   const factory AutoCompleteResultItem({
     String? title,
     String? subtitle,
@@ -57,10 +61,11 @@ sealed class AutoCompleteResultItem with _$AutoCompleteResultItem {
 
 @freezed
 sealed class AutoCompleteResult with _$AutoCompleteResult {
+  @JsonSerializable(explicitToJson: true)
   const factory AutoCompleteResult({
     List<AutoCompleteResultItem>? items,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required List<ParserError> errors,
   }) = _AutoCompleteResult;
@@ -71,6 +76,7 @@ sealed class AutoCompleteResult with _$AutoCompleteResult {
 
 @freezed
 sealed class ImageReaderResult with _$ImageReaderResult {
+  @JsonSerializable(explicitToJson: true)
   const factory ImageReaderResult({
     ImageResult? image,
     ImageResult? largerImage,
@@ -83,7 +89,7 @@ sealed class ImageReaderResult with _$ImageReaderResult {
     List<TagResult>? tags,
     List<CommentResult>? comments,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required List<ParserError> errors,
   }) = _ImageReaderResult;
@@ -94,6 +100,7 @@ sealed class ImageReaderResult with _$ImageReaderResult {
 
 @freezed
 sealed class ListParserResultItem with _$ListParserResultItem {
+  @JsonSerializable(explicitToJson: true)
   const factory ListParserResultItem({
     String? title,
     String? subtitle,
@@ -104,7 +111,7 @@ sealed class ListParserResultItem with _$ListParserResultItem {
     List<TagResult>? badges,
     List<TagResult>? tags,
     String? idCode,
-    String? language,
+    StringResult? language,
     String? paper,
   }) = _ListParserResultItem;
 
@@ -114,11 +121,12 @@ sealed class ListParserResultItem with _$ListParserResultItem {
 
 @freezed
 sealed class ListParserResult with _$ListParserResult {
+  @JsonSerializable(explicitToJson: true)
   const factory ListParserResult({
     List<ListParserResultItem>? items,
     String? nextPage,
     bool? isSuccess,
-    String? failMessage,
+    StringResult? failMessage,
     required List<EnvResult> envs,
     required List<ParserError> errors,
   }) = _ListParserResult;

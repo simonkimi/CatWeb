@@ -11,17 +11,23 @@ use xmloxide::{
     xpath::{self, XPathNode, XPathValue},
 };
 
+use crate::api::translation::TranslationDictionary;
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
+use crate::models::string_result::StringResult;
 
 /// The context owns the document, so native callbacks never borrow a parser stack frame.
 struct Host {
     doc: Rc<Document>,
     variables: Rc<RefCell<FieldVariables>>,
+    dictionary: Option<TranslationDictionary>,
 }
 
 struct FieldVariables {
     runtime: ParserRuntimeContext,
     patch: ParserEnvironmentPatch,
+    translate_set: bool,
+    translate: Option<String>,
+    diagnostics: Vec<String>,
 }
 
 #[derive(Debug, Trace, Finalize, JsData)]
@@ -284,21 +290,26 @@ pub(super) struct ScriptInput<'a> {
     pub scope: NodeId,
     pub selected: Option<NodeId>,
     pub runtime: &'a ParserRuntimeContext,
+    pub dictionary: Option<TranslationDictionary>,
 }
 
 pub(super) fn evaluate(
     source: &str,
     arg: &str,
     input: ScriptInput<'_>,
-) -> JsResult<(String, ParserEnvironmentPatch)> {
+) -> JsResult<(StringResult, ParserEnvironmentPatch, Vec<String>)> {
     let mut context = Context::default();
     let variables = Rc::new(RefCell::new(FieldVariables {
         runtime: input.runtime.clone(),
         patch: ParserEnvironmentPatch::default(),
+        translate_set: false,
+        translate: None,
+        diagnostics: Vec::new(),
     }));
     context.insert_data(Host {
         doc: input.doc,
         variables: variables.clone(),
+        dictionary: input.dictionary,
     });
     let root = node(input.root, &mut context);
     let scope = node(input.scope, &mut context);
@@ -338,9 +349,67 @@ pub(super) fn evaluate(
             )
         }),
     )?;
+    context.register_global_builtin_callable(
+        js_string!("$translate"),
+        1,
+        NativeFunction::from_fn_ptr(|_, args, ctx| {
+            let key = string_arg(args, 0)?;
+            let host = ctx.get_data::<Host>().expect("script host installed");
+            match host
+                .dictionary
+                .as_ref()
+                .map(|dict| dict.lookup(&key))
+                .transpose()
+            {
+                Ok(value) => Ok(value
+                    .flatten()
+                    .map(|text| JsString::from(text).into())
+                    .unwrap_or_else(JsValue::null)),
+                Err(error) => {
+                    host.variables
+                        .borrow_mut()
+                        .diagnostics
+                        .push(format!("translation lookup: {error}"));
+                    Ok(JsValue::null())
+                }
+            }
+        }),
+    )?;
+    context.register_global_builtin_callable(
+        js_string!("$setTranslate"),
+        1,
+        NativeFunction::from_fn_ptr(|_, args, ctx| {
+            let value = args.first().unwrap_or(&JsValue::undefined()).clone();
+            let translate = if value.is_null() || value.is_undefined() {
+                None
+            } else {
+                Some(string_arg(args, 0)?)
+            };
+            let mut variables = ctx
+                .get_data::<Host>()
+                .expect("script host installed")
+                .variables
+                .borrow_mut();
+            variables.translate_set = true;
+            variables.translate = translate;
+            Ok(JsValue::undefined())
+        }),
+    )?;
     let value = context.eval(Source::from_bytes(source.as_bytes()))?;
     // toString can execute user code and write variables, so it is part of the transaction.
-    let result = value.to_string(&mut context)?.to_std_string_escaped();
+    let result = if value.is_undefined() && variables.borrow().translate_set {
+        arg.to_owned()
+    } else {
+        value.to_string(&mut context)?.to_std_string_escaped()
+    };
     let patch = variables.borrow().patch.clone();
-    Ok((result, patch))
+    let variables = variables.borrow();
+    Ok((
+        StringResult {
+            raw_value: result,
+            translate: variables.translate.clone(),
+        },
+        patch,
+        variables.diagnostics.clone(),
+    ))
 }

@@ -6,6 +6,9 @@ use xmloxide::{
     xpath::{self, XPathNode, XPathValue},
 };
 
+use crate::api::translation::TranslationDictionary;
+use crate::models::string_result::StringResult;
+
 use super::script::{self, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
@@ -19,6 +22,7 @@ pub(super) struct HtmlContext {
     pub root: NodeId,
     pub errors: Vec<ParseError>,
     runtime: ParserRuntimeContext,
+    dictionary: Option<TranslationDictionary>,
     pub environment: ParserEnvironmentPatch,
 }
 
@@ -28,6 +32,14 @@ impl HtmlContext {
     }
 
     pub fn with_runtime(html: &str, runtime: ParserRuntimeContext) -> Result<Self, ParseError> {
+        Self::with_dictionary(html, runtime, None)
+    }
+
+    pub fn with_dictionary(
+        html: &str,
+        runtime: ParserRuntimeContext,
+        dictionary: Option<TranslationDictionary>,
+    ) -> Result<Self, ParseError> {
         for (scope, values) in [
             ("global", &runtime.global),
             ("local", &runtime.local),
@@ -52,6 +64,7 @@ impl HtmlContext {
             root,
             errors: Vec::new(),
             runtime,
+            dictionary,
             environment: ParserEnvironmentPatch::default(),
         })
     }
@@ -62,7 +75,17 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<String> {
-        self.field(root, rule, path, |value| Ok(value.to_string()))
+        self.field(root, rule, path, false, |_| Ok(()))
+            .map(|value| value.raw_value)
+    }
+
+    pub fn translated_string(
+        &mut self,
+        root: NodeId,
+        rule: Option<&SelectorRule>,
+        path: &str,
+    ) -> Option<StringResult> {
+        self.field(root, rule, path, true, |_| Ok(()))
     }
 
     pub fn integer(
@@ -71,27 +94,23 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<i64> {
-        self.field(root, rule, path, |value| {
-            value
-                .parse::<i64>()
-                .map_err(|err| format!("cannot convert {value:?} to integer: {err}"))
-        })
+        self.field(root, rule, path, false, |value| value.to_i64().map(|_| ()))
+            .and_then(|value| value.to_i64().ok())
     }
 
     pub fn double(&mut self, root: NodeId, rule: Option<&SelectorRule>, path: &str) -> Option<f64> {
-        self.field(root, rule, path, |value| match value.parse::<f64>() {
-            Ok(number) if number.is_finite() => Ok(number),
-            _ => Err(format!("cannot convert {value:?} to a finite number")),
-        })
+        self.field(root, rule, path, false, |value| value.to_f64().map(|_| ()))
+            .and_then(|value| value.to_f64().ok())
     }
 
-    fn field<T>(
+    fn field(
         &mut self,
         scope: NodeId,
         rule: Option<&SelectorRule>,
         path: &str,
-        convert: impl Fn(&str) -> Result<T, String>,
-    ) -> Option<T> {
+        translate: bool,
+        validate: impl Fn(&StringResult) -> Result<(), String>,
+    ) -> Option<StringResult> {
         let rule = rule?;
         let start = self.errors.len();
         let mut patch = ParserEnvironmentPatch::default();
@@ -102,32 +121,65 @@ impl HtmlContext {
                 scope,
                 selected: None,
                 runtime: &self.runtime,
+                dictionary: self.dictionary.clone(),
             },
             rule,
             &mut self.errors,
             &mut patch,
         );
         self.annotate_errors(start, path);
-        let value = value?;
-        match convert(&value) {
-            Ok(value) => {
+        let mut value = value?;
+        match validate(&value) {
+            Ok(()) => {
                 self.runtime.apply(&patch);
                 self.environment.extend(patch);
-                Some(value)
             }
             Err(message) => {
                 self.errors.push(ParseError::new(
                     CONVERTER_ERROR,
                     format!("{path}: {message}"),
                 ));
-                // A numeric fallback may recover the field, but never its failed writes.
-                if !rule.default_value.is_empty() {
-                    convert(&rule.default_value).ok()
-                } else {
-                    None
+                if rule.default_value.is_empty() {
+                    return None;
+                }
+                value = StringResult::new(rule.default_value.clone());
+                if validate(&value).is_err() {
+                    return None;
                 }
             }
         }
+        if translate && rule.enable_translate {
+            if value
+                .translate
+                .as_deref()
+                .is_none_or(|text| text.trim().is_empty())
+            {
+                let key = rule
+                    .translate_key
+                    .as_deref()
+                    .filter(|key| !key.trim().is_empty())
+                    .map(|key| key.replace("${0}", value.raw()))
+                    .unwrap_or_else(|| value.raw_value.clone());
+                value.translate = match self
+                    .dictionary
+                    .as_ref()
+                    .map(|dict| dict.lookup(&key))
+                    .transpose()
+                {
+                    Ok(value) => value.flatten(),
+                    Err(error) => {
+                        self.errors.push(ParseError::new(
+                            PARSER_ERROR,
+                            format!("{path}: translation lookup: {error}"),
+                        ));
+                        None
+                    }
+                };
+            }
+        } else {
+            value.translate = None;
+        }
+        Some(value)
     }
 
     pub fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
@@ -352,12 +404,12 @@ fn transform(
     errors: &mut Vec<ParseError>,
     script_input: ScriptInput<'_>,
     patch: &mut ParserEnvironmentPatch,
-) -> Option<String> {
+) -> Option<StringResult> {
     let result = input?;
     match &rule.script {
-        SelectorScript::Output => Some(result),
+        SelectorScript::Output => Some(result.into()),
         SelectorScript::Replace { values } => match values.get(&result) {
-            Some(value) => Some(value.clone()),
+            Some(value) => Some(value.clone().into()),
             None => {
                 errors.push(ParseError::new(
                     ELEMENT_NOT_FOUND,
@@ -371,7 +423,12 @@ fn transform(
         },
         SelectorScript::JavaScript { source } => {
             match script::evaluate(source, &result, script_input) {
-                Ok((value, writes)) => {
+                Ok((value, writes, diagnostics)) => {
+                    errors.extend(
+                        diagnostics
+                            .into_iter()
+                            .map(|message| ParseError::new(PARSER_ERROR, message)),
+                    );
                     *patch = writes;
                     Some(value)
                 }
@@ -392,7 +449,7 @@ fn apply_rule(
     rule: &SelectorRule,
     errors: &mut Vec<ParseError>,
     patch: &mut ParserEnvironmentPatch,
-) -> Option<String> {
+) -> Option<StringResult> {
     if rule.is_placeholder() {
         return None;
     }
@@ -425,7 +482,7 @@ fn apply_rule(
         return value;
     }
     if !rule.default_value.is_empty() {
-        return Some(rule.default_value.clone());
+        return Some(rule.default_value.clone().into());
     }
     None
 }

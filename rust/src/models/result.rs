@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::runtime::ParserEnvironmentPatch;
+use super::string_result::StringResult;
 use crate::errors::ParseError;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -19,9 +20,9 @@ pub struct ImageResult {
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct TagResult {
-    pub text: Option<String>,
+    pub text: Option<StringResult>,
     pub color: Option<String>,
-    pub category: Option<String>,
+    pub category: Option<StringResult>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -45,7 +46,7 @@ pub struct ListParserResultItem {
     pub preview_image: Option<ImageResult>,
     pub badges: Vec<TagResult>,
     pub tags: Vec<TagResult>,
-    pub language: Option<String>,
+    pub language: Option<StringResult>,
     pub id_code: Option<String>,
     pub paper: Option<String>,
 }
@@ -57,7 +58,7 @@ pub struct ListParserResult {
     pub items: Vec<ListParserResultItem>,
     pub next_page: Option<String>,
     pub is_success: Option<bool>,
-    pub fail_message: Option<String>,
+    pub fail_message: Option<StringResult>,
     pub envs: Vec<EnvResult>,
     #[serde(default)]
     pub environment: ParserEnvironmentPatch,
@@ -98,7 +99,7 @@ pub struct ImageReaderResult {
     pub tags: Vec<TagResult>,
     pub comments: Vec<CommentResult>,
     pub is_success: Option<bool>,
-    pub fail_message: Option<String>,
+    pub fail_message: Option<StringResult>,
     pub envs: Vec<EnvResult>,
     #[serde(default)]
     pub environment: ParserEnvironmentPatch,
@@ -111,7 +112,7 @@ pub struct ImageReaderResult {
 pub struct GalleryParserResult {
     pub title: Option<String>,
     pub subtitle: Option<String>,
-    pub language: Option<String>,
+    pub language: Option<StringResult>,
     pub upload_time: Option<String>,
     pub description: Option<String>,
     pub star: Option<f64>,
@@ -125,7 +126,7 @@ pub struct GalleryParserResult {
     pub comments: Vec<CommentResult>,
     pub next_page: Option<String>,
     pub is_success: Option<bool>,
-    pub fail_message: Option<String>,
+    pub fail_message: Option<StringResult>,
     pub envs: Vec<EnvResult>,
     #[serde(default)]
     pub environment: ParserEnvironmentPatch,

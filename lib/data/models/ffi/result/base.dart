@@ -1,3 +1,5 @@
+import 'package:catweb/data/models/string_result.dart';
+export 'package:catweb/data/models/string_result.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
 
@@ -7,6 +9,7 @@ part 'base.g.dart';
 
 @freezed
 sealed class ImageResult with _$ImageResult {
+  @JsonSerializable(explicitToJson: true)
   const factory ImageResult({
     String? url,
     String? cacheKey,
@@ -22,6 +25,7 @@ sealed class ImageResult with _$ImageResult {
 
 @freezed
 sealed class CommentResult with _$CommentResult {
+  @JsonSerializable(explicitToJson: true)
   const factory CommentResult({
     String? username,
     String? content,
@@ -36,8 +40,12 @@ sealed class CommentResult with _$CommentResult {
 
 @freezed
 sealed class TagResult with _$TagResult {
-  const factory TagResult({String? text, String? color, String? category}) =
-      _TagResult;
+  @JsonSerializable(explicitToJson: true)
+  const factory TagResult({
+    StringResult? text,
+    String? color,
+    StringResult? category,
+  }) = _TagResult;
 
   factory TagResult.fromJson(Map<String, dynamic> json) =>
       _$TagResultFromJson(json);
@@ -45,6 +53,7 @@ sealed class TagResult with _$TagResult {
 
 @freezed
 sealed class EnvResult with _$EnvResult {
+  @JsonSerializable(explicitToJson: true)
   const factory EnvResult({String? id, bool? global, String? value}) =
       _EnvResult;
 
@@ -54,6 +63,7 @@ sealed class EnvResult with _$EnvResult {
 
 @freezed
 sealed class ParserError with _$ParserError {
+  @JsonSerializable(explicitToJson: true)
   const factory ParserError({required int code, required String message}) =
       _ParserError;
 

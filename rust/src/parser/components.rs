@@ -116,13 +116,13 @@ pub(super) fn tags(
         .map(|(index, tag)| {
             let prefix = field_path(prefix, &format!("{key}[{index}]"));
             TagResult {
-                text: context.string(tag, Some(text_rule), &format!("{prefix}.text")),
+                text: context.translated_string(tag, Some(text_rule), &format!("{prefix}.text")),
                 color: context.string(
                     tag,
                     config.selectors.get(&color_key),
                     &format!("{prefix}.color"),
                 ),
-                category: context.string(
+                category: context.translated_string(
                     tag,
                     config.selectors.get(&category_key),
                     &format!("{prefix}.category"),

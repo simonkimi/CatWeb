@@ -13,6 +13,561 @@ part of 'runtime.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$ParserEnvironmentPatch {
+
+ Map<String, ParserScalar> get global; Map<String, ParserScalar> get local;
+/// Create a copy of ParserEnvironmentPatch
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<ParserEnvironmentPatch> get copyWith => _$ParserEnvironmentPatchCopyWithImpl<ParserEnvironmentPatch>(this as ParserEnvironmentPatch, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ParserEnvironmentPatch;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserEnvironmentPatch&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ParserEnvironmentPatch;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local));
+}
+
+@override
+String toString() {
+  final _this = this as ParserEnvironmentPatch;
+  return 'ParserEnvironmentPatch(global: ${_this.global}, local: ${_this.local})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ParserEnvironmentPatchCopyWith<$Res>  {
+  factory $ParserEnvironmentPatchCopyWith(ParserEnvironmentPatch value, $Res Function(ParserEnvironmentPatch) _then) = _$ParserEnvironmentPatchCopyWithImpl;
+@useResult
+$Res call({
+ Map<String, ParserScalar> global, Map<String, ParserScalar> local
+});
+
+
+
+
+}
+/// @nodoc
+class _$ParserEnvironmentPatchCopyWithImpl<$Res>
+    implements $ParserEnvironmentPatchCopyWith<$Res> {
+  _$ParserEnvironmentPatchCopyWithImpl(this._self, this._then);
+
+  final ParserEnvironmentPatch _self;
+  final $Res Function(ParserEnvironmentPatch) _then;
+
+/// Create a copy of ParserEnvironmentPatch
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? global = null,Object? local = null,}) {
+  return _then(ParserEnvironmentPatch(
+global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,local: null == local ? _self.local : local // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ParserEnvironmentPatch].
+extension ParserEnvironmentPatchPatterns on ParserEnvironmentPatch {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ParserEnvironmentPatch value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ParserEnvironmentPatch() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ParserEnvironmentPatch value)  $default,){
+final _that = this;
+switch (_that) {
+case _ParserEnvironmentPatch():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ParserEnvironmentPatch value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ParserEnvironmentPatch() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ParserEnvironmentPatch() when $default != null:
+return $default(_that.global,_that.local);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local)  $default,) {final _that = this;
+switch (_that) {
+case _ParserEnvironmentPatch():
+return $default(_that.global,_that.local);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local)?  $default,) {final _that = this;
+switch (_that) {
+case _ParserEnvironmentPatch() when $default != null:
+return $default(_that.global,_that.local);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ParserEnvironmentPatch implements ParserEnvironmentPatch {
+  const _ParserEnvironmentPatch({required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local}): _global = global,_local = local;
+
+
+ final  Map<String, ParserScalar> _global;
+@override Map<String, ParserScalar> get global {
+  if (_global is EqualUnmodifiableMapView) return _global;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_global);
+}
+
+ final  Map<String, ParserScalar> _local;
+@override Map<String, ParserScalar> get local {
+  if (_local is EqualUnmodifiableMapView) return _local;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_local);
+}
+
+
+/// Create a copy of ParserEnvironmentPatch
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ParserEnvironmentPatchCopyWith<_ParserEnvironmentPatch> get copyWith => __$ParserEnvironmentPatchCopyWithImpl<_ParserEnvironmentPatch>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserEnvironmentPatch&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local));
+}
+
+@override
+String toString() {
+    return 'ParserEnvironmentPatch(global: $global, local: $local)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ParserEnvironmentPatchCopyWith<$Res> implements $ParserEnvironmentPatchCopyWith<$Res> {
+  factory _$ParserEnvironmentPatchCopyWith(_ParserEnvironmentPatch value, $Res Function(_ParserEnvironmentPatch) _then) = __$ParserEnvironmentPatchCopyWithImpl;
+@override @useResult
+$Res call({
+ Map<String, ParserScalar> global, Map<String, ParserScalar> local
+});
+
+
+
+
+}
+/// @nodoc
+class __$ParserEnvironmentPatchCopyWithImpl<$Res>
+    implements _$ParserEnvironmentPatchCopyWith<$Res> {
+  __$ParserEnvironmentPatchCopyWithImpl(this._self, this._then);
+
+  final _ParserEnvironmentPatch _self;
+  final $Res Function(_ParserEnvironmentPatch) _then;
+
+/// Create a copy of ParserEnvironmentPatch
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? global = null,Object? local = null,}) {
+  return _then(_ParserEnvironmentPatch(
+global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,local: null == local ? _self._local : local // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$ParserRuntimeContext {
+
+ Map<String, ParserScalar> get global; Map<String, ParserScalar> get local; Map<String, ParserScalar> get overrides;
+/// Create a copy of ParserRuntimeContext
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ParserRuntimeContextCopyWith<ParserRuntimeContext> get copyWith => _$ParserRuntimeContextCopyWithImpl<ParserRuntimeContext>(this as ParserRuntimeContext, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ParserRuntimeContext;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserRuntimeContext&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local)&&const DeepCollectionEquality().equals(other.overrides, _this.overrides));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ParserRuntimeContext;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local),const DeepCollectionEquality().hash(_this.overrides));
+}
+
+@override
+String toString() {
+  final _this = this as ParserRuntimeContext;
+  return 'ParserRuntimeContext(global: ${_this.global}, local: ${_this.local}, overrides: ${_this.overrides})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ParserRuntimeContextCopyWith<$Res>  {
+  factory $ParserRuntimeContextCopyWith(ParserRuntimeContext value, $Res Function(ParserRuntimeContext) _then) = _$ParserRuntimeContextCopyWithImpl;
+@useResult
+$Res call({
+ Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
+});
+
+
+
+
+}
+/// @nodoc
+class _$ParserRuntimeContextCopyWithImpl<$Res>
+    implements $ParserRuntimeContextCopyWith<$Res> {
+  _$ParserRuntimeContextCopyWithImpl(this._self, this._then);
+
+  final ParserRuntimeContext _self;
+  final $Res Function(ParserRuntimeContext) _then;
+
+/// Create a copy of ParserRuntimeContext
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? global = null,Object? local = null,Object? overrides = null,}) {
+  return _then(ParserRuntimeContext(
+global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,local: null == local ? _self.local : local // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,overrides: null == overrides ? _self.overrides : overrides // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ParserRuntimeContext].
+extension ParserRuntimeContextPatterns on ParserRuntimeContext {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ParserRuntimeContext value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ParserRuntimeContext() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ParserRuntimeContext value)  $default,){
+final _that = this;
+switch (_that) {
+case _ParserRuntimeContext():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ParserRuntimeContext value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ParserRuntimeContext() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ParserRuntimeContext() when $default != null:
+return $default(_that.global,_that.local,_that.overrides);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)  $default,) {final _that = this;
+switch (_that) {
+case _ParserRuntimeContext():
+return $default(_that.global,_that.local,_that.overrides);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,) {final _that = this;
+switch (_that) {
+case _ParserRuntimeContext() when $default != null:
+return $default(_that.global,_that.local,_that.overrides);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ParserRuntimeContext implements ParserRuntimeContext {
+  const _ParserRuntimeContext({required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local, required  Map<String, ParserScalar> overrides}): _global = global,_local = local,_overrides = overrides;
+
+
+ final  Map<String, ParserScalar> _global;
+@override Map<String, ParserScalar> get global {
+  if (_global is EqualUnmodifiableMapView) return _global;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_global);
+}
+
+ final  Map<String, ParserScalar> _local;
+@override Map<String, ParserScalar> get local {
+  if (_local is EqualUnmodifiableMapView) return _local;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_local);
+}
+
+ final  Map<String, ParserScalar> _overrides;
+@override Map<String, ParserScalar> get overrides {
+  if (_overrides is EqualUnmodifiableMapView) return _overrides;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_overrides);
+}
+
+
+/// Create a copy of ParserRuntimeContext
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ParserRuntimeContextCopyWith<_ParserRuntimeContext> get copyWith => __$ParserRuntimeContextCopyWithImpl<_ParserRuntimeContext>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserRuntimeContext&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local)&&const DeepCollectionEquality().equals(other.overrides, _overrides));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local),const DeepCollectionEquality().hash(_overrides));
+}
+
+@override
+String toString() {
+    return 'ParserRuntimeContext(global: $global, local: $local, overrides: $overrides)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ParserRuntimeContextCopyWith<$Res> implements $ParserRuntimeContextCopyWith<$Res> {
+  factory _$ParserRuntimeContextCopyWith(_ParserRuntimeContext value, $Res Function(_ParserRuntimeContext) _then) = __$ParserRuntimeContextCopyWithImpl;
+@override @useResult
+$Res call({
+ Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
+});
+
+
+
+
+}
+/// @nodoc
+class __$ParserRuntimeContextCopyWithImpl<$Res>
+    implements _$ParserRuntimeContextCopyWith<$Res> {
+  __$ParserRuntimeContextCopyWithImpl(this._self, this._then);
+
+  final _ParserRuntimeContext _self;
+  final $Res Function(_ParserRuntimeContext) _then;
+
+/// Create a copy of ParserRuntimeContext
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? global = null,Object? local = null,Object? overrides = null,}) {
+  return _then(_ParserRuntimeContext(
+global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,local: null == local ? _self._local : local // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,overrides: null == overrides ? _self._overrides : overrides // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$ParserScalar {
 
 

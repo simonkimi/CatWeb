@@ -1,4 +1,5 @@
 use crate::errors::ParseError;
+use crate::frb_generated::RustOpaque;
 use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
     result::{GalleryParserResult, ImageReaderResult, ListParserResult},
@@ -10,8 +11,14 @@ pub fn parse_list(
     html: String,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
+    dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
 ) -> Result<ListParserResult, ParseError> {
-    crate::parser::list_parser_with_runtime(&html, &config, runtime.unwrap_or_default())
+    crate::parser::list_parser_with_dictionary(
+        &html,
+        &config,
+        runtime.unwrap_or_default(),
+        dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
+    )
 }
 
 /// Parse an HTML image reader, including all quality variants and metadata.
@@ -19,8 +26,14 @@ pub fn parse_reader(
     html: String,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
+    dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
 ) -> Result<ImageReaderResult, ParseError> {
-    crate::parser::reader_parser_with_runtime(&html, &config, runtime.unwrap_or_default())
+    crate::parser::reader_parser_with_dictionary(
+        &html,
+        &config,
+        runtime.unwrap_or_default(),
+        dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
+    )
 }
 
 /// Parse an HTML gallery, including metadata, previews and comments.
@@ -28,6 +41,12 @@ pub fn parse_gallery(
     html: String,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
+    dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
 ) -> Result<GalleryParserResult, ParseError> {
-    crate::parser::gallery_parser_with_runtime(&html, &config, runtime.unwrap_or_default())
+    crate::parser::gallery_parser_with_dictionary(
+        &html,
+        &config,
+        runtime.unwrap_or_default(),
+        dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
+    )
 }

@@ -12,47 +12,22 @@ import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'runtime.freezed.dart';
 
 /// Only successful field writes and extras are included; null means a stored null.
-class ParserEnvironmentPatch {
-  final Map<String, ParserScalar> global;
-  final Map<String, ParserScalar> local;
-
-  const ParserEnvironmentPatch({required this.global, required this.local});
-
-  @override
-  int get hashCode => global.hashCode ^ local.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ParserEnvironmentPatch &&
-          runtimeType == other.runtimeType &&
-          global == other.global &&
-          local == other.local;
+@freezed
+sealed class ParserEnvironmentPatch with _$ParserEnvironmentPatch {
+  const factory ParserEnvironmentPatch({
+    required Map<String, ParserScalar> global,
+    required Map<String, ParserScalar> local,
+  }) = _ParserEnvironmentPatch;
 }
 
 /// Request-time snapshots. Overrides contain inputs followed by pagination values.
-class ParserRuntimeContext {
-  final Map<String, ParserScalar> global;
-  final Map<String, ParserScalar> local;
-  final Map<String, ParserScalar> overrides;
-
-  const ParserRuntimeContext({
-    required this.global,
-    required this.local,
-    required this.overrides,
-  });
-
-  @override
-  int get hashCode => global.hashCode ^ local.hashCode ^ overrides.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ParserRuntimeContext &&
-          runtimeType == other.runtimeType &&
-          global == other.global &&
-          local == other.local &&
-          overrides == other.overrides;
+@freezed
+sealed class ParserRuntimeContext with _$ParserRuntimeContext {
+  const factory ParserRuntimeContext({
+    required Map<String, ParserScalar> global,
+    required Map<String, ParserScalar> local,
+    required Map<String, ParserScalar> overrides,
+  }) = _ParserRuntimeContext;
 }
 
 @freezed

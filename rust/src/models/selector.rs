@@ -24,6 +24,7 @@ pub enum SelectorFunctionType {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub enum SelectorScript {
     #[default]
     Output,
@@ -39,6 +40,7 @@ pub enum SelectorScript {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct SelectorRule {
     pub selector: String,
     pub query_type: SelectorQueryType,
@@ -49,6 +51,8 @@ pub struct SelectorRule {
     #[serde(default)]
     pub script: SelectorScript,
     pub default_value: String,
+    pub enable_translate: bool,
+    pub translate_key: Option<String>,
 }
 
 impl SelectorRule {
@@ -64,11 +68,13 @@ impl SelectorRule {
             && self.regex.is_empty()
             && self.default_value.is_empty()
             && matches!(self.script, SelectorScript::Output)
+            && !self.enable_translate
     }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ExtraSelectorRule {
     pub id: String,
     #[serde(default)]
@@ -79,6 +85,7 @@ pub struct ExtraSelectorRule {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserConfig {
     pub selectors: HashMap<String, SelectorRule>,
     pub extras: Vec<ExtraSelectorRule>,
@@ -97,9 +104,39 @@ pub enum EndpointKind {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[allow(dead_code)]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserRule {
     id: String,
     name: String,
     kind: EndpointKind,
     config: ParserConfig,
+}
+
+impl ParserConfig {
+    pub(crate) fn validate_translation(&self) -> Result<(), crate::errors::ParseError> {
+        for (path, rule) in self.selectors.iter().filter(|(key, _)| {
+            matches!(
+                key.as_str(),
+                "tag.text"
+                    | "tag.category"
+                    | "badge.text"
+                    | "badge.category"
+                    | "failure"
+                    | "language"
+            )
+        }) {
+            if let Some(key) = rule
+                .translate_key
+                .as_deref()
+                .filter(|key| !key.trim().is_empty())
+                && !key.contains("${0}")
+            {
+                return Err(crate::errors::ParseError::new(
+                    crate::errors::PARSER_ERROR,
+                    format!("{path}: translateKey must contain ${{0}}"),
+                ));
+            }
+        }
+        Ok(())
+    }
 }

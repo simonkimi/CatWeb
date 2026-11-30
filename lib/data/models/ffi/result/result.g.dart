@@ -15,7 +15,7 @@ _PreviewItem _$PreviewItemFromJson(Map<String, dynamic> json) => _PreviewItem(
 
 Map<String, dynamic> _$PreviewItemToJson(_PreviewItem instance) =>
     <String, dynamic>{
-      'previewImage': instance.previewImage,
+      'previewImage': instance.previewImage?.toJson(),
       'target': instance.target,
     };
 
@@ -23,7 +23,9 @@ _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
     _DetailParserResult(
       title: json['title'] as String?,
       subtitle: json['subtitle'] as String?,
-      language: json['language'] as String?,
+      language: json['language'] == null
+          ? null
+          : StringResult.fromJson(json['language'] as Map<String, dynamic>),
       imageCount: (json['imageCount'] as num?)?.toInt(),
       uploadTime: json['uploadTime'] as String?,
       countPrePage: (json['countPrePage'] as num?)?.toInt(),
@@ -47,7 +49,9 @@ _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
           .toList(),
       nextPage: json['nextPage'] as String?,
       isSuccess: json['isSuccess'] as bool?,
-      failMessage: json['failMessage'] as String?,
+      failMessage: json['failMessage'] == null
+          ? null
+          : StringResult.fromJson(json['failMessage'] as Map<String, dynamic>),
       envs: (json['envs'] as List<dynamic>)
           .map((e) => EnvResult.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -60,23 +64,23 @@ Map<String, dynamic> _$DetailParserResultToJson(_DetailParserResult instance) =>
     <String, dynamic>{
       'title': instance.title,
       'subtitle': instance.subtitle,
-      'language': instance.language,
+      'language': instance.language?.toJson(),
       'imageCount': instance.imageCount,
       'uploadTime': instance.uploadTime,
       'countPrePage': instance.countPrePage,
       'pageCount': instance.pageCount,
       'description': instance.description,
       'star': instance.star,
-      'previews': instance.previews,
-      'coverImage': instance.coverImage,
-      'badges': instance.badges,
-      'tags': instance.tags,
-      'comments': instance.comments,
+      'previews': instance.previews?.map((e) => e.toJson()).toList(),
+      'coverImage': instance.coverImage?.toJson(),
+      'badges': instance.badges?.map((e) => e.toJson()).toList(),
+      'tags': instance.tags?.map((e) => e.toJson()).toList(),
+      'comments': instance.comments?.map((e) => e.toJson()).toList(),
       'nextPage': instance.nextPage,
       'isSuccess': instance.isSuccess,
-      'failMessage': instance.failMessage,
-      'envs': instance.envs,
-      'errors': instance.errors,
+      'failMessage': instance.failMessage?.toJson(),
+      'envs': instance.envs.map((e) => e.toJson()).toList(),
+      'errors': instance.errors.map((e) => e.toJson()).toList(),
     };
 
 _AutoCompleteResultItem _$AutoCompleteResultItemFromJson(
@@ -103,7 +107,9 @@ _AutoCompleteResult _$AutoCompleteResultFromJson(Map<String, dynamic> json) =>
           )
           .toList(),
       isSuccess: json['isSuccess'] as bool?,
-      failMessage: json['failMessage'] as String?,
+      failMessage: json['failMessage'] == null
+          ? null
+          : StringResult.fromJson(json['failMessage'] as Map<String, dynamic>),
       envs: (json['envs'] as List<dynamic>)
           .map((e) => EnvResult.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -114,11 +120,11 @@ _AutoCompleteResult _$AutoCompleteResultFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$AutoCompleteResultToJson(_AutoCompleteResult instance) =>
     <String, dynamic>{
-      'items': instance.items,
+      'items': instance.items?.map((e) => e.toJson()).toList(),
       'isSuccess': instance.isSuccess,
-      'failMessage': instance.failMessage,
-      'envs': instance.envs,
-      'errors': instance.errors,
+      'failMessage': instance.failMessage?.toJson(),
+      'envs': instance.envs.map((e) => e.toJson()).toList(),
+      'errors': instance.errors.map((e) => e.toJson()).toList(),
     };
 
 _ImageReaderResult _$ImageReaderResultFromJson(Map<String, dynamic> json) =>
@@ -146,7 +152,9 @@ _ImageReaderResult _$ImageReaderResultFromJson(Map<String, dynamic> json) =>
           ?.map((e) => CommentResult.fromJson(e as Map<String, dynamic>))
           .toList(),
       isSuccess: json['isSuccess'] as bool?,
-      failMessage: json['failMessage'] as String?,
+      failMessage: json['failMessage'] == null
+          ? null
+          : StringResult.fromJson(json['failMessage'] as Map<String, dynamic>),
       envs: (json['envs'] as List<dynamic>)
           .map((e) => EnvResult.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -157,20 +165,20 @@ _ImageReaderResult _$ImageReaderResultFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ImageReaderResultToJson(_ImageReaderResult instance) =>
     <String, dynamic>{
-      'image': instance.image,
-      'largerImage': instance.largerImage,
-      'rawImage': instance.rawImage,
+      'image': instance.image?.toJson(),
+      'largerImage': instance.largerImage?.toJson(),
+      'rawImage': instance.rawImage?.toJson(),
       'uploadTime': instance.uploadTime,
       'source': instance.source,
       'rating': instance.rating,
       'score': instance.score,
-      'badges': instance.badges,
-      'tags': instance.tags,
-      'comments': instance.comments,
+      'badges': instance.badges?.map((e) => e.toJson()).toList(),
+      'tags': instance.tags?.map((e) => e.toJson()).toList(),
+      'comments': instance.comments?.map((e) => e.toJson()).toList(),
       'isSuccess': instance.isSuccess,
-      'failMessage': instance.failMessage,
-      'envs': instance.envs,
-      'errors': instance.errors,
+      'failMessage': instance.failMessage?.toJson(),
+      'envs': instance.envs.map((e) => e.toJson()).toList(),
+      'errors': instance.errors.map((e) => e.toJson()).toList(),
     };
 
 _ListParserResultItem _$ListParserResultItemFromJson(
@@ -191,7 +199,9 @@ _ListParserResultItem _$ListParserResultItemFromJson(
       ?.map((e) => TagResult.fromJson(e as Map<String, dynamic>))
       .toList(),
   idCode: json['idCode'] as String?,
-  language: json['language'] as String?,
+  language: json['language'] == null
+      ? null
+      : StringResult.fromJson(json['language'] as Map<String, dynamic>),
   paper: json['paper'] as String?,
 );
 
@@ -203,11 +213,11 @@ Map<String, dynamic> _$ListParserResultItemToJson(
   'uploadTime': instance.uploadTime,
   'star': instance.star,
   'imageCount': instance.imageCount,
-  'previewImage': instance.previewImage,
-  'badges': instance.badges,
-  'tags': instance.tags,
+  'previewImage': instance.previewImage?.toJson(),
+  'badges': instance.badges?.map((e) => e.toJson()).toList(),
+  'tags': instance.tags?.map((e) => e.toJson()).toList(),
   'idCode': instance.idCode,
-  'language': instance.language,
+  'language': instance.language?.toJson(),
   'paper': instance.paper,
 };
 
@@ -218,7 +228,9 @@ _ListParserResult _$ListParserResultFromJson(Map<String, dynamic> json) =>
           .toList(),
       nextPage: json['nextPage'] as String?,
       isSuccess: json['isSuccess'] as bool?,
-      failMessage: json['failMessage'] as String?,
+      failMessage: json['failMessage'] == null
+          ? null
+          : StringResult.fromJson(json['failMessage'] as Map<String, dynamic>),
       envs: (json['envs'] as List<dynamic>)
           .map((e) => EnvResult.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -229,10 +241,10 @@ _ListParserResult _$ListParserResultFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ListParserResultToJson(_ListParserResult instance) =>
     <String, dynamic>{
-      'items': instance.items,
+      'items': instance.items?.map((e) => e.toJson()).toList(),
       'nextPage': instance.nextPage,
       'isSuccess': instance.isSuccess,
-      'failMessage': instance.failMessage,
-      'envs': instance.envs,
-      'errors': instance.errors,
+      'failMessage': instance.failMessage?.toJson(),
+      'envs': instance.envs.map((e) => e.toJson()).toList(),
+      'errors': instance.errors.map((e) => e.toJson()).toList(),
     };

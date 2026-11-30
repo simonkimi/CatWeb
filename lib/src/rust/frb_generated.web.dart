@@ -10,6 +10,7 @@
 
 import 'api/parser.dart';
 import 'api/simple.dart';
+import 'api/translation.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -19,6 +20,7 @@ import 'frb_generated.dart';
 import 'models/result.dart';
 import 'models/runtime.dart';
 import 'models/selector.dart';
+import 'models/string_result.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
 
@@ -29,6 +31,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_TranslationDictionaryPtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary;
 
   @protected
   int dco_decode_CastedPrimitive_i_64(dynamic raw);
@@ -47,10 +53,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TranslationDictionary
+  dco_decode_RustOpaque_crateapitranslationTranslationDictionary(dynamic raw);
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  TranslationDictionary
+  dco_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+    dynamic raw,
+  );
 
   @protected
   bool dco_decode_box_autoadd_bool(dynamic raw);
@@ -68,6 +84,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserRuntimeContext dco_decode_box_autoadd_parser_runtime_context(
     dynamic raw,
   );
+
+  @protected
+  StringResult dco_decode_box_autoadd_string_result(dynamic raw);
 
   @protected
   CommentResult dco_decode_comment_result(dynamic raw);
@@ -151,6 +170,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  TranslationDictionary?
+  dco_decode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+    dynamic raw,
+  );
+
+  @protected
   bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
 
   @protected
@@ -163,6 +188,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserRuntimeContext? dco_decode_opt_box_autoadd_parser_runtime_context(
     dynamic raw,
   );
+
+  @protected
+  StringResult? dco_decode_opt_box_autoadd_string_result(dynamic raw);
 
   @protected
   ParseError dco_decode_parse_error(dynamic raw);
@@ -201,6 +229,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SelectorScript dco_decode_selector_script(dynamic raw);
 
   @protected
+  StringResult dco_decode_string_result(dynamic raw);
+
+  @protected
   TagResult dco_decode_tag_result(dynamic raw);
 
   @protected
@@ -208,6 +239,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void dco_decode_unit(dynamic raw);
+
+  @protected
+  BigInt dco_decode_usize(dynamic raw);
 
   @protected
   int sse_decode_CastedPrimitive_i_64(SseDeserializer deserializer);
@@ -228,10 +262,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  TranslationDictionary
+  sse_decode_RustOpaque_crateapitranslationTranslationDictionary(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  TranslationDictionary
+  sse_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+    SseDeserializer deserializer,
+  );
 
   @protected
   bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
@@ -249,6 +295,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ParserRuntimeContext sse_decode_box_autoadd_parser_runtime_context(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StringResult sse_decode_box_autoadd_string_result(
     SseDeserializer deserializer,
   );
 
@@ -352,6 +403,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  TranslationDictionary?
+  sse_decode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
 
   @protected
@@ -364,6 +421,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ParserRuntimeContext? sse_decode_opt_box_autoadd_parser_runtime_context(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  StringResult? sse_decode_opt_box_autoadd_string_result(
     SseDeserializer deserializer,
   );
 
@@ -418,6 +480,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SelectorScript sse_decode_selector_script(SseDeserializer deserializer);
 
   @protected
+  StringResult sse_decode_string_result(SseDeserializer deserializer);
+
+  @protected
   TagResult sse_decode_tag_result(SseDeserializer deserializer);
 
   @protected
@@ -425,6 +490,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_decode_unit(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
   void sse_encode_CastedPrimitive_i_64(int self, SseSerializer serializer);
@@ -448,10 +516,23 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_crateapitranslationTranslationDictionary(
+    TranslationDictionary self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void
+  sse_encode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+    TranslationDictionary self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
@@ -474,6 +555,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_parser_runtime_context(
     ParserRuntimeContext self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_string_result(
+    StringResult self,
     SseSerializer serializer,
   );
 
@@ -604,6 +691,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void
+  sse_encode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+    TranslationDictionary? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
 
   @protected
@@ -618,6 +712,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_parser_runtime_context(
     ParserRuntimeContext? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_string_result(
+    StringResult? self,
     SseSerializer serializer,
   );
 
@@ -682,6 +782,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_string_result(StringResult self, SseSerializer serializer);
+
+  @protected
   void sse_encode_tag_result(TagResult self, SseSerializer serializer);
 
   @protected
@@ -689,12 +792,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_usize(BigInt self, SseSerializer serializer);
 }
 
 // Section: wire_class
 
 class RustLibWire implements BaseWire {
   RustLibWire.fromExternalLibrary(ExternalLibrary lib);
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+        ptr,
+      );
 }
 
 @JS('wasm_bindgen')
@@ -702,4 +824,14 @@ external RustLibWasmModule get wasmModule;
 
 @JS()
 @anonymous
-extension type RustLibWasmModule._(JSObject _) implements JSObject {}
+extension type RustLibWasmModule._(JSObject _) implements JSObject {
+  external void
+  rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    int ptr,
+  );
+}

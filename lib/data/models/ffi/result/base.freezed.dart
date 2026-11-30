@@ -218,8 +218,8 @@ return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _ImageResult with DiagnosticableTreeMixin implements ImageResult {
   const _ImageResult({this.url, this.cacheKey, this.width, this.height, this.x, this.y});
   factory _ImageResult.fromJson(Map<String, dynamic> json) => _$ImageResultFromJson(json);
@@ -521,8 +521,8 @@ return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _CommentResult with DiagnosticableTreeMixin implements CommentResult {
   const _CommentResult({this.username, this.content, this.time, this.score, this.avatar});
   factory _CommentResult.fromJson(Map<String, dynamic> json) => _$CommentResultFromJson(json);
@@ -621,7 +621,7 @@ $ImageResultCopyWith<$Res>? get avatar {
 /// @nodoc
 mixin _$TagResult implements DiagnosticableTreeMixin {
 
- String? get text; String? get color; String? get category;
+ StringResult? get text; String? get color; StringResult? get category;
 /// Create a copy of TagResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -666,11 +666,11 @@ abstract mixin class $TagResultCopyWith<$Res>  {
   factory $TagResultCopyWith(TagResult value, $Res Function(TagResult) _then) = _$TagResultCopyWithImpl;
 @useResult
 $Res call({
- String? text, String? color, String? category
+ StringResult? text, String? color, StringResult? category
 });
 
 
-
+$StringResultCopyWith<$Res>? get text;$StringResultCopyWith<$Res>? get category;
 
 }
 /// @nodoc
@@ -686,12 +686,36 @@ class _$TagResultCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? text = freezed,Object? color = freezed,Object? category = freezed,}) {
   return _then(TagResult(
 text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as StringResult?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,
+as StringResult?,
   ));
 }
+/// Create a copy of TagResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get text {
+    if (_self.text == null) {
+    return null;
+  }
 
+  return $StringResultCopyWith<$Res>(_self.text!, (value) {
+    return _then(_self.copyWith(text: value));
+  });
+}/// Create a copy of TagResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get category {
+    if (_self.category == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.category!, (value) {
+    return _then(_self.copyWith(category: value));
+  });
+}
 }
 
 
@@ -770,7 +794,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? text,  String? color,  String? category)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? text,  String? color,  StringResult? category)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TagResult() when $default != null:
 return $default(_that.text,_that.color,_that.category);case _:
@@ -791,7 +815,7 @@ return $default(_that.text,_that.color,_that.category);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? text,  String? color,  String? category)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? text,  String? color,  StringResult? category)  $default,) {final _that = this;
 switch (_that) {
 case _TagResult():
 return $default(_that.text,_that.color,_that.category);}
@@ -808,7 +832,7 @@ return $default(_that.text,_that.color,_that.category);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? text,  String? color,  String? category)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? text,  String? color,  StringResult? category)?  $default,) {final _that = this;
 switch (_that) {
 case _TagResult() when $default != null:
 return $default(_that.text,_that.color,_that.category);case _:
@@ -820,15 +844,15 @@ return $default(_that.text,_that.color,_that.category);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _TagResult with DiagnosticableTreeMixin implements TagResult {
   const _TagResult({this.text, this.color, this.category});
   factory _TagResult.fromJson(Map<String, dynamic> json) => _$TagResultFromJson(json);
 
-@override final  String? text;
+@override final  StringResult? text;
 @override final  String? color;
-@override final  String? category;
+@override final  StringResult? category;
 
 /// Create a copy of TagResult
 /// with the given fields replaced by the non-null parameter values.
@@ -871,11 +895,11 @@ abstract mixin class _$TagResultCopyWith<$Res> implements $TagResultCopyWith<$Re
   factory _$TagResultCopyWith(_TagResult value, $Res Function(_TagResult) _then) = __$TagResultCopyWithImpl;
 @override @useResult
 $Res call({
- String? text, String? color, String? category
+ StringResult? text, String? color, StringResult? category
 });
 
 
-
+@override $StringResultCopyWith<$Res>? get text;@override $StringResultCopyWith<$Res>? get category;
 
 }
 /// @nodoc
@@ -891,13 +915,37 @@ class __$TagResultCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? text = freezed,Object? color = freezed,Object? category = freezed,}) {
   return _then(_TagResult(
 text: freezed == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
-as String?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
+as StringResult?,color: freezed == color ? _self.color : color // ignore: cast_nullable_to_non_nullable
 as String?,category: freezed == category ? _self.category : category // ignore: cast_nullable_to_non_nullable
-as String?,
+as StringResult?,
   ));
 }
 
+/// Create a copy of TagResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get text {
+    if (_self.text == null) {
+    return null;
+  }
 
+  return $StringResultCopyWith<$Res>(_self.text!, (value) {
+    return _then(_self.copyWith(text: value));
+  });
+}/// Create a copy of TagResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get category {
+    if (_self.category == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.category!, (value) {
+    return _then(_self.copyWith(category: value));
+  });
+}
 }
 
 
@@ -1103,8 +1151,8 @@ return $default(_that.id,_that.global,_that.value);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _EnvResult with DiagnosticableTreeMixin implements EnvResult {
   const _EnvResult({this.id, this.global, this.value});
   factory _EnvResult.fromJson(Map<String, dynamic> json) => _$EnvResultFromJson(json);
@@ -1385,8 +1433,8 @@ return $default(_that.code,_that.message);case _:
 }
 
 /// @nodoc
-@JsonSerializable()
 
+@JsonSerializable(explicitToJson: true)
 class _ParserError with DiagnosticableTreeMixin implements ParserError {
   const _ParserError({required this.code, required this.message});
   factory _ParserError.fromJson(Map<String, dynamic> json) => _$ParserErrorFromJson(json);

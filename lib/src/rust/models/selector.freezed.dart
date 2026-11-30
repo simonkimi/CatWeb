@@ -13,6 +13,864 @@ part of 'selector.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$ExtraSelectorRule {
+
+ String get id; bool get persistent; SelectorRule get selector;
+/// Create a copy of ExtraSelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ExtraSelectorRuleCopyWith<ExtraSelectorRule> get copyWith => _$ExtraSelectorRuleCopyWithImpl<ExtraSelectorRule>(this as ExtraSelectorRule, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ExtraSelectorRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExtraSelectorRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.persistent, _this.persistent) || other.persistent == _this.persistent)&&(identical(other.selector, _this.selector) || other.selector == _this.selector));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ExtraSelectorRule;
+  return Object.hash(runtimeType,_this.id,_this.persistent,_this.selector);
+}
+
+@override
+String toString() {
+  final _this = this as ExtraSelectorRule;
+  return 'ExtraSelectorRule(id: ${_this.id}, persistent: ${_this.persistent}, selector: ${_this.selector})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ExtraSelectorRuleCopyWith<$Res>  {
+  factory $ExtraSelectorRuleCopyWith(ExtraSelectorRule value, $Res Function(ExtraSelectorRule) _then) = _$ExtraSelectorRuleCopyWithImpl;
+@useResult
+$Res call({
+ String id, bool persistent, SelectorRule selector
+});
+
+
+$SelectorRuleCopyWith<$Res> get selector;
+
+}
+/// @nodoc
+class _$ExtraSelectorRuleCopyWithImpl<$Res>
+    implements $ExtraSelectorRuleCopyWith<$Res> {
+  _$ExtraSelectorRuleCopyWithImpl(this._self, this._then);
+
+  final ExtraSelectorRule _self;
+  final $Res Function(ExtraSelectorRule) _then;
+
+/// Create a copy of ExtraSelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? persistent = null,Object? selector = null,}) {
+  return _then(ExtraSelectorRule(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,persistent: null == persistent ? _self.persistent : persistent // ignore: cast_nullable_to_non_nullable
+as bool,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+as SelectorRule,
+  ));
+}
+/// Create a copy of ExtraSelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SelectorRuleCopyWith<$Res> get selector {
+
+  return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
+    return _then(_self.copyWith(selector: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [ExtraSelectorRule].
+extension ExtraSelectorRulePatterns on ExtraSelectorRule {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ExtraSelectorRule value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ExtraSelectorRule() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ExtraSelectorRule value)  $default,){
+final _that = this;
+switch (_that) {
+case _ExtraSelectorRule():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ExtraSelectorRule value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ExtraSelectorRule() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool persistent,  SelectorRule selector)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ExtraSelectorRule() when $default != null:
+return $default(_that.id,_that.persistent,_that.selector);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool persistent,  SelectorRule selector)  $default,) {final _that = this;
+switch (_that) {
+case _ExtraSelectorRule():
+return $default(_that.id,_that.persistent,_that.selector);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool persistent,  SelectorRule selector)?  $default,) {final _that = this;
+switch (_that) {
+case _ExtraSelectorRule() when $default != null:
+return $default(_that.id,_that.persistent,_that.selector);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ExtraSelectorRule implements ExtraSelectorRule {
+  const _ExtraSelectorRule({required this.id, required this.persistent, required this.selector});
+
+
+@override final  String id;
+@override final  bool persistent;
+@override final  SelectorRule selector;
+
+/// Create a copy of ExtraSelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ExtraSelectorRuleCopyWith<_ExtraSelectorRule> get copyWith => __$ExtraSelectorRuleCopyWithImpl<_ExtraSelectorRule>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExtraSelectorRule&&(identical(other.id, id) || other.id == id)&&(identical(other.persistent, persistent) || other.persistent == persistent)&&(identical(other.selector, selector) || other.selector == selector));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,persistent,selector);
+}
+
+@override
+String toString() {
+    return 'ExtraSelectorRule(id: $id, persistent: $persistent, selector: $selector)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ExtraSelectorRuleCopyWith<$Res> implements $ExtraSelectorRuleCopyWith<$Res> {
+  factory _$ExtraSelectorRuleCopyWith(_ExtraSelectorRule value, $Res Function(_ExtraSelectorRule) _then) = __$ExtraSelectorRuleCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, bool persistent, SelectorRule selector
+});
+
+
+@override $SelectorRuleCopyWith<$Res> get selector;
+
+}
+/// @nodoc
+class __$ExtraSelectorRuleCopyWithImpl<$Res>
+    implements _$ExtraSelectorRuleCopyWith<$Res> {
+  __$ExtraSelectorRuleCopyWithImpl(this._self, this._then);
+
+  final _ExtraSelectorRule _self;
+  final $Res Function(_ExtraSelectorRule) _then;
+
+/// Create a copy of ExtraSelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? persistent = null,Object? selector = null,}) {
+  return _then(_ExtraSelectorRule(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,persistent: null == persistent ? _self.persistent : persistent // ignore: cast_nullable_to_non_nullable
+as bool,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+as SelectorRule,
+  ));
+}
+
+/// Create a copy of ExtraSelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SelectorRuleCopyWith<$Res> get selector {
+
+  return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
+    return _then(_self.copyWith(selector: value));
+  });
+}
+}
+
+/// @nodoc
+mixin _$ParserConfig {
+
+ Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras;
+/// Create a copy of ParserConfig
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ParserConfigCopyWith<ParserConfig> get copyWith => _$ParserConfigCopyWithImpl<ParserConfig>(this as ParserConfig, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ParserConfig;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ParserConfig;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras));
+}
+
+@override
+String toString() {
+  final _this = this as ParserConfig;
+  return 'ParserConfig(selectors: ${_this.selectors}, extras: ${_this.extras})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ParserConfigCopyWith<$Res>  {
+  factory $ParserConfigCopyWith(ParserConfig value, $Res Function(ParserConfig) _then) = _$ParserConfigCopyWithImpl;
+@useResult
+$Res call({
+ Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras
+});
+
+
+
+
+}
+/// @nodoc
+class _$ParserConfigCopyWithImpl<$Res>
+    implements $ParserConfigCopyWith<$Res> {
+  _$ParserConfigCopyWithImpl(this._self, this._then);
+
+  final ParserConfig _self;
+  final $Res Function(ParserConfig) _then;
+
+/// Create a copy of ParserConfig
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? selectors = null,Object? extras = null,}) {
+  return _then(ParserConfig(
+selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
+as Map<String, SelectorRule>,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
+as List<ExtraSelectorRule>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ParserConfig].
+extension ParserConfigPatterns on ParserConfig {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ParserConfig value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ParserConfig() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ParserConfig value)  $default,){
+final _that = this;
+switch (_that) {
+case _ParserConfig():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ParserConfig value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ParserConfig() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ParserConfig() when $default != null:
+return $default(_that.selectors,_that.extras);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras)  $default,) {final _that = this;
+switch (_that) {
+case _ParserConfig():
+return $default(_that.selectors,_that.extras);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras)?  $default,) {final _that = this;
+switch (_that) {
+case _ParserConfig() when $default != null:
+return $default(_that.selectors,_that.extras);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ParserConfig implements ParserConfig {
+  const _ParserConfig({required  Map<String, SelectorRule> selectors, required  List<ExtraSelectorRule> extras}): _selectors = selectors,_extras = extras;
+
+
+ final  Map<String, SelectorRule> _selectors;
+@override Map<String, SelectorRule> get selectors {
+  if (_selectors is EqualUnmodifiableMapView) return _selectors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_selectors);
+}
+
+ final  List<ExtraSelectorRule> _extras;
+@override List<ExtraSelectorRule> get extras {
+  if (_extras is EqualUnmodifiableListView) return _extras;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_extras);
+}
+
+
+/// Create a copy of ParserConfig
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ParserConfigCopyWith<_ParserConfig> get copyWith => __$ParserConfigCopyWithImpl<_ParserConfig>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras));
+}
+
+@override
+String toString() {
+    return 'ParserConfig(selectors: $selectors, extras: $extras)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ParserConfigCopyWith<$Res> implements $ParserConfigCopyWith<$Res> {
+  factory _$ParserConfigCopyWith(_ParserConfig value, $Res Function(_ParserConfig) _then) = __$ParserConfigCopyWithImpl;
+@override @useResult
+$Res call({
+ Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras
+});
+
+
+
+
+}
+/// @nodoc
+class __$ParserConfigCopyWithImpl<$Res>
+    implements _$ParserConfigCopyWith<$Res> {
+  __$ParserConfigCopyWithImpl(this._self, this._then);
+
+  final _ParserConfig _self;
+  final $Res Function(_ParserConfig) _then;
+
+/// Create a copy of ParserConfig
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? selectors = null,Object? extras = null,}) {
+  return _then(_ParserConfig(
+selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
+as Map<String, SelectorRule>,extras: null == extras ? _self._extras : extras // ignore: cast_nullable_to_non_nullable
+as List<ExtraSelectorRule>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$SelectorRule {
+
+ String get selector; SelectorQueryType get queryType; SelectorFunctionType get function; String get parameter; String get regex; String get replace; SelectorScript get script; String get defaultValue; bool get enableTranslate; String? get translateKey;
+/// Create a copy of SelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SelectorRuleCopyWith<SelectorRule> get copyWith => _$SelectorRuleCopyWithImpl<SelectorRule>(this as SelectorRule, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SelectorRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectorRule&&(identical(other.selector, _this.selector) || other.selector == _this.selector)&&(identical(other.queryType, _this.queryType) || other.queryType == _this.queryType)&&(identical(other.function, _this.function) || other.function == _this.function)&&(identical(other.parameter, _this.parameter) || other.parameter == _this.parameter)&&(identical(other.regex, _this.regex) || other.regex == _this.regex)&&(identical(other.replace, _this.replace) || other.replace == _this.replace)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.defaultValue, _this.defaultValue) || other.defaultValue == _this.defaultValue)&&(identical(other.enableTranslate, _this.enableTranslate) || other.enableTranslate == _this.enableTranslate)&&(identical(other.translateKey, _this.translateKey) || other.translateKey == _this.translateKey));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as SelectorRule;
+  return Object.hash(runtimeType,_this.selector,_this.queryType,_this.function,_this.parameter,_this.regex,_this.replace,_this.script,_this.defaultValue,_this.enableTranslate,_this.translateKey);
+}
+
+@override
+String toString() {
+  final _this = this as SelectorRule;
+  return 'SelectorRule(selector: ${_this.selector}, queryType: ${_this.queryType}, function: ${_this.function}, parameter: ${_this.parameter}, regex: ${_this.regex}, replace: ${_this.replace}, script: ${_this.script}, defaultValue: ${_this.defaultValue}, enableTranslate: ${_this.enableTranslate}, translateKey: ${_this.translateKey})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SelectorRuleCopyWith<$Res>  {
+  factory $SelectorRuleCopyWith(SelectorRule value, $Res Function(SelectorRule) _then) = _$SelectorRuleCopyWithImpl;
+@useResult
+$Res call({
+ String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue, bool enableTranslate, String? translateKey
+});
+
+
+$SelectorScriptCopyWith<$Res> get script;
+
+}
+/// @nodoc
+class _$SelectorRuleCopyWithImpl<$Res>
+    implements $SelectorRuleCopyWith<$Res> {
+  _$SelectorRuleCopyWithImpl(this._self, this._then);
+
+  final SelectorRule _self;
+  final $Res Function(SelectorRule) _then;
+
+/// Create a copy of SelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,Object? enableTranslate = null,Object? translateKey = freezed,}) {
+  return _then(SelectorRule(
+selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+as String,queryType: null == queryType ? _self.queryType : queryType // ignore: cast_nullable_to_non_nullable
+as SelectorQueryType,function: null == function ? _self.function : function // ignore: cast_nullable_to_non_nullable
+as SelectorFunctionType,parameter: null == parameter ? _self.parameter : parameter // ignore: cast_nullable_to_non_nullable
+as String,regex: null == regex ? _self.regex : regex // ignore: cast_nullable_to_non_nullable
+as String,replace: null == replace ? _self.replace : replace // ignore: cast_nullable_to_non_nullable
+as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as SelectorScript,defaultValue: null == defaultValue ? _self.defaultValue : defaultValue // ignore: cast_nullable_to_non_nullable
+as String,enableTranslate: null == enableTranslate ? _self.enableTranslate : enableTranslate // ignore: cast_nullable_to_non_nullable
+as bool,translateKey: freezed == translateKey ? _self.translateKey : translateKey // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+/// Create a copy of SelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SelectorScriptCopyWith<$Res> get script {
+
+  return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
+    return _then(_self.copyWith(script: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [SelectorRule].
+extension SelectorRulePatterns on SelectorRule {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SelectorRule value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SelectorRule() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SelectorRule value)  $default,){
+final _that = this;
+switch (_that) {
+case _SelectorRule():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SelectorRule value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SelectorRule() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue,  bool enableTranslate,  String? translateKey)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SelectorRule() when $default != null:
+return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue,_that.enableTranslate,_that.translateKey);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue,  bool enableTranslate,  String? translateKey)  $default,) {final _that = this;
+switch (_that) {
+case _SelectorRule():
+return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue,_that.enableTranslate,_that.translateKey);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue,  bool enableTranslate,  String? translateKey)?  $default,) {final _that = this;
+switch (_that) {
+case _SelectorRule() when $default != null:
+return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue,_that.enableTranslate,_that.translateKey);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _SelectorRule implements SelectorRule {
+  const _SelectorRule({required this.selector, required this.queryType, required this.function, required this.parameter, required this.regex, required this.replace, required this.script, required this.defaultValue, required this.enableTranslate, this.translateKey});
+
+
+@override final  String selector;
+@override final  SelectorQueryType queryType;
+@override final  SelectorFunctionType function;
+@override final  String parameter;
+@override final  String regex;
+@override final  String replace;
+@override final  SelectorScript script;
+@override final  String defaultValue;
+@override final  bool enableTranslate;
+@override final  String? translateKey;
+
+/// Create a copy of SelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SelectorRuleCopyWith<_SelectorRule> get copyWith => __$SelectorRuleCopyWithImpl<_SelectorRule>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SelectorRule&&(identical(other.selector, selector) || other.selector == selector)&&(identical(other.queryType, queryType) || other.queryType == queryType)&&(identical(other.function, function) || other.function == function)&&(identical(other.parameter, parameter) || other.parameter == parameter)&&(identical(other.regex, regex) || other.regex == regex)&&(identical(other.replace, replace) || other.replace == replace)&&(identical(other.script, script) || other.script == script)&&(identical(other.defaultValue, defaultValue) || other.defaultValue == defaultValue)&&(identical(other.enableTranslate, enableTranslate) || other.enableTranslate == enableTranslate)&&(identical(other.translateKey, translateKey) || other.translateKey == translateKey));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,selector,queryType,function,parameter,regex,replace,script,defaultValue,enableTranslate,translateKey);
+}
+
+@override
+String toString() {
+    return 'SelectorRule(selector: $selector, queryType: $queryType, function: $function, parameter: $parameter, regex: $regex, replace: $replace, script: $script, defaultValue: $defaultValue, enableTranslate: $enableTranslate, translateKey: $translateKey)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SelectorRuleCopyWith<$Res> implements $SelectorRuleCopyWith<$Res> {
+  factory _$SelectorRuleCopyWith(_SelectorRule value, $Res Function(_SelectorRule) _then) = __$SelectorRuleCopyWithImpl;
+@override @useResult
+$Res call({
+ String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue, bool enableTranslate, String? translateKey
+});
+
+
+@override $SelectorScriptCopyWith<$Res> get script;
+
+}
+/// @nodoc
+class __$SelectorRuleCopyWithImpl<$Res>
+    implements _$SelectorRuleCopyWith<$Res> {
+  __$SelectorRuleCopyWithImpl(this._self, this._then);
+
+  final _SelectorRule _self;
+  final $Res Function(_SelectorRule) _then;
+
+/// Create a copy of SelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,Object? enableTranslate = null,Object? translateKey = freezed,}) {
+  return _then(_SelectorRule(
+selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+as String,queryType: null == queryType ? _self.queryType : queryType // ignore: cast_nullable_to_non_nullable
+as SelectorQueryType,function: null == function ? _self.function : function // ignore: cast_nullable_to_non_nullable
+as SelectorFunctionType,parameter: null == parameter ? _self.parameter : parameter // ignore: cast_nullable_to_non_nullable
+as String,regex: null == regex ? _self.regex : regex // ignore: cast_nullable_to_non_nullable
+as String,replace: null == replace ? _self.replace : replace // ignore: cast_nullable_to_non_nullable
+as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as SelectorScript,defaultValue: null == defaultValue ? _self.defaultValue : defaultValue // ignore: cast_nullable_to_non_nullable
+as String,enableTranslate: null == enableTranslate ? _self.enableTranslate : enableTranslate // ignore: cast_nullable_to_non_nullable
+as bool,translateKey: freezed == translateKey ? _self.translateKey : translateKey // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+/// Create a copy of SelectorRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SelectorScriptCopyWith<$Res> get script {
+
+  return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
+    return _then(_self.copyWith(script: value));
+  });
+}
+}
+
+/// @nodoc
 mixin _$SelectorScript {
 
 

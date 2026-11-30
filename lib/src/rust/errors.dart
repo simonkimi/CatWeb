@@ -8,21 +8,11 @@
 import 'frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
+part 'errors.freezed.dart';
 
-class ParseError {
-  final int code;
-  final String message;
-
-  const ParseError({required this.code, required this.message});
-
-  @override
-  int get hashCode => code.hashCode ^ message.hashCode;
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is ParseError &&
-          runtimeType == other.runtimeType &&
-          code == other.code &&
-          message == other.message;
+@freezed
+sealed class ParseError with _$ParseError implements FrbException {
+  const factory ParseError({required int code, required String message}) =
+      _ParseError;
 }

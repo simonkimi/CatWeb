@@ -2,6 +2,7 @@
 name = "rust_lib_catweb"
 version = "0.1.0"
 edition = "2024"
+rust-version = "1.97"
 
 [lib]
 crate-type = ["cdylib", "staticlib"]
@@ -14,8 +15,10 @@ thiserror = "2.0.21"
 boa_engine = { version = "0.22.0", features = ["jsvalue-enum"] }
 boa_gc = "0.22.0"
 regex = "1.13.2"
+mdictlib = "=0.2.8"
 
 [dev-dependencies]
+tempfile = "3.27.0"
 serde_json = "1.0"
 
 [lints.rust]

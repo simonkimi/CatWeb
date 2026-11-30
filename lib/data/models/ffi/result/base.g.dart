@@ -42,20 +42,24 @@ Map<String, dynamic> _$CommentResultToJson(_CommentResult instance) =>
       'content': instance.content,
       'time': instance.time,
       'score': instance.score,
-      'avatar': instance.avatar,
+      'avatar': instance.avatar?.toJson(),
     };
 
 _TagResult _$TagResultFromJson(Map<String, dynamic> json) => _TagResult(
-  text: json['text'] as String?,
+  text: json['text'] == null
+      ? null
+      : StringResult.fromJson(json['text'] as Map<String, dynamic>),
   color: json['color'] as String?,
-  category: json['category'] as String?,
+  category: json['category'] == null
+      ? null
+      : StringResult.fromJson(json['category'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$TagResultToJson(_TagResult instance) =>
     <String, dynamic>{
-      'text': instance.text,
+      'text': instance.text?.toJson(),
       'color': instance.color,
-      'category': instance.category,
+      'category': instance.category?.toJson(),
     };
 
 _EnvResult _$EnvResultFromJson(Map<String, dynamic> json) => _EnvResult(
