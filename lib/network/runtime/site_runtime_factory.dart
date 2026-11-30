@@ -1,3 +1,4 @@
+import 'package:catweb/data/cache/site_cache.dart';
 import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/database/daos/cookie_jar_dao.dart';
 import 'package:catweb/data/database/database.dart';
@@ -8,18 +9,15 @@ import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:catweb/network/runtime/site_dio_factory.dart';
 import 'package:catweb/network/runtime/site_session.dart';
 import 'package:cookie_jar/cookie_jar.dart';
-import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 final class SiteRuntimeFactory {
   const SiteRuntimeFactory({
-    required this.documentCacheOptions,
-    required this.imageCacheOptions,
+    required this.cacheForSite,
     required this.imageConcurrency,
     required this.cookieJarDao,
   });
 
-  final CacheOptions documentCacheOptions;
-  final CacheOptions imageCacheOptions;
+  final SiteCache Function(String uuid) cacheForSite;
   final int Function() imageConcurrency;
   final CookieJarDao cookieJarDao;
 
@@ -29,6 +27,7 @@ final class SiteRuntimeFactory {
     required ParserEngine parser,
     required EnvironmentStore environment,
   }) {
+    final cache = cacheForSite(entity.uuid);
     final configuredConcurrency = imageConcurrency();
     final cookieJar = PersistCookieJar(
       ignoreExpires: false,
@@ -37,8 +36,8 @@ final class SiteRuntimeFactory {
     final clients = const SiteDioFactory().create(
       definition: definition,
       cookieJar: cookieJar,
-      documentCacheOptions: documentCacheOptions,
-      imageCacheOptions: imageCacheOptions,
+      documentCacheOptions: cache.documentOptions,
+      imageCacheOptions: cache.imageOptions,
       dumpHttp: debugHttpDumpEnabled,
     );
     return SiteSession(
@@ -48,8 +47,8 @@ final class SiteRuntimeFactory {
       documentDio: clients.document,
       imageDio: clients.image,
       cookieJar: cookieJar,
-      documentCacheOptions: documentCacheOptions,
-      imageCacheOptions: imageCacheOptions,
+      documentCacheOptions: cache.documentOptions,
+      imageCacheOptions: cache.imageOptions,
       imageConcurrency: configuredConcurrency < 1 ? 1 : configuredConcurrency,
       failureMapper: const SiteRuntimeFailureMapper(),
     );

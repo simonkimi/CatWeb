@@ -24,7 +24,10 @@ Future<void> initializeApp() async {
     () => SettingService().init(),
     dispose: (service) => service.dispose(),
   );
-  _services.registerSingletonAsync(() => GlobalService().init());
+  _services.registerSingletonAsync<GlobalService>(
+    () => GlobalService().init(),
+    dispose: (service) => service.dispose(),
+  );
   _services.registerSingleton(
     DbService(),
     dispose: (service) => service.dispose(),
@@ -42,8 +45,7 @@ Future<void> initializeApp() async {
         setting: setting,
         repository: repository,
         runtimeFactory: SiteRuntimeFactory(
-          documentCacheOptions: global.cacheOptions,
-          imageCacheOptions: global.imageCacheOption,
+          cacheForSite: global.cacheForSite,
           imageConcurrency: () => setting.concurrencyCount,
           cookieJarDao: repository.cookieJarDao,
         ),
