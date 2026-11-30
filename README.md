@@ -12,7 +12,20 @@ Android： Android 12 | 小米 11
 
 iOS： iOS 15.4 | iPhone 13
 
+Linux： Ubuntu（x86_64，需本地 GTK / Clang / Rust 工具链）
+
 其他平台将在未来更新
+
+## Linux 开发依赖
+
+```bash
+sudo apt install clang cmake ninja-build pkg-config libgtk-3-dev libsqlite3-dev
+# 另需已安装 Flutter、Rust（rustup）
+cp .env.example .env   # 首次构建需要，.env 已列入 assets
+flutter run -d linux
+# 或
+flutter build linux
+```
 
 ## 功能
 

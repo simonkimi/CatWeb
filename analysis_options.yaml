@@ -17,8 +17,7 @@ analyzer:
     - ios/**
     - windows/**
     - macos/**
-
-
+    - linux/**
     - rust_builder/cargokit/**
 linter:
   rules:

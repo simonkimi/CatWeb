@@ -42,7 +42,7 @@ class GlobalService {
   }
 
   Future<String> getDocumentDir() async {
-    final path = Platform.isWindows
+    final path = Platform.isWindows || Platform.isLinux
         ? await getApplicationSupportDirectory()
         : await getApplicationDocumentsDirectory();
 

@@ -45,5 +45,16 @@ TextStyle systemFont() {
   if (Platform.isMacOS || Platform.isIOS) {
     return const TextStyle(fontFamily: 'PingFang SC');
   }
+  if (Platform.isLinux) {
+    return const TextStyle(
+      fontFamily: 'Noto Sans CJK SC',
+      fontFamilyFallback: [
+        'Noto Sans CJK JP',
+        'WenQuanYi Micro Hei',
+        'Source Han Sans SC',
+        'DejaVu Sans',
+      ],
+    );
+  }
   return const TextStyle(fontFamily: 'Roboto');
 }
