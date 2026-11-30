@@ -152,30 +152,44 @@ class _SiteNavigationShellState extends State<_SiteNavigationShell> {
         final extended = constraints.maxWidth >= WindowSize.expanded;
         return ColoredBox(
           color: CupertinoTheme.of(context).scaffoldBackgroundColor,
-          child: Row(
-            children: [
-              SideNavigation(
-                extended: extended,
-                selectedIndex: _controller.index,
-                onDestinationSelected: (index) => _controller.index = index,
-                destinations: [
-                  for (final endpoint in pages)
-                    SideNavigationDestination(
-                      icon:
-                          cupertinoIcons[endpoint.icon] ??
-                          CupertinoIcons.circle,
-                      label: endpoint.name,
+          child: SiteManagerInSidebar(
+            child: Row(
+              children: [
+                SideNavigation(
+                  extended: extended,
+                  selectedIndex: _controller.index,
+                  onDestinationSelected: (index) => _controller.index = index,
+                  destinations: [
+                    for (final endpoint in pages)
+                      SideNavigationDestination(
+                        icon:
+                            cupertinoIcons[endpoint.icon] ??
+                            CupertinoIcons.circle,
+                        label: endpoint.name,
+                      ),
+                  ],
+                  footer: [
+                    SideNavigationAction(
+                      icon: CupertinoIcons.layers_alt,
+                      label: '站点',
+                      onPressed: () {
+                        showCupertinoModalSheet<void>(
+                          context: context,
+                          builder: (context) => const SiteManager(),
+                        );
+                      },
                     ),
-                ],
-              ),
-              Expanded(
-                child: _LazyTabStack(
-                  index: _controller.index,
-                  itemCount: pages.length,
-                  itemBuilder: _pageAt,
+                  ],
                 ),
-              ),
-            ],
+                Expanded(
+                  child: _LazyTabStack(
+                    index: _controller.index,
+                    itemCount: pages.length,
+                    itemBuilder: _pageAt,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },

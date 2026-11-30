@@ -8,11 +8,36 @@ class SideNavigationDestination {
   final IconData? icon;
 }
 
+class SideNavigationAction {
+  const SideNavigationAction({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+  });
+
+  final String label;
+  final IconData? icon;
+  final VoidCallback onPressed;
+}
+
+class SiteManagerInSidebar extends InheritedWidget {
+  const SiteManagerInSidebar({required super.child});
+
+  static bool of(BuildContext context) {
+    return context.getInheritedWidgetOfExactType<SiteManagerInSidebar>() !=
+        null;
+  }
+
+  @override
+  bool updateShouldNotify(covariant SiteManagerInSidebar oldWidget) => false;
+}
+
 class SideNavigation extends StatelessWidget {
   const SideNavigation({
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.footer = const [],
     this.extended = true,
     this.width,
     super.key,
@@ -21,12 +46,14 @@ class SideNavigation extends StatelessWidget {
   final List<SideNavigationDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+  final List<SideNavigationAction> footer;
   final bool extended;
   final double? width;
 
   @override
   Widget build(BuildContext context) {
     final railWidth = width ?? (extended ? 208 : 64);
+    final horizontal = extended ? 8.0 : 4.0;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: FixColor.groupedColor.resolveFrom(context),
@@ -38,20 +65,55 @@ class SideNavigation extends StatelessWidget {
       ),
       child: SizedBox(
         width: railWidth,
-        child: ListView(
-          padding: EdgeInsets.fromLTRB(
-            extended ? 8 : 4,
-            8,
-            extended ? 8 : 4,
-            12,
-          ),
+        child: Column(
           children: [
-            for (var i = 0; i < destinations.length; i++)
-              _SideNavigationTile(
-                destination: destinations[i],
-                selected: i == selectedIndex,
-                extended: extended || destinations[i].icon == null,
-                onTap: () => onDestinationSelected(i),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.fromLTRB(horizontal, 8, horizontal, 12),
+                children: [
+                  for (var i = 0; i < destinations.length; i++)
+                    _SideNavigationTile(
+                      label: destinations[i].label,
+                      icon: destinations[i].icon,
+                      selected: i == selectedIndex,
+                      extended: extended || destinations[i].icon == null,
+                      onTap: () => onDestinationSelected(i),
+                    ),
+                ],
+              ),
+            ),
+            if (footer.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  horizontal,
+                  4,
+                  horizontal,
+                  12 + MediaQuery.paddingOf(context).bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Container(
+                      height: 0.5,
+                      margin: EdgeInsets.fromLTRB(
+                        extended ? 8 : 6,
+                        0,
+                        extended ? 8 : 6,
+                        6,
+                      ),
+                      color: CupertinoColors.separator.resolveFrom(context),
+                    ),
+                    for (final action in footer)
+                      _SideNavigationTile(
+                        label: action.label,
+                        icon: action.icon,
+                        selected: false,
+                        extended: extended || action.icon == null,
+                        onTap: action.onPressed,
+                      ),
+                  ],
+                ),
               ),
           ],
         ),
@@ -62,13 +124,15 @@ class SideNavigation extends StatelessWidget {
 
 class _SideNavigationTile extends StatefulWidget {
   const _SideNavigationTile({
-    required this.destination,
+    required this.label,
     required this.selected,
     required this.extended,
     required this.onTap,
+    this.icon,
   });
 
-  final SideNavigationDestination destination;
+  final String label;
+  final IconData? icon;
   final bool selected;
   final bool extended;
   final VoidCallback onTap;
@@ -91,11 +155,12 @@ class _SideNavigationTileState extends State<_SideNavigationTile> {
         : _hovered
         ? CupertinoColors.systemFill.resolveFrom(context)
         : const Color(0x00000000);
-    final icon = widget.destination.icon;
+    final icon = widget.icon;
     final label = Text(
-      widget.destination.label,
-      maxLines: 1,
+      widget.label,
+      maxLines: widget.extended ? 1 : 2,
       overflow: TextOverflow.ellipsis,
+      textAlign: widget.extended ? TextAlign.start : TextAlign.center,
       style: TextStyle(
         color: color,
         fontSize: widget.extended ? 14 : 11,

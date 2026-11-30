@@ -9,6 +9,7 @@ import 'package:catweb/ui/pages/view_page/list/search_list.dart';
 import 'package:catweb/ui/pages/view_page/list/subpage_list.dart';
 import 'package:catweb/ui/pages/view_page/viewer_provider.dart';
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
+import 'package:catweb/ui/widgets/side_navigation.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:cupertino_modal_sheet/cupertino_modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -58,13 +59,15 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
             final subpages = endpoint.presentation.subpages;
             final useMenu = subpages.length > kMaxSegmentedChoices;
             final useSegment = subpages.length > 1 && !useMenu;
+            final siteManagerInSidebar = SiteManagerInSidebar.of(context);
             return CupertinoAppBar(
               canHide: hasItem,
               title: useMenu ? null : endpoint.name,
               titleWidget: useMenu
                   ? _ListSubpageMenu(title: endpoint.name)
                   : null,
-              leading: _buildLeading(context),
+              leading: siteManagerInSidebar ? null : _buildLeading(context),
+              automaticallyImplyLeading: !siteManagerInSidebar,
               actions: _buildActions(context),
               tabBar: useSegment
                   ? _ListSubpageSegments(
