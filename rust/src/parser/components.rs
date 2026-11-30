@@ -23,14 +23,18 @@ pub(super) fn extras(
         .extras
         .iter()
         .enumerate()
-        .map(|(index, extra)| EnvResult {
-            id: extra.id.clone(),
-            global: extra.persistent,
-            value: context.string(
+        .map(|(index, extra)| {
+            let value = context.string(
                 root,
                 Some(&extra.selector),
                 &format!("extras[{index}].{}", extra.id),
-            ),
+            );
+            context.record_extra(&extra.id, extra.persistent, &value);
+            EnvResult {
+                id: extra.id.clone(),
+                global: extra.persistent,
+                value,
+            }
         })
         .collect()
 }

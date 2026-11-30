@@ -24,9 +24,9 @@ Freezed 类型，支持 `copyWith`、集合深度比较和只读集合。重新�
 
 当前仅支持 HTML，不兼容旧 Go JSON 配置。字符串字段依次执行提取、正则和脚本，
 之后再进行数值转换。替换表按完整值匹配，JavaScript 每次使用独立上下文，
-以 `$arg` 接收输入。字段错误保留在结果的 `errors` 中，包含字段路径；
-缺少 `item` 属于顶层错误。Rust 仅返回 extras 提取结果，Flutter 执行器在验证
-成功后提交环境更新。
+以 `$arg` 接收输入，并提供下文的节点与变量接口。字段错误保留在结果的 `errors`
+中，包含字段路径；缺少 `item` 属于顶层错误。Rust 返回 extras 提取结果和类型化
+环境补丁，Flutter 执行器在页面及分页验证成功后提交环境更新。
 
 画廊的 `cover.*` 解析封面，`thumbnail` 定位缩略图，`thumbnail.target` 提供
 阅读目标，`thumbnail.*` 提取图片和雪碧图尺寸／偏移；`comment` 定位评论，
@@ -75,3 +75,84 @@ flutter test test/ui/rules_edit_page_test.dart test/ui/rules_editor_controller_t
 
 真实桥接测试可参考 `test/parser/rust_list_parser_test.dart`，其中展示了强类型配置
 与嵌套结果。解析测试直接内嵌 HTML 和规则，不依赖外部测试样例文件。
+
+## 字段 JavaScript 接口
+
+`SelectorScript.javaScript(source: ...)` 保持“最后一个表达式作为返回值”的执行方式。
+返回值按 JavaScript 的 `toString` 转换为字段字符串，随后才进行目标字段的数值转换。
+多步逻辑可以直接写多条语句，或使用 IIFE；不是函数体，不能直接在顶层写 `return`。
+
+| 接口 | 含义 |
+| --- | --- |
+| `$arg` | 提取、正则处理后的字符串 |
+| `$root` | 整页 HTML 根元素 |
+| `$scope` | selector 执行前的上下文，例如当前列表项、标签或评论 |
+| `$self` | selector 选中的节点；XPath 属性对应所属元素，XPath 标量对应 `null` |
+| `$css(node, selector)` | 节点参数必填且在第一位，返回节点数组 |
+| `$xpath(node, expression)` | 节点参数必填且在第一位，返回节点／属性字符串数组，或标量 |
+| `$vars` | 变量读取与写入接口 |
+
+节点提供 `css(selector)`、`xpath(expression)`、`text()`、`html()`、`attr(name)`、
+`parent()`、`children()`。`html()` 返回 outer HTML，`children()` 包含文本等子节点，
+缺失属性或父节点返回 `null`。所有节点共享同一份只读页面 DOM。XPath 文本节点
+保留节点身份；XPath 属性查询结果是字符串。CSS／XPath 空节点集返回 `[]`，非法
+表达式、缺失参数和伪造节点抛出 JS 异常。XPath `//` 从整页查询，`.//` 相对指定节点。
+
+selector 未命中且没有默认值时，不执行 JS；未命中但提供默认值时，`$self` 为 `null`。
+完全通过 JS 提取时请使用 `queryType: self`，此时 `$self` 与 `$scope` 指向同一节点。
+集合定位规则（如 `item`、`tag`）仍然只执行查询，不运行提取、正则和脚本。
+
+```javascript
+const prefix = $css($root, 'h1')[0]?.text() ?? '';
+const link = $css($self, 'a')[0];
+$vars.set('lastLink', link?.attr('href') ?? '', 'local');
+prefix + ' / ' + $arg.trim()
+```
+
+### 变量作用域与字段事务
+
+```javascript
+$vars.get(name, scope = 'merged')
+$vars.has(name, scope = 'merged')
+$vars.set(name, value, scope = 'local')
+```
+
+读取支持 `merged`、`local`、`global`，写入支持 `local`、`global`；变量名必须是
+非空字符串。缺失变量返回 `undefined`，存在且值为 `null` 的变量仍然 `has() === true`。
+变量仅支持字符串、布尔、有限数字、`null`；数组、对象、BigInt、undefined、NaN、Infinity
+不可写入。`null` 表示存储空值，不表示删除。整数和浮点数在桥接中区分，JS 内均为
+Number；超过 `Number.MAX_SAFE_INTEGER` 的精确值应使用字符串。
+
+请求开始时读取一次快照，合并优先级为：持久变量 < 局部变量 < 请求输入 < 分页变量。
+`set` 修改对应作用域；高优先级请求覆盖值不变，可用显式 scope 读取被遮蔽的更新。
+字段内可以立即读取自己的写入。只有脚本执行、返回值字符串转换及目标类型转换全部
+成功，写入才对后续字段可见。任一步失败均回滚该字段全部写入，保留字段路径诊断，
+按规则使用默认值或空值；默认值不会恢复失败写入。数值转换失败时会尝试转换默认值。
+脚本自己捕获并处理的异常不构成字段失败。
+
+每个字段、条目和解析调用的普通 JS 全局变量仍然隔离；跨字段共享必须通过 `$vars`。
+其他成功字段继续解析并保留写入。整页验证、分页验证失败或提交前取消时，整页补丁不
+提交。持久变量写入站点环境，局部变量写入当前流程返回的 `RequestContext`。
+
+### 实际执行顺序
+
+extras 保持既有位置，按配置数组顺序执行；有效提取值会立即更新对应变量范围。
+JS 与 extras 对同范围同名变量按执行先后覆盖；缺失提取值和空 ID 不更新变量。
+
+| 解析器 | 顺序 |
+| --- | --- |
+| 列表 | nextPage、success、failure → extras → 逐个 item：title、subtitle、uploadTime、language、idCode、paper、rating、imageCount、preview、tag、badge |
+| 画廊 | title、subtitle、language、uploadTime、description、nextPage、success、failure、rating、imageCount、pageCount、countPerPage、cover、tag、badge → extras → 缩略图 → 评论 |
+| 阅读器 | uploadTime、source、rating、success、failure、score、image、largerImage、rawImage、tag、badge、评论 → extras |
+| 通用 HTML | 按 selector 键名升序，不按 HashMap 遍历顺序 |
+
+图片字段按 url、cacheKey、width、height、x、y 执行；标签按 text、color、category；
+评论按 username、content、time、score、avatar；缩略图先图片字段，再 target。
+
+FRB 的 `parseList`、`parseGallery`、`parseReader` 均增加可选 `runtime` 参数，
+包含 `global`、`local`、`overrides` 三张 `ParserScalar` 变量表；省略时使用空快照。
+Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生结果 `environment`
+是 extras 与成功 JS 写入合并后的权威补丁；`envs` 继续仅表示 extras 提取结果。
+`ParserConfig`、`SelectorScript` 的规则 JSON 格式不变。本次没有整页 JS 模式或编辑器改动。
+
+真实桥接、持久化和回滚测试见 `test/parser/rust_script_runtime_test.dart`。

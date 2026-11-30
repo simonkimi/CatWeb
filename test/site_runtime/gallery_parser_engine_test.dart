@@ -1,3 +1,5 @@
+import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -57,6 +59,10 @@ void main() {
             native.EnvResult(id: 'missing', global: true),
             native.EnvResult(id: 'local', global: false, value: 'patch'),
           ],
+          environment: const native_runtime.ParserEnvironmentPatch(
+            global: {'token': native_runtime.ParserScalar.string('value')},
+            local: {'local': native_runtime.ParserScalar.string('patch')},
+          ),
           errors: const [
             native_error.ParseError(
               code: 2,
@@ -179,7 +185,7 @@ void main() {
       const error = native_error.ParseError(code: 1, message: 'native failure');
       await expectLater(
         RustParserEngine(
-          galleryParser: ({required html, required config}) async =>
+          galleryParser: ({required html, required config, runtime}) async =>
               throw error,
         ).parse(_job(), CancellationScope()),
         throwsA(
@@ -193,7 +199,7 @@ void main() {
       final pending = Completer<native.GalleryParserResult>();
       var calls = 0;
       final engine = RustParserEngine(
-        galleryParser: ({required html, required config}) {
+        galleryParser: ({required html, required config, runtime}) {
           calls++;
           return pending.future;
         },
@@ -216,6 +222,10 @@ void main() {
           envs: const [
             native.EnvResult(id: 'token', global: true, value: 'late'),
           ],
+          environment: const native_runtime.ParserEnvironmentPatch(
+            global: {'token': native_runtime.ParserScalar.string('late')},
+            local: {},
+          ),
         ),
       );
       await expectation;
@@ -242,6 +252,10 @@ void main() {
           envs: const [
             native.EnvResult(id: 'token', global: true, value: 'bad'),
           ],
+          environment: const native_runtime.ParserEnvironmentPatch(
+            global: {'token': native_runtime.ParserScalar.string('bad')},
+            local: {},
+          ),
         ),
       ),
       transport: _Transport(),
@@ -259,7 +273,7 @@ void main() {
 }
 
 RustParserEngine _engine(native.GalleryParserResult result) => RustParserEngine(
-  galleryParser: ({required html, required config}) async => result,
+  galleryParser: ({required html, required config, runtime}) async => result,
 );
 native.GalleryParserResult _result({
   String? title,
@@ -271,6 +285,10 @@ native.GalleryParserResult _result({
   badges: [],
   comments: [],
   envs: [],
+  environment: const native_runtime.ParserEnvironmentPatch(
+    global: {},
+    local: {},
+  ),
   errors: [],
 );
 ParseJob<model.DetailParserResult> _job({

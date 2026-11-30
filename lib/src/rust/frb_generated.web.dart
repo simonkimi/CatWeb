@@ -17,6 +17,7 @@ import 'dart:convert';
 import 'errors.dart';
 import 'frb_generated.dart';
 import 'models/result.dart';
+import 'models/runtime.dart';
 import 'models/selector.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated_web.dart';
@@ -34,6 +35,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
+
+  @protected
+  Map<String, ParserScalar> dco_decode_Map_String_parser_scalar_None(
+    dynamic raw,
+  );
 
   @protected
   Map<String, SelectorRule> dco_decode_Map_String_selector_rule_None(
@@ -57,6 +63,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ParserConfig dco_decode_box_autoadd_parser_config(dynamic raw);
+
+  @protected
+  ParserRuntimeContext dco_decode_box_autoadd_parser_runtime_context(
+    dynamic raw,
+  );
 
   @protected
   CommentResult dco_decode_comment_result(dynamic raw);
@@ -118,6 +129,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<(String, ParserScalar)> dco_decode_list_record_string_parser_scalar(
+    dynamic raw,
+  );
+
+  @protected
   List<(String, SelectorRule)> dco_decode_list_record_string_selector_rule(
     dynamic raw,
   );
@@ -144,10 +160,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageResult? dco_decode_opt_box_autoadd_image_result(dynamic raw);
 
   @protected
+  ParserRuntimeContext? dco_decode_opt_box_autoadd_parser_runtime_context(
+    dynamic raw,
+  );
+
+  @protected
   ParseError dco_decode_parse_error(dynamic raw);
 
   @protected
   ParserConfig dco_decode_parser_config(dynamic raw);
+
+  @protected
+  ParserEnvironmentPatch dco_decode_parser_environment_patch(dynamic raw);
+
+  @protected
+  ParserRuntimeContext dco_decode_parser_runtime_context(dynamic raw);
+
+  @protected
+  ParserScalar dco_decode_parser_scalar(dynamic raw);
+
+  @protected
+  (String, ParserScalar) dco_decode_record_string_parser_scalar(dynamic raw);
 
   @protected
   (String, SelectorRule) dco_decode_record_string_selector_rule(dynamic raw);
@@ -185,6 +218,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  Map<String, ParserScalar> sse_decode_Map_String_parser_scalar_None(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Map<String, SelectorRule> sse_decode_Map_String_selector_rule_None(
     SseDeserializer deserializer,
   );
@@ -206,6 +244,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ParserConfig sse_decode_box_autoadd_parser_config(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ParserRuntimeContext sse_decode_box_autoadd_parser_runtime_context(
     SseDeserializer deserializer,
   );
 
@@ -285,6 +328,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<(String, ParserScalar)> sse_decode_list_record_string_parser_scalar(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<(String, SelectorRule)> sse_decode_list_record_string_selector_rule(
     SseDeserializer deserializer,
   );
@@ -315,10 +363,33 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ParserRuntimeContext? sse_decode_opt_box_autoadd_parser_runtime_context(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ParseError sse_decode_parse_error(SseDeserializer deserializer);
 
   @protected
   ParserConfig sse_decode_parser_config(SseDeserializer deserializer);
+
+  @protected
+  ParserEnvironmentPatch sse_decode_parser_environment_patch(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ParserRuntimeContext sse_decode_parser_runtime_context(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ParserScalar sse_decode_parser_scalar(SseDeserializer deserializer);
+
+  @protected
+  (String, ParserScalar) sse_decode_record_string_parser_scalar(
+    SseDeserializer deserializer,
+  );
 
   @protected
   (String, SelectorRule) sse_decode_record_string_selector_rule(
@@ -365,6 +436,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_Map_String_parser_scalar_None(
+    Map<String, ParserScalar> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_Map_String_selector_rule_None(
     Map<String, SelectorRule> self,
     SseSerializer serializer,
@@ -391,6 +468,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_parser_config(
     ParserConfig self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_parser_runtime_context(
+    ParserRuntimeContext self,
     SseSerializer serializer,
   );
 
@@ -491,6 +574,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_record_string_parser_scalar(
+    List<(String, ParserScalar)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_record_string_selector_rule(
     List<(String, SelectorRule)> self,
     SseSerializer serializer,
@@ -527,10 +616,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_parser_runtime_context(
+    ParserRuntimeContext? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_parse_error(ParseError self, SseSerializer serializer);
 
   @protected
   void sse_encode_parser_config(ParserConfig self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_parser_environment_patch(
+    ParserEnvironmentPatch self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_parser_runtime_context(
+    ParserRuntimeContext self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_parser_scalar(ParserScalar self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_string_parser_scalar(
+    (String, ParserScalar) self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_record_string_selector_rule(

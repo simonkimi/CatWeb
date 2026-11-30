@@ -150,17 +150,34 @@ abstract interface class HttpTransport {
   );
 }
 
+/// 解析器读取的请求时变量快照；overrides 为请求输入与分页变量的合并值。
+final class ParserRuntimeContext {
+  ParserRuntimeContext({
+    Map<String, Object?> global = const {},
+    Map<String, Object?> local = const {},
+    Map<String, Object?> overrides = const {},
+  }) : global = freezeScalarMap(global, path: r'$.parser.global'),
+       local = freezeScalarMap(local, path: r'$.parser.local'),
+       overrides = freezeScalarMap(overrides, path: r'$.parser.overrides');
+
+  final Map<String, Object?> global;
+  final Map<String, Object?> local;
+  final Map<String, Object?> overrides;
+}
+
 /// 传递给解析器的一次解析任务。
 final class ParseJob<T> {
   const ParseJob({
     required this.endpoint,
     required this.parser,
     required this.response,
+    this.runtime,
   });
 
   final EndpointRule endpoint;
   final ParserRule parser;
   final RawResponse response;
+  final ParserRuntimeContext? runtime;
 }
 
 /// 解析器成功返回的业务数据、分页元数据和环境补丁。

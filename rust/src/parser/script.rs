@@ -1,0 +1,346 @@
+use std::{cell::RefCell, rc::Rc};
+
+use boa_engine::{
+    Context, JsData, JsNativeError, JsResult, JsString, JsValue, NativeFunction, Source, js_string,
+    object::{JsObject, ObjectInitializer, builtins::JsArray},
+    property::Attribute,
+};
+use boa_gc::{Finalize, Trace};
+use xmloxide::{
+    Document, NodeId, css,
+    xpath::{self, XPathNode, XPathValue},
+};
+
+use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
+
+/// The context owns the document, so native callbacks never borrow a parser stack frame.
+struct Host {
+    doc: Rc<Document>,
+    variables: Rc<RefCell<FieldVariables>>,
+}
+
+struct FieldVariables {
+    runtime: ParserRuntimeContext,
+    patch: ParserEnvironmentPatch,
+}
+
+#[derive(Debug, Trace, Finalize, JsData)]
+struct ScriptNode {
+    #[unsafe_ignore_trace]
+    id: NodeId,
+}
+
+fn type_error(message: &'static str) -> boa_engine::JsError {
+    JsNativeError::typ().with_message(message).into()
+}
+
+fn string_arg(args: &[JsValue], index: usize) -> JsResult<String> {
+    args.get(index)
+        .and_then(JsValue::as_string)
+        .map(|value| value.to_std_string_escaped())
+        .ok_or_else(|| type_error("expected a string argument"))
+}
+
+fn node_id(value: &JsValue) -> JsResult<NodeId> {
+    value
+        .as_object()
+        .and_then(|object| object.downcast_ref::<ScriptNode>().map(|node| node.id))
+        .ok_or_else(|| type_error("expected a parser node as the first argument"))
+}
+
+fn document(context: &Context) -> Rc<Document> {
+    context
+        .get_data::<Host>()
+        .expect("script host installed")
+        .doc
+        .clone()
+}
+
+fn node(id: NodeId, context: &mut Context) -> JsValue {
+    ObjectInitializer::with_native_data(ScriptNode { id }, context)
+        .function(
+            NativeFunction::from_fn_ptr(|this, args, ctx| {
+                query_css(node_id(this)?, &string_arg(args, 0)?, ctx)
+            }),
+            js_string!("css"),
+            1,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|this, args, ctx| {
+                query_xpath(node_id(this)?, &string_arg(args, 0)?, ctx)
+            }),
+            js_string!("xpath"),
+            1,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|this, _, ctx| {
+                Ok(JsString::from(document(ctx).text_content(node_id(this)?)).into())
+            }),
+            js_string!("text"),
+            0,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|this, _, ctx| {
+                Ok(JsString::from(document(ctx).outer_html(node_id(this)?)).into())
+            }),
+            js_string!("html"),
+            0,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|this, args, ctx| {
+                Ok(document(ctx)
+                    .attribute(node_id(this)?, &string_arg(args, 0)?)
+                    .map(|value| JsString::from(value).into())
+                    .unwrap_or_else(JsValue::null))
+            }),
+            js_string!("attr"),
+            1,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|this, _, ctx| {
+                Ok(document(ctx)
+                    .parent(node_id(this)?)
+                    .map(|id| node(id, ctx))
+                    .unwrap_or_else(JsValue::null))
+            }),
+            js_string!("parent"),
+            0,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|this, _, ctx| {
+                let doc = document(ctx);
+                let children = doc
+                    .children(node_id(this)?)
+                    .map(|id| node(id, ctx))
+                    .collect::<Vec<_>>();
+                Ok(JsArray::from_iter(children, ctx).into())
+            }),
+            js_string!("children"),
+            0,
+        )
+        .build()
+        .into()
+}
+
+fn query_css(id: NodeId, selector: &str, context: &mut Context) -> JsResult<JsValue> {
+    let nodes = css::select(&document(context), id, selector)
+        .map_err(|error| JsNativeError::syntax().with_message(error.to_string()))?;
+    let values = nodes
+        .into_iter()
+        .map(|id| node(id, context))
+        .collect::<Vec<_>>();
+    Ok(JsArray::from_iter(values, context).into())
+}
+
+fn query_xpath(id: NodeId, expression: &str, context: &mut Context) -> JsResult<JsValue> {
+    let doc = document(context);
+    let result = xpath::evaluate(&doc, id, expression)
+        .map_err(|error| JsNativeError::syntax().with_message(error.to_string()))?;
+    Ok(match result {
+        XPathValue::Boolean(value) => value.into(),
+        XPathValue::Number(value) => value.into(),
+        XPathValue::String(value) => JsString::from(value).into(),
+        XPathValue::NodeSet(nodes) => {
+            let values = nodes
+                .into_iter()
+                .map(|selected| match selected {
+                    XPathNode::Node(id) => node(id, context),
+                    XPathNode::Attribute { owner, index } => {
+                        JsString::from(doc.attributes(owner)[index as usize].value.as_str()).into()
+                    }
+                })
+                .collect::<Vec<_>>();
+            JsArray::from_iter(values, context).into()
+        }
+    })
+}
+
+fn scalar_to_js(value: &ParserScalar) -> JsValue {
+    match value {
+        ParserScalar::Null => JsValue::null(),
+        ParserScalar::Boolean(value) => (*value).into(),
+        ParserScalar::Integer(value) => (*value as f64).into(),
+        ParserScalar::Number(value) => (*value).into(),
+        ParserScalar::String(value) => JsString::from(value.as_str()).into(),
+    }
+}
+
+fn scalar_from_js(value: &JsValue) -> JsResult<ParserScalar> {
+    if value.is_null() {
+        return Ok(ParserScalar::Null);
+    }
+    if let Some(value) = value.as_boolean() {
+        return Ok(ParserScalar::Boolean(value));
+    }
+    if let Some(value) = value.as_string() {
+        return Ok(ParserScalar::String(value.to_std_string_escaped()));
+    }
+    if let Some(value) = value.as_number().filter(|number| number.is_finite()) {
+        // The upper bound is exclusive: i64::MAX rounds up when represented as f64.
+        return Ok(
+            if value.fract() == 0.0
+                && value >= i64::MIN as f64
+                && value < -(i64::MIN as f64)
+                && !(value == 0.0 && value.is_sign_negative())
+            {
+                ParserScalar::Integer(value as i64)
+            } else {
+                ParserScalar::Number(value)
+            },
+        );
+    }
+    Err(type_error(
+        "variables must be null, boolean, string, or a finite number",
+    ))
+}
+
+fn variable_args(
+    args: &[JsValue],
+    scope_index: usize,
+    default_scope: &str,
+) -> JsResult<(String, String)> {
+    let name = string_arg(args, 0)?;
+    if name.trim().is_empty() {
+        return Err(type_error("variable name must not be empty"));
+    }
+    let scope = if args.get(scope_index).is_none_or(JsValue::is_undefined) {
+        default_scope.to_string()
+    } else {
+        string_arg(args, scope_index)?
+    };
+    Ok((name, scope))
+}
+
+fn read_variable(args: &[JsValue], context: &mut Context, has: bool) -> JsResult<JsValue> {
+    let (name, scope) = variable_args(args, 1, "merged")?;
+    let variables = context
+        .get_data::<Host>()
+        .expect("script host installed")
+        .variables
+        .borrow();
+    let runtime = &variables.runtime;
+    let value = match scope.as_str() {
+        "global" => runtime.global.get(&name),
+        "local" => runtime.local.get(&name),
+        "merged" => runtime
+            .overrides
+            .get(&name)
+            .or_else(|| runtime.local.get(&name))
+            .or_else(|| runtime.global.get(&name)),
+        _ => return Err(type_error("read scope must be merged, local, or global")),
+    };
+    Ok(if has {
+        value.is_some().into()
+    } else {
+        value.map(scalar_to_js).unwrap_or_else(JsValue::undefined)
+    })
+}
+
+fn set_variable(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
+    let (name, scope) = variable_args(args, 2, "local")?;
+    let value = scalar_from_js(args.get(1).unwrap_or(&JsValue::undefined()))?;
+    let mut variables = context
+        .get_data::<Host>()
+        .expect("script host installed")
+        .variables
+        .borrow_mut();
+    match scope.as_str() {
+        "local" => {
+            variables.runtime.local.insert(name.clone(), value.clone());
+            variables.patch.local.insert(name, value);
+        }
+        "global" => {
+            variables.runtime.global.insert(name.clone(), value.clone());
+            variables.patch.global.insert(name, value);
+        }
+        _ => return Err(type_error("write scope must be local or global")),
+    }
+    Ok(JsValue::undefined())
+}
+
+fn variables_object(context: &mut Context) -> JsObject {
+    ObjectInitializer::new(context)
+        .function(
+            NativeFunction::from_fn_ptr(|_, args, ctx| read_variable(args, ctx, false)),
+            js_string!("get"),
+            1,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(|_, args, ctx| read_variable(args, ctx, true)),
+            js_string!("has"),
+            1,
+        )
+        .function(
+            NativeFunction::from_fn_ptr(set_variable),
+            js_string!("set"),
+            2,
+        )
+        .build()
+}
+
+pub(super) struct ScriptInput<'a> {
+    pub doc: Rc<Document>,
+    pub root: NodeId,
+    pub scope: NodeId,
+    pub selected: Option<NodeId>,
+    pub runtime: &'a ParserRuntimeContext,
+}
+
+pub(super) fn evaluate(
+    source: &str,
+    arg: &str,
+    input: ScriptInput<'_>,
+) -> JsResult<(String, ParserEnvironmentPatch)> {
+    let mut context = Context::default();
+    let variables = Rc::new(RefCell::new(FieldVariables {
+        runtime: input.runtime.clone(),
+        patch: ParserEnvironmentPatch::default(),
+    }));
+    context.insert_data(Host {
+        doc: input.doc,
+        variables: variables.clone(),
+    });
+    let root = node(input.root, &mut context);
+    let scope = node(input.scope, &mut context);
+    let selected = input
+        .selected
+        .map(|id| node(id, &mut context))
+        .unwrap_or_else(JsValue::null);
+    let vars = variables_object(&mut context);
+    for (name, value) in [
+        ("$arg", JsString::from(arg).into()),
+        ("$root", root),
+        ("$scope", scope),
+        ("$self", selected),
+        ("$vars", vars.into()),
+    ] {
+        context.register_global_property(JsString::from(name), value, Attribute::all())?;
+    }
+    context.register_global_builtin_callable(
+        js_string!("$css"),
+        2,
+        NativeFunction::from_fn_ptr(|_, args, ctx| {
+            query_css(
+                node_id(args.first().unwrap_or(&JsValue::undefined()))?,
+                &string_arg(args, 1)?,
+                ctx,
+            )
+        }),
+    )?;
+    context.register_global_builtin_callable(
+        js_string!("$xpath"),
+        2,
+        NativeFunction::from_fn_ptr(|_, args, ctx| {
+            query_xpath(
+                node_id(args.first().unwrap_or(&JsValue::undefined()))?,
+                &string_arg(args, 1)?,
+                ctx,
+            )
+        }),
+    )?;
+    let value = context.eval(Source::from_bytes(source.as_bytes()))?;
+    // toString can execute user code and write variables, so it is part of the transaction.
+    let result = value.to_string(&mut context)?.to_std_string_escaped();
+    let patch = variables.borrow().patch.clone();
+    Ok((result, patch))
+}

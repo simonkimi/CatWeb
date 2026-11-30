@@ -9,7 +9,9 @@ pub fn html_parser(html: &str, config: &ParserConfig) -> Result<HtmlParseResult,
     let mut context = HtmlContext::new(html)?;
     let root = context.root;
     let mut values = HashMap::with_capacity(config.selectors.len());
-    for (key, rule) in &config.selectors {
+    let mut selectors = config.selectors.iter().collect::<Vec<_>>();
+    selectors.sort_by_key(|(key, _)| *key);
+    for (key, rule) in selectors {
         if let Some(value) = context.string(root, Some(rule), key) {
             values.insert(key.clone(), value);
         }

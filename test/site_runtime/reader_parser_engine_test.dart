@@ -1,3 +1,5 @@
+import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -50,12 +52,16 @@ void main() {
           native.EnvResult(id: 'local', global: false, value: 'context'),
           native.EnvResult(id: 'missing', global: true),
         ],
+        environment: native_runtime.ParserEnvironmentPatch(
+          global: {'token': native_runtime.ParserScalar.string('saved')},
+          local: {'local': native_runtime.ParserScalar.string('context')},
+        ),
         errors: const [
           native_error.ParseError(code: 1, message: 'comment: invalid CSS'),
         ],
       );
       final engine = RustParserEngine(
-        readerParser: ({required html, required config}) async {
+        readerParser: ({required html, required config, runtime}) async {
           expect(config.selectors['image.url']!.selector, '#img');
           return result;
         },
@@ -153,6 +159,10 @@ void main() {
             envs: const [
               native.EnvResult(id: 'token', global: true, value: 'bad'),
             ],
+            environment: native_runtime.ParserEnvironmentPatch(
+              global: {'token': native_runtime.ParserScalar.string('bad')},
+              local: {},
+            ),
           ),
         ),
         transport: _Transport(),
@@ -222,7 +232,8 @@ void main() {
     const error = native_error.ParseError(code: 1, message: 'native failure');
     await expectLater(
       RustParserEngine(
-        readerParser: ({required html, required config}) async => throw error,
+        readerParser: ({required html, required config, runtime}) async =>
+            throw error,
       ).parse(_job(), CancellationScope()),
       throwsA(
         isA<ParserException>().having((e) => e.cause, 'cause', same(error)),
@@ -232,7 +243,7 @@ void main() {
       final pending = Completer<native.ImageReaderResult>();
       var calls = 0;
       final engine = RustParserEngine(
-        readerParser: ({required html, required config}) {
+        readerParser: ({required html, required config, runtime}) {
           calls++;
           return pending.future;
         },
@@ -272,7 +283,7 @@ void main() {
 }
 
 RustParserEngine _engine(native.ImageReaderResult result) => RustParserEngine(
-  readerParser: ({required html, required config}) async => result,
+  readerParser: ({required html, required config, runtime}) async => result,
 );
 native.ImageReaderResult _result() => const native.ImageReaderResult(
   image: native.ImageResult(
@@ -287,6 +298,7 @@ native.ImageReaderResult _result() => const native.ImageReaderResult(
   badges: [],
   comments: [],
   envs: [],
+  environment: native_runtime.ParserEnvironmentPatch(global: {}, local: {}),
   errors: [],
 );
 ParseJob<model.ImageReaderResult> _job({

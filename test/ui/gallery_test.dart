@@ -1,3 +1,5 @@
+import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -222,6 +224,7 @@ native.GalleryParserResult _result(String title) => native.GalleryParserResult(
   tags: [],
   comments: [],
   envs: [],
+  environment: native_runtime.ParserEnvironmentPatch(global: {}, local: {}),
   errors: [],
 );
 
@@ -307,9 +310,9 @@ Future<_Fixture> _fixture(native.GalleryParserResult result) async {
     repository: repository,
     runtimeFactory: factory,
     parserEngine: RustParserEngine(
-      galleryParser: ({required html, required config}) async =>
+      galleryParser: ({required html, required config, runtime}) async =>
           fixture.response,
-      readerParser: ({required html, required config}) async =>
+      readerParser: ({required html, required config, runtime}) async =>
           fixture.readerResponse,
     ),
   );
@@ -361,6 +364,7 @@ class _Fixture {
     badges: [],
     comments: [],
     envs: [],
+    environment: native_runtime.ParserEnvironmentPatch(global: {}, local: {}),
     errors: [],
   );
   late final SiteRenderConfigModel website;

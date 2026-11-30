@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use super::runtime::ParserEnvironmentPatch;
 use crate::errors::ParseError;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -58,6 +59,8 @@ pub struct ListParserResult {
     pub is_success: Option<bool>,
     pub fail_message: Option<String>,
     pub envs: Vec<EnvResult>,
+    #[serde(default)]
+    pub environment: ParserEnvironmentPatch,
     pub errors: Vec<ParseError>,
 }
 
@@ -97,6 +100,8 @@ pub struct ImageReaderResult {
     pub is_success: Option<bool>,
     pub fail_message: Option<String>,
     pub envs: Vec<EnvResult>,
+    #[serde(default)]
+    pub environment: ParserEnvironmentPatch,
     pub errors: Vec<ParseError>,
 }
 
@@ -122,5 +127,7 @@ pub struct GalleryParserResult {
     pub is_success: Option<bool>,
     pub fail_message: Option<String>,
     pub envs: Vec<EnvResult>,
+    #[serde(default)]
+    pub environment: ParserEnvironmentPatch,
     pub errors: Vec<ParseError>,
 }

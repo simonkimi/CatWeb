@@ -315,6 +315,9 @@ void main() {
         final transport = _FakeTransport();
         final environment = _RecordingEnvironmentStore({'query': 'global'});
         final parser = _FakeParserEngine((job) {
+          expect(job.runtime!.global, {'query': 'global'});
+          expect(job.runtime!.local, {'query': 'local'});
+          expect(job.runtime!.overrides, {'query': 'input', 'page': 0});
           return ParsedPayload<List<String>>(
             data: ['item'],
             itemCount: 1,
@@ -715,6 +718,7 @@ final class _FakeParserEngine implements ParserEngine {
         endpoint: job.endpoint,
         parser: job.parser,
         response: job.response,
+        runtime: job.runtime,
       ),
     ) as ParsedPayload<T>;
   }

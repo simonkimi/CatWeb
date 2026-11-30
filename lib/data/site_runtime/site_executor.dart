@@ -110,7 +110,16 @@ final class DefaultSiteExecutor implements SiteExecutor {
     final response = await transport.send(request, cancellation);
     cancellation.throwIfCancelled();
     final payload = await parser.parse<T>(
-      ParseJob<T>(endpoint: endpoint, parser: parserRule, response: response),
+      ParseJob<T>(
+        endpoint: endpoint,
+        parser: parserRule,
+        response: response,
+        runtime: ParserRuntimeContext(
+          global: globalVariables,
+          local: operation.context.variables,
+          overrides: {...operation.inputs, ...page.variables},
+        ),
+      ),
       cancellation,
     );
     cancellation.throwIfCancelled();

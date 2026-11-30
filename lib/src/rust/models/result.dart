@@ -10,6 +10,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
+
+import 'runtime.dart';
 part 'result.freezed.dart';
 
 @freezed
@@ -53,6 +55,7 @@ sealed class GalleryParserResult with _$GalleryParserResult {
     bool? isSuccess,
     String? failMessage,
     required List<EnvResult> envs,
+    required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
   }) = _GalleryParserResult;
 }
@@ -81,6 +84,7 @@ sealed class ImageReaderResult with _$ImageReaderResult {
     bool? isSuccess,
     String? failMessage,
     required List<EnvResult> envs,
+    required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
   }) = _ImageReaderResult;
 }
@@ -105,6 +109,7 @@ sealed class ListParserResult with _$ListParserResult {
     bool? isSuccess,
     String? failMessage,
     required List<EnvResult> envs,
+    required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
   }) = _ListParserResult;
 }

@@ -1,3 +1,5 @@
+import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
@@ -52,7 +54,7 @@ void main() {
       );
       var calls = 0;
       final engine = RustParserEngine(
-        listParser: ({required html, required config}) async {
+        listParser: ({required html, required config, runtime}) async {
           calls++;
           expect(html, '<li>中文</li>');
           expect(
@@ -293,7 +295,8 @@ void main() {
   test('native errors are wrapped with their original cause', () async {
     const error = native_error.ParseError(code: 1, message: 'item: required');
     final engine = RustParserEngine(
-      listParser: ({required html, required config}) async => throw error,
+      listParser: ({required html, required config, runtime}) async =>
+          throw error,
     );
     await expectLater(
       engine.parse(_job(), CancellationScope()),
@@ -341,7 +344,7 @@ void main() {
   test('cancellation before native dispatch does not call Rust', () async {
     var calls = 0;
     final engine = RustParserEngine(
-      listParser: ({required html, required config}) async {
+      listParser: ({required html, required config, runtime}) async {
         calls++;
         return _result();
       },
@@ -360,7 +363,8 @@ void main() {
       for (final fail in [false, true]) {
         final pending = Completer<native_result.ListParserResult>();
         final engine = RustParserEngine(
-          listParser: ({required html, required config}) => pending.future,
+          listParser: ({required html, required config, runtime}) =>
+              pending.future,
         );
         final scope = CancellationScope();
         final future = engine.parse(_job(), scope);
@@ -419,7 +423,8 @@ void main() {
         ),
         transport: _Transport(),
         parser: RustParserEngine(
-          listParser: ({required html, required config}) async => response,
+          listParser: ({required html, required config, runtime}) async =>
+              response,
         ),
         environment: environment,
       );
@@ -455,7 +460,7 @@ void main() {
 
 RustParserEngine _engine(native_result.ListParserResult result) =>
     RustParserEngine(
-      listParser: ({required html, required config}) async => result,
+      listParser: ({required html, required config, runtime}) async => result,
     );
 
 native_result.ListParserResult _result({
@@ -471,6 +476,18 @@ native_result.ListParserResult _result({
   isSuccess: isSuccess,
   failMessage: failMessage,
   envs: envs,
+  environment: native_runtime.ParserEnvironmentPatch(
+    global: {
+      for (final env in envs)
+        if (env.global && env.id.trim().isNotEmpty && env.value != null)
+          env.id: native_runtime.ParserScalar.string(env.value!),
+    },
+    local: {
+      for (final env in envs)
+        if (!env.global && env.id.trim().isNotEmpty && env.value != null)
+          env.id: native_runtime.ParserScalar.string(env.value!),
+    },
+  ),
   errors: errors,
 );
 

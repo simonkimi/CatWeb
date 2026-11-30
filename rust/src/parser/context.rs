@@ -1,34 +1,58 @@
-use boa_engine::{JsString, Source, js_string};
 use regex::Regex;
+use std::rc::Rc;
 use xmloxide::{
     Document, NodeId, css,
     html5::parse_html5,
     xpath::{self, XPathNode, XPathValue},
 };
 
+use super::script::{self, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
+use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::selector::{
     SelectorFunctionType, SelectorQueryType, SelectorRule, SelectorScript,
 };
 
 /// One parsed document per request. Nodes always retain their original XPath context.
 pub(super) struct HtmlContext {
-    doc: Document,
+    doc: Rc<Document>,
     pub root: NodeId,
     pub errors: Vec<ParseError>,
+    runtime: ParserRuntimeContext,
+    pub environment: ParserEnvironmentPatch,
 }
 
 impl HtmlContext {
     pub fn new(html: &str) -> Result<Self, ParseError> {
+        Self::with_runtime(html, ParserRuntimeContext::default())
+    }
+
+    pub fn with_runtime(html: &str, runtime: ParserRuntimeContext) -> Result<Self, ParseError> {
+        for (scope, values) in [
+            ("global", &runtime.global),
+            ("local", &runtime.local),
+            ("overrides", &runtime.overrides),
+        ] {
+            for (name, value) in values {
+                if matches!(value, ParserScalar::Number(number) if !number.is_finite()) {
+                    return Err(ParseError::new(
+                        PARSER_ERROR,
+                        format!("runtime.{scope}.{name}: variables must contain finite numbers"),
+                    ));
+                }
+            }
+        }
         let doc =
             parse_html5(html).map_err(|err| ParseError::new(PARSER_ERROR, err.to_string()))?;
         let root = doc
             .root_element()
             .ok_or_else(|| ParseError::new(INTERNAL_ERROR, "document has no root element"))?;
         Ok(Self {
-            doc,
+            doc: Rc::new(doc),
             root,
             errors: Vec::new(),
+            runtime,
+            environment: ParserEnvironmentPatch::default(),
         })
     }
 
@@ -38,10 +62,7 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<String> {
-        let start = self.errors.len();
-        let value = apply_rule(&self.doc, root, rule?, &mut self.errors);
-        self.annotate_errors(start, path);
-        value
+        self.field(root, rule, path, |value| Ok(value.to_string()))
     }
 
     pub fn integer(
@@ -50,30 +71,79 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<i64> {
-        let value = self.string(root, rule, path)?;
-        match value.parse() {
-            Ok(value) => Some(value),
-            Err(err) => {
+        self.field(root, rule, path, |value| {
+            value
+                .parse::<i64>()
+                .map_err(|err| format!("cannot convert {value:?} to integer: {err}"))
+        })
+    }
+
+    pub fn double(&mut self, root: NodeId, rule: Option<&SelectorRule>, path: &str) -> Option<f64> {
+        self.field(root, rule, path, |value| match value.parse::<f64>() {
+            Ok(number) if number.is_finite() => Ok(number),
+            _ => Err(format!("cannot convert {value:?} to a finite number")),
+        })
+    }
+
+    fn field<T>(
+        &mut self,
+        scope: NodeId,
+        rule: Option<&SelectorRule>,
+        path: &str,
+        convert: impl Fn(&str) -> Result<T, String>,
+    ) -> Option<T> {
+        let rule = rule?;
+        let start = self.errors.len();
+        let mut patch = ParserEnvironmentPatch::default();
+        let value = apply_rule(
+            ScriptInput {
+                doc: self.doc.clone(),
+                root: self.root,
+                scope,
+                selected: None,
+                runtime: &self.runtime,
+            },
+            rule,
+            &mut self.errors,
+            &mut patch,
+        );
+        self.annotate_errors(start, path);
+        let value = value?;
+        match convert(&value) {
+            Ok(value) => {
+                self.runtime.apply(&patch);
+                self.environment.extend(patch);
+                Some(value)
+            }
+            Err(message) => {
                 self.errors.push(ParseError::new(
                     CONVERTER_ERROR,
-                    format!("{path}: cannot convert {value:?} to integer: {err}"),
+                    format!("{path}: {message}"),
                 ));
-                None
+                // A numeric fallback may recover the field, but never its failed writes.
+                if !rule.default_value.is_empty() {
+                    convert(&rule.default_value).ok()
+                } else {
+                    None
+                }
             }
         }
     }
 
-    pub fn double(&mut self, root: NodeId, rule: Option<&SelectorRule>, path: &str) -> Option<f64> {
-        let value = self.string(root, rule, path)?;
-        match value.parse::<f64>() {
-            Ok(number) if number.is_finite() => Some(number),
-            _ => {
-                self.errors.push(ParseError::new(
-                    CONVERTER_ERROR,
-                    format!("{path}: cannot convert {value:?} to a finite number"),
-                ));
-                None
-            }
+    pub fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
+        if id.trim().is_empty() {
+            return;
+        }
+        if let Some(value) = value {
+            let mut patch = ParserEnvironmentPatch::default();
+            let target = if global {
+                &mut patch.global
+            } else {
+                &mut patch.local
+            };
+            target.insert(id.to_string(), ParserScalar::String(value.clone()));
+            self.runtime.apply(&patch);
+            self.environment.extend(patch);
         }
     }
 
@@ -124,7 +194,7 @@ impl HtmlContext {
 
 enum SelectResult {
     Dom(NodeId),
-    Text(String),
+    Text(String, Option<NodeId>),
 }
 
 enum SelectOutcome {
@@ -169,10 +239,10 @@ fn select(
                         .get(index as usize)
                         .map(|attr| attr.value.clone())
                         .unwrap_or_default();
-                    SelectOutcome::Hit(SelectResult::Text(value))
+                    SelectOutcome::Hit(SelectResult::Text(value, Some(owner)))
                 }
             },
-            Ok(value) => SelectOutcome::Hit(SelectResult::Text(value.to_xpath_string())),
+            Ok(value) => SelectOutcome::Hit(SelectResult::Text(value.to_xpath_string(), None)),
             Err(err) => {
                 errors.push(ParseError::new(PARSER_ERROR, err.to_string()));
                 SelectOutcome::Failed
@@ -210,7 +280,7 @@ fn extract(
     errors: &mut Vec<ParseError>,
 ) -> Option<String> {
     match selected {
-        SelectResult::Text(value) => Some(value),
+        SelectResult::Text(value, _) => Some(value),
         SelectResult::Dom(node) => match rule.function {
             SelectorFunctionType::Text => Some(doc.text_content(node)),
             SelectorFunctionType::Raw => Some(doc.outer_html(node)),
@@ -281,6 +351,8 @@ fn transform(
     input: Option<String>,
     rule: &SelectorRule,
     errors: &mut Vec<ParseError>,
+    script_input: ScriptInput<'_>,
+    patch: &mut ParserEnvironmentPatch,
 ) -> Option<String> {
     let result = input?;
     match &rule.script {
@@ -299,32 +371,11 @@ fn transform(
             }
         },
         SelectorScript::JavaScript { source } => {
-            let context = &mut boa_engine::Context::default();
-            let global = context.global_object();
-            if let Err(err) = global.set(
-                js_string!("$arg"),
-                JsString::from(result.as_str()),
-                false,
-                context,
-            ) {
-                errors.push(ParseError::new(
-                    PARSER_ERROR,
-                    format!("Selector {} script error: {err}", rule.selector),
-                ));
-                return None;
-            }
-            let value = match context.eval(Source::from_bytes(source.as_bytes())) {
-                Ok(value) => value,
-                Err(err) => {
-                    errors.push(ParseError::new(
-                        PARSER_ERROR,
-                        format!("Selector {} script error: {err}", rule.selector),
-                    ));
-                    return None;
+            match script::evaluate(source, &result, script_input) {
+                Ok((value, writes)) => {
+                    *patch = writes;
+                    Some(value)
                 }
-            };
-            match value.to_string(context) {
-                Ok(js_string) => Some(js_string.to_std_string_escaped()),
                 Err(err) => {
                     errors.push(ParseError::new(
                         PARSER_ERROR,
@@ -338,16 +389,16 @@ fn transform(
 }
 
 fn apply_rule(
-    doc: &Document,
-    root: NodeId,
+    mut script_input: ScriptInput<'_>,
     rule: &SelectorRule,
     errors: &mut Vec<ParseError>,
+    patch: &mut ParserEnvironmentPatch,
 ) -> Option<String> {
     if rule.is_placeholder() {
         return None;
     }
 
-    let extracted = match select(doc, root, rule, errors) {
+    let extracted = match select(&script_input.doc, script_input.scope, rule, errors) {
         SelectOutcome::Failed => return None,
         SelectOutcome::Miss => {
             if !rule.default_value.is_empty() {
@@ -360,11 +411,17 @@ fn apply_rule(
                 return None;
             }
         }
-        SelectOutcome::Hit(selected) => extract(doc, rule, selected, errors)?,
+        SelectOutcome::Hit(selected) => {
+            script_input.selected = match &selected {
+                SelectResult::Dom(node) => Some(*node),
+                SelectResult::Text(_, owner) => *owner,
+            };
+            extract(&script_input.doc, rule, selected, errors)?
+        }
     };
 
     let value = regex_replace(rule, Some(extracted), errors);
-    let value = transform(value, rule, errors);
+    let value = transform(value, rule, errors, script_input, patch);
     if value.is_some() {
         return value;
     }

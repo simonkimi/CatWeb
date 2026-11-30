@@ -573,7 +573,7 @@ as String?,
 /// @nodoc
 mixin _$GalleryParserResult {
 
- String? get title; String? get subtitle; String? get language; String? get uploadTime; String? get description; double? get star; int? get imageCount; int? get pageCount; int? get countPerPage; ImageResult? get coverImage; List<GalleryPreviewItem> get previews; List<TagResult> get tags; List<TagResult> get badges; List<CommentResult> get comments; String? get nextPage; bool? get isSuccess; String? get failMessage; List<EnvResult> get envs; List<ParseError> get errors;
+ String? get title; String? get subtitle; String? get language; String? get uploadTime; String? get description; double? get star; int? get imageCount; int? get pageCount; int? get countPerPage; ImageResult? get coverImage; List<GalleryPreviewItem> get previews; List<TagResult> get tags; List<TagResult> get badges; List<CommentResult> get comments; String? get nextPage; bool? get isSuccess; String? get failMessage; List<EnvResult> get envs; ParserEnvironmentPatch get environment; List<ParseError> get errors;
 /// Create a copy of GalleryParserResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -585,20 +585,20 @@ $GalleryParserResultCopyWith<GalleryParserResult> get copyWith => _$GalleryParse
 @override
 bool operator ==(Object other) {
   final _this = this as GalleryParserResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryParserResult&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.uploadTime, _this.uploadTime) || other.uploadTime == _this.uploadTime)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.star, _this.star) || other.star == _this.star)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.countPerPage, _this.countPerPage) || other.countPerPage == _this.countPerPage)&&(identical(other.coverImage, _this.coverImage) || other.coverImage == _this.coverImage)&&const DeepCollectionEquality().equals(other.previews, _this.previews)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.badges, _this.badges)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryParserResult&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.uploadTime, _this.uploadTime) || other.uploadTime == _this.uploadTime)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.star, _this.star) || other.star == _this.star)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.countPerPage, _this.countPerPage) || other.countPerPage == _this.countPerPage)&&(identical(other.coverImage, _this.coverImage) || other.coverImage == _this.coverImage)&&const DeepCollectionEquality().equals(other.previews, _this.previews)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.badges, _this.badges)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&(identical(other.environment, _this.environment) || other.environment == _this.environment)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
 }
 
 
 @override
 int get hashCode {
   final _this = this as GalleryParserResult;
-  return Object.hashAll([runtimeType,_this.title,_this.subtitle,_this.language,_this.uploadTime,_this.description,_this.star,_this.imageCount,_this.pageCount,_this.countPerPage,_this.coverImage,const DeepCollectionEquality().hash(_this.previews),const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.badges),const DeepCollectionEquality().hash(_this.comments),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors)]);
+  return Object.hashAll([runtimeType,_this.title,_this.subtitle,_this.language,_this.uploadTime,_this.description,_this.star,_this.imageCount,_this.pageCount,_this.countPerPage,_this.coverImage,const DeepCollectionEquality().hash(_this.previews),const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.badges),const DeepCollectionEquality().hash(_this.comments),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),_this.environment,const DeepCollectionEquality().hash(_this.errors)]);
 }
 
 @override
 String toString() {
   final _this = this as GalleryParserResult;
-  return 'GalleryParserResult(title: ${_this.title}, subtitle: ${_this.subtitle}, language: ${_this.language}, uploadTime: ${_this.uploadTime}, description: ${_this.description}, star: ${_this.star}, imageCount: ${_this.imageCount}, pageCount: ${_this.pageCount}, countPerPage: ${_this.countPerPage}, coverImage: ${_this.coverImage}, previews: ${_this.previews}, tags: ${_this.tags}, badges: ${_this.badges}, comments: ${_this.comments}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
+  return 'GalleryParserResult(title: ${_this.title}, subtitle: ${_this.subtitle}, language: ${_this.language}, uploadTime: ${_this.uploadTime}, description: ${_this.description}, star: ${_this.star}, imageCount: ${_this.imageCount}, pageCount: ${_this.pageCount}, countPerPage: ${_this.countPerPage}, coverImage: ${_this.coverImage}, previews: ${_this.previews}, tags: ${_this.tags}, badges: ${_this.badges}, comments: ${_this.comments}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, environment: ${_this.environment}, errors: ${_this.errors})';
 }
 
 
@@ -609,7 +609,7 @@ abstract mixin class $GalleryParserResultCopyWith<$Res>  {
   factory $GalleryParserResultCopyWith(GalleryParserResult value, $Res Function(GalleryParserResult) _then) = _$GalleryParserResultCopyWithImpl;
 @useResult
 $Res call({
- String? title, String? subtitle, String? language, String? uploadTime, String? description, double? star, int? imageCount, int? pageCount, int? countPerPage, ImageResult? coverImage, List<GalleryPreviewItem> previews, List<TagResult> tags, List<TagResult> badges, List<CommentResult> comments, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, List<ParseError> errors
+ String? title, String? subtitle, String? language, String? uploadTime, String? description, double? star, int? imageCount, int? pageCount, int? countPerPage, ImageResult? coverImage, List<GalleryPreviewItem> previews, List<TagResult> tags, List<TagResult> badges, List<CommentResult> comments, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
 });
 
 
@@ -626,7 +626,7 @@ class _$GalleryParserResultCopyWithImpl<$Res>
 
 /// Create a copy of GalleryParserResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? uploadTime = freezed,Object? description = freezed,Object? star = freezed,Object? imageCount = freezed,Object? pageCount = freezed,Object? countPerPage = freezed,Object? coverImage = freezed,Object? previews = null,Object? tags = null,Object? badges = null,Object? comments = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? uploadTime = freezed,Object? description = freezed,Object? star = freezed,Object? imageCount = freezed,Object? pageCount = freezed,Object? countPerPage = freezed,Object? coverImage = freezed,Object? previews = null,Object? tags = null,Object? badges = null,Object? comments = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
   return _then(GalleryParserResult(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
@@ -646,7 +646,8 @@ as List<CommentResult>,nextPage: freezed == nextPage ? _self.nextPage : nextPage
 as String?,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as String?,envs: null == envs ? _self.envs : envs // ignore: cast_nullable_to_non_nullable
-as List<EnvResult>,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,
   ));
 }
@@ -741,10 +742,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? language,  String? uploadTime,  String? description,  double? star,  int? imageCount,  int? pageCount,  int? countPerPage,  ImageResult? coverImage,  List<GalleryPreviewItem> previews,  List<TagResult> tags,  List<TagResult> badges,  List<CommentResult> comments,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? language,  String? uploadTime,  String? description,  double? star,  int? imageCount,  int? pageCount,  int? countPerPage,  ImageResult? coverImage,  List<GalleryPreviewItem> previews,  List<TagResult> tags,  List<TagResult> badges,  List<CommentResult> comments,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _GalleryParserResult() when $default != null:
-return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that.description,_that.star,_that.imageCount,_that.pageCount,_that.countPerPage,_that.coverImage,_that.previews,_that.tags,_that.badges,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that.description,_that.star,_that.imageCount,_that.pageCount,_that.countPerPage,_that.coverImage,_that.previews,_that.tags,_that.badges,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
   return orElse();
 
 }
@@ -762,10 +763,10 @@ return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? language,  String? uploadTime,  String? description,  double? star,  int? imageCount,  int? pageCount,  int? countPerPage,  ImageResult? coverImage,  List<GalleryPreviewItem> previews,  List<TagResult> tags,  List<TagResult> badges,  List<CommentResult> comments,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? language,  String? uploadTime,  String? description,  double? star,  int? imageCount,  int? pageCount,  int? countPerPage,  ImageResult? coverImage,  List<GalleryPreviewItem> previews,  List<TagResult> tags,  List<TagResult> badges,  List<CommentResult> comments,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _GalleryParserResult():
-return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that.description,_that.star,_that.imageCount,_that.pageCount,_that.countPerPage,_that.coverImage,_that.previews,_that.tags,_that.badges,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
+return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that.description,_that.star,_that.imageCount,_that.pageCount,_that.countPerPage,_that.coverImage,_that.previews,_that.tags,_that.badges,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -779,10 +780,10 @@ return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? subtitle,  String? language,  String? uploadTime,  String? description,  double? star,  int? imageCount,  int? pageCount,  int? countPerPage,  ImageResult? coverImage,  List<GalleryPreviewItem> previews,  List<TagResult> tags,  List<TagResult> badges,  List<CommentResult> comments,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? subtitle,  String? language,  String? uploadTime,  String? description,  double? star,  int? imageCount,  int? pageCount,  int? countPerPage,  ImageResult? coverImage,  List<GalleryPreviewItem> previews,  List<TagResult> tags,  List<TagResult> badges,  List<CommentResult> comments,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _GalleryParserResult() when $default != null:
-return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that.description,_that.star,_that.imageCount,_that.pageCount,_that.countPerPage,_that.coverImage,_that.previews,_that.tags,_that.badges,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that.description,_that.star,_that.imageCount,_that.pageCount,_that.countPerPage,_that.coverImage,_that.previews,_that.tags,_that.badges,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
   return null;
 
 }
@@ -794,7 +795,7 @@ return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that
 
 
 class _GalleryParserResult implements GalleryParserResult {
-  const _GalleryParserResult({this.title, this.subtitle, this.language, this.uploadTime, this.description, this.star, this.imageCount, this.pageCount, this.countPerPage, this.coverImage, required  List<GalleryPreviewItem> previews, required  List<TagResult> tags, required  List<TagResult> badges, required  List<CommentResult> comments, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParseError> errors}): _previews = previews,_tags = tags,_badges = badges,_comments = comments,_envs = envs,_errors = errors;
+  const _GalleryParserResult({this.title, this.subtitle, this.language, this.uploadTime, this.description, this.star, this.imageCount, this.pageCount, this.countPerPage, this.coverImage, required  List<GalleryPreviewItem> previews, required  List<TagResult> tags, required  List<TagResult> badges, required  List<CommentResult> comments, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _previews = previews,_tags = tags,_badges = badges,_comments = comments,_envs = envs,_errors = errors;
 
 
 @override final  String? title;
@@ -845,6 +846,7 @@ class _GalleryParserResult implements GalleryParserResult {
   return EqualUnmodifiableListView(_envs);
 }
 
+@override final  ParserEnvironmentPatch environment;
  final  List<ParseError> _errors;
 @override List<ParseError> get errors {
   if (_errors is EqualUnmodifiableListView) return _errors;
@@ -863,18 +865,18 @@ _$GalleryParserResultCopyWith<_GalleryParserResult> get copyWith => __$GalleryPa
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GalleryParserResult&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.language, language) || other.language == language)&&(identical(other.uploadTime, uploadTime) || other.uploadTime == uploadTime)&&(identical(other.description, description) || other.description == description)&&(identical(other.star, star) || other.star == star)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.countPerPage, countPerPage) || other.countPerPage == countPerPage)&&(identical(other.coverImage, coverImage) || other.coverImage == coverImage)&&const DeepCollectionEquality().equals(other.previews, _previews)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.badges, _badges)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _GalleryParserResult&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.language, language) || other.language == language)&&(identical(other.uploadTime, uploadTime) || other.uploadTime == uploadTime)&&(identical(other.description, description) || other.description == description)&&(identical(other.star, star) || other.star == star)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.countPerPage, countPerPage) || other.countPerPage == countPerPage)&&(identical(other.coverImage, coverImage) || other.coverImage == coverImage)&&const DeepCollectionEquality().equals(other.previews, _previews)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.badges, _badges)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&(identical(other.environment, environment) || other.environment == environment)&&const DeepCollectionEquality().equals(other.errors, _errors));
 }
 
 
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,title,subtitle,language,uploadTime,description,star,imageCount,pageCount,countPerPage,coverImage,const DeepCollectionEquality().hash(_previews),const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_comments),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors)]);
+    return Object.hashAll([runtimeType,title,subtitle,language,uploadTime,description,star,imageCount,pageCount,countPerPage,coverImage,const DeepCollectionEquality().hash(_previews),const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_comments),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),environment,const DeepCollectionEquality().hash(_errors)]);
 }
 
 @override
 String toString() {
-    return 'GalleryParserResult(title: $title, subtitle: $subtitle, language: $language, uploadTime: $uploadTime, description: $description, star: $star, imageCount: $imageCount, pageCount: $pageCount, countPerPage: $countPerPage, coverImage: $coverImage, previews: $previews, tags: $tags, badges: $badges, comments: $comments, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
+    return 'GalleryParserResult(title: $title, subtitle: $subtitle, language: $language, uploadTime: $uploadTime, description: $description, star: $star, imageCount: $imageCount, pageCount: $pageCount, countPerPage: $countPerPage, coverImage: $coverImage, previews: $previews, tags: $tags, badges: $badges, comments: $comments, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, environment: $environment, errors: $errors)';
 }
 
 
@@ -885,7 +887,7 @@ abstract mixin class _$GalleryParserResultCopyWith<$Res> implements $GalleryPars
   factory _$GalleryParserResultCopyWith(_GalleryParserResult value, $Res Function(_GalleryParserResult) _then) = __$GalleryParserResultCopyWithImpl;
 @override @useResult
 $Res call({
- String? title, String? subtitle, String? language, String? uploadTime, String? description, double? star, int? imageCount, int? pageCount, int? countPerPage, ImageResult? coverImage, List<GalleryPreviewItem> previews, List<TagResult> tags, List<TagResult> badges, List<CommentResult> comments, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, List<ParseError> errors
+ String? title, String? subtitle, String? language, String? uploadTime, String? description, double? star, int? imageCount, int? pageCount, int? countPerPage, ImageResult? coverImage, List<GalleryPreviewItem> previews, List<TagResult> tags, List<TagResult> badges, List<CommentResult> comments, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
 });
 
 
@@ -902,7 +904,7 @@ class __$GalleryParserResultCopyWithImpl<$Res>
 
 /// Create a copy of GalleryParserResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? uploadTime = freezed,Object? description = freezed,Object? star = freezed,Object? imageCount = freezed,Object? pageCount = freezed,Object? countPerPage = freezed,Object? coverImage = freezed,Object? previews = null,Object? tags = null,Object? badges = null,Object? comments = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? uploadTime = freezed,Object? description = freezed,Object? star = freezed,Object? imageCount = freezed,Object? pageCount = freezed,Object? countPerPage = freezed,Object? coverImage = freezed,Object? previews = null,Object? tags = null,Object? badges = null,Object? comments = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
   return _then(_GalleryParserResult(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
@@ -922,7 +924,8 @@ as List<CommentResult>,nextPage: freezed == nextPage ? _self.nextPage : nextPage
 as String?,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as String?,envs: null == envs ? _self._envs : envs // ignore: cast_nullable_to_non_nullable
-as List<EnvResult>,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,
   ));
 }
@@ -1230,7 +1233,7 @@ $ImageResultCopyWith<$Res>? get previewImage {
 /// @nodoc
 mixin _$ImageReaderResult {
 
- ImageResult? get image; ImageResult? get largerImage; ImageResult? get rawImage; String? get uploadTime; String? get source; String? get rating; double? get score; List<TagResult> get badges; List<TagResult> get tags; List<CommentResult> get comments; bool? get isSuccess; String? get failMessage; List<EnvResult> get envs; List<ParseError> get errors;
+ ImageResult? get image; ImageResult? get largerImage; ImageResult? get rawImage; String? get uploadTime; String? get source; String? get rating; double? get score; List<TagResult> get badges; List<TagResult> get tags; List<CommentResult> get comments; bool? get isSuccess; String? get failMessage; List<EnvResult> get envs; ParserEnvironmentPatch get environment; List<ParseError> get errors;
 /// Create a copy of ImageReaderResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1242,20 +1245,20 @@ $ImageReaderResultCopyWith<ImageReaderResult> get copyWith => _$ImageReaderResul
 @override
 bool operator ==(Object other) {
   final _this = this as ImageReaderResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageReaderResult&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.largerImage, _this.largerImage) || other.largerImage == _this.largerImage)&&(identical(other.rawImage, _this.rawImage) || other.rawImage == _this.rawImage)&&(identical(other.uploadTime, _this.uploadTime) || other.uploadTime == _this.uploadTime)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.score, _this.score) || other.score == _this.score)&&const DeepCollectionEquality().equals(other.badges, _this.badges)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageReaderResult&&(identical(other.image, _this.image) || other.image == _this.image)&&(identical(other.largerImage, _this.largerImage) || other.largerImage == _this.largerImage)&&(identical(other.rawImage, _this.rawImage) || other.rawImage == _this.rawImage)&&(identical(other.uploadTime, _this.uploadTime) || other.uploadTime == _this.uploadTime)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.rating, _this.rating) || other.rating == _this.rating)&&(identical(other.score, _this.score) || other.score == _this.score)&&const DeepCollectionEquality().equals(other.badges, _this.badges)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&(identical(other.environment, _this.environment) || other.environment == _this.environment)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ImageReaderResult;
-  return Object.hash(runtimeType,_this.image,_this.largerImage,_this.rawImage,_this.uploadTime,_this.source,_this.rating,_this.score,const DeepCollectionEquality().hash(_this.badges),const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.comments),_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors));
+  return Object.hash(runtimeType,_this.image,_this.largerImage,_this.rawImage,_this.uploadTime,_this.source,_this.rating,_this.score,const DeepCollectionEquality().hash(_this.badges),const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.comments),_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),_this.environment,const DeepCollectionEquality().hash(_this.errors));
 }
 
 @override
 String toString() {
   final _this = this as ImageReaderResult;
-  return 'ImageReaderResult(image: ${_this.image}, largerImage: ${_this.largerImage}, rawImage: ${_this.rawImage}, uploadTime: ${_this.uploadTime}, source: ${_this.source}, rating: ${_this.rating}, score: ${_this.score}, badges: ${_this.badges}, tags: ${_this.tags}, comments: ${_this.comments}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
+  return 'ImageReaderResult(image: ${_this.image}, largerImage: ${_this.largerImage}, rawImage: ${_this.rawImage}, uploadTime: ${_this.uploadTime}, source: ${_this.source}, rating: ${_this.rating}, score: ${_this.score}, badges: ${_this.badges}, tags: ${_this.tags}, comments: ${_this.comments}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, environment: ${_this.environment}, errors: ${_this.errors})';
 }
 
 
@@ -1266,7 +1269,7 @@ abstract mixin class $ImageReaderResultCopyWith<$Res>  {
   factory $ImageReaderResultCopyWith(ImageReaderResult value, $Res Function(ImageReaderResult) _then) = _$ImageReaderResultCopyWithImpl;
 @useResult
 $Res call({
- ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, String? uploadTime, String? source, String? rating, double? score, List<TagResult> badges, List<TagResult> tags, List<CommentResult> comments, bool? isSuccess, String? failMessage, List<EnvResult> envs, List<ParseError> errors
+ ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, String? uploadTime, String? source, String? rating, double? score, List<TagResult> badges, List<TagResult> tags, List<CommentResult> comments, bool? isSuccess, String? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
 });
 
 
@@ -1283,7 +1286,7 @@ class _$ImageReaderResultCopyWithImpl<$Res>
 
 /// Create a copy of ImageReaderResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? image = freezed,Object? largerImage = freezed,Object? rawImage = freezed,Object? uploadTime = freezed,Object? source = freezed,Object? rating = freezed,Object? score = freezed,Object? badges = null,Object? tags = null,Object? comments = null,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? image = freezed,Object? largerImage = freezed,Object? rawImage = freezed,Object? uploadTime = freezed,Object? source = freezed,Object? rating = freezed,Object? score = freezed,Object? badges = null,Object? tags = null,Object? comments = null,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
   return _then(ImageReaderResult(
 image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as ImageResult?,largerImage: freezed == largerImage ? _self.largerImage : largerImage // ignore: cast_nullable_to_non_nullable
@@ -1298,7 +1301,8 @@ as List<TagResult>,comments: null == comments ? _self.comments : comments // ign
 as List<CommentResult>,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as String?,envs: null == envs ? _self.envs : envs // ignore: cast_nullable_to_non_nullable
-as List<EnvResult>,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,
   ));
 }
@@ -1417,10 +1421,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult> badges,  List<TagResult> tags,  List<CommentResult> comments,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult> badges,  List<TagResult> tags,  List<CommentResult> comments,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ImageReaderResult() when $default != null:
-return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
   return orElse();
 
 }
@@ -1438,10 +1442,10 @@ return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult> badges,  List<TagResult> tags,  List<CommentResult> comments,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult> badges,  List<TagResult> tags,  List<CommentResult> comments,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _ImageReaderResult():
-return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
+return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1455,10 +1459,10 @@ return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult> badges,  List<TagResult> tags,  List<CommentResult> comments,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult> badges,  List<TagResult> tags,  List<CommentResult> comments,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _ImageReaderResult() when $default != null:
-return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
   return null;
 
 }
@@ -1470,7 +1474,7 @@ return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_t
 
 
 class _ImageReaderResult implements ImageReaderResult {
-  const _ImageReaderResult({this.image, this.largerImage, this.rawImage, this.uploadTime, this.source, this.rating, this.score, required  List<TagResult> badges, required  List<TagResult> tags, required  List<CommentResult> comments, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParseError> errors}): _badges = badges,_tags = tags,_comments = comments,_envs = envs,_errors = errors;
+  const _ImageReaderResult({this.image, this.largerImage, this.rawImage, this.uploadTime, this.source, this.rating, this.score, required  List<TagResult> badges, required  List<TagResult> tags, required  List<CommentResult> comments, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _badges = badges,_tags = tags,_comments = comments,_envs = envs,_errors = errors;
 
 
 @override final  ImageResult? image;
@@ -1510,6 +1514,7 @@ class _ImageReaderResult implements ImageReaderResult {
   return EqualUnmodifiableListView(_envs);
 }
 
+@override final  ParserEnvironmentPatch environment;
  final  List<ParseError> _errors;
 @override List<ParseError> get errors {
   if (_errors is EqualUnmodifiableListView) return _errors;
@@ -1528,18 +1533,18 @@ _$ImageReaderResultCopyWith<_ImageReaderResult> get copyWith => __$ImageReaderRe
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageReaderResult&&(identical(other.image, image) || other.image == image)&&(identical(other.largerImage, largerImage) || other.largerImage == largerImage)&&(identical(other.rawImage, rawImage) || other.rawImage == rawImage)&&(identical(other.uploadTime, uploadTime) || other.uploadTime == uploadTime)&&(identical(other.source, source) || other.source == source)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.score, score) || other.score == score)&&const DeepCollectionEquality().equals(other.badges, _badges)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageReaderResult&&(identical(other.image, image) || other.image == image)&&(identical(other.largerImage, largerImage) || other.largerImage == largerImage)&&(identical(other.rawImage, rawImage) || other.rawImage == rawImage)&&(identical(other.uploadTime, uploadTime) || other.uploadTime == uploadTime)&&(identical(other.source, source) || other.source == source)&&(identical(other.rating, rating) || other.rating == rating)&&(identical(other.score, score) || other.score == score)&&const DeepCollectionEquality().equals(other.badges, _badges)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&(identical(other.environment, environment) || other.environment == environment)&&const DeepCollectionEquality().equals(other.errors, _errors));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,image,largerImage,rawImage,uploadTime,source,rating,score,const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_comments),isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors));
+    return Object.hash(runtimeType,image,largerImage,rawImage,uploadTime,source,rating,score,const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_comments),isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),environment,const DeepCollectionEquality().hash(_errors));
 }
 
 @override
 String toString() {
-    return 'ImageReaderResult(image: $image, largerImage: $largerImage, rawImage: $rawImage, uploadTime: $uploadTime, source: $source, rating: $rating, score: $score, badges: $badges, tags: $tags, comments: $comments, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
+    return 'ImageReaderResult(image: $image, largerImage: $largerImage, rawImage: $rawImage, uploadTime: $uploadTime, source: $source, rating: $rating, score: $score, badges: $badges, tags: $tags, comments: $comments, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, environment: $environment, errors: $errors)';
 }
 
 
@@ -1550,7 +1555,7 @@ abstract mixin class _$ImageReaderResultCopyWith<$Res> implements $ImageReaderRe
   factory _$ImageReaderResultCopyWith(_ImageReaderResult value, $Res Function(_ImageReaderResult) _then) = __$ImageReaderResultCopyWithImpl;
 @override @useResult
 $Res call({
- ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, String? uploadTime, String? source, String? rating, double? score, List<TagResult> badges, List<TagResult> tags, List<CommentResult> comments, bool? isSuccess, String? failMessage, List<EnvResult> envs, List<ParseError> errors
+ ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, String? uploadTime, String? source, String? rating, double? score, List<TagResult> badges, List<TagResult> tags, List<CommentResult> comments, bool? isSuccess, String? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
 });
 
 
@@ -1567,7 +1572,7 @@ class __$ImageReaderResultCopyWithImpl<$Res>
 
 /// Create a copy of ImageReaderResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? image = freezed,Object? largerImage = freezed,Object? rawImage = freezed,Object? uploadTime = freezed,Object? source = freezed,Object? rating = freezed,Object? score = freezed,Object? badges = null,Object? tags = null,Object? comments = null,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? image = freezed,Object? largerImage = freezed,Object? rawImage = freezed,Object? uploadTime = freezed,Object? source = freezed,Object? rating = freezed,Object? score = freezed,Object? badges = null,Object? tags = null,Object? comments = null,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
   return _then(_ImageReaderResult(
 image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nullable
 as ImageResult?,largerImage: freezed == largerImage ? _self.largerImage : largerImage // ignore: cast_nullable_to_non_nullable
@@ -1582,7 +1587,8 @@ as List<TagResult>,comments: null == comments ? _self._comments : comments // ig
 as List<CommentResult>,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as String?,envs: null == envs ? _self._envs : envs // ignore: cast_nullable_to_non_nullable
-as List<EnvResult>,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,
   ));
 }
@@ -1902,7 +1908,7 @@ as double?,
 /// @nodoc
 mixin _$ListParserResult {
 
- List<ListParserResultItem> get items; String? get nextPage; bool? get isSuccess; String? get failMessage; List<EnvResult> get envs; List<ParseError> get errors;
+ List<ListParserResultItem> get items; String? get nextPage; bool? get isSuccess; String? get failMessage; List<EnvResult> get envs; ParserEnvironmentPatch get environment; List<ParseError> get errors;
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1914,20 +1920,20 @@ $ListParserResultCopyWith<ListParserResult> get copyWith => _$ListParserResultCo
 @override
 bool operator ==(Object other) {
   final _this = this as ListParserResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListParserResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListParserResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&(identical(other.environment, _this.environment) || other.environment == _this.environment)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ListParserResult;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),_this.environment,const DeepCollectionEquality().hash(_this.errors));
 }
 
 @override
 String toString() {
   final _this = this as ListParserResult;
-  return 'ListParserResult(items: ${_this.items}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
+  return 'ListParserResult(items: ${_this.items}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, environment: ${_this.environment}, errors: ${_this.errors})';
 }
 
 
@@ -1938,7 +1944,7 @@ abstract mixin class $ListParserResultCopyWith<$Res>  {
   factory $ListParserResultCopyWith(ListParserResult value, $Res Function(ListParserResult) _then) = _$ListParserResultCopyWithImpl;
 @useResult
 $Res call({
- List<ListParserResultItem> items, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, List<ParseError> errors
+ List<ListParserResultItem> items, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
 });
 
 
@@ -1955,14 +1961,15 @@ class _$ListParserResultCopyWithImpl<$Res>
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
   return _then(ListParserResult(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ListParserResultItem>,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
 as String?,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as String?,envs: null == envs ? _self.envs : envs // ignore: cast_nullable_to_non_nullable
-as List<EnvResult>,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,
   ));
 }
@@ -2045,10 +2052,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ListParserResult() when $default != null:
-return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
   return orElse();
 
 }
@@ -2066,10 +2073,10 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResult():
-return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
+return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2083,10 +2090,10 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  List<ParseError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  String? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResult() when $default != null:
-return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
   return null;
 
 }
@@ -2098,7 +2105,7 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 
 
 class _ListParserResult implements ListParserResult {
-  const _ListParserResult({required  List<ListParserResultItem> items, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParseError> errors}): _items = items,_envs = envs,_errors = errors;
+  const _ListParserResult({required  List<ListParserResultItem> items, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _items = items,_envs = envs,_errors = errors;
 
 
  final  List<ListParserResultItem> _items;
@@ -2118,6 +2125,7 @@ class _ListParserResult implements ListParserResult {
   return EqualUnmodifiableListView(_envs);
 }
 
+@override final  ParserEnvironmentPatch environment;
  final  List<ParseError> _errors;
 @override List<ParseError> get errors {
   if (_errors is EqualUnmodifiableListView) return _errors;
@@ -2136,18 +2144,18 @@ _$ListParserResultCopyWith<_ListParserResult> get copyWith => __$ListParserResul
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListParserResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListParserResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&(identical(other.environment, environment) || other.environment == environment)&&const DeepCollectionEquality().equals(other.errors, _errors));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),environment,const DeepCollectionEquality().hash(_errors));
 }
 
 @override
 String toString() {
-    return 'ListParserResult(items: $items, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
+    return 'ListParserResult(items: $items, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, environment: $environment, errors: $errors)';
 }
 
 
@@ -2158,7 +2166,7 @@ abstract mixin class _$ListParserResultCopyWith<$Res> implements $ListParserResu
   factory _$ListParserResultCopyWith(_ListParserResult value, $Res Function(_ListParserResult) _then) = __$ListParserResultCopyWithImpl;
 @override @useResult
 $Res call({
- List<ListParserResultItem> items, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, List<ParseError> errors
+ List<ListParserResultItem> items, String? nextPage, bool? isSuccess, String? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
 });
 
 
@@ -2175,14 +2183,15 @@ class __$ListParserResultCopyWithImpl<$Res>
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
   return _then(_ListParserResult(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<ListParserResultItem>,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
 as String?,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as String?,envs: null == envs ? _self._envs : envs // ignore: cast_nullable_to_non_nullable
-as List<EnvResult>,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,
   ));
 }

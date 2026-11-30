@@ -5,6 +5,7 @@ import 'package:catweb/src/rust/api/parser.dart' as native_parser;
 import 'package:catweb/src/rust/errors.dart' as native_error;
 import 'package:catweb/src/rust/models/result.dart' as native_result;
 import 'package:catweb/src/rust/models/selector.dart' as native;
+import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
 import 'package:flutter/foundation.dart';
 
 import 'runtime_contracts.dart';
@@ -13,17 +14,20 @@ import 'site_definition.dart';
 typedef NativeListParser = Future<native_result.ListParserResult> Function({
   required String html,
   required native.ParserConfig config,
+  native_runtime.ParserRuntimeContext? runtime,
 });
 
 typedef NativeGalleryParser =
     Future<native_result.GalleryParserResult> Function({
       required String html,
       required native.ParserConfig config,
+      native_runtime.ParserRuntimeContext? runtime,
     });
 
 typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
   required String html,
   required native.ParserConfig config,
+  native_runtime.ParserRuntimeContext? runtime,
 });
 
 /// 将 HTML 列表、画廊、阅读器的站点规则和页面结果适配到 Rust。
@@ -62,9 +66,14 @@ final class RustParserEngine implements ParserEngine {
       }
     }
     final config = _config(job.parser.config);
+    final runtime = _runtime(job.runtime);
     if (job.parser.kind == EndpointKind.reader) {
       final result = await _invoke(
-        () => readerParser(html: job.response.bodyText, config: config),
+        () => readerParser(
+          html: job.response.bodyText,
+          config: config,
+          runtime: runtime,
+        ),
         cancellation,
       );
       _validateResult(
@@ -84,14 +93,18 @@ final class RustParserEngine implements ParserEngine {
       }
       return _payload<T>(
         data: _readerResult(result),
-        envs: result.envs,
+        environment: result.environment,
         itemCount: 1,
         isLast: true,
       );
     }
     if (job.parser.kind == EndpointKind.gallery) {
       final result = await _invoke(
-        () => galleryParser(html: job.response.bodyText, config: config),
+        () => galleryParser(
+          html: job.response.bodyText,
+          config: config,
+          runtime: runtime,
+        ),
         cancellation,
       );
       _validateResult(
@@ -107,7 +120,7 @@ final class RustParserEngine implements ParserEngine {
       );
       return _payload<T>(
         data: _galleryResult(result),
-        envs: result.envs,
+        environment: result.environment,
         continuation: result.nextPage,
         itemCount: result.previews.length,
         totalCount: thumbnails ? result.imageCount : null,
@@ -115,7 +128,11 @@ final class RustParserEngine implements ParserEngine {
       );
     }
     final result = await _invoke(
-      () => listParser(html: job.response.bodyText, config: config),
+      () => listParser(
+        html: job.response.bodyText,
+        config: config,
+        runtime: runtime,
+      ),
       cancellation,
     );
     _validateResult(
@@ -128,7 +145,7 @@ final class RustParserEngine implements ParserEngine {
     );
     return _payload<T>(
       data: _listResult(result),
-      envs: result.envs,
+      environment: result.environment,
       continuation: result.nextPage,
       itemCount: result.items.length,
     );
@@ -187,7 +204,7 @@ bool _hasNodes(SelectorRule? rule) =>
 
 ParsedPayload<T> _payload<T>({
   required Object data,
-  required List<native_result.EnvResult> envs,
+  required native_runtime.ParserEnvironmentPatch environment,
   String? continuation,
   required int itemCount,
   int? totalCount,
@@ -196,22 +213,54 @@ ParsedPayload<T> _payload<T>({
   if (data is! T) {
     throw SiteRuntimeException('解析器返回 ${data.runtimeType}，调用方请求的是 $T');
   }
-  final global = <String, Object?>{};
-  final local = <String, Object?>{};
-  for (final env in envs) {
-    // Missing optional fields must not erase a previously stored token.
-    if (env.id.trim().isEmpty || env.value == null) continue;
-    (env.global ? global : local)[env.id] = env.value;
-  }
   return ParsedPayload<T>(
     data: data as T,
     continuation: continuation,
     itemCount: itemCount,
     totalCount: totalCount,
     isLast: isLast,
-    environment: EnvironmentPatch(global: global, local: local),
+    environment: EnvironmentPatch(
+      global: environment.global.map(
+        (key, value) => MapEntry(key, _scalarValue(value)),
+      ),
+      local: environment.local.map(
+        (key, value) => MapEntry(key, _scalarValue(value)),
+      ),
+    ),
   );
 }
+
+native_runtime.ParserRuntimeContext? _runtime(ParserRuntimeContext? runtime) =>
+    runtime == null
+    ? null
+    : native_runtime.ParserRuntimeContext(
+        global: runtime.global.map(
+          (key, value) => MapEntry(key, _scalar(value)),
+        ),
+        local: runtime.local.map((key, value) => MapEntry(key, _scalar(value))),
+        overrides: runtime.overrides.map(
+          (key, value) => MapEntry(key, _scalar(value)),
+        ),
+      );
+
+native_runtime.ParserScalar _scalar(Object? value) => switch (value) {
+  null => const native_runtime.ParserScalar.null_(),
+  bool value => native_runtime.ParserScalar.boolean(value),
+  int value => native_runtime.ParserScalar.integer(value),
+  double value when value.isFinite => native_runtime.ParserScalar.number(value),
+  String value => native_runtime.ParserScalar.string(value),
+  _ => throw const SiteRuntimeException('解析器变量必须是 JSON 标量，数字必须有限'),
+};
+
+Object? _scalarValue(native_runtime.ParserScalar value) => switch (value) {
+  native_runtime.ParserScalar_Null() => null,
+  native_runtime.ParserScalar_Boolean(:final field0) => field0,
+  native_runtime.ParserScalar_Integer(:final field0) => field0,
+  native_runtime.ParserScalar_Number(:final field0) when field0.isFinite =>
+    field0,
+  native_runtime.ParserScalar_String(:final field0) => field0,
+  _ => throw const SiteRuntimeException('解析器返回了非有限变量值'),
+};
 
 native.ParserConfig _config(ParserConfig config) => native.ParserConfig(
   selectors: config.selectors.map((key, value) => MapEntry(key, _rule(value))),

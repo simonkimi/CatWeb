@@ -1,4 +1,5 @@
 use crate::errors::ParseError;
+use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{result::ImageReaderResult, selector::ParserConfig};
 
 use super::{
@@ -8,7 +9,15 @@ use super::{
 
 /// Extract one reader page; optional field failures remain in the result diagnostics.
 pub fn reader_parser(html: &str, config: &ParserConfig) -> Result<ImageReaderResult, ParseError> {
-    let mut context = HtmlContext::new(html)?;
+    reader_parser_with_runtime(html, config, ParserRuntimeContext::default())
+}
+
+pub fn reader_parser_with_runtime(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+) -> Result<ImageReaderResult, ParseError> {
+    let mut context = HtmlContext::with_runtime(html, runtime)?;
     let root = context.root;
     let mut string = |key: &str| context.string(root, config.selectors.get(key), key);
     let mut result = ImageReaderResult {
@@ -27,6 +36,7 @@ pub fn reader_parser(html: &str, config: &ParserConfig) -> Result<ImageReaderRes
     result.badges = tags(&mut context, root, config, "", "badge");
     result.comments = comments(&mut context, root, config);
     result.envs = extras(&mut context, root, config);
+    result.environment = context.environment;
     result.errors = context.errors;
     Ok(result)
 }

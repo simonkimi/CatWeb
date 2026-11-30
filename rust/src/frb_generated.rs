@@ -135,10 +135,14 @@ fn wire__crate__api__parser__parse_gallery_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_html = <String>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
+            let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
+                &mut deserializer,
+            );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
-                    let output_ok = crate::api::parser::parse_gallery(api_html, api_config)?;
+                    let output_ok =
+                        crate::api::parser::parse_gallery(api_html, api_config, api_runtime)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -169,10 +173,14 @@ fn wire__crate__api__parser__parse_list_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_html = <String>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
+            let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
+                &mut deserializer,
+            );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
-                    let output_ok = crate::api::parser::parse_list(api_html, api_config)?;
+                    let output_ok =
+                        crate::api::parser::parse_list(api_html, api_config, api_runtime)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -203,10 +211,14 @@ fn wire__crate__api__parser__parse_reader_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_html = <String>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
+            let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
+                &mut deserializer,
+            );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
-                    let output_ok = crate::api::parser::parse_reader(api_html, api_config)?;
+                    let output_ok =
+                        crate::api::parser::parse_reader(api_html, api_config, api_runtime)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -220,6 +232,15 @@ impl SseDecode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<(String, String)>>::sse_decode(deserializer);
+        return inner.into_iter().collect();
+    }
+}
+
+impl SseDecode for std::collections::HashMap<String, crate::models::runtime::ParserScalar> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner =
+            <Vec<(String, crate::models::runtime::ParserScalar)>>::sse_decode(deserializer);
         return inner.into_iter().collect();
     }
 }
@@ -325,6 +346,8 @@ impl SseDecode for crate::models::result::GalleryParserResult {
         let mut var_isSuccess = <Option<bool>>::sse_decode(deserializer);
         let mut var_failMessage = <Option<String>>::sse_decode(deserializer);
         let mut var_envs = <Vec<crate::models::result::EnvResult>>::sse_decode(deserializer);
+        let mut var_environment =
+            <crate::models::runtime::ParserEnvironmentPatch>::sse_decode(deserializer);
         let mut var_errors = <Vec<crate::errors::ParseError>>::sse_decode(deserializer);
         return crate::models::result::GalleryParserResult {
             title: var_title,
@@ -345,6 +368,7 @@ impl SseDecode for crate::models::result::GalleryParserResult {
             is_success: var_isSuccess,
             fail_message: var_failMessage,
             envs: var_envs,
+            environment: var_environment,
             errors: var_errors,
         };
     }
@@ -396,6 +420,8 @@ impl SseDecode for crate::models::result::ImageReaderResult {
         let mut var_isSuccess = <Option<bool>>::sse_decode(deserializer);
         let mut var_failMessage = <Option<String>>::sse_decode(deserializer);
         let mut var_envs = <Vec<crate::models::result::EnvResult>>::sse_decode(deserializer);
+        let mut var_environment =
+            <crate::models::runtime::ParserEnvironmentPatch>::sse_decode(deserializer);
         let mut var_errors = <Vec<crate::errors::ParseError>>::sse_decode(deserializer);
         return crate::models::result::ImageReaderResult {
             image: var_image,
@@ -411,6 +437,7 @@ impl SseDecode for crate::models::result::ImageReaderResult {
             is_success: var_isSuccess,
             fail_message: var_failMessage,
             envs: var_envs,
+            environment: var_environment,
             errors: var_errors,
         };
     }
@@ -525,6 +552,8 @@ impl SseDecode for crate::models::result::ListParserResult {
         let mut var_isSuccess = <Option<bool>>::sse_decode(deserializer);
         let mut var_failMessage = <Option<String>>::sse_decode(deserializer);
         let mut var_envs = <Vec<crate::models::result::EnvResult>>::sse_decode(deserializer);
+        let mut var_environment =
+            <crate::models::runtime::ParserEnvironmentPatch>::sse_decode(deserializer);
         let mut var_errors = <Vec<crate::errors::ParseError>>::sse_decode(deserializer);
         return crate::models::result::ListParserResult {
             items: var_items,
@@ -532,6 +561,7 @@ impl SseDecode for crate::models::result::ListParserResult {
             is_success: var_isSuccess,
             fail_message: var_failMessage,
             envs: var_envs,
+            environment: var_environment,
             errors: var_errors,
         };
     }
@@ -575,6 +605,18 @@ impl SseDecode for Vec<u8> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<u8>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<(String, crate::models::runtime::ParserScalar)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(String, crate::models::runtime::ParserScalar)>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -673,6 +715,19 @@ impl SseDecode for Option<crate::models::result::ImageResult> {
     }
 }
 
+impl SseDecode for Option<crate::models::runtime::ParserRuntimeContext> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::models::runtime::ParserRuntimeContext>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for crate::errors::ParseError {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -698,6 +753,87 @@ impl SseDecode for crate::models::selector::ParserConfig {
             selectors: var_selectors,
             extras: var_extras,
         };
+    }
+}
+
+impl SseDecode for crate::models::runtime::ParserEnvironmentPatch {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_global = <std::collections::HashMap<
+            String,
+            crate::models::runtime::ParserScalar,
+        >>::sse_decode(deserializer);
+        let mut var_local =
+            <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_decode(
+                deserializer,
+            );
+        return crate::models::runtime::ParserEnvironmentPatch {
+            global: var_global,
+            local: var_local,
+        };
+    }
+}
+
+impl SseDecode for crate::models::runtime::ParserRuntimeContext {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_global = <std::collections::HashMap<
+            String,
+            crate::models::runtime::ParserScalar,
+        >>::sse_decode(deserializer);
+        let mut var_local =
+            <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_decode(
+                deserializer,
+            );
+        let mut var_overrides = <std::collections::HashMap<
+            String,
+            crate::models::runtime::ParserScalar,
+        >>::sse_decode(deserializer);
+        return crate::models::runtime::ParserRuntimeContext {
+            global: var_global,
+            local: var_local,
+            overrides: var_overrides,
+        };
+    }
+}
+
+impl SseDecode for crate::models::runtime::ParserScalar {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                return crate::models::runtime::ParserScalar::Null;
+            }
+            1 => {
+                let mut var_field0 = <bool>::sse_decode(deserializer);
+                return crate::models::runtime::ParserScalar::Boolean(var_field0);
+            }
+            2 => {
+                let mut var_field0 = <i64>::sse_decode(deserializer);
+                return crate::models::runtime::ParserScalar::Integer(var_field0);
+            }
+            3 => {
+                let mut var_field0 = <f64>::sse_decode(deserializer);
+                return crate::models::runtime::ParserScalar::Number(var_field0);
+            }
+            4 => {
+                let mut var_field0 = <String>::sse_decode(deserializer);
+                return crate::models::runtime::ParserScalar::String(var_field0);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for (String, crate::models::runtime::ParserScalar) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <String>::sse_decode(deserializer);
+        let mut var_field1 = <crate::models::runtime::ParserScalar>::sse_decode(deserializer);
+        return (var_field0, var_field1);
     }
 }
 
@@ -944,6 +1080,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::result::GalleryParserResul
             self.is_success.into_into_dart().into_dart(),
             self.fail_message.into_into_dart().into_dart(),
             self.envs.into_into_dart().into_dart(),
+            self.environment.into_into_dart().into_dart(),
             self.errors.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -998,6 +1135,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::result::ImageReaderResult 
             self.is_success.into_into_dart().into_dart(),
             self.fail_message.into_into_dart().into_dart(),
             self.envs.into_into_dart().into_dart(),
+            self.environment.into_into_dart().into_dart(),
             self.errors.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1048,6 +1186,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::result::ListParserResult {
             self.is_success.into_into_dart().into_dart(),
             self.fail_message.into_into_dart().into_dart(),
             self.envs.into_into_dart().into_dart(),
+            self.environment.into_into_dart().into_dart(),
             self.errors.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1128,6 +1267,83 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::ParserConfig>
     for crate::models::selector::ParserConfig
 {
     fn into_into_dart(self) -> crate::models::selector::ParserConfig {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserEnvironmentPatch {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.global.into_into_dart().into_dart(),
+            self.local.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::runtime::ParserEnvironmentPatch
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::ParserEnvironmentPatch>
+    for crate::models::runtime::ParserEnvironmentPatch
+{
+    fn into_into_dart(self) -> crate::models::runtime::ParserEnvironmentPatch {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserRuntimeContext {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.global.into_into_dart().into_dart(),
+            self.local.into_into_dart().into_dart(),
+            self.overrides.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::runtime::ParserRuntimeContext
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::ParserRuntimeContext>
+    for crate::models::runtime::ParserRuntimeContext
+{
+    fn into_into_dart(self) -> crate::models::runtime::ParserRuntimeContext {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserScalar {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::models::runtime::ParserScalar::Null => [0.into_dart()].into_dart(),
+            crate::models::runtime::ParserScalar::Boolean(field0) => {
+                [1.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::models::runtime::ParserScalar::Integer(field0) => {
+                [2.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::models::runtime::ParserScalar::Number(field0) => {
+                [3.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::models::runtime::ParserScalar::String(field0) => {
+                [4.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::runtime::ParserScalar
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::ParserScalar>
+    for crate::models::runtime::ParserScalar
+{
+    fn into_into_dart(self) -> crate::models::runtime::ParserScalar {
         self
     }
 }
@@ -1261,6 +1477,16 @@ impl SseEncode for std::collections::HashMap<String, String> {
     }
 }
 
+impl SseEncode for std::collections::HashMap<String, crate::models::runtime::ParserScalar> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<(String, crate::models::runtime::ParserScalar)>>::sse_encode(
+            self.into_iter().collect(),
+            serializer,
+        );
+    }
+}
+
 impl SseEncode for std::collections::HashMap<String, crate::models::selector::SelectorRule> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1342,6 +1568,7 @@ impl SseEncode for crate::models::result::GalleryParserResult {
         <Option<bool>>::sse_encode(self.is_success, serializer);
         <Option<String>>::sse_encode(self.fail_message, serializer);
         <Vec<crate::models::result::EnvResult>>::sse_encode(self.envs, serializer);
+        <crate::models::runtime::ParserEnvironmentPatch>::sse_encode(self.environment, serializer);
         <Vec<crate::errors::ParseError>>::sse_encode(self.errors, serializer);
     }
 }
@@ -1384,6 +1611,7 @@ impl SseEncode for crate::models::result::ImageReaderResult {
         <Option<bool>>::sse_encode(self.is_success, serializer);
         <Option<String>>::sse_encode(self.fail_message, serializer);
         <Vec<crate::models::result::EnvResult>>::sse_encode(self.envs, serializer);
+        <crate::models::runtime::ParserEnvironmentPatch>::sse_encode(self.environment, serializer);
         <Vec<crate::errors::ParseError>>::sse_encode(self.errors, serializer);
     }
 }
@@ -1468,6 +1696,7 @@ impl SseEncode for crate::models::result::ListParserResult {
         <Option<bool>>::sse_encode(self.is_success, serializer);
         <Option<String>>::sse_encode(self.fail_message, serializer);
         <Vec<crate::models::result::EnvResult>>::sse_encode(self.envs, serializer);
+        <crate::models::runtime::ParserEnvironmentPatch>::sse_encode(self.environment, serializer);
         <Vec<crate::errors::ParseError>>::sse_encode(self.errors, serializer);
     }
 }
@@ -1495,6 +1724,16 @@ impl SseEncode for Vec<u8> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <u8>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<(String, crate::models::runtime::ParserScalar)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(String, crate::models::runtime::ParserScalar)>::sse_encode(item, serializer);
         }
     }
 }
@@ -1579,6 +1818,16 @@ impl SseEncode for Option<crate::models::result::ImageResult> {
     }
 }
 
+impl SseEncode for Option<crate::models::runtime::ParserRuntimeContext> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::models::runtime::ParserRuntimeContext>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for crate::errors::ParseError {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1595,6 +1844,74 @@ impl SseEncode for crate::models::selector::ParserConfig {
             serializer,
         );
         <Vec<crate::models::selector::ExtraSelectorRule>>::sse_encode(self.extras, serializer);
+    }
+}
+
+impl SseEncode for crate::models::runtime::ParserEnvironmentPatch {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.global,
+            serializer,
+        );
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.local, serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::models::runtime::ParserRuntimeContext {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.global,
+            serializer,
+        );
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.local, serializer,
+        );
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.overrides,
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::models::runtime::ParserScalar {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::models::runtime::ParserScalar::Null => {
+                <i32>::sse_encode(0, serializer);
+            }
+            crate::models::runtime::ParserScalar::Boolean(field0) => {
+                <i32>::sse_encode(1, serializer);
+                <bool>::sse_encode(field0, serializer);
+            }
+            crate::models::runtime::ParserScalar::Integer(field0) => {
+                <i32>::sse_encode(2, serializer);
+                <i64>::sse_encode(field0, serializer);
+            }
+            crate::models::runtime::ParserScalar::Number(field0) => {
+                <i32>::sse_encode(3, serializer);
+                <f64>::sse_encode(field0, serializer);
+            }
+            crate::models::runtime::ParserScalar::String(field0) => {
+                <i32>::sse_encode(4, serializer);
+                <String>::sse_encode(field0, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for (String, crate::models::runtime::ParserScalar) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.0, serializer);
+        <crate::models::runtime::ParserScalar>::sse_encode(self.1, serializer);
     }
 }
 

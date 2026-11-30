@@ -1,4 +1,5 @@
 use crate::errors::{PARSER_ERROR, ParseError};
+use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
     result::{ListParserResult, ListParserResultItem},
     selector::{ParserConfig, SelectorQueryType},
@@ -11,6 +12,14 @@ use super::{
 
 /// Parse an HTML list using the selector keys from the current site schema.
 pub fn list_parser(html: &str, config: &ParserConfig) -> Result<ListParserResult, ParseError> {
+    list_parser_with_runtime(html, config, ParserRuntimeContext::default())
+}
+
+pub fn list_parser_with_runtime(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+) -> Result<ListParserResult, ParseError> {
     let item = config
         .selectors
         .get("item")
@@ -22,7 +31,7 @@ pub fn list_parser(html: &str, config: &ParserConfig) -> Result<ListParserResult
         ));
     }
 
-    let mut context = HtmlContext::new(html)?;
+    let mut context = HtmlContext::with_runtime(html, runtime)?;
     let root = context.root;
     let mut result = ListParserResult {
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),
@@ -66,6 +75,7 @@ pub fn list_parser(html: &str, config: &ParserConfig) -> Result<ListParserResult
         item.badges = tags(&mut context, node, config, &prefix, "badge");
         result.items.push(item);
     }
+    result.environment = context.environment;
     result.errors = context.errors;
     Ok(result)
 }

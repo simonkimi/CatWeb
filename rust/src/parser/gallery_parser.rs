@@ -1,4 +1,5 @@
 use crate::errors::ParseError;
+use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
     result::{GalleryParserResult, GalleryPreviewItem},
     selector::ParserConfig,
@@ -14,7 +15,15 @@ pub fn gallery_parser(
     html: &str,
     config: &ParserConfig,
 ) -> Result<GalleryParserResult, ParseError> {
-    let mut context = HtmlContext::new(html)?;
+    gallery_parser_with_runtime(html, config, ParserRuntimeContext::default())
+}
+
+pub fn gallery_parser_with_runtime(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+) -> Result<GalleryParserResult, ParseError> {
+    let mut context = HtmlContext::with_runtime(html, runtime)?;
     let root = context.root;
     let mut string = |key: &str| context.string(root, config.selectors.get(key), key);
     let mut result = GalleryParserResult {
@@ -54,6 +63,7 @@ pub fn gallery_parser(
         });
     }
     result.comments = comments(&mut context, root, config);
+    result.environment = context.environment;
     result.errors = context.errors;
     Ok(result)
 }

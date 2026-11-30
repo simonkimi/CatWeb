@@ -8,6 +8,7 @@
 import '../errors.dart';
 import '../frb_generated.dart';
 import '../models/result.dart';
+import '../models/runtime.dart';
 import '../models/selector.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
@@ -16,18 +17,31 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 Future<ListParserResult> parseList({
   required String html,
   required ParserConfig config,
-}) => RustLib.instance.api.crateApiParserParseList(html: html, config: config);
+  ParserRuntimeContext? runtime,
+}) => RustLib.instance.api.crateApiParserParseList(
+  html: html,
+  config: config,
+  runtime: runtime,
+);
 
 /// Parse an HTML image reader, including all quality variants and metadata.
 Future<ImageReaderResult> parseReader({
   required String html,
   required ParserConfig config,
-}) =>
-    RustLib.instance.api.crateApiParserParseReader(html: html, config: config);
+  ParserRuntimeContext? runtime,
+}) => RustLib.instance.api.crateApiParserParseReader(
+  html: html,
+  config: config,
+  runtime: runtime,
+);
 
 /// Parse an HTML gallery, including metadata, previews and comments.
 Future<GalleryParserResult> parseGallery({
   required String html,
   required ParserConfig config,
-}) =>
-    RustLib.instance.api.crateApiParserParseGallery(html: html, config: config);
+  ParserRuntimeContext? runtime,
+}) => RustLib.instance.api.crateApiParserParseGallery(
+  html: html,
+  config: config,
+  runtime: runtime,
+);

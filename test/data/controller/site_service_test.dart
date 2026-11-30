@@ -1,3 +1,5 @@
+import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
+
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -78,7 +80,7 @@ void main() {
         repository: fixture.service.repository,
         runtimeFactory: fixture.service.runtimeFactory,
         parserEngine: RustParserEngine(
-          listParser: ({required html, required config}) async =>
+          listParser: ({required html, required config, runtime}) async =>
               const native.ListParserResult(
                 items: [
                   native.ListParserResultItem(
@@ -88,6 +90,10 @@ void main() {
                   ),
                 ],
                 envs: [],
+                environment: native_runtime.ParserEnvironmentPatch(
+                  global: {},
+                  local: {},
+                ),
                 errors: [],
               ),
         ),

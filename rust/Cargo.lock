@@ -1554,6 +1554,7 @@ name = "rust_lib_catweb"
 version = "0.1.0"
 dependencies = [
  "boa_engine",
+ "boa_gc",
  "flutter_rust_bridge",
  "regex",
  "serde",
