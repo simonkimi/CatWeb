@@ -28,7 +28,7 @@ void main() {
             queryType: SelectorQueryType.self,
             function: SelectorFunctionType.raw,
             regex: '(.*)',
-            replace: r'$1',
+            replace: r'${1}',
             defaultValue: 'fallback',
           ),
           'language': const SelectorRule(
@@ -69,7 +69,7 @@ void main() {
           expect(title.queryType, native.SelectorQueryType.this_);
           expect(title.function, native.SelectorFunctionType.raw);
           expect(title.regex, '(.*)');
-          expect(title.replace, r'$1');
+          expect(title.replace, r'${1}');
           expect(title.defaultValue, 'fallback');
           final language = config.selectors['language']!;
           expect(language.queryType, native.SelectorQueryType.xpath);

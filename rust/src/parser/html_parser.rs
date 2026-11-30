@@ -111,12 +111,12 @@ mod tests {
     }
 
     #[test]
-    fn regex_replace_expands_groups_high_to_low() {
+    fn regex_replace_expands_braced_groups() {
         let mut selector = rule(".ir");
         selector.function = SelectorFunctionType::Attribute;
         selector.parameter = "style".to_string();
         selector.regex = r"background-position:-?(\d+)px -?(\d+)px".to_string();
-        selector.replace = r"5-$1/16-($2-1)/40".to_string();
+        selector.replace = r"5-${1}/16-(${2}-1)/40".to_string();
         let parsed = parse_ok(
             r#"<div class="ir" style="background-position:-80px -1px"></div>"#,
             vec![("rating", selector)],
@@ -124,6 +124,22 @@ mod tests {
         assert_eq!(
             parsed.values.get("rating").map(String::as_str),
             Some("5-80/16-(1-1)/40")
+        );
+        assert!(parsed.errors.is_empty());
+    }
+
+    #[test]
+    fn regex_replace_keeps_unbraced_dollars_and_group_boundaries() {
+        let mut selector = rule(".value");
+        selector.regex = r"(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)".to_string();
+        selector.replace = r"$1-${1}-${10}".to_string();
+        let parsed = parse_ok(
+            r#"<div class="value">1234567890</div>"#,
+            vec![("value", selector)],
+        );
+        assert_eq!(
+            parsed.values.get("value").map(String::as_str),
+            Some("$1-1-0")
         );
         assert!(parsed.errors.is_empty());
     }

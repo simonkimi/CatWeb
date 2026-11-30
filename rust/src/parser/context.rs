@@ -339,10 +339,9 @@ fn regex_replace(
     }
 
     let mut replaced = rule.replace.clone();
-    for i in (1..caps.len()).rev() {
+    for i in 1..caps.len() {
         let captured = caps.get(i).map(|m| m.as_str()).unwrap_or("");
-        let token = format!("${i}");
-        replaced = replaced.replace(&token, captured);
+        replaced = replaced.replace(&format!("${{{i}}}"), captured);
     }
     Some(replaced)
 }

@@ -78,7 +78,7 @@
       "function": "attribute",
       "parameter": "style",
       "regex": "background-position:-?(\\d+)px -?(\\d+)px",
-      "replace": "5-$1/16-($2-1)/40",
+      "replace": "5-${1}/16-(${2}-1)/40",
       "defaultValue": "",
       "script": {
         "type": "javaScript",
@@ -176,7 +176,7 @@
       "function": "attribute",
       "parameter": "data-src,src",
       "regex": "https?://[^/]+/(.+)",
-      "replace": "https://ehgt.org/$1",
+      "replace": "https://ehgt.org/${1}",
       "defaultValue": "",
       "script": {
         "type": "output"
@@ -248,7 +248,7 @@
       "function": "attribute",
       "parameter": "title",
       "regex": "(\\w).+?:(.*)",
-      "replace": "$1:$2",
+      "replace": "${1}:${2}",
       "defaultValue": "",
       "script": {
         "type": "output"

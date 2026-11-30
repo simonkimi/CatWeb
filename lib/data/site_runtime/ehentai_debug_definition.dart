@@ -59,7 +59,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             function: SelectorFunctionType.attribute,
             parameter: 'style',
             regex: r'background-position:-?(\d+)px -?(\d+)px',
-            replace: r'5-$1/16-($2-1)/40',
+            replace: r'5-${1}/16-(${2}-1)/40',
             script: SelectorScript.javaScript(source: r'eval($arg)'),
           ),
           ParserSelectorKey.uploadTime: SelectorRule(
