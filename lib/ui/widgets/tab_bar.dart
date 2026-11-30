@@ -202,10 +202,12 @@ class CupertinoTabBarView extends StatefulWidget {
     super.key,
     required this.tabs,
     required this.children,
+    this.onChanged,
   }) : assert(tabs.length == children.length);
 
   final List<CupertinoTab> tabs;
   final List<Widget> children;
+  final ValueChanged<int>? onChanged;
 
   @override
   State<CupertinoTabBarView> createState() => _CupertinoTabBarViewState();
@@ -228,6 +230,7 @@ class _CupertinoTabBarViewState extends State<CupertinoTabBarView> {
     }
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _index = index);
+    widget.onChanged?.call(index);
   }
 
   @override

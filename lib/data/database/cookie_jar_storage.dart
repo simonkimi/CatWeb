@@ -1,11 +1,90 @@
+import 'dart:convert';
+
 import 'package:catweb/data/database/daos/cookie_jar_dao.dart';
 import 'package:cookie_jar/cookie_jar.dart';
+
+typedef SavedSiteCookie = ({
+  String domain,
+  String path,
+  String name,
+  String value,
+  bool hostOnly,
+});
 
 class CookieJarStorage implements Storage {
   CookieJarStorage(this.uuid, this._cookieJarDao);
 
   final String uuid;
   final CookieJarDao _cookieJarDao;
+
+  /// Reads persisted cookies without loading them into the request jar.
+  Stream<List<SavedSiteCookie>> watchCookies() {
+    return _cookieJarDao.watchForSite(uuid).map((rows) {
+      final cookies = <SavedSiteCookie>[];
+      // PersistCookieJar stores host-only cookies by host and shared cookies
+      // as a domain map. The index is metadata, not a cookie.
+      for (final row in rows) {
+        if (row.key == '.index') continue;
+        final data = _decodeCookieMap(row.value);
+        if (row.key == '.domains') {
+          for (final entry in data.entries) {
+            cookies.addAll(
+              _readCookies(entry.key, entry.value, hostOnly: false),
+            );
+          }
+        } else {
+          cookies.addAll(_readCookies(row.key, data, hostOnly: true));
+        }
+      }
+      cookies.sort((a, b) {
+        final domain = a.domain.compareTo(b.domain);
+        if (domain != 0) return domain;
+        final path = a.path.compareTo(b.path);
+        if (path != 0) return path;
+        return a.name.compareTo(b.name);
+      });
+      return cookies;
+    });
+  }
+
+  Map<String, Object?> _decodeCookieMap(String value) {
+    try {
+      final data = jsonDecode(value);
+      if (data is Map<String, Object?>) return data;
+    } on FormatException {
+      // A damaged row should not hide other stored cookies.
+    }
+    return const {};
+  }
+
+  Iterable<SavedSiteCookie> _readCookies(
+    String domain,
+    Object? paths, {
+    required bool hostOnly,
+  }) sync* {
+    if (paths is! Map<String, Object?>) return;
+    for (final path in paths.entries) {
+      final entries = path.value;
+      if (entries is! Map<String, Object?>) continue;
+      for (final value in entries.values.whereType<String>()) {
+        // SerializableCookie expects a creation timestamp after this marker.
+        if (!value.contains(';_crt=')) continue;
+        try {
+          final saved = SerializableCookie.fromJson(value);
+          if (saved.isExpired()) continue;
+          yield (
+            domain: domain,
+            path: path.key,
+            name: saved.cookie.name,
+            value: saved.cookie.value,
+            hostOnly: hostOnly,
+          );
+        } on FormatException {
+          // Continue showing the other cookies in the same row.
+        }
+      }
+    }
+  }
 
   @override
   Future<void> delete(String key) => _cookieJarDao.remove(uuid, key);

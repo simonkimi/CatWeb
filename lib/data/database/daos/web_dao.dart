@@ -15,6 +15,9 @@ class WebDao extends DatabaseAccessor<AppDataBase> with _$WebDaoMixin {
   Future<WebTableData?> get(int id) =>
       (select(webTable)..where((tbl) => tbl.id.equals(id))).getSingleOrNull();
 
+  Stream<WebTableData?> watch(int id) =>
+      (select(webTable)..where((tbl) => tbl.id.equals(id))).watchSingleOrNull();
+
   Future<void> insert(WebTableCompanion entity) =>
       into(webTable).insert(entity);
 

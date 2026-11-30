@@ -36,7 +36,11 @@ Future<int> saveNetscapeCookies(CookieJar jar, String content) async {
     grouped.putIfAbsent(item.host, () => []).add(item.cookie);
   }
   for (final entry in grouped.entries) {
-    await jar.saveFromResponse(Uri.https(entry.key, '/'), entry.value);
+    final uri = Uri.https(entry.key, '/');
+    // PersistCookieJar loads host-only entries on demand. Load them before
+    // saving so an import into an unopened host preserves other cookie paths.
+    await jar.loadForRequest(uri);
+    await jar.saveFromResponse(uri, entry.value);
   }
   return cookies.length;
 }

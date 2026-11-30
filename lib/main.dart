@@ -69,6 +69,7 @@ Future<void> main() async {
       setting: _services.get<SettingService>(),
       siteService: _services.get<SiteService>(),
       dbService: _services.get<DbService>(),
+      global: _services.get<GlobalService>(),
     ),
   );
 }
@@ -78,12 +79,14 @@ class MyApp extends HookWidget {
     required this.setting,
     required this.siteService,
     required this.dbService,
+    required this.global,
     super.key,
   });
 
   final SettingService setting;
   final SiteService siteService;
   final DbService dbService;
+  final GlobalService global;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +105,7 @@ class MyApp extends HookWidget {
         Provider.value(value: setting),
         Provider.value(value: siteService),
         Provider.value(value: dbService),
+        Provider.value(value: global),
       ],
       child: CupertinoApp(
         title: 'CatWeb',

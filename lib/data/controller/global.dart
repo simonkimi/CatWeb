@@ -32,6 +32,8 @@ class GlobalService {
   Future<SiteCacheSize> getCacheSize(String uuid) async =>
       cacheForSite(uuid).getSize();
 
+  Future<void> clearCache(String uuid) async => cacheForSite(uuid).clear();
+
   /// 应在所有站点会话退出后调用。
   Future<void> dispose() => _disposeFuture ??= _closeCaches();
 

@@ -135,6 +135,7 @@ class CupertinoCardTile extends HookWidget {
         icon.icon,
         color: icon.color ?? defaultColor,
         size: icon.size ?? 20,
+        semanticLabel: icon.semanticLabel,
       );
     }
     return icon;

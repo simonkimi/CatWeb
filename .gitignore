@@ -65,3 +65,5 @@ assets/images/sample**
 
 # HTTP dumps written when DEBUG_HTTP_DUMP=1
 /http_dump/
+# Widget Preview related
+.widget_preview/

@@ -289,6 +289,49 @@ void main() {
       expect(after.documentBytes, lessThan(before.documentBytes));
     },
   );
+  test('clears both caches for one site while its session is open', () async {
+    final siteA = openSite('site-a');
+    expect(await document(siteA), 'site A');
+    expect(await image(siteA), 'site A');
+    final sizeA = await global.getCacheSize('site-a');
+    expect(sizeA.imageBytes, greaterThan(0));
+    expect(sizeA.documentBytes, greaterThan(0));
+
+    payload = 'site B';
+    final siteB = openSite('site-b');
+    expect(await document(siteB), 'site B');
+    expect(await image(siteB), 'site B');
+    final sizeB = await global.getCacheSize('site-b');
+    expect(networkRequests, 4);
+
+    final clearing = global.clearCache('site-a');
+    final clearedSize = global.getCacheSize('site-a');
+    await clearing;
+    final afterClear = await clearedSize;
+    expect(afterClear.imageBytes, 0);
+    expect(afterClear.documentBytes, 0);
+    final imageDb = File(
+      p.join(directory.path, 'site_cache', 'site-a', 'dio_cache.db'),
+    );
+    expect(imageDb.existsSync(), isFalse);
+    await global.clearCache('site-a');
+    expect((await global.getCacheSize('site-a')).totalBytes, 0);
+
+    final unchangedSizeB = await global.getCacheSize('site-b');
+    expect(unchangedSizeB.imageBytes, sizeB.imageBytes);
+    expect(unchangedSizeB.documentBytes, sizeB.documentBytes);
+    expect(await document(siteB), 'site B');
+    expect(await image(siteB), 'site B');
+    expect(networkRequests, 4);
+
+    payload = 'site A after clearing';
+    expect(await document(siteA), payload);
+    expect(await image(siteA), payload);
+    expect(networkRequests, 6);
+    final newSizeA = await global.getCacheSize('site-a');
+    expect(newSizeA.imageBytes, greaterThan(0));
+    expect(newSizeA.documentBytes, greaterThan(0));
+  });
 }
 
 final class _TextParser implements ParserEngine {

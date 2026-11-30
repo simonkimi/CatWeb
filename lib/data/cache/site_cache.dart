@@ -2,13 +2,14 @@ import 'dart:io';
 
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:http_cache_drift_store/http_cache_drift_store.dart';
+import 'package:path/path.dart' as p;
+import 'package:synchronized/synchronized.dart';
 
 /// 站点缓存大小，单位均为字节。
 final class SiteCacheSize {
   const SiteCacheSize({required this.imageBytes, required this.documentBytes});
 
   /// 图片缓存目录内的文件大小，包含 SQLite 数据库及日志等存储开销。
-  /// 清理缓存条目后，数据库文件不一定立即缩小。
   final int imageBytes;
 
   /// 网页内存缓存的正文与序列化响应头大小，与内存缓存容量的计算口径一致。
@@ -22,12 +23,11 @@ final class SiteCacheSize {
 /// 由全局服务持有，切换站点或重建会话时继续复用。
 final class SiteCache {
   SiteCache({required String directory})
-    : _directory = Directory(directory),
-      _documentStore = MemCacheStore(
+    : _documentStore = MemCacheStore(
         maxSize: 100 * 1024 * 1024,
         maxEntrySize: 10 * 1024 * 1024,
       ),
-      _imageStore = DriftCacheStore(databasePath: directory) {
+      _imageStore = _SiteImageCacheStore(Directory(directory)) {
     documentOptions = CacheOptions(
       store: _documentStore,
       policy: CachePolicy.noCache,
@@ -41,9 +41,8 @@ final class SiteCache {
     );
   }
 
-  final Directory _directory;
   final MemCacheStore _documentStore;
-  final DriftCacheStore _imageStore;
+  final _SiteImageCacheStore _imageStore;
   late final CacheOptions documentOptions;
   late final CacheOptions imageOptions;
   Future<void>? _disposeFuture;
@@ -52,25 +51,20 @@ final class SiteCache {
   ///
   /// 返回查询期间的快照；并发下载可能使缓存大小继续变化。
   Future<SiteCacheSize> getSize() async {
-    if (_disposeFuture != null) {
-      throw StateError('SiteCache is disposed');
-    }
-    final sizes = await Future.wait([_imageSize(), _documentSize()]);
+    _ensureOpen();
+    final sizes = await Future.wait([_imageStore.getSize(), _documentSize()]);
     return SiteCacheSize(imageBytes: sizes[0], documentBytes: sizes[1]);
   }
 
-  Future<int> _imageSize() async {
-    var bytes = 0;
-    await for (final entity in _directory.list(followLinks: false)) {
-      if (entity is File) {
-        // SQLite 临时文件可能在遍历期间消失；stat 对不存在的文件返回 notFound。
-        final stat = await entity.stat();
-        if (stat.type == FileSystemEntityType.file) {
-          bytes += stat.size;
-        }
-      }
+  Future<void> clear() async {
+    _ensureOpen();
+    await Future.wait([_documentStore.clean(), _imageStore.clearFiles()]);
+  }
+
+  void _ensureOpen() {
+    if (_disposeFuture != null) {
+      throw StateError('SiteCache is disposed');
     }
-    return bytes;
   }
 
   Future<int> _documentSize() async {
@@ -88,15 +82,102 @@ final class SiteCache {
   Future<void> dispose() => _disposeFuture ??= _closeStores();
 
   Future<void> _closeStores() async {
-    await Future.wait([_documentStore.close(), _closeImageStore()]);
+    await Future.wait([_documentStore.close(), _imageStore.close()]);
   }
+}
 
-  Future<void> _closeImageStore() async {
+/// Keeps the interceptor's store reference valid when its database is reset.
+final class _SiteImageCacheStore extends CacheStore {
+  _SiteImageCacheStore(this._directory)
+    : _store = DriftCacheStore(databasePath: _directory.path);
+
+  final Directory _directory;
+  final Lock _lock = Lock();
+  DriftCacheStore? _store;
+
+  Future<T> _withStore<T>(Future<T> Function(DriftCacheStore) run) =>
+      _lock.synchronized(() {
+        final store = _store ??= DriftCacheStore(databasePath: _directory.path);
+        return run(store);
+      });
+
+  Future<int> getSize() => _lock.synchronized(() async {
+    var bytes = 0;
+    if (!await _directory.exists()) return bytes;
+    await for (final entity in _directory.list(followLinks: false)) {
+      if (entity is File) {
+        final stat = await entity.stat();
+        if (stat.type == FileSystemEntityType.file) bytes += stat.size;
+      }
+    }
+    return bytes;
+  });
+
+  Future<void> clearFiles() => _lock.synchronized(() async {
+    await _closeStore();
+    // Delete only this store's database and SQLite sidecars.
+    final path = p.join(_directory.path, '${DriftCacheStore.tableName}.db');
+    for (final suffix in ['-wal', '-shm', '-journal', '']) {
+      try {
+        await File('$path$suffix').delete();
+      } on PathNotFoundException {
+        // SQLite may already have removed the file while closing.
+      }
+    }
+  });
+
+  Future<void> _closeStore() async {
+    final store = _store;
+    if (store == null) return;
+    _store = null;
     try {
       // DriftCacheStore 构造时会异步清理，先等待存储就绪再关闭连接。
-      await _imageStore.clean(staleOnly: true);
+      await store.clean(staleOnly: true);
     } finally {
-      await _imageStore.close();
+      await store.close();
     }
   }
+
+  @override
+  Future<void> close() => _lock.synchronized(_closeStore);
+
+  @override
+  Future<void> clean({
+    CachePriority priorityOrBelow = CachePriority.high,
+    bool staleOnly = false,
+  }) => _withStore(
+    (store) =>
+        store.clean(priorityOrBelow: priorityOrBelow, staleOnly: staleOnly),
+  );
+
+  @override
+  Future<void> delete(String key, {bool staleOnly = false}) =>
+      _withStore((store) => store.delete(key, staleOnly: staleOnly));
+
+  @override
+  Future<void> deleteFromPath(
+    RegExp pathPattern, {
+    Map<String, String?>? queryParams,
+  }) => _withStore(
+    (store) => store.deleteFromPath(pathPattern, queryParams: queryParams),
+  );
+
+  @override
+  Future<bool> exists(String key) => _withStore((store) => store.exists(key));
+
+  @override
+  Future<CacheResponse?> get(String key) =>
+      _withStore((store) => store.get(key));
+
+  @override
+  Future<List<CacheResponse>> getFromPath(
+    RegExp pathPattern, {
+    Map<String, String?>? queryParams,
+  }) => _withStore(
+    (store) => store.getFromPath(pathPattern, queryParams: queryParams),
+  );
+
+  @override
+  Future<void> set(CacheResponse response) =>
+      _withStore((store) => store.set(response));
 }

@@ -9,24 +9,14 @@ class CookieJarDao extends DatabaseAccessor<AppDataBase>
     with _$CookieJarDaoMixin {
   CookieJarDao(super.attachedDatabase);
 
-  Future<void> write(String uuid, String key, String value) async {
-    final entity =
-        await (select(cookieJarTable)
-              ..where((tbl) => tbl.webUuid.equals(uuid) & tbl.key.equals(key)))
-            .getSingleOrNull();
+  Future<void> write(String uuid, String key, String value) =>
+      into(cookieJarTable).insertOnConflictUpdate(
+        CookieJarTableCompanion.insert(webUuid: uuid, key: key, value: value),
+      );
 
-    if (entity == null) {
-      await into(cookieJarTable).insert(
-        CookieJarTableCompanion.insert(webUuid: uuid, key: key, value: value),
-      );
-    } else {
-      await (update(
-        cookieJarTable,
-      )..where((tbl) => tbl.webUuid.equals(uuid) & tbl.key.equals(key))).write(
-        CookieJarTableCompanion.insert(webUuid: uuid, key: key, value: value),
-      );
-    }
-  }
+  Stream<List<CookieJarTableData>> watchForSite(String uuid) => (select(
+    cookieJarTable,
+  )..where((tbl) => tbl.webUuid.equals(uuid))).watch();
 
   Future<CookieJarTableData?> read(String uuid, String key) =>
       (select(cookieJarTable)
