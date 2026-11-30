@@ -1,5 +1,64 @@
 import 'site_definition.dart';
 
+const commonRule = ParserRule(
+  id: 'eh-list-parser',
+  name: '通用列表',
+  kind: EndpointKind.list,
+  config: ParserConfig(
+    selectors: {
+      ParserSelectorKey.item: SelectorRule(
+        selector: "//div[@class='gl1t'] | //*[starts-with(@class, 'gl2')]/..",
+        queryType: SelectorQueryType.xpath,
+      ),
+      ParserSelectorKey.idCode: SelectorRule(
+        selector: '.glname a, .gl1e a, .gl3t a',
+        function: SelectorFunctionType.attribute,
+        parameter: 'href',
+        regex: r'g\/(\d+\/\w+)',
+      ),
+      ParserSelectorKey.title: SelectorRule(selector: '.glink'),
+      ParserSelectorKey.subtitle: SelectorRule(
+        selector: '.gl5m a, .gl4c a, .gl3e a',
+      ),
+      ParserSelectorKey.language: SelectorRule(
+        selector: '.gt[title^=language]',
+      ),
+      ParserSelectorKey.imageCount: SelectorRule(
+        selector: ".//div[@class='glthumb']/*[2]/*[2]|.//div[@class='gl3e']/*[5]|.//div[@class='gl5t']/*[2]/*[2]",
+        queryType: SelectorQueryType.xpath,
+        regex: r'\d+',
+      ),
+      ParserSelectorKey.badge: SelectorRule(selector: '.gt, .gtl'),
+      ParserSelectorKey.tag: SelectorRule(selector: '.cn, .cs'),
+      ParserSelectorKey.rating: SelectorRule(
+        selector: '.ir',
+        function: SelectorFunctionType.attribute,
+        parameter: 'style',
+        regex: r'background-position:-?(\d+)px -?(\d+)px',
+        replace: r'5-${1}/16-(${2}-1)/40',
+        script: SelectorScript.javaScript(source: r'eval($arg)'),
+      ),
+      ParserSelectorKey.uploadTime: SelectorRule(
+        selector: '.gl2c>div:nth-child(3),.glnew,.gl3e>div:nth-child(2)',
+      ),
+      ParserSelectorKey.previewUrl: SelectorRule(
+        selector: '.gl2c img,.glthumb img,.gl1e img,.gl3t img',
+        function: SelectorFunctionType.attribute,
+        parameter: 'data-src,src',
+      ),
+      ParserSelectorKey.nextPage: SelectorRule(
+        selector: '#unext',
+        function: SelectorFunctionType.attribute,
+        parameter: 'href',
+      ),
+      ParserSelectorKey.failure: SelectorRule(
+        selector: '//*[contains(text(), "IP address has")]',
+        queryType: SelectorQueryType.xpath,
+      ),
+    },
+  ),
+);
+
 /// 新建规则时使用的 E-Hentai 调试模板。
 ///
 /// 该定义直接使用当前运行时模型，不承担旧 schema 的转换职责。
@@ -22,65 +81,12 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       ),
     ],
   ),
-  parsers: const [
-    ParserRule(
-      id: 'eh-list-parser',
-      name: '通用列表',
-      kind: EndpointKind.list,
-      config: ParserConfig(
-        selectors: {
-          ParserSelectorKey.item: SelectorRule(
-            selector:
-                "//div[@class='gl1t'] | //*[starts-with(@class, 'gl2')]/..",
-            queryType: SelectorQueryType.xpath,
-          ),
-          ParserSelectorKey.idCode: SelectorRule(
-            selector: '.glname a, .gl1e a, .gl3t a',
-            function: SelectorFunctionType.attribute,
-            parameter: 'href',
-            regex: r'g\/(\d+\/\w+)',
-          ),
-          ParserSelectorKey.title: SelectorRule(selector: '.glink'),
-          ParserSelectorKey.subtitle: SelectorRule(
-            selector: '.gl5m a, .gl4c a, .gl3e a',
-          ),
-          ParserSelectorKey.language: SelectorRule(
-            selector: '.gt[title^=language]',
-          ),
-          ParserSelectorKey.imageCount: SelectorRule(
-            selector: ".//div[@class='glthumb']/*[2]/*[2]|.//div[@class='gl3e']/*[5]|.//div[@class='gl5t']/*[2]/*[2]",
-            queryType: SelectorQueryType.xpath,
-            regex: r'\d+',
-          ),
-          ParserSelectorKey.badge: SelectorRule(selector: '.gt, .gtl'),
-          ParserSelectorKey.tag: SelectorRule(selector: '.cn, .cs'),
-          ParserSelectorKey.rating: SelectorRule(
-            selector: '.ir',
-            function: SelectorFunctionType.attribute,
-            parameter: 'style',
-            regex: r'background-position:-?(\d+)px -?(\d+)px',
-            replace: r'5-${1}/16-(${2}-1)/40',
-            script: SelectorScript.javaScript(source: r'eval($arg)'),
-          ),
-          ParserSelectorKey.uploadTime: SelectorRule(
-            selector: '.gl2c>div:nth-child(3),.glnew,.gl3e>div:nth-child(2)',
-          ),
-          ParserSelectorKey.previewUrl: SelectorRule(
-            selector: '.gl2c img,.glthumb img,.gl1e img,.gl3t img',
-            function: SelectorFunctionType.attribute,
-            parameter: 'data-src,src',
-          ),
-          ParserSelectorKey.nextPage: SelectorRule(
-            selector: '#unext',
-            function: SelectorFunctionType.attribute,
-            parameter: 'href',
-          ),
-          ParserSelectorKey.failure: SelectorRule(
-            selector: '//*[contains(text(), "IP address has")]',
-            queryType: SelectorQueryType.xpath,
-          ),
-        },
-      ),
+  parsers: [
+    commonRule,
+    commonRule.copyWith(
+      id: 'eh-favorites-list-parser',
+      name: '收藏列表',
+      config: commonRule.config.copyWith(extras: _ehFavoriteListExtras),
     ),
     ParserRule(
       id: 'eh-gallery-parser',
@@ -251,7 +257,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       ),
     ),
   ],
-  endpoints: const [
+  endpoints: [
     EndpointRule(
       id: 'eh-autocomplete',
       kind: EndpointKind.autocomplete,
@@ -262,7 +268,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
         url: 'https://api.e-hentai.org/api.php',
         body: RequestBodyRule.json({
           'method': 'tagsuggest',
-          'text': '{{search}}',
+          'text': r'${search}',
         }),
       ),
       parserId: 'eh-autocomplete-parser',
@@ -277,7 +283,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       kind: EndpointKind.reader,
       name: '图片显示器',
       visible: false,
-      request: RequestRule(method: RequestMethod.get, url: '/s/{{idCode!}}'),
+      request: RequestRule(method: RequestMethod.get, url: r'/s/${idCode!}'),
       parserId: 'eh-reader-parser',
       pagination: PaginationRule.none(),
     ),
@@ -288,8 +294,8 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       visible: false,
       request: RequestRule(
         method: RequestMethod.get,
-        url: '/g/{{idCode!}}/',
-        query: {'p': '{{page!}}'},
+        url: r'/g/${idCode!}/',
+        query: {'p': r'${page!}'},
       ),
       parserId: 'eh-gallery-parser',
       pagination: PaginationRule.pageNumber(
@@ -309,7 +315,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       request: RequestRule(
         method: RequestMethod.get,
         url: '/',
-        query: {'f_search': '{{search}}'},
+        query: {'f_search': r'${search}'},
       ),
       parserId: 'eh-list-parser',
       pagination: _ehNextPage,
@@ -349,9 +355,9 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       request: RequestRule(
         method: RequestMethod.get,
         url: '/favorites.php',
-        query: {'favcat': '{{favcat?}}'},
+        query: {'favcat': r'${favcat?}'},
       ),
-      parserId: 'eh-list-parser',
+      parserId: 'eh-favorites-list-parser',
       pagination: _ehNextPage,
       links: EndpointLinks(item: 'eh-gallery'),
       presentation: EndpointPresentation(subpages: _ehFavoriteSubpages),
@@ -457,16 +463,29 @@ const _ehHomeFilters = [
   ),
 ];
 
-const _ehFavoriteSubpages = [
+final _ehFavoriteListExtras = <ExtraSelectorRule>[
+  for (var i = 0; i < 10; i++)
+    ExtraSelectorRule(
+      id: 'favourite$i-name',
+      persistent: true,
+      selector: SelectorRule(
+        queryType: SelectorQueryType.css,
+        selector: '.ido .nosel .fp:nth-child(${i + 1}) .i',
+        function: SelectorFunctionType.attribute,
+        parameter: 'title',
+      ),
+    ),
+];
+
+final _ehFavoriteSubpages = [
   EndpointSubpage(name: '全部'),
-  EndpointSubpage(name: 'Favourite 0', key: 'favcat', value: '0'),
-  EndpointSubpage(name: 'Favourite 1', key: 'favcat', value: '1'),
-  EndpointSubpage(name: 'Favourite 2', key: 'favcat', value: '2'),
-  EndpointSubpage(name: 'Favourite 3', key: 'favcat', value: '3'),
-  EndpointSubpage(name: 'Favourite 4', key: 'favcat', value: '4'),
-  EndpointSubpage(name: 'Favourite 5', key: 'favcat', value: '5'),
-  EndpointSubpage(name: 'Favourite 6', key: 'favcat', value: '6'),
-  EndpointSubpage(name: 'Favourite 7', key: 'favcat', value: '7'),
-  EndpointSubpage(name: 'Favourite 8', key: 'favcat', value: '8'),
-  EndpointSubpage(name: 'Favourite 9', key: 'favcat', value: '9'),
+  for (var i = 0; i < 10; i++)
+    EndpointSubpage(
+      name: r'${favourite{}-name??Favourite {}}'.replaceAll(
+        '{}',
+        i.toString(),
+      ),
+      key: 'favcat',
+      value: i.toString(),
+    ),
 ];

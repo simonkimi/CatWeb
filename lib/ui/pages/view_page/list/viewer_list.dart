@@ -69,11 +69,7 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
               leading: siteManagerInSidebar ? null : _buildLeading(context),
               automaticallyImplyLeading: !siteManagerInSidebar,
               actions: _buildActions(context),
-              tabBar: useSegment
-                  ? _ListSubpageSegments(
-                      labels: [for (final page in subpages) page.name],
-                    )
-                  : null,
+              tabBar: useSegment ? const _ListSubpageSegments() : null,
               tabBarHeight: useSegment ? kCupertinoTabBarHeight : null,
               child: SubPageListFragment(
                 hasTabBar: useSegment,
@@ -151,11 +147,10 @@ class _ListSubpageMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final notifier = context.read<SubListNotifier>();
     final index = context.select((SubListNotifier n) => n.subpageIndex);
+    final labels = context.select((SubListNotifier n) => n.subpageLabels);
     return CupertinoTitleMenu(
       title: title,
-      labels: [
-        for (final page in notifier.endpoint.presentation.subpages) page.name,
-      ],
+      labels: labels,
       selectedIndex: index,
       onSelected: (value) => notifier.selectSubpage(value),
     );
@@ -163,14 +158,13 @@ class _ListSubpageMenu extends StatelessWidget {
 }
 
 class _ListSubpageSegments extends StatelessWidget {
-  const _ListSubpageSegments({required this.labels});
-
-  final List<String> labels;
+  const _ListSubpageSegments();
 
   @override
   Widget build(BuildContext context) {
     final notifier = context.read<SubListNotifier>();
     final index = context.select((SubListNotifier n) => n.subpageIndex);
+    final labels = context.select((SubListNotifier n) => n.subpageLabels);
     return SizedBox(
       height: kCupertinoTabBarHeight,
       child: Padding(

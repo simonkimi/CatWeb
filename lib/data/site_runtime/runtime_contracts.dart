@@ -39,6 +39,9 @@ final class EnvironmentPatch {
 
 /// 站点全局环境的持久化接口。
 abstract interface class EnvironmentStore {
+  /// 最近一次写入后的内存快照，不等待仍在进行的持久化。
+  Map<String, Object?> get current;
+
   /// 返回当前环境的不可变快照。
   Future<Map<String, Object?>> snapshot();
 
@@ -52,6 +55,9 @@ final class InMemoryEnvironmentStore implements EnvironmentStore {
     : _values = Map<String, Object?>.of(freezeScalarMap(initial));
 
   Map<String, Object?> _values;
+
+  @override
+  Map<String, Object?> get current => Map<String, Object?>.unmodifiable(_values);
 
   @override
   Future<Map<String, Object?>> snapshot() async =>

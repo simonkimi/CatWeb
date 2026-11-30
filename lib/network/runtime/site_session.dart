@@ -23,7 +23,7 @@ final class SiteSession {
   SiteSession({
     required SiteDefinition definition,
     required ParserEngine parser,
-    required EnvironmentStore environment,
+    required this.environment,
     required Dio documentDio,
     required Dio imageDio,
     required CacheOptions documentCacheOptions,
@@ -55,6 +55,7 @@ final class SiteSession {
   }
 
   final CompiledSite site;
+  final EnvironmentStore environment;
   final Dio documentDio;
   final Dio imageDio;
   final CookieJar cookieJar;

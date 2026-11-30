@@ -16,6 +16,9 @@ final class PersistentEnvironmentStore implements EnvironmentStore {
   Future<void> _tail = Future<void>.value();
 
   @override
+  Map<String, Object?> get current => Map<String, Object?>.unmodifiable(_values);
+
+  @override
   Future<Map<String, Object?>> snapshot() async {
     await _tail;
     return Map<String, Object?>.unmodifiable(_values);

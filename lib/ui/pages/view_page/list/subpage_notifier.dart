@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/models/subpage_models.dart';
+import 'package:catweb/data/site_runtime/request_resolver.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
@@ -34,13 +37,19 @@ class SubListNotifier extends ChangeNotifier
           .toList(growable: false),
     );
     _updateInputs();
+    _subpageLabels = _labelsFor(website.session.environment.current);
     bindPageLoader(
       PagedLoader<ListItemModel>(
         source: _source,
         failureMapper: const SiteRuntimeFailureMapper(),
       ),
     );
+    _labelSubscription = pageLoader.states.listen((_) {
+      _publishLabels(website.session.environment.current);
+    });
   }
+
+  static const _labelResolver = RequestResolver();
 
   final EndpointRule endpoint;
   final SiteRenderConfigModel website;
@@ -54,8 +63,12 @@ class SubListNotifier extends ChangeNotifier
   Map<String, String> currentFilter = const {};
   int _subpageIndex = 0;
   bool _disposed = false;
+  List<String> _subpageLabels = const [];
+  StreamSubscription<PagedSnapshot<ListItemModel>>? _labelSubscription;
 
   int get subpageIndex => _subpageIndex;
+
+  List<String> get subpageLabels => _subpageLabels;
 
   Future<void> selectSubpage(int index) async {
     final pages = endpoint.presentation.subpages;
@@ -81,6 +94,36 @@ class SubListNotifier extends ChangeNotifier
     searchKeywords = keywords.trim();
     _updateInputs();
     await refresh();
+  }
+
+  void _publishLabels(Map<String, Object?> variables) {
+    final labels = _labelsFor(variables);
+    if (_sameLabels(_subpageLabels, labels)) return;
+    _subpageLabels = labels;
+    if (!_disposed) notifyListeners();
+  }
+
+  List<String> _labelsFor(Map<String, Object?> variables) {
+    return [
+      for (final page in endpoint.presentation.subpages)
+        _resolveLabel(page.name, variables),
+    ];
+  }
+
+  String _resolveLabel(String name, Map<String, Object?> variables) {
+    try {
+      return _labelResolver.resolveText(name, variables);
+    } on SiteRuntimeException {
+      return name;
+    }
+  }
+
+  bool _sameLabels(List<String> left, List<String> right) {
+    if (left.length != right.length) return false;
+    for (var index = 0; index < left.length; index++) {
+      if (left[index] != right[index]) return false;
+    }
+    return true;
   }
 
   void _updateInputs() {
@@ -144,6 +187,7 @@ class SubListNotifier extends ChangeNotifier
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_labelSubscription?.cancel());
     disposePageLoader();
     scrollController.dispose();
     refreshController.dispose();

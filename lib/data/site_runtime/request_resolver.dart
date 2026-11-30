@@ -3,8 +3,8 @@ import 'site_definition.dart';
 
 /// 将 endpoint 请求规则和变量解析为结构化 HTTP 请求。
 ///
-/// 模板写在 `{{ }}` 中。`{{name!}}` 必填；`{{name}}` 和 `{{name??}}` 为空时使用空串；
-/// `{{name??abc}}` 为空时使用 `abc`；`{{name?}}` 为空时丢掉所在的 query、header 或
+/// 模板写在 `${ }` 中。`${name!}` 必填；`${name}` 和 `${name??}` 为空时使用空串；
+/// `${name??abc}` 为空时使用 `abc`；`${name?}` 为空时丢掉所在的 query、header 或
 /// body 字段。`?` 不能出现在 URL 和纯文本 body 中。整个字段只有一个模板且结果非空时
 /// 保留原始标量类型，嵌进普通字符串时转换为字符串。
 final class RequestResolver {
@@ -12,8 +12,17 @@ final class RequestResolver {
 
   /// 与 [SiteCompiler] 共用的合法模板。`??` 必须写在 `?` 前面。
   static final RegExp templatePattern = RegExp(
-    r'\{\{([a-zA-Z_][\w.-]*)(?:(!)|\?\?([^}]*)|(\?))?\}\}',
+    r'\$\{([a-zA-Z_][\w.-]*)(?:(!)|\?\?([^}]*)|(\?))?\}',
   );
+
+  /// 替换展示文案中的模板。省略语法 `${name?}` 不能用在这里。
+  String resolveText(String input, Map<String, Object?> variables) {
+    return _resolveText(
+      input,
+      variables,
+      location: _TemplateLocation.textBody,
+    );
+  }
 
   /// 解析一次请求。
   ///
@@ -163,7 +172,7 @@ final class RequestResolver {
         if (placeholder.mode == _TemplateMode.omit) {
           throw SiteRuntimeException(
             'Omit template is not allowed in ${location.label}: '
-            '{{${placeholder.name}?}}',
+            '\${${placeholder.name}?}',
           );
         }
       }

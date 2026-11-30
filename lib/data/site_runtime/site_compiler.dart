@@ -323,7 +323,6 @@ final class SiteCompiler {
       RequestResolver.templatePattern,
       '',
     );
-    return withoutValidTemplates.contains('{{') ||
-        withoutValidTemplates.contains('}}');
+    return withoutValidTemplates.contains(r'${');
   }
 }
