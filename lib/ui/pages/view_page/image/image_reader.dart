@@ -202,6 +202,9 @@ class _ImageReaderImage extends HookWidget {
         ),
       ),
       ReaderDirection.ltr || ReaderDirection.rtl => PhotoViewGallery.builder(
+        reverse: readerDirectory == ReaderDirection.rtl,
+        pageController: readController.pageController,
+        onPageChanged: readController.onPageIndexChanged,
         itemCount: readController.displayPageCount,
         builder: (context, index) {
           return readController.isSingleWidget(index)

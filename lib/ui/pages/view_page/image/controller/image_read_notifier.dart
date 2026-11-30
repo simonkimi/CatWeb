@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -11,7 +12,9 @@ class ReaderNotifier extends ChangeNotifier {
   ReaderNotifier({
     required this.imageLoadNotifier,
     required this.settingService,
-  });
+  }) {
+    listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
+  }
 
   int currentPage = 0;
 
@@ -31,6 +34,16 @@ class ReaderNotifier extends ChangeNotifier {
     }
     if (listController.isAttached) {
       listController.jumpTo(index: index);
+    }
+  }
+
+  void _syncCurrentPageFromList() {
+    if (!listController.isAttached) return;
+    final positions = listPositionsListener.itemPositions.value;
+    if (positions.isEmpty) return;
+    final index = positions.first.index;
+    if (index != currentPage) {
+      onPageIndexChanged(index);
     }
   }
 
@@ -132,6 +145,9 @@ class ReaderNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    listPositionsListener.itemPositions.removeListener(
+      _syncCurrentPageFromList,
+    );
     super.dispose();
     pageController.dispose();
     photoViewController.dispose();
