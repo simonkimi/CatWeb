@@ -17,6 +17,7 @@ dependencies:
   # ui
   cupertino_ui: ^1.1.7
   material_ui: ^1.11.1
+  liquid_glass_widgets: ^1.23.0
   flutter_rating_bar: ^4.0.1
   flutter_linkify: ^6.0.0
   flutter_highlight: ^0.7.0

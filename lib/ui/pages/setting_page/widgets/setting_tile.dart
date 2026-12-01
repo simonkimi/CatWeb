@@ -3,6 +3,7 @@ import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/utils/widget.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class SettingIconDivider extends StatelessWidget {
   const SettingIconDivider({super.key});
@@ -70,24 +71,44 @@ class SettingTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoListTile.notched(
+    return GlassListTile(
       title: Text(title),
       onTap: onTap,
       leading: icon != null && color != null
           ? Container(
-              width: double.infinity,
-              height: double.infinity,
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: color,
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(6),
               ),
-              child: Icon(icon, size: 18, color: CupertinoColors.white),
+              child: Icon(icon, size: 16, color: CupertinoColors.white),
             )
           : null,
-      trailing:
-          trailing ??
-          (autoImplyTrailing ? const CupertinoListTileChevron() : null),
-      additionalInfo: trailingText != null ? Text(trailingText!) : null,
+      trailing: _trailing(context),
+    );
+  }
+
+  Widget? _trailing(BuildContext context) {
+    final info = trailingText == null
+        ? null
+        : Text(
+            trailingText!,
+            style: TextStyle(
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              fontSize: 17,
+            ),
+          );
+    final disclosure =
+        trailing ?? (autoImplyTrailing ? GlassListTile.chevron : null);
+    if (info == null) return disclosure;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        info,
+        if (disclosure != null) ...[const SizedBox(width: 6), disclosure],
+      ],
     );
   }
 }

@@ -1,5 +1,5 @@
-import 'package:catweb/i18n.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 class SettingScaffold extends StatelessWidget {
   const SettingScaffold({
@@ -15,13 +15,34 @@ class SettingScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground,
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(title),
-        previousPageTitle: fromSetting ? I.of(context).setting : null,
+    final padding = MediaQuery.paddingOf(context);
+    final background = CupertinoColors.systemGroupedBackground.resolveFrom(
+      context,
+    );
+    return GlassScaffold(
+      backgroundColor: background,
+      statusBarStyle: GlassStatusBarStyle.auto,
+      appBar: GlassAppBar(
+        backgroundColor: background,
+        surfaceStyle: GlassAppBarSurfaceStyle.transparent,
+        title: Text(title),
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: Size.zero,
+          onPressed: () => Navigator.maybePop(context),
+          child: Icon(
+            CupertinoIcons.back,
+            color: CupertinoColors.label.resolveFrom(context),
+          ),
+        ),
       ),
-      child: ListView(children: children),
+      body: ListView(
+        padding: EdgeInsets.only(
+          top: padding.top + 44,
+          bottom: padding.bottom + 12,
+        ),
+        children: children,
+      ),
     );
   }
 }

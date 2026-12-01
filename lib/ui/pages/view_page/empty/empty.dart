@@ -2,7 +2,6 @@ import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_manager.dart';
 import 'package:catweb/ui/theme/colors.dart';
-import 'package:cupertino_modal_sheet/cupertino_modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
 class EmptyFragment extends StatelessWidget {
@@ -16,10 +15,7 @@ class EmptyFragment extends StatelessWidget {
         middle: const Text('CatWeb'),
         leading: CupertinoButton(
           onPressed: () {
-            showCupertinoModalSheet(
-              context: context,
-              builder: (context) => const SiteManager(),
-            );
+            SiteManager.show(context);
           },
           padding: EdgeInsets.zero,
           minimumSize: Size(0, 0),

@@ -15,6 +15,7 @@ import 'package:catweb/ui/theme/themes.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -65,12 +66,15 @@ Future<void> main() async {
   await AppEnv.load();
   await RustLib.init();
   await initializeApp();
+  await LiquidGlassWidgets.initialize();
   runApp(
-    MyApp(
-      setting: _services.get<SettingService>(),
-      siteService: _services.get<SiteService>(),
-      dbService: _services.get<DbService>(),
-      global: _services.get<GlobalService>(),
+    LiquidGlassWidgets.wrap(
+      child: MyApp(
+        setting: _services.get<SettingService>(),
+        siteService: _services.get<SiteService>(),
+        dbService: _services.get<DbService>(),
+        global: _services.get<GlobalService>(),
+      ),
     ),
   );
 }
@@ -131,7 +135,11 @@ class MyApp extends HookWidget {
                   ),
               ],
             );
-            return BotToastInit()(context, root);
+            // liquid_glass_widgets still reads SDK CupertinoTheme.
+            // ignore: deprecated_member_use
+            return CupertinoUiCompatibilityBridge(
+              child: BotToastInit()(context, root),
+            );
           },
           supportedLocales: I.supportedLocales,
           navigatorObservers: [BotToastNavigatorObserver()],

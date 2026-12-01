@@ -6,16 +6,23 @@ import 'package:catweb/data/database/database.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/site_details_page.dart';
 import 'package:catweb/ui/pages/setting_page/setting_page.dart';
-import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
+import 'package:catweb/ui/widgets/adaptive_glass_sheet.dart';
 import 'package:catweb/utils/widget.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
 class SiteManager extends StatefulWidget {
   const SiteManager({super.key});
 
   static const routeName = 'SiteManager';
+
+  static Future<void> show(BuildContext context) {
+    return showAdaptiveGlassSheet<void>(
+      context: context,
+      builder: (context) => const SiteManager(),
+    );
+  }
 
   @override
   State<SiteManager> createState() => _SiteManagerState();
@@ -48,26 +55,28 @@ class _SiteManagerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dbService = context.read<DbService>();
-    return CupertinoPageScaffold(
-      navigationBar: _buildAppbar(),
-      child: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                child: StreamBuilder<List<WebTableData>>(
-                  initialData: const [],
-                  stream: dbService.webDao.getAllStream(),
-                  builder: (context, snapshot) =>
-                      _buildListView(snapshot.data ?? const [], context),
-                ),
-              ),
+    return SafeArea(
+      child: Column(
+        children: [
+          GlassAppBar(
+            title: const Text('站点管理'),
+            leading: GlassIconButton(
+              icon: const Icon(CupertinoIcons.back),
+              useOwnLayer: true,
+              onPressed: () => parentNavigator.pop(),
             ),
-            Row(
+          ),
+          Expanded(
+            child: StreamBuilder<List<WebTableData>>(
+              initialData: const [],
+              stream: dbService.webDao.getAllStream(),
+              builder: (context, snapshot) =>
+                  _buildListView(snapshot.data ?? const [], context),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 CupertinoButton(
@@ -84,8 +93,8 @@ class _SiteManagerList extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -93,13 +102,27 @@ class _SiteManagerList extends StatelessWidget {
   Widget _buildSiteItem(BuildContext context, WebTableData db) {
     final blueprint = tryCompileSiteBlueprint(db.blueprint);
     final siteService = context.read<SiteService>();
+    final name = blueprint?.name ?? 'Invalid site';
+    final url = blueprint?.baseUrl ?? '无效规则，仅支持 schemaVersion 2';
     return siteService.currentSiteNotifier.obx((site) {
-      return CupertinoCardTile(
-        selected: site?.id == db.id,
-        title: Text(blueprint?.name ?? 'Invalid site'),
-        subtitle: Text(blueprint?.baseUrl ?? '无效规则，仅支持 schemaVersion 2'),
-        trailing: const Icon(Icons.more_horiz, semanticLabel: '站点详情'),
-        onTrailingTap: () => context.to(SiteDetailsPage(site: db)),
+      final selected = site?.id == db.id;
+      final accent = CupertinoColors.activeBlue.resolveFrom(context);
+      return GlassListTile(
+        title: Text(name, style: selected ? TextStyle(color: accent) : null),
+        subtitle: Text(url),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected)
+              Icon(CupertinoIcons.checkmark, size: 18, color: accent),
+            CupertinoButton(
+              padding: const EdgeInsets.only(left: 8),
+              minimumSize: Size.zero,
+              onPressed: () => context.to(SiteDetailsPage(site: db)),
+              child: const Icon(CupertinoIcons.ellipsis, semanticLabel: '站点详情'),
+            ),
+          ],
+        ),
         onTap: () async {
           await siteService.setNewSite(siteService.id == db.id ? null : db);
           final failure = siteService.loadFailureNotifier.value;
@@ -119,20 +142,12 @@ class _SiteManagerList extends StatelessWidget {
       );
     }
     return ListView(
-      physics: const ClampingScrollPhysics(),
-      children: sites.map((site) => _buildSiteItem(context, site)).toList(),
+      children: [
+        GlassGroupedSection(
+          surfaceStyle: GlassSurfaceStyle.solid,
+          children: sites.map((site) => _buildSiteItem(context, site)).toList(),
+        ),
+      ],
     );
   }
-
-  CupertinoNavigationBar _buildAppbar() => CupertinoNavigationBar(
-    padding: const EdgeInsetsDirectional.only(start: 10),
-    leading: CupertinoButton(
-      onPressed: () => parentNavigator.pop(),
-      padding: EdgeInsets.zero,
-      minimumSize: Size.zero,
-      child: const Icon(CupertinoIcons.back),
-    ),
-    middle: const Text('站点管理'),
-    transitionBetweenRoutes: false,
-  );
 }

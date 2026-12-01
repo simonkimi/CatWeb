@@ -13,7 +13,6 @@ import 'package:catweb/ui/pages/view_page/viewer_subpage_scaffold.dart';
 import 'package:catweb/ui/widgets/side_navigation.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:catweb/utils/icons.dart';
-import 'package:cupertino_modal_sheet/cupertino_modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
@@ -176,10 +175,7 @@ class _SiteNavigationShellState extends State<_SiteNavigationShell> {
                       icon: CupertinoIcons.layers_alt,
                       label: '站点',
                       onPressed: () {
-                        showCupertinoModalSheet<void>(
-                          context: context,
-                          builder: (context) => const SiteManager(),
-                        );
+                        SiteManager.show(context);
                       },
                     ),
                   ],
@@ -251,10 +247,7 @@ class _SiteLoadFailure extends StatelessWidget {
   final WebTableData? failedSite;
 
   Future<void> _openSiteManager(BuildContext context) {
-    return showCupertinoModalSheet<void>(
-      context: context,
-      builder: (context) => const SiteManager(),
-    );
+    return SiteManager.show(context);
   }
 
   Future<void> _openEditor(BuildContext context, WebTableData? site) {

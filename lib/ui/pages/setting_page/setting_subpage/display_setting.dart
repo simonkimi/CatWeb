@@ -3,11 +3,11 @@ import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/widgets/cupertino_switch_field.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
-import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_base.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_selection.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_tile.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import 'package:provider/provider.dart';
 
 class DisplaySettingPage extends StatelessWidget {
@@ -19,14 +19,14 @@ class DisplaySettingPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final controller = context.read<SettingService>();
     return SettingScaffold(
+      fromSetting: fromSetting,
       title: I.of(context).display,
       children: [
-        CupertinoListSection.insetGrouped(
-          hasLeading: false,
+        GlassGroupedSection(
+          surfaceStyle: GlassSurfaceStyle.solid,
           children: [
             SettingSelectionTile<AppThemeMode>(
               title: I.of(context).theme,
-              previousPageTitle: I.of(context).display,
               value: controller.themeMode,
               items: [
                 SelectTileItem(
@@ -45,14 +45,14 @@ class DisplaySettingPage extends StatelessWidget {
             ),
           ],
         ),
-        CupertinoListSection.insetGrouped(
-          header: SettingGroupTitle(I.of(context).preview),
-          hasLeading: false,
+        GlassGroupedSection(
+          surfaceStyle: GlassSurfaceStyle.solid,
+          header: Text(I.of(context).preview),
           children: [
             SettingTile(
               title: I.of(context).dark_mask,
+              autoImplyTrailing: false,
               trailing: CupertinoSwitchField(
-                scale: 0.8,
                 value: controller.imageMaskInDarkMode,
               ),
             ),
@@ -67,9 +67,9 @@ class DisplaySettingPage extends StatelessWidget {
             ),
           ],
         ),
-        CupertinoListSection.insetGrouped(
-          header: SettingGroupTitle(I.of(context).read),
-          hasLeading: false,
+        GlassGroupedSection(
+          surfaceStyle: GlassSurfaceStyle.solid,
+          header: Text(I.of(context).read),
           children: [
             SettingSelectionTile(
               title: I.of(context).pre_load_count,
@@ -85,7 +85,6 @@ class DisplaySettingPage extends StatelessWidget {
             ),
             SettingSelectionTile<ReaderDirection>(
               title: I.of(context).read_direction,
-              previousPageTitle: I.of(context).display,
               value: controller.readerDirectory,
               items: [
                 SelectTileItem(
