@@ -16,12 +16,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final _services = GetIt.instance;
 
 Future<void> initializeApp() async {
   _services.registerSingletonAsync<SettingService>(
-    () => SettingService().init(),
+    () async => SettingService(await SharedPreferences.getInstance()),
     dispose: (service) => service.dispose(),
   );
   _services.registerSingletonAsync<GlobalService>(
@@ -46,7 +47,7 @@ Future<void> initializeApp() async {
         repository: repository,
         runtimeFactory: SiteRuntimeFactory(
           cacheForSite: global.cacheForSite,
-          imageConcurrency: () => setting.concurrencyCount,
+          imageConcurrency: () => setting.concurrencyCount.value,
           cookieJarDao: repository.cookieJarDao,
         ),
       );
@@ -93,10 +94,10 @@ class MyApp extends HookWidget {
     final needBlur = useState(false);
     final platformBrightness = MediaQuery.platformBrightnessOf(context);
     final brightness =
-        useValueListenable(setting.themeModeNotifier).forcedBrightness ??
+        useValueListenable(setting.themeMode).forcedBrightness ??
         platformBrightness;
     useOnAppLifecycleStateChange((previous, current) {
-      if (setting.blurWhenBackground) {
+      if (setting.blurWhenBackground.value) {
         final newState = current != AppLifecycleState.resumed;
         if (newState != needBlur.value) {
           needBlur.value = newState;

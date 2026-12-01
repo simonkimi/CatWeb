@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:catweb/data/controller/settings.dart';
 
 import 'package:catweb/i18n.dart';
-import 'package:catweb/ui/widgets/cupertino_vn_input.dart';
+import 'package:catweb/ui/widgets/cupertino_switch_field.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_base.dart';
@@ -26,9 +26,9 @@ class SecuritySettingPage extends StatelessWidget {
           children: [
             SettingTile(
               title: '切到后台后模糊',
-              trailing: VnSwitchField(
+              trailing: CupertinoSwitchField(
                 scale: 0.9,
-                value: controller.blurWhenBackgroundNotifier,
+                value: controller.blurWhenBackground,
                 onChanged: (value) async {
                   if (Platform.isAndroid && value) {
                     showCupertinoConfirmDialog(
@@ -53,9 +53,9 @@ class SecuritySettingPage extends StatelessWidget {
           children: [
             SettingTile(
               title: '启用安全模式',
-              trailing: VnSwitchField(
+              trailing: CupertinoSwitchField(
                 scale: 0.9,
-                value: controller.protectCookieNotifier,
+                value: controller.protectCookie,
                 onChanged: (value) async {
                   if (!value) {
                     return (await showCupertinoConfirmDialog(

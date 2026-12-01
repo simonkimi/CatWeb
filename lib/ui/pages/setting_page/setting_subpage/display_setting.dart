@@ -1,7 +1,7 @@
 import 'package:catweb/data/controller/settings.dart';
 
 import 'package:catweb/i18n.dart';
-import 'package:catweb/ui/widgets/cupertino_vn_input.dart';
+import 'package:catweb/ui/widgets/cupertino_switch_field.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_base.dart';
@@ -27,7 +27,7 @@ class DisplaySettingPage extends StatelessWidget {
             SettingSelectionTile<AppThemeMode>(
               title: I.of(context).theme,
               previousPageTitle: I.of(context).display,
-              value: controller.themeModeNotifier,
+              value: controller.themeMode,
               items: [
                 SelectTileItem(
                   value: AppThemeMode.light,
@@ -51,14 +51,14 @@ class DisplaySettingPage extends StatelessWidget {
           children: [
             SettingTile(
               title: I.of(context).dark_mask,
-              trailing: VnSwitchField(
+              trailing: CupertinoSwitchField(
                 scale: 0.8,
-                value: controller.imageMaskInDarkModeNotifier,
+                value: controller.imageMaskInDarkMode,
               ),
             ),
             SettingSelectionTile(
               title: I.of(context).image_concurrency,
-              value: controller.concurrencyCountNotifier,
+              value: controller.concurrencyCount,
               items: [
                 SelectTileItem(value: -1, title: I.of(context).no_limit),
                 for (var i = 1; i <= 10; i += 2)
@@ -73,7 +73,7 @@ class DisplaySettingPage extends StatelessWidget {
           children: [
             SettingSelectionTile(
               title: I.of(context).pre_load_count,
-              value: controller.preloadCountNotifier,
+              value: controller.preloadCount,
               items: [
                 SelectTileItem(
                   value: 0,
@@ -86,7 +86,7 @@ class DisplaySettingPage extends StatelessWidget {
             SettingSelectionTile<ReaderDirection>(
               title: I.of(context).read_direction,
               previousPageTitle: I.of(context).display,
-              value: controller.readerDirectoryNotifier,
+              value: controller.readerDirectory,
               items: [
                 SelectTileItem(
                   value: ReaderDirection.ltr,

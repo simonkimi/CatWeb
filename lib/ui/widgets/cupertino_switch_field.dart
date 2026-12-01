@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-class VnSwitchField extends StatelessWidget {
-  const VnSwitchField({
+class CupertinoSwitchField extends StatelessWidget {
+  const CupertinoSwitchField({
     super.key,
     required this.value,
     this.scale,

@@ -19,6 +19,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   testWidgets('manages site details inside the same site manager sheet', (
@@ -42,7 +43,9 @@ void main() {
     );
     final global = _TestGlobalService();
     final rootRoutes = _RootRoutes();
-    final settings = SettingService();
+    SharedPreferences.setMockInitialValues({});
+    final settings = SettingService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
     final sites = SiteService(
       setting: settings,
       repository: SiteRepository(
@@ -119,7 +122,7 @@ void main() {
     await tap('同时加载图片数量');
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tap('不限制');
-    expect(settings.concurrencyCount, -1);
+    expect(settings.concurrencyCount.value, -1);
     expect(find.text('同时加载图片数量'), findsOneWidget);
     await back();
     await tap('安全');
@@ -128,7 +131,7 @@ void main() {
     expect(find.byType(CupertinoAlertDialog), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tap('取消');
-    expect(settings.protectCookie, isTrue);
+    expect(settings.protectCookie.value, isTrue);
     await back();
     await back();
     expect(find.text('站点管理'), findsOneWidget);

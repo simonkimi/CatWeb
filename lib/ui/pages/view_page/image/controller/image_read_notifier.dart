@@ -137,9 +137,9 @@ class ReaderNotifier extends ChangeNotifier {
     }
   }
 
-  ReaderDirection get readerDirectory => settingService.readerDirectory;
+  ReaderDirection get readerDirectory => settingService.readerDirectory.value;
 
-  ReaderDisplayType get displayType => settingService.displayType;
+  ReaderDisplayType get displayType => settingService.displayType.value;
 
   bool get isForwardDirection => _isForwardDirection >= 0;
 

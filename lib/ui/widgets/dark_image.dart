@@ -20,7 +20,7 @@ class DarkImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final setting = context.read<SettingService>();
     return ValueListenableBuilder(
-      valueListenable: setting.imageMaskInDarkModeNotifier,
+      valueListenable: setting.imageMaskInDarkMode,
       builder: (context, value, _) {
         if (value && context.isDarkMode) {
           return ColorFiltered(

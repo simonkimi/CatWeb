@@ -113,7 +113,7 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     return SizedBox(
       height: 50,
       child: ValueListenableBuilder(
-        valueListenable: settingService.readerDirectoryNotifier,
+        valueListenable: settingService.readerDirectory,
         builder: (context, directory, child) {
           return ListView.builder(
             reverse: directory == ReaderDirection.rtl,

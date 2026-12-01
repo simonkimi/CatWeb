@@ -74,7 +74,7 @@ class SiteService {
       return;
     }
     await previous?.dispose();
-    if (currentSite case final site?) setting.setDefaultSite(site.id);
+    if (currentSite case final site?) setting.defaultSite.value = site.id;
   }
 
   /// 让当前站点已经打开的页面重新请求一次。
@@ -84,7 +84,7 @@ class SiteService {
 
   Future<void> setDefaultSite() async {
     final sites = await repository.getAll();
-    final df = sites.firstWhereOrNull((e) => e.id == setting.defaultSite);
+    final df = sites.firstWhereOrNull((e) => e.id == setting.defaultSite.value);
     await setNewSite(df);
   }
 

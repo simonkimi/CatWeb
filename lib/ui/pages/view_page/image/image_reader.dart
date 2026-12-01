@@ -128,10 +128,8 @@ class _ImageReaderTrailing extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final settingService = context.read<SettingService>();
-    final readerDirectory = useValueListenable(
-      settingService.readerDirectoryNotifier,
-    );
-    final displayType = useValueListenable(settingService.displayTypeNotifier);
+    final readerDirectory = useValueListenable(settingService.readerDirectory);
+    final displayType = useValueListenable(settingService.displayType);
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -141,7 +139,7 @@ class _ImageReaderTrailing extends HookWidget {
           ReaderDirection.ltr || ReaderDirection.rtl => CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () {
-              settingService.displayTypeNotifier.value = switch (displayType) {
+              settingService.displayType.value = switch (displayType) {
                 ReaderDisplayType.single => ReaderDisplayType.double,
                 ReaderDisplayType.double => ReaderDisplayType.doubleCover,
                 ReaderDisplayType.doubleCover => ReaderDisplayType.single,
@@ -183,9 +181,7 @@ class _ImageReaderImage extends HookWidget {
     final readController = context.read<ReaderNotifier>();
     final settingService = context.read<SettingService>();
 
-    final readerDirectory = useValueListenable(
-      settingService.readerDirectoryNotifier,
-    );
+    final readerDirectory = useValueListenable(settingService.readerDirectory);
 
     return switch (readerDirectory) {
       ReaderDirection.ttb => GestureDetector(
@@ -222,7 +218,7 @@ class _ImageReaderImage extends HookWidget {
     final controller = context.read<ReaderNotifier>();
     final settingService = context.read<SettingService>();
 
-    final int readIndex = switch (settingService.displayType) {
+    final int readIndex = switch (settingService.displayType.value) {
       ReaderDisplayType.double => index * 2,
       ReaderDisplayType.doubleCover => max((index - 1) * 2 + 1, 0),
       ReaderDisplayType.single => index,
@@ -253,7 +249,7 @@ class _ImageReaderImage extends HookWidget {
     int index,
   ) {
     final settingService = context.read<SettingService>();
-    final realIndex = switch (settingService.displayType) {
+    final realIndex = switch (settingService.displayType.value) {
       ReaderDisplayType.double => index * 2,
       ReaderDisplayType.doubleCover => max((index - 1) * 2 + 1, 0),
       ReaderDisplayType.single => throw ArgumentError('displayType is single'),

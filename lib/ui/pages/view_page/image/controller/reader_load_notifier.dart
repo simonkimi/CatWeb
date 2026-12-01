@@ -41,7 +41,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       endpoint: endpoint,
       requestContext: requestContext,
       session: session,
-      quality: () => settingService.imageQuality,
+      quality: () => settingService.imageQuality.value,
     );
     _loader = ResourceLoader<int, ImageResult>(
       source: _source,
@@ -128,7 +128,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     }
   }
 
-  int get preloadCount => settingService.preloadCount;
+  int get preloadCount => settingService.preloadCount.value;
 
   @override
   void dispose() {
