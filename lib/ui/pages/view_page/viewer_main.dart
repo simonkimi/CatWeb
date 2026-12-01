@@ -85,6 +85,7 @@ class _SiteNavigationShell extends StatefulWidget {
 class _SiteNavigationShellState extends State<_SiteNavigationShell> {
   final _controller = CupertinoTabController();
   final Map<String, GlobalKey> _pageKeys = {};
+  bool _sidebarExtended = true;
 
   @override
   void initState() {
@@ -149,14 +150,16 @@ class _SiteNavigationShellState extends State<_SiteNavigationShell> {
           );
         }
 
-        final extended = constraints.maxWidth >= WindowSize.expanded;
         return ColoredBox(
           color: CupertinoTheme.of(context).scaffoldBackgroundColor,
           child: SiteManagerInSidebar(
             child: Row(
               children: [
                 SideNavigation(
-                  extended: extended,
+                  extended: _sidebarExtended,
+                  onExtendedChanged: (extended) {
+                    setState(() => _sidebarExtended = extended);
+                  },
                   selectedIndex: _controller.index,
                   onDestinationSelected: (index) => _controller.index = index,
                   destinations: [

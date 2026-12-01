@@ -39,6 +39,7 @@ class SideNavigation extends StatelessWidget {
     required this.onDestinationSelected,
     this.footer = const [],
     this.extended = true,
+    this.onExtendedChanged,
     this.width,
     super.key,
   });
@@ -48,13 +49,19 @@ class SideNavigation extends StatelessWidget {
   final ValueChanged<int> onDestinationSelected;
   final List<SideNavigationAction> footer;
   final bool extended;
+  final ValueChanged<bool>? onExtendedChanged;
   final double? width;
 
   @override
   Widget build(BuildContext context) {
     final railWidth = width ?? (extended ? 208 : 64);
     final horizontal = extended ? 8.0 : 4.0;
-    return DecoratedBox(
+    final onExtendedChanged = this.onExtendedChanged;
+    final topInset = MediaQuery.paddingOf(context).top;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOut,
+      width: railWidth,
       decoration: BoxDecoration(
         color: FixColor.groupedColor.resolveFrom(context),
         border: Border(
@@ -63,59 +70,130 @@ class SideNavigation extends StatelessWidget {
           ),
         ),
       ),
-      child: SizedBox(
-        width: railWidth,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(horizontal, 8, horizontal, 12),
+      clipBehavior: Clip.hardEdge,
+      child: Column(
+        children: [
+          if (onExtendedChanged != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                8 + topInset,
+                horizontal,
+                4,
+              ),
+              child: Align(
+                alignment: extended ? Alignment.centerRight : Alignment.center,
+                child: _SidebarExtendButton(
+                  extended: extended,
+                  onPressed: () => onExtendedChanged(!extended),
+                ),
+              ),
+            ),
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                onExtendedChanged == null ? 8 : 4,
+                horizontal,
+                12,
+              ),
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  _SideNavigationTile(
+                    label: destinations[i].label,
+                    icon: destinations[i].icon,
+                    selected: i == selectedIndex,
+                    extended: extended || destinations[i].icon == null,
+                    onTap: () => onDestinationSelected(i),
+                  ),
+              ],
+            ),
+          ),
+          if (footer.isNotEmpty)
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                horizontal,
+                4,
+                horizontal,
+                12 + MediaQuery.paddingOf(context).bottom,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var i = 0; i < destinations.length; i++)
+                  Container(
+                    height: 0.5,
+                    margin: EdgeInsets.fromLTRB(
+                      extended ? 8 : 6,
+                      0,
+                      extended ? 8 : 6,
+                      6,
+                    ),
+                    color: CupertinoColors.separator.resolveFrom(context),
+                  ),
+                  for (final action in footer)
                     _SideNavigationTile(
-                      label: destinations[i].label,
-                      icon: destinations[i].icon,
-                      selected: i == selectedIndex,
-                      extended: extended || destinations[i].icon == null,
-                      onTap: () => onDestinationSelected(i),
+                      label: action.label,
+                      icon: action.icon,
+                      selected: false,
+                      extended: extended || action.icon == null,
+                      onTap: action.onPressed,
                     ),
                 ],
               ),
             ),
-            if (footer.isNotEmpty)
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  horizontal,
-                  4,
-                  horizontal,
-                  12 + MediaQuery.paddingOf(context).bottom,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Container(
-                      height: 0.5,
-                      margin: EdgeInsets.fromLTRB(
-                        extended ? 8 : 6,
-                        0,
-                        extended ? 8 : 6,
-                        6,
-                      ),
-                      color: CupertinoColors.separator.resolveFrom(context),
-                    ),
-                    for (final action in footer)
-                      _SideNavigationTile(
-                        label: action.label,
-                        icon: action.icon,
-                        selected: false,
-                        extended: extended || action.icon == null,
-                        onTap: action.onPressed,
-                      ),
-                  ],
-                ),
-              ),
-          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _SidebarExtendButton extends StatefulWidget {
+  const _SidebarExtendButton({required this.extended, required this.onPressed});
+
+  final bool extended;
+  final VoidCallback onPressed;
+
+  @override
+  State<_SidebarExtendButton> createState() => _SidebarExtendButtonState();
+}
+
+class _SidebarExtendButtonState extends State<_SidebarExtendButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = CupertinoColors.secondaryLabel.resolveFrom(context);
+    return Semantics(
+      button: true,
+      label: widget.extended ? '收起侧边栏' : '展开侧边栏',
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onPressed,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 140),
+            curve: Curves.easeOut,
+            width: 36,
+            height: 32,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: _hovered
+                  ? CupertinoColors.systemFill.resolveFrom(context)
+                  : const Color(0x00000000),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(
+              widget.extended
+                  ? CupertinoIcons.chevron_left
+                  : CupertinoIcons.chevron_right,
+              size: 16,
+              color: color,
+            ),
+          ),
         ),
       ),
     );
