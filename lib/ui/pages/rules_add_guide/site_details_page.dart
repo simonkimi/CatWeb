@@ -12,7 +12,9 @@ import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
+import 'package:catweb/ui/pages/rules_add_guide/site_cookies_page.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:catweb/utils/netscape_cookies.dart';
@@ -41,6 +43,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
   Future<SiteCacheSize>? _cacheSize;
   bool _clearing = false;
   bool _deleting = false;
+  bool _importing = false;
 
   @override
   Widget build(BuildContext context) {
@@ -62,8 +65,8 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
           }
           return CupertinoTabBarView(
             tabs: const [
-              CupertinoTab('基础信息'),
-              CupertinoTab('Cookies'),
+              CupertinoTab('基础'),
+              CupertinoTab('设置'),
               CupertinoTab('缓存'),
             ],
             onChanged: (index) {
@@ -71,7 +74,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
             },
             children: [
               _buildBasicInfo(site),
-              _SiteCookiesTab(site: site),
+              const SizedBox.expand(),
               _buildCache(),
             ],
           );
@@ -85,6 +88,8 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
     return ListView(
       children: [
         CupertinoListSection.insetGrouped(
+          hasLeading: false,
+          header: const SettingGroupTitle('规则'),
           children: [
             if (blueprint case final definition?) ...[
               CupertinoListTile(
@@ -117,6 +122,25 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
           ],
         ),
         CupertinoListSection.insetGrouped(
+          hasLeading: false,
+          header: const SettingGroupTitle('Cookies'),
+          children: [
+            CupertinoListTile(
+              title: const Text('查看 Cookies'),
+              trailing: const CupertinoListTileChevron(),
+              onTap: () => context.to(SiteCookiesPage(site: site)),
+            ),
+            CupertinoListTile(
+              title: const Text('导入 Cookies.txt'),
+              trailing: _importing
+                  ? const CupertinoActivityIndicator()
+                  : const CupertinoListTileChevron(),
+              onTap: _importing ? null : () => _importCookies(site),
+            ),
+          ],
+        ),
+        CupertinoListSection.insetGrouped(
+          hasLeading: false,
           children: [
             CupertinoListTile(
               title: Text(
@@ -143,6 +167,38 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
       if (mounted) BotToast.showText(text: '蓝图 JSON 已复制到剪贴板');
     } catch (_) {
       if (mounted) BotToast.showText(text: '无法复制蓝图 JSON');
+    }
+  }
+
+  Future<void> _importCookies(WebTableData site) async {
+    setState(() => _importing = true);
+    try {
+      final file = await FilePicker.pickFile(dialogTitle: '导入 Cookies.txt');
+      if (file == null || !mounted) return;
+      final content = decodeCookieFile(await file.readAsBytes());
+      if (!mounted) return;
+      final storage = CookieJarStorage(
+        site.uuid,
+        context.read<DbService>().cookieJarDao,
+      );
+      final siteService = context.read<SiteService>();
+      final current = siteService.currentSite;
+      final count = await saveNetscapeCookies(
+        current?.id == site.id
+            ? current!.session.cookieJar
+            : PersistCookieJar(storage: storage),
+        content,
+      );
+      if (count != 0 && siteService.id == site.id) {
+        siteService.reloadCurrentPages();
+      }
+      if (mounted) {
+        BotToast.showText(text: count == 0 ? '没有可导入的 Cookie' : '导入完成');
+      }
+    } catch (_) {
+      if (mounted) BotToast.showText(text: 'Cookie 导入失败');
+    } finally {
+      if (mounted) setState(() => _importing = false);
     }
   }
 
@@ -269,107 +325,6 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
       unit++;
     }
     return '${size.toStringAsFixed(1)} ${units[unit]}';
-  }
-}
-
-class _SiteCookiesTab extends StatefulWidget {
-  const _SiteCookiesTab({required this.site});
-
-  final WebTableData site;
-
-  @override
-  State<_SiteCookiesTab> createState() => _SiteCookiesTabState();
-}
-
-class _SiteCookiesTabState extends State<_SiteCookiesTab> {
-  late final CookieJarStorage _storage = CookieJarStorage(
-    widget.site.uuid,
-    context.read<DbService>().cookieJarDao,
-  );
-  late final Stream<List<SavedSiteCookie>> _cookies = _storage.watchCookies();
-  bool _importing = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return StreamBuilder<List<SavedSiteCookie>>(
-      stream: _cookies,
-      builder: (context, snapshot) {
-        final cookies = snapshot.data ?? const [];
-        return ListView.builder(
-          itemCount: cookies.length + 1,
-          itemBuilder: (context, index) {
-            if (index == 0) return _buildImportSection(snapshot);
-            final cookie = cookies[index - 1];
-            final domain = cookie.hostOnly
-                ? cookie.domain
-                : '.${cookie.domain}';
-            return CupertinoListTile.notched(
-              title: Text(cookie.name),
-              subtitle: Text('$domain${cookie.path}'),
-              additionalInfo: const Text('••••••'),
-              trailing: const CupertinoListTileChevron(),
-              onTap: () => showCupertinoConfirmDialog(
-                context: context,
-                title: cookie.name,
-                content: cookie.value,
-                showCancel: false,
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
-
-  Widget _buildImportSection(AsyncSnapshot<List<SavedSiteCookie>> snapshot) {
-    return CupertinoListSection.insetGrouped(
-      children: [
-        CupertinoListTile(
-          title: const Text('导入 Cookies.txt'),
-          trailing: _importing
-              ? const CupertinoActivityIndicator()
-              : const CupertinoListTileChevron(),
-          onTap: _importing ? null : _importCookies,
-        ),
-        if (snapshot.hasError)
-          const CupertinoListTile(title: Text('无法读取已保存的 Cookie'))
-        else if (!snapshot.hasData)
-          const CupertinoListTile(
-            title: Text('正在读取 Cookie'),
-            trailing: CupertinoActivityIndicator(),
-          )
-        else if (snapshot.data!.isEmpty)
-          const CupertinoListTile(title: Text('没有已保存的 Cookie')),
-      ],
-    );
-  }
-
-  Future<void> _importCookies() async {
-    setState(() => _importing = true);
-    try {
-      final file = await FilePicker.pickFile(dialogTitle: '导入 Cookies.txt');
-      if (file == null || !mounted) return;
-      final content = decodeCookieFile(await file.readAsBytes());
-      if (!mounted) return;
-      final siteService = context.read<SiteService>();
-      final current = siteService.currentSite;
-      final count = await saveNetscapeCookies(
-        current?.id == widget.site.id
-            ? current!.session.cookieJar
-            : PersistCookieJar(storage: _storage),
-        content,
-      );
-      if (count != 0 && siteService.id == widget.site.id) {
-        siteService.reloadCurrentPages();
-      }
-      if (mounted) {
-        BotToast.showText(text: count == 0 ? '没有可导入的 Cookie' : '导入完成');
-      }
-    } catch (_) {
-      if (mounted) BotToast.showText(text: 'Cookie 导入失败');
-    } finally {
-      if (mounted) setState(() => _importing = false);
-    }
   }
 }
 

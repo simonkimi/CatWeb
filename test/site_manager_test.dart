@@ -167,9 +167,12 @@ void main() {
     expect(jsonDecode(clipboard!)['name'], 'Edited Site');
     await tester.pump(const Duration(seconds: 4));
 
-    await tap('Cookies');
+    await tap('查看 Cookies');
     expect(find.text('没有已保存的 Cookie'), findsOneWidget);
+    expect(rootRoutes.routes.last, same(sheetRoute));
+    await back();
     await tap('导入 Cookies.txt');
+    await tap('查看 Cookies');
     expect(find.text('session'), findsOneWidget);
     expect(find.text('example.test/account'), findsOneWidget);
     expect(find.text('cookie-value'), findsNothing);
@@ -177,6 +180,7 @@ void main() {
     expect(find.text('cookie-value'), findsOneWidget);
     await tap('确认');
     await tester.pump(const Duration(seconds: 4));
+    await back();
 
     await tap('缓存');
     expect(find.text('无法读取缓存大小'), findsOneWidget);
@@ -187,7 +191,7 @@ void main() {
     await tap('清除');
     expect(find.text('0 B'), findsNWidgets(2));
     expect(global.clearedSites, [site.uuid]);
-    await tap('基础信息');
+    await tap('基础');
     await tap('缓存');
     expect(global.sizeReads, 4);
 
@@ -198,7 +202,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
-    await tap('基础信息');
+    await tap('基础');
+    await tap('设置');
+    expect(find.text('编辑规则').hitTestable(), findsNothing);
+    expect(find.text('图片缓存').hitTestable(), findsNothing);
+    await tap('基础');
     await tap('删除站点');
     await tap('删除');
     expect(find.text('站点管理'), findsOneWidget);
