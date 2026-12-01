@@ -32,7 +32,20 @@ pub fn open_translation_dictionary(
     }))
 }
 
+/// Number of physical entries declared by the MDX dictionary.
+pub fn translation_dictionary_entry_count(
+    dictionary: RustOpaque<crate::api::translation::TranslationDictionary>,
+) -> u64 {
+    dictionary.entry_count()
+}
+
 impl TranslationDictionary {
+    /// Number of physical entries declared by the MDX dictionary.
+    #[flutter_rust_bridge::frb(ignore)]
+    pub fn entry_count(&self) -> u64 {
+        self.file.len()
+    }
+
     #[flutter_rust_bridge::frb(ignore)]
     pub(crate) fn lookup(&self, key: &str) -> Result<Option<String>, String> {
         let Some(entry) = self.file.lookup(key).map_err(|err| err.to_string())? else {

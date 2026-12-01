@@ -26,7 +26,9 @@ Future<void> initializeApp() async {
     dispose: (service) => service.dispose(),
   );
   _services.registerSingletonAsync<GlobalService>(
-    () => GlobalService().init(),
+    () => GlobalService().init(
+      onTranslationError: (message) => BotToast.showText(text: message),
+    ),
     dispose: (service) => service.dispose(),
   );
   _services.registerSingleton(
@@ -49,6 +51,7 @@ Future<void> initializeApp() async {
           cacheForSite: global.cacheForSite,
           imageConcurrency: () => setting.concurrencyCount.value,
           cookieJarDao: repository.cookieJarDao,
+          translations: global.translations,
         ),
       );
       await service.init();

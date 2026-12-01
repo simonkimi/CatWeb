@@ -3,7 +3,10 @@ import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/database/daos/cookie_jar_dao.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
+import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/data/translation/site_translation_parser.dart';
+import 'package:catweb/data/translation/site_translation_service.dart';
 import 'package:catweb/network/interceptor/http_dump_interceptor.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:catweb/network/runtime/site_dio_factory.dart';
@@ -15,11 +18,13 @@ final class SiteRuntimeFactory {
     required this.cacheForSite,
     required this.imageConcurrency,
     required this.cookieJarDao,
+    this.translations,
   });
 
   final SiteCache Function(String uuid) cacheForSite;
   final int Function() imageConcurrency;
   final CookieJarDao cookieJarDao;
+  final SiteTranslationService? translations;
 
   SiteSession create({
     required SiteDefinition definition,
@@ -42,7 +47,16 @@ final class SiteRuntimeFactory {
     );
     return SiteSession(
       definition: definition,
-      parser: parser,
+      parser:
+          translations != null &&
+              parser is RustParserEngine &&
+              parser.dictionary == null
+          ? SiteTranslationParser(
+              uuid: entity.uuid,
+              translations: translations!,
+              parser: parser,
+            )
+          : parser,
       environment: environment,
       documentDio: clients.document,
       imageDio: clients.image,

@@ -80,6 +80,8 @@ fn real_mdx_blocks_html_entities_and_independent_handles() {
     let (_dir, first) = fixture();
     let (_other_dir, other) = dictionary(include_bytes!("../../../test/fixtures/mdx/two.mdx"));
     let clone = first.clone();
+    assert_eq!(first.entry_count(), 311);
+    assert_eq!(other.entry_count(), 2);
     drop(first);
     assert_eq!(clone.lookup("english").unwrap().as_deref(), Some("英语"));
     assert_eq!(

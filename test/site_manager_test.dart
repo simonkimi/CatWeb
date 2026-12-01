@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/data/cache/site_cache.dart';
@@ -42,6 +43,12 @@ void main() {
       database: AppDataBase.forTesting(NativeDatabase.memory()),
     );
     final global = _TestGlobalService();
+    final directory = await Directory.systemTemp.createTemp(
+      'catweb_site_manager_',
+    );
+    await global.init(documentDirectory: directory.path);
+    addTearDown(() => directory.delete(recursive: true));
+    addTearDown(global.dispose);
     final rootRoutes = _RootRoutes();
     SharedPreferences.setMockInitialValues({});
     final settings = SettingService(await SharedPreferences.getInstance());
@@ -56,6 +63,7 @@ void main() {
         cacheForSite: global.cacheForSite,
         imageConcurrency: () => 1,
         cookieJarDao: db.cookieJarDao,
+        translations: global.translations,
       ),
     );
     addTearDown(db.dispose);
@@ -101,14 +109,21 @@ void main() {
         ),
       ),
     );
-    Future<void> tap(String label) async {
-      await tester.tap(find.text(label));
+    Future<void> settle() async {
+      await tester.pump();
+      await tester.runAsync(() => global.translations.info(site.uuid));
       await tester.pumpAndSettle();
+    }
+
+    Future<void> tap(String label) async {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await settle();
     }
 
     Future<void> back() async {
       await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      await settle();
     }
 
     await tap('打开站点管理');
@@ -116,7 +131,7 @@ void main() {
     expect(sheetRoute, isA<CupertinoModalSheetRoute<void>>());
 
     await tester.tap(find.byIcon(CupertinoIcons.settings));
-    await tester.pumpAndSettle();
+    await settle();
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tap('显示');
     await tap('同时加载图片数量');
@@ -127,7 +142,7 @@ void main() {
     await back();
     await tap('安全');
     await tester.tap(find.byType(CupertinoSwitch).last);
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(CupertinoAlertDialog), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tap('取消');
@@ -141,7 +156,7 @@ void main() {
       (widget) => widget is Icon && widget.semanticLabel == '站点详情',
     );
     await tester.tap(more);
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('站点详情'), findsOneWidget);
     expect(find.text('https://example.test'), findsOneWidget);
     expect(sites.id, isNull);
@@ -151,7 +166,7 @@ void main() {
     expect(find.text('站点管理'), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tester.tap(more);
-    await tester.pumpAndSettle();
+    await settle();
 
     await tap('编辑规则');
     expect(rootRoutes.routes.last, same(sheetRoute));
@@ -199,7 +214,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.byType(CupertinoSlidingSegmentedControl<int>), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tap('基础');
@@ -213,7 +228,7 @@ void main() {
     expect(find.text('没有找到站点'), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tester.tap(find.byIcon(CupertinoIcons.back));
-    await tester.pumpAndSettle();
+    await settle();
     expect(find.text('站点管理'), findsNothing);
     expect(rootRoutes.routes, hasLength(1));
     await tester.pumpWidget(const SizedBox.shrink());

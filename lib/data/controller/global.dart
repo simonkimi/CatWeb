@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:catweb/data/cache/site_cache.dart';
+import 'package:catweb/data/translation/site_translation_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
@@ -8,11 +10,17 @@ class GlobalService {
   final Map<String, SiteCache> _siteCaches = {};
   late final String _cacheDirectory;
   Future<void>? _disposeFuture;
+  late final SiteTranslationService translations;
 
-  Future<GlobalService> init({String? documentDirectory}) async {
-    _cacheDirectory = p.join(
-      documentDirectory ?? await getDocumentDir(),
-      'site_cache',
+  Future<GlobalService> init({
+    String? documentDirectory,
+    ValueChanged<String>? onTranslationError,
+  }) async {
+    final directory = documentDirectory ?? await getDocumentDir();
+    _cacheDirectory = p.join(directory, 'site_cache');
+    translations = SiteTranslationService(
+      directory: p.join(directory, 'site_translations'),
+      onError: onTranslationError,
     );
     return this;
   }
@@ -41,6 +49,7 @@ class GlobalService {
     final caches = _siteCaches.values.toList(growable: false);
     _siteCaches.clear();
     await Future.wait(caches.map((cache) => cache.dispose()));
+    await translations.dispose();
   }
 
   Future<String> getDocumentDir() async {
