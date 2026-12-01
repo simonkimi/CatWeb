@@ -9,8 +9,22 @@ class PrefValue<T> extends ValueNotifier<T> {
     required this._key,
     required T Function(SharedPreferences prefs, String key) read,
     required this._write,
-  }) : super(read(_prefs, _key)) {
+    required T defaultValue,
+  }) : super(_readOrDefault(read, _prefs, _key, defaultValue)) {
     addListener(_persist);
+  }
+
+  static T _readOrDefault<T>(
+    T Function(SharedPreferences prefs, String key) read,
+    SharedPreferences prefs,
+    String key,
+    T defaultValue,
+  ) {
+    try {
+      return read(prefs, key);
+    } catch (_) {
+      return defaultValue;
+    }
   }
 
   static PrefValue<int> integer({
@@ -21,6 +35,7 @@ class PrefValue<T> extends ValueNotifier<T> {
     return PrefValue<int>._(
       prefs: prefs,
       key: key,
+      defaultValue: defaultValue,
       read: (prefs, key) => prefs.getInt(key) ?? defaultValue,
       write: (prefs, key, value) => prefs.setInt(key, value),
     );
@@ -34,6 +49,7 @@ class PrefValue<T> extends ValueNotifier<T> {
     return PrefValue<bool>._(
       prefs: prefs,
       key: key,
+      defaultValue: defaultValue,
       read: (prefs, key) => prefs.getBool(key) ?? defaultValue,
       write: (prefs, key, value) => prefs.setBool(key, value),
     );
@@ -48,6 +64,7 @@ class PrefValue<T> extends ValueNotifier<T> {
     return PrefValue<E>._(
       prefs: prefs,
       key: key,
+      defaultValue: defaultValue,
       read: (prefs, key) =>
           values.asNameMap()[prefs.getString(key)] ?? defaultValue,
       write: (prefs, key, value) => prefs.setString(key, value.name),
