@@ -10,6 +10,7 @@ class SlimBadge extends StatelessWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     this.borderRadius = 8,
     this.fontSize = 15,
+    this.contentScale = 5 / 3,
     this.textColor,
     this.disable = false,
   });
@@ -20,7 +21,36 @@ class SlimBadge extends StatelessWidget {
   final EdgeInsets padding;
   final double borderRadius;
   final double fontSize;
+
+  /// `null` sizes the chip to the text. The default fits an emoji line box.
+  final double? contentScale;
   final bool disable;
+
+  Widget _label(Color background) {
+    final text = Text(
+      this.text,
+      maxLines: 1,
+      softWrap: false,
+      style: TextStyle(
+        fontSize: fontSize,
+        color:
+            textColor ??
+            (background.isDark
+                ? Colors.white.withValues(alpha: 0.9)
+                : FixColor.text.color),
+      ),
+    );
+    final scale = contentScale;
+    if (scale == null) return text;
+    return SizedBox(
+      // Emoji line box is 25 at font size 15; shorter labels stay centered in it.
+      height: fontSize * scale,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [text],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -35,28 +65,7 @@ class SlimBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       duration: const Duration(milliseconds: 100),
-      child: SizedBox(
-        // Emoji line box is 25 at font size 15; shorter labels stay centered in it.
-        height: fontSize * 5 / 3,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              text,
-              maxLines: 1,
-              softWrap: false,
-              style: TextStyle(
-                fontSize: fontSize,
-                color:
-                    textColor ??
-                    (background.isDark
-                        ? Colors.white.withValues(alpha: 0.9)
-                        : FixColor.text.color),
-              ),
-            ),
-          ],
-        ),
-      ),
+      child: _label(background),
     );
   }
 }

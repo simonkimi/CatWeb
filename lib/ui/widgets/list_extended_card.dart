@@ -252,7 +252,8 @@ class ListExtendedCard extends StatelessWidget {
         color: parseColorString(tag.color),
         text: tag.text!.display(),
         fontSize: 13,
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        contentScale: null,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
         borderRadius: 5,
       ),
     );

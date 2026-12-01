@@ -22,6 +22,8 @@ const commonRule = ParserRule(
       ),
       ParserSelectorKey.language: SelectorRule(
         selector: '.gt[title^=language]',
+        enableTranslate: true,
+        script: _ehLanguageScript,
       ),
       ParserSelectorKey.imageCount: SelectorRule(
         selector: ".//div[@class='glthumb']/*[2]/*[2]|.//div[@class='gl3e']/*[5]|.//div[@class='gl5t']/*[2]/*[2]",
@@ -108,6 +110,8 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
           ParserSelectorKey.language: SelectorRule(
             selector: '#gdd tr:nth-child(4)>.gdt2',
             regex: r'\S+',
+            enableTranslate: true,
+            script: _ehLanguageScript,
           ),
           ParserSelectorKey.imageCount: SelectorRule(
             selector: '#gdd tr:nth-child(6)>.gdt2',
@@ -420,6 +424,18 @@ if (translated) $setTranslate(translated);
 $arg.trim()
 ''',
   ),
+);
+
+/// 列表用 title 里的 `language:name`；画廊详情只有可见名称。
+const _ehLanguageScript = SelectorScript.javaScript(
+  source: r'''
+const title = ($self.attr('title') || '').trim();
+const name = $arg.trim().toLowerCase();
+const key = title || (name ? 'language:' + name : '');
+const translated = key ? $translate(key) : null;
+if (translated) $setTranslate(translated);
+$arg.trim()
+''',
 );
 
 /// 列表标签的 title 就是 `namespace:name`。
