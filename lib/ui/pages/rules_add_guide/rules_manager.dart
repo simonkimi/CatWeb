@@ -79,7 +79,7 @@ class _SiteManagerList extends StatelessWidget {
                   child: Icon(CupertinoIcons.qrcode_viewfinder),
                 ),
                 CupertinoButton(
-                  onPressed: () => parentNavigator.to(const SettingsPage()),
+                  onPressed: () => context.to(const SettingsPage()),
                   child: const Icon(CupertinoIcons.settings),
                 ),
               ],

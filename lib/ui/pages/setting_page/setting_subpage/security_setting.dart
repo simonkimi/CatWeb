@@ -33,6 +33,7 @@ class SecuritySettingPage extends StatelessWidget {
                   if (Platform.isAndroid && value) {
                     showCupertinoConfirmDialog(
                       context: context,
+                      useRootNavigator: false,
                       title: '提示',
                       content: I.of(context).blur_android_warning,
                       showCancel: false,
@@ -59,6 +60,7 @@ class SecuritySettingPage extends StatelessWidget {
                   if (!value) {
                     return (await showCupertinoConfirmDialog(
                           context: context,
+                          useRootNavigator: false,
                           content: '此开关为全局安全模式开关, 若您想为莫规则单独关闭, 请前往设置主页',
                           confineText: '关闭',
                           confineTextColor: CupertinoColors.systemRed

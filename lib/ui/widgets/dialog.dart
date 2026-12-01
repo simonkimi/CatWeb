@@ -105,6 +105,7 @@ Future<bool?> showCupertinoConfirmDialog({
   String? title,
   String? content,
   bool showCancel = true,
+  bool useRootNavigator = true,
   String? confineText,
   String? cancelText,
   Color? cancelColor,
@@ -112,6 +113,7 @@ Future<bool?> showCupertinoConfirmDialog({
 }) {
   return showCupertinoDialog(
     context: context,
+    useRootNavigator: useRootNavigator,
     barrierDismissible: true,
     builder: (context) {
       return CupertinoAlertDialog(

@@ -42,8 +42,9 @@ void main() {
     );
     final global = _TestGlobalService();
     final rootRoutes = _RootRoutes();
+    final settings = SettingService();
     final sites = SiteService(
-      setting: SettingService(),
+      setting: settings,
       repository: SiteRepository(
         webDao: db.webDao,
         cookieJarDao: db.cookieJarDao,
@@ -75,6 +76,7 @@ void main() {
       MultiProvider(
         providers: [
           Provider.value(value: db),
+          Provider.value(value: settings),
           Provider<GlobalService>.value(value: global),
           Provider.value(value: sites),
         ],
@@ -101,9 +103,37 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
     await tap('打开站点管理');
     final sheetRoute = rootRoutes.routes.last;
     expect(sheetRoute, isA<CupertinoModalSheetRoute<void>>());
+
+    await tester.tap(find.byIcon(CupertinoIcons.settings));
+    await tester.pumpAndSettle();
+    expect(rootRoutes.routes.last, same(sheetRoute));
+    await tap('显示');
+    await tap('同时加载图片数量');
+    expect(rootRoutes.routes.last, same(sheetRoute));
+    await tap('不限制');
+    expect(settings.concurrencyCount, -1);
+    expect(find.text('同时加载图片数量'), findsOneWidget);
+    await back();
+    await tap('安全');
+    await tester.tap(find.byType(CupertinoSwitch).last);
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+    expect(rootRoutes.routes.last, same(sheetRoute));
+    await tap('取消');
+    expect(settings.protectCookie, isTrue);
+    await back();
+    await back();
+    expect(find.text('站点管理'), findsOneWidget);
+    expect(rootRoutes.routes.last, same(sheetRoute));
+
     final more = find.byWidgetPredicate(
       (widget) => widget is Icon && widget.semanticLabel == '站点详情',
     );
@@ -114,8 +144,7 @@ void main() {
     expect(sites.id, isNull);
     expect(rootRoutes.routes.last, same(sheetRoute));
 
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await back();
     expect(find.text('站点管理'), findsOneWidget);
     expect(rootRoutes.routes.last, same(sheetRoute));
     await tester.tap(more);
