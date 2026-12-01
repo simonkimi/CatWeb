@@ -29,7 +29,10 @@ const commonRule = ParserRule(
         regex: r'\d+',
       ),
       ParserSelectorKey.badge: SelectorRule(selector: '.gt, .gtl'),
+      ParserSelectorKey.badgeText: _ehListBadgeText,
       ParserSelectorKey.tag: SelectorRule(selector: '.cn, .cs'),
+      ParserSelectorKey.tagText: _ehCategoryText,
+      ParserSelectorKey.tagColor: _ehCategoryColor,
       ParserSelectorKey.rating: SelectorRule(
         selector: '.ir',
         function: SelectorFunctionType.attribute,
@@ -116,18 +119,19 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             regex: r'average_rating\s*=\s*([0-9]+(?:\.[0-9]+)?)',
           ),
           ParserSelectorKey.tag: SelectorRule(selector: '#gdc .cs'),
+          ParserSelectorKey.tagText: _ehCategoryText,
+          ParserSelectorKey.tagColor: _ehCategoryColor,
           ParserSelectorKey.badge: SelectorRule(
             selector: '#taglist .gt, #taglist .gtl',
           ),
-          ParserSelectorKey.badgeText: SelectorRule(
-            queryType: SelectorQueryType.self,
-            script: SelectorScript.javaScript(source: r'$arg.trim()'),
-          ),
+          ParserSelectorKey.badgeText: _ehGalleryBadgeText,
           ParserSelectorKey.badgeCategory: SelectorRule(
             selector: "ancestor::tr[1]/td[contains(@class,'tc')][1]",
             queryType: SelectorQueryType.xpath,
+            enableTranslate: true,
+            translateKey: r'rows:${0}',
             script: SelectorScript.javaScript(
-              source: r'$arg.replace(/:\s*$/, "")',
+              source: r"$arg.replace(/:\s*$/, '').trim()",
             ),
           ),
           ParserSelectorKey.description: SelectorRule(
@@ -365,6 +369,90 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
   ],
 );
 
+/// 浅色用 E-Hentai 渐变中心色，深色用 ExHentai 纯色。
+const _ehCategoryColor = SelectorRule(
+  queryType: SelectorQueryType.self,
+  script: SelectorScript.javaScript(
+    source: r'''
+const light = {
+  ct2: '#f26f5f',
+  ct3: '#fcb417',
+  ct4: '#dde500',
+  ct5: '#05bf0b',
+  cta: '#14e723',
+  ct9: '#08d7e2',
+  ct6: '#5f5fff',
+  ct7: '#9755f5',
+  ct8: '#fe93ff',
+  ct1: '#9e9e9e',
+  ct0: '#000000',
+};
+const dark = {
+  ct0: '#000000',
+  ct1: '#777777',
+  ct2: '#9E2720',
+  ct3: '#DB6C24',
+  ct4: '#D38F1D',
+  ct5: '#6A936D',
+  ct6: '#325CA2',
+  ct7: '#6A32A2',
+  ct8: '#A23282',
+  ct9: '#5FA9CF',
+  cta: '#AB9F60',
+};
+const colors = $isDark() ? dark : light;
+const matched = ($self.attr('class') || '').match(/\bct[0-9a]\b/);
+matched ? colors[matched[0]] || '' : ''
+''',
+  ),
+);
+
+/// EhTagTranslation 词头是 `namespace:name`；分类页路径对应 `reclass:`。
+const _ehCategoryText = SelectorRule(
+  queryType: SelectorQueryType.self,
+  enableTranslate: true,
+  script: SelectorScript.javaScript(
+    source: r'''
+const click = $self.attr('onclick') || '';
+const matched = click.match(/hentai\.org\/([^'"\s]+)/);
+const translated = matched ? $translate('reclass:' + matched[1]) : null;
+if (translated) $setTranslate(translated);
+$arg.trim()
+''',
+  ),
+);
+
+/// 列表标签的 title 就是 `namespace:name`。
+const _ehListBadgeText = SelectorRule(
+  queryType: SelectorQueryType.self,
+  enableTranslate: true,
+  script: SelectorScript.javaScript(
+    source: r'''
+const key = ($self.attr('title') || '').trim();
+const translated = key ? $translate(key) : null;
+if (translated) $setTranslate(translated);
+$arg.trim()
+''',
+  ),
+);
+
+/// 画廊标签的词头在 `/tag/` 路径里，空格写成 `+`。
+const _ehGalleryBadgeText = SelectorRule(
+  queryType: SelectorQueryType.self,
+  enableTranslate: true,
+  script: SelectorScript.javaScript(
+    source: r'''
+const link = $self.css('a')[0];
+const path = link ? (link.attr('href') || '') : '';
+const raw = (path.split('/tag/')[1] || '').split(/[?#]/)[0];
+const key = decodeURIComponent(raw.replace(/\+/g, ' '));
+const translated = key ? $translate(key) : null;
+if (translated) $setTranslate(translated);
+$arg.trim()
+''',
+  ),
+);
+
 const _ehNextPage = PaginationRule.continuation(
   target: ContinuationTarget.url,
   responseField: ParserSelectorKey.nextPage,
@@ -481,10 +569,7 @@ final _ehFavoriteSubpages = [
   EndpointSubpage(name: '全部'),
   for (var i = 0; i < 10; i++)
     EndpointSubpage(
-      name: r'${favourite{}-name??Favourite {}}'.replaceAll(
-        '{}',
-        i.toString(),
-      ),
+      name: r'${favourite{}-name??Favourite {}}'.replaceAll('{}', i.toString()),
       key: 'favcat',
       value: i.toString(),
     ),

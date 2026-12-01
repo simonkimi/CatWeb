@@ -42,7 +42,10 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
   }
 
   void _refresh() {
-    if (mounted) setState(() => _info = _readInfo());
+    if (!mounted) return;
+    setState(() {
+      _info = _readInfo();
+    });
   }
 
   Future<void> _import() async {

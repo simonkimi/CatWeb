@@ -57,7 +57,8 @@ final class InMemoryEnvironmentStore implements EnvironmentStore {
   Map<String, Object?> _values;
 
   @override
-  Map<String, Object?> get current => Map<String, Object?>.unmodifiable(_values);
+  Map<String, Object?> get current =>
+      Map<String, Object?>.unmodifiable(_values);
 
   @override
   Future<Map<String, Object?>> snapshot() async =>
@@ -165,6 +166,7 @@ final class ParserRuntimeContext {
     Map<String, Object?> global = const {},
     Map<String, Object?> local = const {},
     Map<String, Object?> overrides = const {},
+    this.dark = false,
   }) : global = freezeScalarMap(global, path: r'$.parser.global'),
        local = freezeScalarMap(local, path: r'$.parser.local'),
        overrides = freezeScalarMap(overrides, path: r'$.parser.overrides');
@@ -172,6 +174,9 @@ final class ParserRuntimeContext {
   final Map<String, Object?> global;
   final Map<String, Object?> local;
   final Map<String, Object?> overrides;
+
+  /// 本次解析开始时界面是否为深色模式。脚本通过 `$isDark()` 读取。
+  final bool dark;
 }
 
 /// 传递给解析器的一次解析任务。

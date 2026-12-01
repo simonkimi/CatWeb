@@ -35,15 +35,26 @@ class SlimBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(borderRadius),
       ),
       duration: const Duration(milliseconds: 100),
-      child: Text(
-        text,
-        style: TextStyle(
-          fontSize: fontSize,
-          color:
-              textColor ??
-              (background.isDark
-                  ? Colors.white.withValues(alpha: 0.9)
-                  : FixColor.text.color),
+      child: SizedBox(
+        // Emoji line box is 25 at font size 15; shorter labels stay centered in it.
+        height: fontSize * 5 / 3,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              text,
+              maxLines: 1,
+              softWrap: false,
+              style: TextStyle(
+                fontSize: fontSize,
+                color:
+                    textColor ??
+                    (background.isDark
+                        ? Colors.white.withValues(alpha: 0.9)
+                        : FixColor.text.color),
+              ),
+            ),
+          ],
         ),
       ),
     );

@@ -62,6 +62,8 @@ abstract interface class SiteExecutor {
   );
 }
 
+bool parserUsesLightTheme() => false;
+
 /// [SiteExecutor] 的标准流水线实现。
 ///
 /// 执行顺序为：读取环境、合并变量、解析请求、HTTP 传输、解析响应、校验分页元数据、
@@ -73,6 +75,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
     required this.parser,
     required this.environment,
     this.resolver = const RequestResolver(),
+    this.isDark = parserUsesLightTheme,
   });
 
   @override
@@ -81,6 +84,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
   final ParserEngine parser;
   final EnvironmentStore environment;
   final RequestResolver resolver;
+  final bool Function() isDark;
 
   @override
   Future<ExecutionResult<T>> execute<T>(
@@ -118,6 +122,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
           global: globalVariables,
           local: operation.context.variables,
           overrides: {...operation.inputs, ...page.variables},
+          dark: isDark(),
         ),
       ),
       cancellation,

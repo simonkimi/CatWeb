@@ -242,13 +242,16 @@ ParsedPayload<T> _payload<T>({
   );
 }
 
+const _parserDarkKey = '\u0001dark';
+
 native_runtime.ParserRuntimeContext? _runtime(ParserRuntimeContext? runtime) =>
     runtime == null
     ? null
     : native_runtime.ParserRuntimeContext(
-        global: runtime.global.map(
-          (key, value) => MapEntry(key, _scalar(value)),
-        ),
+        global: {
+          ...runtime.global.map((key, value) => MapEntry(key, _scalar(value))),
+          _parserDarkKey: native_runtime.ParserScalar.boolean(runtime.dark),
+        },
         local: runtime.local.map((key, value) => MapEntry(key, _scalar(value))),
         overrides: runtime.overrides.map(
           (key, value) => MapEntry(key, _scalar(value)),

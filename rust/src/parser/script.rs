@@ -20,6 +20,7 @@ struct Host {
     doc: Rc<Document>,
     variables: Rc<RefCell<FieldVariables>>,
     dictionary: Option<TranslationDictionary>,
+    dark: bool,
 }
 
 struct FieldVariables {
@@ -290,6 +291,7 @@ pub(super) struct ScriptInput<'a> {
     pub scope: NodeId,
     pub selected: Option<NodeId>,
     pub runtime: &'a ParserRuntimeContext,
+    pub dark: bool,
     pub dictionary: Option<TranslationDictionary>,
 }
 
@@ -310,6 +312,7 @@ pub(super) fn evaluate(
         doc: input.doc,
         variables: variables.clone(),
         dictionary: input.dictionary,
+        dark: input.dark,
     });
     let root = node(input.root, &mut context);
     let scope = node(input.scope, &mut context);
@@ -347,6 +350,17 @@ pub(super) fn evaluate(
                 &string_arg(args, 1)?,
                 ctx,
             )
+        }),
+    )?;
+    context.register_global_builtin_callable(
+        js_string!("$isDark"),
+        0,
+        NativeFunction::from_fn_ptr(|_, _, ctx| {
+            Ok(ctx
+                .get_data::<Host>()
+                .expect("script host installed")
+                .dark
+                .into())
         }),
     )?;
     context.register_global_builtin_callable(

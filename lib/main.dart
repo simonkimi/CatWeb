@@ -52,6 +52,13 @@ Future<void> initializeApp() async {
           imageConcurrency: () => setting.concurrencyCount.value,
           cookieJarDao: repository.cookieJarDao,
           translations: global.translations,
+          isDark: () {
+            final forced = setting.themeMode.value.forcedBrightness;
+            final brightness =
+                forced ??
+                WidgetsBinding.instance.platformDispatcher.platformBrightness;
+            return brightness == Brightness.dark;
+          },
         ),
       );
       await service.init();

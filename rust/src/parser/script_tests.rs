@@ -316,6 +316,34 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
 }
 
 #[test]
+fn is_dark_comes_from_the_parse_snapshot() {
+    let mut light = HtmlContext::new("<p></p>").unwrap();
+    assert_eq!(
+        string(
+            &mut light,
+            &js("$isDark() + ':' + $vars.has('\\u0001dark')")
+        )
+        .as_deref(),
+        Some("false:false")
+    );
+
+    let mut runtime = ParserRuntimeContext::default();
+    runtime.global.insert(
+        crate::models::runtime::PARSER_DARK_KEY.into(),
+        ParserScalar::Boolean(true),
+    );
+    let mut dark = HtmlContext::with_runtime("<p></p>", runtime).unwrap();
+    assert_eq!(
+        string(
+            &mut dark,
+            &js("($isDark() ? 'dark' : 'light') + ':' + $vars.has('\\u0001dark')")
+        )
+        .as_deref(),
+        Some("dark:false")
+    );
+}
+
+#[test]
 fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
     let mut config = ParserConfig::default();
     config

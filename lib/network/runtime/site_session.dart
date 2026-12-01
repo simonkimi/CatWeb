@@ -31,6 +31,7 @@ final class SiteSession {
     required int imageConcurrency,
     CookieJar? cookieJar,
     LoadFailureMapper failureMapper = const SiteRuntimeFailureMapper(),
+    bool Function() isDark = parserUsesLightTheme,
   }) : site = const SiteCompiler().compile(definition),
        documentDio = documentDio,
        imageDio = imageDio,
@@ -43,6 +44,7 @@ final class SiteSession {
       ),
       parser: parser,
       environment: environment,
+      isDark: isDark,
     );
     _executor = _SessionExecutor(delegate: delegate, lifetime: _lifetime);
     images = ImageRepository(

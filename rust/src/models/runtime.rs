@@ -14,6 +14,9 @@ pub enum ParserScalar {
     String(String),
 }
 
+/// Carried only in the parser snapshot, then removed before scripts can read variables.
+pub(crate) const PARSER_DARK_KEY: &str = "\u{1}dark";
+
 /// Request-time snapshots. Overrides contain inputs followed by pagination values.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -34,6 +37,13 @@ pub struct ParserEnvironmentPatch {
 }
 
 impl ParserRuntimeContext {
+    pub(crate) fn take_dark(&mut self) -> bool {
+        match self.global.remove(PARSER_DARK_KEY) {
+            Some(ParserScalar::Boolean(value)) => value,
+            _ => false,
+        }
+    }
+
     pub(crate) fn apply(&mut self, patch: &ParserEnvironmentPatch) {
         self.global.extend(patch.global.clone());
         self.local.extend(patch.local.clone());

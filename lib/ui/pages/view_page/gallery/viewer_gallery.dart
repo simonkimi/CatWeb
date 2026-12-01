@@ -269,8 +269,8 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
                 ],
                 Expanded(
                   child: Wrap(
-                    spacing: 5,
-                    runSpacing: 5,
+                    spacing: 6,
+                    runSpacing: 6,
                     children: e.value.map((e) {
                       return SlimBadge(
                         text: e.text?.display() ?? '',

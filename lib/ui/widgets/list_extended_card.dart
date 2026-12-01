@@ -251,8 +251,8 @@ class ListExtendedCard extends StatelessWidget {
       child: SlimBadge(
         color: parseColorString(tag.color),
         text: tag.text!.display(),
-        fontSize: 11,
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+        fontSize: 13,
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
         borderRadius: 5,
       ),
     );

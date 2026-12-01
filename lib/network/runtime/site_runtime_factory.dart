@@ -5,6 +5,7 @@ import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/translation/site_translation_parser.dart';
 import 'package:catweb/data/translation/site_translation_service.dart';
 import 'package:catweb/network/interceptor/http_dump_interceptor.dart';
@@ -19,12 +20,14 @@ final class SiteRuntimeFactory {
     required this.imageConcurrency,
     required this.cookieJarDao,
     this.translations,
+    this.isDark = parserUsesLightTheme,
   });
 
   final SiteCache Function(String uuid) cacheForSite;
   final int Function() imageConcurrency;
   final CookieJarDao cookieJarDao;
   final SiteTranslationService? translations;
+  final bool Function() isDark;
 
   SiteSession create({
     required SiteDefinition definition,
@@ -65,6 +68,7 @@ final class SiteRuntimeFactory {
       imageCacheOptions: cache.imageOptions,
       imageConcurrency: configuredConcurrency < 1 ? 1 : configuredConcurrency,
       failureMapper: const SiteRuntimeFailureMapper(),
+      isDark: isDark,
     );
   }
 }

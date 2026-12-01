@@ -22,6 +22,7 @@ pub(super) struct HtmlContext {
     pub root: NodeId,
     pub errors: Vec<ParseError>,
     runtime: ParserRuntimeContext,
+    dark: bool,
     dictionary: Option<TranslationDictionary>,
     pub environment: ParserEnvironmentPatch,
 }
@@ -59,11 +60,14 @@ impl HtmlContext {
         let root = doc
             .root_element()
             .ok_or_else(|| ParseError::new(INTERNAL_ERROR, "document has no root element"))?;
+        let mut runtime = runtime;
+        let dark = runtime.take_dark();
         Ok(Self {
             doc: Rc::new(doc),
             root,
             errors: Vec::new(),
             runtime,
+            dark,
             dictionary,
             environment: ParserEnvironmentPatch::default(),
         })
@@ -121,6 +125,7 @@ impl HtmlContext {
                 scope,
                 selected: None,
                 runtime: &self.runtime,
+                dark: self.dark,
                 dictionary: self.dictionary.clone(),
             },
             rule,

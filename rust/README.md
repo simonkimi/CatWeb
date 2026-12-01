@@ -92,6 +92,7 @@ flutter test test/ui/rules_edit_page_test.dart test/ui/rules_editor_controller_t
 | `$css(node, selector)` | 节点参数必填且在第一位，返回节点数组 |
 | `$xpath(node, expression)` | 节点参数必填且在第一位，返回节点／属性字符串数组，或标量 |
 | `$vars` | 变量读取与写入接口 |
+| `$isDark()` | 本次解析开始时界面是否为深色模式，返回布尔值 |
 
 节点提供 `css(selector)`、`xpath(expression)`、`text()`、`html()`、`attr(name)`、
 `parent()`、`children()`。`html()` 返回 outer HTML，`children()` 包含文本等子节点，
