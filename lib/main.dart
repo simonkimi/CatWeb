@@ -91,6 +91,10 @@ class MyApp extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final needBlur = useState(false);
+    final platformBrightness = MediaQuery.platformBrightnessOf(context);
+    final brightness =
+        useValueListenable(setting.themeModeNotifier).forcedBrightness ??
+        platformBrightness;
     useOnAppLifecycleStateChange((previous, current) {
       if (setting.blurWhenBackground) {
         final newState = current != AppLifecycleState.resumed;
@@ -107,28 +111,31 @@ class MyApp extends HookWidget {
         Provider.value(value: dbService),
         Provider.value(value: global),
       ],
-      child: CupertinoApp(
-        title: 'CatWeb',
-        debugShowCheckedModeBanner: false,
-        localizationsDelegates: I.localizationsDelegates,
-        home: ViewerMain(siteService: siteService),
-        builder: (context, child) {
-          final root = Stack(
-            textDirection: TextDirection.ltr,
-            children: [
-              child ?? const SizedBox(),
-              if (needBlur.value)
-                BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                  child: const SizedBox(),
-                ),
-            ],
-          );
-          return BotToastInit()(context, root);
-        },
-        supportedLocales: I.supportedLocales,
-        navigatorObservers: [BotToastNavigatorObserver()],
-        theme: defaultTheme(),
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(platformBrightness: brightness),
+        child: CupertinoApp(
+          title: 'CatWeb',
+          debugShowCheckedModeBanner: false,
+          localizationsDelegates: I.localizationsDelegates,
+          home: ViewerMain(siteService: siteService),
+          builder: (context, child) {
+            final root = Stack(
+              textDirection: TextDirection.ltr,
+              children: [
+                child ?? const SizedBox(),
+                if (needBlur.value)
+                  BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+                    child: const SizedBox(),
+                  ),
+              ],
+            );
+            return BotToastInit()(context, root);
+          },
+          supportedLocales: I.supportedLocales,
+          navigatorObservers: [BotToastNavigatorObserver()],
+          theme: defaultTheme(brightness: brightness),
+        ),
       ),
     );
   }

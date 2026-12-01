@@ -18,23 +18,33 @@ Color cupertinoLightColors(BuildContext context, int index) {
   return list[index % list.length];
 }
 
-CupertinoThemeData defaultTheme() {
-  final font = systemFont();
+CupertinoThemeData defaultTheme({Brightness? brightness}) {
   return CupertinoThemeData(
+    brightness: brightness,
     primaryColor: CupertinoColors.systemBlue,
     primaryContrastingColor: CupertinoColors.white,
     scaffoldBackgroundColor: FixColor.scaffoldBackgroundColor,
     barBackgroundColor: FixColor.navigationBarBackground,
-    textTheme: CupertinoTextThemeData(
-      textStyle: font,
-      actionTextStyle: font,
-      dateTimePickerTextStyle: font,
-      navLargeTitleTextStyle: font,
-      navTitleTextStyle: font,
-      pickerTextStyle: font,
-      tabLabelTextStyle: font,
-      navActionTextStyle: font,
-    ),
+    textTheme: _textTheme(),
+  );
+}
+
+CupertinoTextThemeData _textTheme() {
+  const base = CupertinoTextThemeData();
+  final font = systemFont();
+  TextStyle withFont(TextStyle style) => style.copyWith(
+    fontFamily: font.fontFamily,
+    fontFamilyFallback: font.fontFamilyFallback,
+  );
+  return base.copyWith(
+    textStyle: withFont(base.textStyle),
+    actionTextStyle: withFont(base.actionTextStyle),
+    tabLabelTextStyle: withFont(base.tabLabelTextStyle),
+    navTitleTextStyle: withFont(base.navTitleTextStyle),
+    navLargeTitleTextStyle: withFont(base.navLargeTitleTextStyle),
+    navActionTextStyle: withFont(base.navActionTextStyle),
+    pickerTextStyle: withFont(base.pickerTextStyle),
+    dateTimePickerTextStyle: withFont(base.dateTimePickerTextStyle),
   );
 }
 

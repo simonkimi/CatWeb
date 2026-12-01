@@ -22,6 +22,30 @@ class DisplaySettingPage extends StatelessWidget {
       title: I.of(context).display,
       children: [
         CupertinoListSection.insetGrouped(
+          hasLeading: false,
+          children: [
+            SettingSelectionTile<AppThemeMode>(
+              title: I.of(context).theme,
+              previousPageTitle: I.of(context).display,
+              value: controller.themeModeNotifier,
+              items: [
+                SelectTileItem(
+                  value: AppThemeMode.light,
+                  title: I.of(context).theme_light,
+                ),
+                SelectTileItem(
+                  value: AppThemeMode.dark,
+                  title: I.of(context).theme_dark,
+                ),
+                SelectTileItem(
+                  value: AppThemeMode.system,
+                  title: I.of(context).theme_system,
+                ),
+              ],
+            ),
+          ],
+        ),
+        CupertinoListSection.insetGrouped(
           header: SettingGroupTitle(I.of(context).preview),
           hasLeading: false,
           children: [

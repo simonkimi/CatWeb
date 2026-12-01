@@ -232,6 +232,30 @@ abstract class AppLocalizations {
   /// **'显示'**
   String get display;
 
+  /// No description provided for @theme.
+  ///
+  /// In zh, this message translates to:
+  /// **'主题'**
+  String get theme;
+
+  /// No description provided for @theme_light.
+  ///
+  /// In zh, this message translates to:
+  /// **'浅色'**
+  String get theme_light;
+
+  /// No description provided for @theme_dark.
+  ///
+  /// In zh, this message translates to:
+  /// **'深色'**
+  String get theme_dark;
+
+  /// No description provided for @theme_system.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随系统'**
+  String get theme_system;
+
   /// No description provided for @type.
   ///
   /// In zh, this message translates to:

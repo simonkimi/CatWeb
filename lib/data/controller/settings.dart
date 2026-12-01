@@ -22,6 +22,7 @@ class SettingService {
   final imageQualityNotifier = ValueNotifier<ImageQuality>(
     ImageQuality.defaultQ,
   );
+  final themeModeNotifier = ValueNotifier<AppThemeMode>(AppThemeMode.system);
 
   Future<SettingService> init() async {
     _prefs = await SharedPreferences.getInstance();
@@ -40,6 +41,9 @@ class SettingService {
         _prefs.getBool('blurWhenBackground') ?? false;
     imageQualityNotifier.value =
         ImageQuality.values[_prefs.getInt('imageQuality') ?? 0];
+    themeModeNotifier.value =
+        AppThemeMode.values.asNameMap()[_prefs.getString('themeMode')] ??
+        AppThemeMode.system;
     _bindPersistence();
     return this;
   }
@@ -55,6 +59,7 @@ class SettingService {
     protectCookieNotifier.addListener(_persistProtectCookie);
     blurWhenBackgroundNotifier.addListener(_persistBlurWhenBackground);
     imageQualityNotifier.addListener(_persistImageQuality);
+    themeModeNotifier.addListener(_persistThemeMode);
   }
 
   int get defaultSite => defaultSiteNotifier.value;
@@ -76,6 +81,8 @@ class SettingService {
   bool get blurWhenBackground => blurWhenBackgroundNotifier.value;
 
   ImageQuality get imageQuality => imageQualityNotifier.value;
+
+  AppThemeMode get themeMode => themeModeNotifier.value;
 
   void setDefaultSite(int value) {
     defaultSiteNotifier.value = value;
@@ -117,6 +124,10 @@ class SettingService {
     imageQualityNotifier.value = value;
   }
 
+  void setThemeMode(AppThemeMode value) {
+    themeModeNotifier.value = value;
+  }
+
   void _persistDefaultSite() =>
       unawaited(_prefs.setInt('defaultSite', defaultSite));
 
@@ -147,6 +158,9 @@ class SettingService {
   void _persistImageQuality() =>
       unawaited(_prefs.setInt('imageQuality', imageQuality.index));
 
+  void _persistThemeMode() =>
+      unawaited(_prefs.setString('themeMode', themeMode.name));
+
   void dispose() {
     defaultSiteNotifier.removeListener(_persistDefaultSite);
     imageMaskInDarkModeNotifier.removeListener(_persistImageMaskInDarkMode);
@@ -158,6 +172,7 @@ class SettingService {
     protectCookieNotifier.removeListener(_persistProtectCookie);
     blurWhenBackgroundNotifier.removeListener(_persistBlurWhenBackground);
     imageQualityNotifier.removeListener(_persistImageQuality);
+    themeModeNotifier.removeListener(_persistThemeMode);
     defaultSiteNotifier.dispose();
     imageMaskInDarkModeNotifier.dispose();
     cardSizeNotifier.dispose();
@@ -168,6 +183,7 @@ class SettingService {
     protectCookieNotifier.dispose();
     blurWhenBackgroundNotifier.dispose();
     imageQualityNotifier.dispose();
+    themeModeNotifier.dispose();
   }
 }
 
@@ -178,3 +194,13 @@ enum ReaderDirection { ltr, rtl, ttb }
 enum ReaderDisplayType { single, double, doubleCover }
 
 enum ImageQuality { defaultQ, larger, original }
+
+enum AppThemeMode { light, dark, system }
+
+extension AppThemeModeBrightness on AppThemeMode {
+  Brightness? get forcedBrightness => switch (this) {
+    AppThemeMode.light => Brightness.light,
+    AppThemeMode.dark => Brightness.dark,
+    AppThemeMode.system => null,
+  };
+}

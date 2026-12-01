@@ -79,6 +79,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get display => '显示';
 
   @override
+  String get theme => '主题';
+
+  @override
+  String get theme_light => '浅色';
+
+  @override
+  String get theme_dark => '深色';
+
+  @override
+  String get theme_system => '跟随系统';
+
+  @override
   String get type => '类型';
 
   @override
