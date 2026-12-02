@@ -1,4 +1,4 @@
-use crate::api::translation::TranslationDictionary;
+use crate::api::dictionary::Dictionary;
 use crate::errors::{PARSER_ERROR, ParseError};
 use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
@@ -28,9 +28,8 @@ pub fn list_parser_with_dictionary(
     html: &str,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
-    dictionary: Option<TranslationDictionary>,
+    dictionary: Option<Dictionary>,
 ) -> Result<ListParserResult, ParseError> {
-    config.validate_translation()?;
     let item = config
         .selectors
         .get("item")
@@ -49,7 +48,7 @@ pub fn list_parser_with_dictionary(
         is_success: context
             .string(root, config.selectors.get("success"), "success")
             .map(|_| true),
-        fail_message: context.translated_string(root, config.selectors.get("failure"), "failure"),
+        fail_message: context.display_string(root, config.selectors.get("failure"), "failure"),
         ..ListParserResult::default()
     };
     result.envs = extras(&mut context, root, config);
@@ -58,22 +57,22 @@ pub fn list_parser_with_dictionary(
     result.items = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("items[{index}]");
         let mut item = ListParserResultItem {
-            title: context.string(
+            title: context.display_string(
                 node,
                 config.selectors.get("title"),
                 &format!("{prefix}.title"),
             ),
-            subtitle: context.string(
+            subtitle: context.display_string(
                 node,
                 config.selectors.get("subtitle"),
                 &format!("{prefix}.subtitle"),
             ),
-            upload_time: context.string(
+            upload_time: context.display_string(
                 node,
                 config.selectors.get("uploadTime"),
                 &format!("{prefix}.uploadTime"),
             ),
-            language: context.translated_string(
+            language: context.display_string(
                 node,
                 config.selectors.get("language"),
                 &format!("{prefix}.language"),
@@ -83,7 +82,7 @@ pub fn list_parser_with_dictionary(
                 config.selectors.get("idCode"),
                 &format!("{prefix}.idCode"),
             ),
-            paper: context.string(
+            paper: context.display_string(
                 node,
                 config.selectors.get("paper"),
                 &format!("{prefix}.paper"),

@@ -1,14 +1,5 @@
 /// Well-known keys for parser selector maps.
 abstract final class ParserSelectorKey {
-  static const translationFields = {
-    tagText,
-    tagCategory,
-    badgeText,
-    badgeCategory,
-    failure,
-    language,
-  };
-
   static const item = 'item';
   static const id = 'id';
   static const idCode = 'idCode';

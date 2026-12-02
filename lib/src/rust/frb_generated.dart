@@ -5,9 +5,9 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/dictionary.dart';
 import 'api/parser.dart';
 import 'api/simple.dart';
-import 'api/translation.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1251135361;
+  int get rustContentHash => 1973470132;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,47 +90,49 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<int> crateApiDictionaryDictionaryEntryCount({
+    required Dictionary dictionary,
+  });
+
   String crateApiSimpleGreet({required String name});
+
+  Future<int> crateApiDictionaryImportDictionary({
+    required String jsonPath,
+    required String sqlitePath,
+  });
 
   Future<void> crateApiSimpleInitApp();
 
-  Future<TranslationDictionary> crateApiTranslationOpenTranslationDictionary({
-    required String path,
-  });
+  Future<Dictionary> crateApiDictionaryOpenDictionary({required String path});
 
   Future<GalleryParserResult> crateApiParserParseGallery({
     required String html,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
-    TranslationDictionary? dictionary,
+    Dictionary? dictionary,
   });
 
   Future<ListParserResult> crateApiParserParseList({
     required String html,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
-    TranslationDictionary? dictionary,
+    Dictionary? dictionary,
   });
 
   Future<ImageReaderResult> crateApiParserParseReader({
     required String html,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
-    TranslationDictionary? dictionary,
-  });
-
-  Future<int> crateApiTranslationTranslationDictionaryEntryCount({
-    required TranslationDictionary dictionary,
+    Dictionary? dictionary,
   });
 
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_TranslationDictionary;
+  get rust_arc_increment_strong_count_Dictionary;
 
   RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_TranslationDictionary;
+  get rust_arc_decrement_strong_count_Dictionary;
 
-  CrossPlatformFinalizerArg
-  get rust_arc_decrement_strong_count_TranslationDictionaryPtr;
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_DictionaryPtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -142,13 +144,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<int> crateApiDictionaryDictionaryEntryCount({
+    required Dictionary dictionary,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_crateapidictionaryDictionary(
+            dictionary,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_CastedPrimitive_u_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiDictionaryDictionaryEntryCountConstMeta,
+        argValues: [dictionary],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDictionaryDictionaryEntryCountConstMeta =>
+      const TaskConstMeta(
+        debugName: "dictionary_entry_count",
+        argNames: ["dictionary"],
+      );
+
+  @override
   String crateApiSimpleGreet({required String name}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -165,6 +203,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "greet", argNames: ["name"]);
 
   @override
+  Future<int> crateApiDictionaryImportDictionary({
+    required String jsonPath,
+    required String sqlitePath,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(jsonPath, serializer);
+          sse_encode_String(sqlitePath, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_CastedPrimitive_u_64,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiDictionaryImportDictionaryConstMeta,
+        argValues: [jsonPath, sqlitePath],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiDictionaryImportDictionaryConstMeta =>
+      const TaskConstMeta(
+        debugName: "import_dictionary",
+        argNames: ["jsonPath", "sqlitePath"],
+      );
+
+  @override
   Future<void> crateApiSimpleInitApp() {
     return handler.executeNormal(
       NormalTask(
@@ -173,7 +246,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 4,
             port: port_,
           );
         },
@@ -192,9 +265,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
   @override
-  Future<TranslationDictionary> crateApiTranslationOpenTranslationDictionary({
-    required String path,
-  }) {
+  Future<Dictionary> crateApiDictionaryOpenDictionary({required String path}) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -203,34 +274,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 5,
             port: port_,
           );
         },
         codec: SseCodec(
-          decodeSuccessData:
-              sse_decode_RustOpaque_crateapitranslationTranslationDictionary,
+          decodeSuccessData: sse_decode_RustOpaque_crateapidictionaryDictionary,
           decodeErrorData: sse_decode_parse_error,
         ),
-        constMeta: kCrateApiTranslationOpenTranslationDictionaryConstMeta,
+        constMeta: kCrateApiDictionaryOpenDictionaryConstMeta,
         argValues: [path],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiTranslationOpenTranslationDictionaryConstMeta =>
-      const TaskConstMeta(
-        debugName: "open_translation_dictionary",
-        argNames: ["path"],
-      );
+  TaskConstMeta get kCrateApiDictionaryOpenDictionaryConstMeta =>
+      const TaskConstMeta(debugName: "open_dictionary", argNames: ["path"]);
 
   @override
   Future<GalleryParserResult> crateApiParserParseGallery({
     required String html,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
-    TranslationDictionary? dictionary,
+    Dictionary? dictionary,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -242,14 +309,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             runtime,
             serializer,
           );
-          sse_encode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
             dictionary,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 6,
             port: port_,
           );
         },
@@ -274,7 +341,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String html,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
-    TranslationDictionary? dictionary,
+    Dictionary? dictionary,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -286,14 +353,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             runtime,
             serializer,
           );
-          sse_encode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
             dictionary,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 7,
             port: port_,
           );
         },
@@ -318,7 +385,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required String html,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
-    TranslationDictionary? dictionary,
+    Dictionary? dictionary,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -330,14 +397,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             runtime,
             serializer,
           );
-          sse_encode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
             dictionary,
             serializer,
           );
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 8,
             port: port_,
           );
         },
@@ -357,50 +424,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     argNames: ["html", "config", "runtime", "dictionary"],
   );
 
-  @override
-  Future<int> crateApiTranslationTranslationDictionaryEntryCount({
-    required TranslationDictionary dictionary,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_RustOpaque_crateapitranslationTranslationDictionary(
-            dictionary,
-            serializer,
-          );
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 7,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_CastedPrimitive_u_64,
-          decodeErrorData: null,
-        ),
-        constMeta: kCrateApiTranslationTranslationDictionaryEntryCountConstMeta,
-        argValues: [dictionary],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta
-  get kCrateApiTranslationTranslationDictionaryEntryCountConstMeta =>
-      const TaskConstMeta(
-        debugName: "translation_dictionary_entry_count",
-        argNames: ["dictionary"],
-      );
-
   RustArcIncrementStrongCountFnType
-  get rust_arc_increment_strong_count_TranslationDictionary => wire
-      .rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary;
+  get rust_arc_increment_strong_count_Dictionary => wire
+      .rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary;
 
   RustArcDecrementStrongCountFnType
-  get rust_arc_decrement_strong_count_TranslationDictionary => wire
-      .rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary;
+  get rust_arc_decrement_strong_count_Dictionary => wire
+      .rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary;
 
   @protected
   int dco_decode_CastedPrimitive_i_64(dynamic raw) {
@@ -450,10 +480,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TranslationDictionary
-  dco_decode_RustOpaque_crateapitranslationTranslationDictionary(dynamic raw) {
+  Dictionary dco_decode_RustOpaque_crateapidictionaryDictionary(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return TranslationDictionaryImpl.frbInternalDcoDecode(raw as List<dynamic>);
+    return DictionaryImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -469,12 +498,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TranslationDictionary
-  dco_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary dco_decode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
-    return dco_decode_RustOpaque_crateapitranslationTranslationDictionary(raw);
+    return dco_decode_RustOpaque_crateapidictionaryDictionary(raw);
   }
 
   @protected
@@ -522,10 +550,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 5)
       throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return CommentResult(
-      username: dco_decode_opt_String(arr[0]),
-      content: dco_decode_opt_String(arr[1]),
-      time: dco_decode_opt_String(arr[2]),
-      score: dco_decode_opt_String(arr[3]),
+      username: dco_decode_opt_box_autoadd_string_result(arr[0]),
+      content: dco_decode_opt_box_autoadd_string_result(arr[1]),
+      time: dco_decode_opt_box_autoadd_string_result(arr[2]),
+      score: dco_decode_opt_box_autoadd_string_result(arr[3]),
       avatar: dco_decode_opt_box_autoadd_image_result(arr[4]),
     );
   }
@@ -569,11 +597,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 20)
       throw Exception('unexpected arr length: expect 20 but see ${arr.length}');
     return GalleryParserResult(
-      title: dco_decode_opt_String(arr[0]),
-      subtitle: dco_decode_opt_String(arr[1]),
+      title: dco_decode_opt_box_autoadd_string_result(arr[0]),
+      subtitle: dco_decode_opt_box_autoadd_string_result(arr[1]),
       language: dco_decode_opt_box_autoadd_string_result(arr[2]),
-      uploadTime: dco_decode_opt_String(arr[3]),
-      description: dco_decode_opt_String(arr[4]),
+      uploadTime: dco_decode_opt_box_autoadd_string_result(arr[3]),
+      description: dco_decode_opt_box_autoadd_string_result(arr[4]),
       star: dco_decode_opt_box_autoadd_f_64(arr[5]),
       imageCount: dco_decode_opt_CastedPrimitive_i_64(arr[6]),
       pageCount: dco_decode_opt_CastedPrimitive_i_64(arr[7]),
@@ -626,9 +654,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       image: dco_decode_opt_box_autoadd_image_result(arr[0]),
       largerImage: dco_decode_opt_box_autoadd_image_result(arr[1]),
       rawImage: dco_decode_opt_box_autoadd_image_result(arr[2]),
-      uploadTime: dco_decode_opt_String(arr[3]),
-      source: dco_decode_opt_String(arr[4]),
-      rating: dco_decode_opt_String(arr[5]),
+      uploadTime: dco_decode_opt_box_autoadd_string_result(arr[3]),
+      source: dco_decode_opt_box_autoadd_string_result(arr[4]),
+      rating: dco_decode_opt_box_autoadd_string_result(arr[5]),
       score: dco_decode_opt_box_autoadd_f_64(arr[6]),
       badges: dco_decode_list_tag_result(arr[7]),
       tags: dco_decode_list_tag_result(arr[8]),
@@ -721,9 +749,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (arr.length != 11)
       throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return ListParserResultItem(
-      title: dco_decode_opt_String(arr[0]),
-      subtitle: dco_decode_opt_String(arr[1]),
-      uploadTime: dco_decode_opt_String(arr[2]),
+      title: dco_decode_opt_box_autoadd_string_result(arr[0]),
+      subtitle: dco_decode_opt_box_autoadd_string_result(arr[1]),
+      uploadTime: dco_decode_opt_box_autoadd_string_result(arr[2]),
       star: dco_decode_opt_box_autoadd_f_64(arr[3]),
       imageCount: dco_decode_opt_CastedPrimitive_i_64(arr[4]),
       previewImage: dco_decode_opt_box_autoadd_image_result(arr[5]),
@@ -731,7 +759,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       tags: dco_decode_list_tag_result(arr[7]),
       language: dco_decode_opt_box_autoadd_string_result(arr[8]),
       idCode: dco_decode_opt_String(arr[9]),
-      paper: dco_decode_opt_String(arr[10]),
+      paper: dco_decode_opt_box_autoadd_string_result(arr[10]),
     );
   }
 
@@ -786,16 +814,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TranslationDictionary?
-  dco_decode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary?
+  dco_decode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null
         ? null
-        : dco_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
-            raw,
-          );
+        : dco_decode_box_autoadd_RustOpaque_crateapidictionaryDictionary(raw);
   }
 
   @protected
@@ -946,8 +972,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SelectorRule dco_decode_selector_rule(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return SelectorRule(
       selector: dco_decode_String(arr[0]),
       queryType: dco_decode_selector_query_type(arr[1]),
@@ -957,8 +983,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       replace: dco_decode_String(arr[5]),
       script: dco_decode_selector_script(arr[6]),
       defaultValue: dco_decode_String(arr[7]),
-      enableTranslate: dco_decode_bool(arr[8]),
-      translateKey: dco_decode_opt_String(arr[9]),
     );
   }
 
@@ -987,7 +1011,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return StringResult(
       rawValue: dco_decode_String(arr[0]),
-      translate: dco_decode_opt_String(arr[1]),
+      displayValue: dco_decode_opt_String(arr[1]),
     );
   }
 
@@ -1070,12 +1094,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TranslationDictionary
-  sse_decode_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary sse_decode_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return TranslationDictionaryImpl.frbInternalSseDecode(
+    return DictionaryImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -1095,14 +1118,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TranslationDictionary
-  sse_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary sse_decode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return (sse_decode_RustOpaque_crateapitranslationTranslationDictionary(
-      deserializer,
-    ));
+    return (sse_decode_RustOpaque_crateapidictionaryDictionary(deserializer));
   }
 
   @protected
@@ -1152,10 +1172,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   CommentResult sse_decode_comment_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_username = sse_decode_opt_String(deserializer);
-    var var_content = sse_decode_opt_String(deserializer);
-    var var_time = sse_decode_opt_String(deserializer);
-    var var_score = sse_decode_opt_String(deserializer);
+    var var_username = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_content = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_time = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_score = sse_decode_opt_box_autoadd_string_result(deserializer);
     var var_avatar = sse_decode_opt_box_autoadd_image_result(deserializer);
     return CommentResult(
       username: var_username,
@@ -1201,11 +1221,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_title = sse_decode_opt_String(deserializer);
-    var var_subtitle = sse_decode_opt_String(deserializer);
+    var var_title = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_subtitle = sse_decode_opt_box_autoadd_string_result(deserializer);
     var var_language = sse_decode_opt_box_autoadd_string_result(deserializer);
-    var var_uploadTime = sse_decode_opt_String(deserializer);
-    var var_description = sse_decode_opt_String(deserializer);
+    var var_uploadTime = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_description = sse_decode_opt_box_autoadd_string_result(
+      deserializer,
+    );
     var var_star = sse_decode_opt_box_autoadd_f_64(deserializer);
     var var_imageCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
     var var_pageCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
@@ -1282,9 +1304,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_image = sse_decode_opt_box_autoadd_image_result(deserializer);
     var var_largerImage = sse_decode_opt_box_autoadd_image_result(deserializer);
     var var_rawImage = sse_decode_opt_box_autoadd_image_result(deserializer);
-    var var_uploadTime = sse_decode_opt_String(deserializer);
-    var var_source = sse_decode_opt_String(deserializer);
-    var var_rating = sse_decode_opt_String(deserializer);
+    var var_uploadTime = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_source = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_rating = sse_decode_opt_box_autoadd_string_result(deserializer);
     var var_score = sse_decode_opt_box_autoadd_f_64(deserializer);
     var var_badges = sse_decode_list_tag_result(deserializer);
     var var_tags = sse_decode_list_tag_result(deserializer);
@@ -1442,9 +1464,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_title = sse_decode_opt_String(deserializer);
-    var var_subtitle = sse_decode_opt_String(deserializer);
-    var var_uploadTime = sse_decode_opt_String(deserializer);
+    var var_title = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_subtitle = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_uploadTime = sse_decode_opt_box_autoadd_string_result(deserializer);
     var var_star = sse_decode_opt_box_autoadd_f_64(deserializer);
     var var_imageCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
     var var_previewImage = sse_decode_opt_box_autoadd_image_result(
@@ -1454,7 +1476,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_tags = sse_decode_list_tag_result(deserializer);
     var var_language = sse_decode_opt_box_autoadd_string_result(deserializer);
     var var_idCode = sse_decode_opt_String(deserializer);
-    var var_paper = sse_decode_opt_String(deserializer);
+    var var_paper = sse_decode_opt_box_autoadd_string_result(deserializer);
     return ListParserResultItem(
       title: var_title,
       subtitle: var_subtitle,
@@ -1554,14 +1576,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  TranslationDictionary?
-  sse_decode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary?
+  sse_decode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
-      return (sse_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+      return (sse_decode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
         deserializer,
       ));
     } else {
@@ -1755,8 +1777,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_replace = sse_decode_String(deserializer);
     var var_script = sse_decode_selector_script(deserializer);
     var var_defaultValue = sse_decode_String(deserializer);
-    var var_enableTranslate = sse_decode_bool(deserializer);
-    var var_translateKey = sse_decode_opt_String(deserializer);
     return SelectorRule(
       selector: var_selector,
       queryType: var_queryType,
@@ -1766,8 +1786,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       replace: var_replace,
       script: var_script,
       defaultValue: var_defaultValue,
-      enableTranslate: var_enableTranslate,
-      translateKey: var_translateKey,
     );
   }
 
@@ -1794,8 +1812,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   StringResult sse_decode_string_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_rawValue = sse_decode_String(deserializer);
-    var var_translate = sse_decode_opt_String(deserializer);
-    return StringResult(rawValue: var_rawValue, translate: var_translate);
+    var var_displayValue = sse_decode_opt_String(deserializer);
+    return StringResult(rawValue: var_rawValue, displayValue: var_displayValue);
   }
 
   @protected
@@ -1879,13 +1897,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_RustOpaque_crateapitranslationTranslationDictionary(
-    TranslationDictionary self,
+  void sse_encode_RustOpaque_crateapidictionaryDictionary(
+    Dictionary self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
-      (self as TranslationDictionaryImpl).frbInternalSseEncode(move: null),
+      (self as DictionaryImpl).frbInternalSseEncode(move: null),
       serializer,
     );
   }
@@ -1903,16 +1921,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void
-  sse_encode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
-    TranslationDictionary self,
+  void sse_encode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+    Dictionary self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_RustOpaque_crateapitranslationTranslationDictionary(
-      self,
-      serializer,
-    );
+    sse_encode_RustOpaque_crateapidictionaryDictionary(self, serializer);
   }
 
   @protected
@@ -1966,10 +1980,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_comment_result(CommentResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.username, serializer);
-    sse_encode_opt_String(self.content, serializer);
-    sse_encode_opt_String(self.time, serializer);
-    sse_encode_opt_String(self.score, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.username, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.content, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.time, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.score, serializer);
     sse_encode_opt_box_autoadd_image_result(self.avatar, serializer);
   }
 
@@ -2004,11 +2018,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.title, serializer);
-    sse_encode_opt_String(self.subtitle, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.title, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.subtitle, serializer);
     sse_encode_opt_box_autoadd_string_result(self.language, serializer);
-    sse_encode_opt_String(self.uploadTime, serializer);
-    sse_encode_opt_String(self.description, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.uploadTime, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.description, serializer);
     sse_encode_opt_box_autoadd_f_64(self.star, serializer);
     sse_encode_opt_CastedPrimitive_i_64(self.imageCount, serializer);
     sse_encode_opt_CastedPrimitive_i_64(self.pageCount, serializer);
@@ -2057,9 +2071,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_image_result(self.image, serializer);
     sse_encode_opt_box_autoadd_image_result(self.largerImage, serializer);
     sse_encode_opt_box_autoadd_image_result(self.rawImage, serializer);
-    sse_encode_opt_String(self.uploadTime, serializer);
-    sse_encode_opt_String(self.source, serializer);
-    sse_encode_opt_String(self.rating, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.uploadTime, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.source, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.rating, serializer);
     sse_encode_opt_box_autoadd_f_64(self.score, serializer);
     sse_encode_list_tag_result(self.badges, serializer);
     sse_encode_list_tag_result(self.tags, serializer);
@@ -2175,9 +2189,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_opt_String(self.title, serializer);
-    sse_encode_opt_String(self.subtitle, serializer);
-    sse_encode_opt_String(self.uploadTime, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.title, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.subtitle, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.uploadTime, serializer);
     sse_encode_opt_box_autoadd_f_64(self.star, serializer);
     sse_encode_opt_CastedPrimitive_i_64(self.imageCount, serializer);
     sse_encode_opt_box_autoadd_image_result(self.previewImage, serializer);
@@ -2185,7 +2199,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_tag_result(self.tags, serializer);
     sse_encode_opt_box_autoadd_string_result(self.language, serializer);
     sse_encode_opt_String(self.idCode, serializer);
-    sse_encode_opt_String(self.paper, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.paper, serializer);
   }
 
   @protected
@@ -2270,16 +2284,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void
-  sse_encode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
-    TranslationDictionary? self,
+  void sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+    Dictionary? self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
     if (self != null) {
-      sse_encode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+      sse_encode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
         self,
         serializer,
       );
@@ -2460,8 +2473,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.replace, serializer);
     sse_encode_selector_script(self.script, serializer);
     sse_encode_String(self.defaultValue, serializer);
-    sse_encode_bool(self.enableTranslate, serializer);
-    sse_encode_opt_String(self.translateKey, serializer);
   }
 
   @protected
@@ -2486,7 +2497,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_string_result(StringResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.rawValue, serializer);
-    sse_encode_opt_String(self.translate, serializer);
+    sse_encode_opt_String(self.displayValue, serializer);
   }
 
   @protected
@@ -2522,30 +2533,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 }
 
 @sealed
-class TranslationDictionaryImpl extends RustOpaque
-    implements TranslationDictionary {
+class DictionaryImpl extends RustOpaque implements Dictionary {
   // Not to be used by end users
-  TranslationDictionaryImpl.frbInternalDcoDecode(List<dynamic> wire)
+  DictionaryImpl.frbInternalDcoDecode(List<dynamic> wire)
     : super.frbInternalDcoDecode(wire, _kStaticData);
 
   // Not to be used by end users
-  TranslationDictionaryImpl.frbInternalSseDecode(
-    BigInt ptr,
-    int externalSizeOnNative,
-  ) : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+  DictionaryImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
 
   static final _kStaticData = RustArcStaticData(
-    rustArcIncrementStrongCount: RustLib
-        .instance
-        .api
-        .rust_arc_increment_strong_count_TranslationDictionary,
-    rustArcDecrementStrongCount: RustLib
-        .instance
-        .api
-        .rust_arc_decrement_strong_count_TranslationDictionary,
-    rustArcDecrementStrongCountPtr: RustLib
-        .instance
-        .api
-        .rust_arc_decrement_strong_count_TranslationDictionaryPtr,
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_Dictionary,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_Dictionary,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_DictionaryPtr,
   );
 }

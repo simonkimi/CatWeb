@@ -21,16 +21,24 @@ Map<String, dynamic> _$PreviewItemToJson(_PreviewItem instance) =>
 
 _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
     _DetailParserResult(
-      title: json['title'] as String?,
-      subtitle: json['subtitle'] as String?,
+      title: json['title'] == null
+          ? null
+          : StringResult.fromJson(json['title'] as Map<String, dynamic>),
+      subtitle: json['subtitle'] == null
+          ? null
+          : StringResult.fromJson(json['subtitle'] as Map<String, dynamic>),
       language: json['language'] == null
           ? null
           : StringResult.fromJson(json['language'] as Map<String, dynamic>),
       imageCount: (json['imageCount'] as num?)?.toInt(),
-      uploadTime: json['uploadTime'] as String?,
+      uploadTime: json['uploadTime'] == null
+          ? null
+          : StringResult.fromJson(json['uploadTime'] as Map<String, dynamic>),
       countPrePage: (json['countPrePage'] as num?)?.toInt(),
       pageCount: (json['pageCount'] as num?)?.toInt(),
-      description: json['description'] as String?,
+      description: json['description'] == null
+          ? null
+          : StringResult.fromJson(json['description'] as Map<String, dynamic>),
       star: (json['star'] as num?)?.toDouble(),
       previews: (json['previews'] as List<dynamic>?)
           ?.map((e) => DetailPreviewItem.fromJson(e as Map<String, dynamic>))
@@ -62,14 +70,14 @@ _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$DetailParserResultToJson(_DetailParserResult instance) =>
     <String, dynamic>{
-      'title': instance.title,
-      'subtitle': instance.subtitle,
+      'title': instance.title?.toJson(),
+      'subtitle': instance.subtitle?.toJson(),
       'language': instance.language?.toJson(),
       'imageCount': instance.imageCount,
-      'uploadTime': instance.uploadTime,
+      'uploadTime': instance.uploadTime?.toJson(),
       'countPrePage': instance.countPrePage,
       'pageCount': instance.pageCount,
-      'description': instance.description,
+      'description': instance.description?.toJson(),
       'star': instance.star,
       'previews': instance.previews?.map((e) => e.toJson()).toList(),
       'coverImage': instance.coverImage?.toJson(),
@@ -138,9 +146,15 @@ _ImageReaderResult _$ImageReaderResultFromJson(Map<String, dynamic> json) =>
       rawImage: json['rawImage'] == null
           ? null
           : ImageResult.fromJson(json['rawImage'] as Map<String, dynamic>),
-      uploadTime: json['uploadTime'] as String?,
-      source: json['source'] as String?,
-      rating: json['rating'] as String?,
+      uploadTime: json['uploadTime'] == null
+          ? null
+          : StringResult.fromJson(json['uploadTime'] as Map<String, dynamic>),
+      source: json['source'] == null
+          ? null
+          : StringResult.fromJson(json['source'] as Map<String, dynamic>),
+      rating: json['rating'] == null
+          ? null
+          : StringResult.fromJson(json['rating'] as Map<String, dynamic>),
       score: (json['score'] as num?)?.toDouble(),
       badges: (json['badges'] as List<dynamic>?)
           ?.map((e) => TagResult.fromJson(e as Map<String, dynamic>))
@@ -168,9 +182,9 @@ Map<String, dynamic> _$ImageReaderResultToJson(_ImageReaderResult instance) =>
       'image': instance.image?.toJson(),
       'largerImage': instance.largerImage?.toJson(),
       'rawImage': instance.rawImage?.toJson(),
-      'uploadTime': instance.uploadTime,
-      'source': instance.source,
-      'rating': instance.rating,
+      'uploadTime': instance.uploadTime?.toJson(),
+      'source': instance.source?.toJson(),
+      'rating': instance.rating?.toJson(),
       'score': instance.score,
       'badges': instance.badges?.map((e) => e.toJson()).toList(),
       'tags': instance.tags?.map((e) => e.toJson()).toList(),
@@ -184,9 +198,15 @@ Map<String, dynamic> _$ImageReaderResultToJson(_ImageReaderResult instance) =>
 _ListParserResultItem _$ListParserResultItemFromJson(
   Map<String, dynamic> json,
 ) => _ListParserResultItem(
-  title: json['title'] as String?,
-  subtitle: json['subtitle'] as String?,
-  uploadTime: json['uploadTime'] as String?,
+  title: json['title'] == null
+      ? null
+      : StringResult.fromJson(json['title'] as Map<String, dynamic>),
+  subtitle: json['subtitle'] == null
+      ? null
+      : StringResult.fromJson(json['subtitle'] as Map<String, dynamic>),
+  uploadTime: json['uploadTime'] == null
+      ? null
+      : StringResult.fromJson(json['uploadTime'] as Map<String, dynamic>),
   star: (json['star'] as num?)?.toDouble(),
   imageCount: (json['imageCount'] as num?)?.toInt(),
   previewImage: json['previewImage'] == null
@@ -202,15 +222,17 @@ _ListParserResultItem _$ListParserResultItemFromJson(
   language: json['language'] == null
       ? null
       : StringResult.fromJson(json['language'] as Map<String, dynamic>),
-  paper: json['paper'] as String?,
+  paper: json['paper'] == null
+      ? null
+      : StringResult.fromJson(json['paper'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ListParserResultItemToJson(
   _ListParserResultItem instance,
 ) => <String, dynamic>{
-  'title': instance.title,
-  'subtitle': instance.subtitle,
-  'uploadTime': instance.uploadTime,
+  'title': instance.title?.toJson(),
+  'subtitle': instance.subtitle?.toJson(),
+  'uploadTime': instance.uploadTime?.toJson(),
   'star': instance.star,
   'imageCount': instance.imageCount,
   'previewImage': instance.previewImage?.toJson(),
@@ -218,7 +240,7 @@ Map<String, dynamic> _$ListParserResultItemToJson(
   'tags': instance.tags?.map((e) => e.toJson()).toList(),
   'idCode': instance.idCode,
   'language': instance.language?.toJson(),
-  'paper': instance.paper,
+  'paper': instance.paper?.toJson(),
 };
 
 _ListParserResult _$ListParserResultFromJson(Map<String, dynamic> json) =>

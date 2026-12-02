@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$StringResult {
 
- String get rawValue; String? get translate;
+ String get rawValue; String? get displayValue;
 /// Create a copy of StringResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $StringResultCopyWith<StringResult> get copyWith => _$StringResultCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as StringResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StringResult&&(identical(other.rawValue, _this.rawValue) || other.rawValue == _this.rawValue)&&(identical(other.translate, _this.translate) || other.translate == _this.translate));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StringResult&&(identical(other.rawValue, _this.rawValue) || other.rawValue == _this.rawValue)&&(identical(other.displayValue, _this.displayValue) || other.displayValue == _this.displayValue));
 }
 
 
 @override
 int get hashCode {
   final _this = this as StringResult;
-  return Object.hash(runtimeType,_this.rawValue,_this.translate);
+  return Object.hash(runtimeType,_this.rawValue,_this.displayValue);
 }
 
 @override
 String toString() {
   final _this = this as StringResult;
-  return 'StringResult(rawValue: ${_this.rawValue}, translate: ${_this.translate})';
+  return 'StringResult(rawValue: ${_this.rawValue}, displayValue: ${_this.displayValue})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $StringResultCopyWith<$Res>  {
   factory $StringResultCopyWith(StringResult value, $Res Function(StringResult) _then) = _$StringResultCopyWithImpl;
 @useResult
 $Res call({
- String rawValue, String? translate
+ String rawValue, String? displayValue
 });
 
 
@@ -68,10 +68,10 @@ class _$StringResultCopyWithImpl<$Res>
 
 /// Create a copy of StringResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? rawValue = null,Object? translate = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? rawValue = null,Object? displayValue = freezed,}) {
   return _then(StringResult(
 rawValue: null == rawValue ? _self.rawValue : rawValue // ignore: cast_nullable_to_non_nullable
-as String,translate: freezed == translate ? _self.translate : translate // ignore: cast_nullable_to_non_nullable
+as String,displayValue: freezed == displayValue ? _self.displayValue : displayValue // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -154,10 +154,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String rawValue,  String? translate)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String rawValue,  String? displayValue)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StringResult() when $default != null:
-return $default(_that.rawValue,_that.translate);case _:
+return $default(_that.rawValue,_that.displayValue);case _:
   return orElse();
 
 }
@@ -175,10 +175,10 @@ return $default(_that.rawValue,_that.translate);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String rawValue,  String? translate)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String rawValue,  String? displayValue)  $default,) {final _that = this;
 switch (_that) {
 case _StringResult():
-return $default(_that.rawValue,_that.translate);}
+return $default(_that.rawValue,_that.displayValue);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -192,10 +192,10 @@ return $default(_that.rawValue,_that.translate);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String rawValue,  String? translate)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String rawValue,  String? displayValue)?  $default,) {final _that = this;
 switch (_that) {
 case _StringResult() when $default != null:
-return $default(_that.rawValue,_that.translate);case _:
+return $default(_that.rawValue,_that.displayValue);case _:
   return null;
 
 }
@@ -207,11 +207,11 @@ return $default(_that.rawValue,_that.translate);case _:
 
 
 class _StringResult implements StringResult {
-  const _StringResult({required this.rawValue, this.translate});
+  const _StringResult({required this.rawValue, this.displayValue});
 
 
 @override final  String rawValue;
-@override final  String? translate;
+@override final  String? displayValue;
 
 /// Create a copy of StringResult
 /// with the given fields replaced by the non-null parameter values.
@@ -223,18 +223,18 @@ _$StringResultCopyWith<_StringResult> get copyWith => __$StringResultCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StringResult&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue)&&(identical(other.translate, translate) || other.translate == translate));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StringResult&&(identical(other.rawValue, rawValue) || other.rawValue == rawValue)&&(identical(other.displayValue, displayValue) || other.displayValue == displayValue));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,rawValue,translate);
+    return Object.hash(runtimeType,rawValue,displayValue);
 }
 
 @override
 String toString() {
-    return 'StringResult(rawValue: $rawValue, translate: $translate)';
+    return 'StringResult(rawValue: $rawValue, displayValue: $displayValue)';
 }
 
 
@@ -245,7 +245,7 @@ abstract mixin class _$StringResultCopyWith<$Res> implements $StringResultCopyWi
   factory _$StringResultCopyWith(_StringResult value, $Res Function(_StringResult) _then) = __$StringResultCopyWithImpl;
 @override @useResult
 $Res call({
- String rawValue, String? translate
+ String rawValue, String? displayValue
 });
 
 
@@ -262,10 +262,10 @@ class __$StringResultCopyWithImpl<$Res>
 
 /// Create a copy of StringResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? rawValue = null,Object? translate = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? rawValue = null,Object? displayValue = freezed,}) {
   return _then(_StringResult(
 rawValue: null == rawValue ? _self.rawValue : rawValue // ignore: cast_nullable_to_non_nullable
-as String,translate: freezed == translate ? _self.translate : translate // ignore: cast_nullable_to_non_nullable
+as String,displayValue: freezed == displayValue ? _self.displayValue : displayValue // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

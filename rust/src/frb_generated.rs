@@ -27,7 +27,7 @@
 
 // Section: imports
 
-use crate::api::parser::*;
+use crate::api::dictionary::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1251135361;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1973470132;
 
 // Section: executor
 
@@ -48,6 +48,42 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__dictionary__dictionary_entry_count_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "dictionary_entry_count",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_dictionary =
+                <RustOpaqueMoi<crate::api::dictionary::Dictionary>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::dictionary::dictionary_entry_count(
+                        api_dictionary,
+                    ))?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__simple__greet_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -75,6 +111,41 @@ fn wire__crate__api__simple__greet_impl(
                 let output_ok = Ok::<_, ()>(crate::api::simple::greet(api_name))?;
                 std::result::Result::Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__dictionary__import_dictionary_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "import_dictionary",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_json_path = <String>::sse_decode(&mut deserializer);
+            let api_sqlite_path = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::errors::ParseError>((move || {
+                    let output_ok =
+                        crate::api::dictionary::import_dictionary(api_json_path, api_sqlite_path)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
         },
     )
 }
@@ -112,7 +183,7 @@ fn wire__crate__api__simple__init_app_impl(
         },
     )
 }
-fn wire__crate__api__translation__open_translation_dictionary_impl(
+fn wire__crate__api__dictionary__open_dictionary_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -120,7 +191,7 @@ fn wire__crate__api__translation__open_translation_dictionary_impl(
 ) {
     FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "open_translation_dictionary",
+            debug_name: "open_dictionary",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -138,7 +209,7 @@ fn wire__crate__api__translation__open_translation_dictionary_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
-                    let output_ok = crate::api::translation::open_translation_dictionary(api_path)?;
+                    let output_ok = crate::api::dictionary::open_dictionary(api_path)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -172,9 +243,10 @@ fn wire__crate__api__parser__parse_gallery_impl(
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
             );
-            let api_dictionary = <Option<
-                RustOpaqueMoi<crate::api::translation::TranslationDictionary>,
-            >>::sse_decode(&mut deserializer);
+            let api_dictionary =
+                <Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>>>::sse_decode(
+                    &mut deserializer,
+                );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
@@ -217,9 +289,10 @@ fn wire__crate__api__parser__parse_list_impl(
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
             );
-            let api_dictionary = <Option<
-                RustOpaqueMoi<crate::api::translation::TranslationDictionary>,
-            >>::sse_decode(&mut deserializer);
+            let api_dictionary =
+                <Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>>>::sse_decode(
+                    &mut deserializer,
+                );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
@@ -262,9 +335,10 @@ fn wire__crate__api__parser__parse_reader_impl(
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
             );
-            let api_dictionary = <Option<
-                RustOpaqueMoi<crate::api::translation::TranslationDictionary>,
-            >>::sse_decode(&mut deserializer);
+            let api_dictionary =
+                <Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>>>::sse_decode(
+                    &mut deserializer,
+                );
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
@@ -280,50 +354,10 @@ fn wire__crate__api__parser__parse_reader_impl(
         },
     )
 }
-fn wire__crate__api__translation__translation_dictionary_entry_count_impl(
-    port_: flutter_rust_bridge::for_generated::MessagePort,
-    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
-    rust_vec_len_: i32,
-    data_len_: i32,
-) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
-        flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "translation_dictionary_entry_count",
-            port: Some(port_),
-            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
-        },
-        move || {
-            let message = unsafe {
-                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
-                    ptr_,
-                    rust_vec_len_,
-                    data_len_,
-                )
-            };
-            let mut deserializer =
-                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_dictionary =
-                <RustOpaqueMoi<crate::api::translation::TranslationDictionary>>::sse_decode(
-                    &mut deserializer,
-                );
-            deserializer.end();
-            move |context| {
-                transform_result_sse::<_, ()>((move || {
-                    let output_ok = Ok::<_, ()>(
-                        crate::api::translation::translation_dictionary_entry_count(api_dictionary),
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
-            }
-        },
-    )
-}
 
 // Section: related_funcs
 
-flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
-    crate::api::translation::TranslationDictionary
-);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(crate::api::dictionary::Dictionary);
 
 // Section: dart2rust
 
@@ -353,7 +387,7 @@ impl SseDecode for std::collections::HashMap<String, crate::models::selector::Se
     }
 }
 
-impl SseDecode for RustOpaqueMoi<crate::api::translation::TranslationDictionary> {
+impl SseDecode for RustOpaqueMoi<crate::api::dictionary::Dictionary> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <usize>::sse_decode(deserializer);
@@ -379,10 +413,14 @@ impl SseDecode for bool {
 impl SseDecode for crate::models::result::CommentResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_username = <Option<String>>::sse_decode(deserializer);
-        let mut var_content = <Option<String>>::sse_decode(deserializer);
-        let mut var_time = <Option<String>>::sse_decode(deserializer);
-        let mut var_score = <Option<String>>::sse_decode(deserializer);
+        let mut var_username =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_content =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_time =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_score =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_avatar = <Option<crate::models::result::ImageResult>>::sse_decode(deserializer);
         return crate::models::result::CommentResult {
             username: var_username,
@@ -432,12 +470,16 @@ impl SseDecode for f64 {
 impl SseDecode for crate::models::result::GalleryParserResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_title = <Option<String>>::sse_decode(deserializer);
-        let mut var_subtitle = <Option<String>>::sse_decode(deserializer);
+        let mut var_title =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_subtitle =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_language =
             <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
-        let mut var_uploadTime = <Option<String>>::sse_decode(deserializer);
-        let mut var_description = <Option<String>>::sse_decode(deserializer);
+        let mut var_uploadTime =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_description =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_star = <Option<f64>>::sse_decode(deserializer);
         let mut var_imageCount = <Option<i64>>::sse_decode(deserializer);
         let mut var_pageCount = <Option<i64>>::sse_decode(deserializer);
@@ -518,9 +560,12 @@ impl SseDecode for crate::models::result::ImageReaderResult {
             <Option<crate::models::result::ImageResult>>::sse_decode(deserializer);
         let mut var_rawImage =
             <Option<crate::models::result::ImageResult>>::sse_decode(deserializer);
-        let mut var_uploadTime = <Option<String>>::sse_decode(deserializer);
-        let mut var_source = <Option<String>>::sse_decode(deserializer);
-        let mut var_rating = <Option<String>>::sse_decode(deserializer);
+        let mut var_uploadTime =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_source =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_rating =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_score = <Option<f64>>::sse_decode(deserializer);
         let mut var_badges = <Vec<crate::models::result::TagResult>>::sse_decode(deserializer);
         let mut var_tags = <Vec<crate::models::result::TagResult>>::sse_decode(deserializer);
@@ -681,9 +726,12 @@ impl SseDecode for crate::models::result::ListParserResult {
 impl SseDecode for crate::models::result::ListParserResultItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_title = <Option<String>>::sse_decode(deserializer);
-        let mut var_subtitle = <Option<String>>::sse_decode(deserializer);
-        let mut var_uploadTime = <Option<String>>::sse_decode(deserializer);
+        let mut var_title =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_subtitle =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_uploadTime =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_star = <Option<f64>>::sse_decode(deserializer);
         let mut var_imageCount = <Option<i64>>::sse_decode(deserializer);
         let mut var_previewImage =
@@ -693,7 +741,8 @@ impl SseDecode for crate::models::result::ListParserResultItem {
         let mut var_language =
             <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_idCode = <Option<String>>::sse_decode(deserializer);
-        let mut var_paper = <Option<String>>::sse_decode(deserializer);
+        let mut var_paper =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         return crate::models::result::ListParserResultItem {
             title: var_title,
             subtitle: var_subtitle,
@@ -792,13 +841,13 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<RustOpaqueMoi<crate::api::translation::TranslationDictionary>> {
+impl SseDecode for Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<RustOpaqueMoi<
-                crate::api::translation::TranslationDictionary,
-            >>::sse_decode(deserializer));
+            return Some(
+                <RustOpaqueMoi<crate::api::dictionary::Dictionary>>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -1033,8 +1082,6 @@ impl SseDecode for crate::models::selector::SelectorRule {
         let mut var_replace = <String>::sse_decode(deserializer);
         let mut var_script = <crate::models::selector::SelectorScript>::sse_decode(deserializer);
         let mut var_defaultValue = <String>::sse_decode(deserializer);
-        let mut var_enableTranslate = <bool>::sse_decode(deserializer);
-        let mut var_translateKey = <Option<String>>::sse_decode(deserializer);
         return crate::models::selector::SelectorRule {
             selector: var_selector,
             query_type: var_queryType,
@@ -1044,8 +1091,6 @@ impl SseDecode for crate::models::selector::SelectorRule {
             replace: var_replace,
             script: var_script,
             default_value: var_defaultValue,
-            enable_translate: var_enableTranslate,
-            translate_key: var_translateKey,
         };
     }
 }
@@ -1078,10 +1123,10 @@ impl SseDecode for crate::models::string_result::StringResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_rawValue = <String>::sse_decode(deserializer);
-        let mut var_translate = <Option<String>>::sse_decode(deserializer);
+        let mut var_displayValue = <Option<String>>::sse_decode(deserializer);
         return crate::models::string_result::StringResult {
             raw_value: var_rawValue,
-            translate: var_translate,
+            display_value: var_displayValue,
         };
     }
 }
@@ -1137,22 +1182,20 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        2 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
-        3 => wire__crate__api__translation__open_translation_dictionary_impl(
+        1 => wire__crate__api__dictionary__dictionary_entry_count_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        4 => wire__crate__api__parser__parse_gallery_impl(port, ptr, rust_vec_len, data_len),
-        5 => wire__crate__api__parser__parse_list_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__parser__parse_reader_impl(port, ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__translation__translation_dictionary_entry_count_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
+        3 => {
+            wire__crate__api__dictionary__import_dictionary_impl(port, ptr, rust_vec_len, data_len)
+        }
+        4 => wire__crate__api__simple__init_app_impl(port, ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__dictionary__open_dictionary_impl(port, ptr, rust_vec_len, data_len),
+        6 => wire__crate__api__parser__parse_gallery_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__parser__parse_list_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__parser__parse_reader_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1165,7 +1208,7 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
+        2 => wire__crate__api__simple__greet_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1586,8 +1629,6 @@ impl flutter_rust_bridge::IntoDart for crate::models::selector::SelectorRule {
             self.replace.into_into_dart().into_dart(),
             self.script.into_into_dart().into_dart(),
             self.default_value.into_into_dart().into_dart(),
-            self.enable_translate.into_into_dart().into_dart(),
-            self.translate_key.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1636,7 +1677,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::string_result::StringResul
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.raw_value.into_into_dart().into_dart(),
-            self.translate.into_into_dart().into_dart(),
+            self.display_value.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1702,7 +1743,7 @@ impl SseEncode for std::collections::HashMap<String, crate::models::selector::Se
     }
 }
 
-impl SseEncode for RustOpaqueMoi<crate::api::translation::TranslationDictionary> {
+impl SseEncode for RustOpaqueMoi<crate::api::dictionary::Dictionary> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         let (ptr, size) = self.sse_encode_raw();
@@ -1728,10 +1769,10 @@ impl SseEncode for bool {
 impl SseEncode for crate::models::result::CommentResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<String>>::sse_encode(self.username, serializer);
-        <Option<String>>::sse_encode(self.content, serializer);
-        <Option<String>>::sse_encode(self.time, serializer);
-        <Option<String>>::sse_encode(self.score, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.username, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.content, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.time, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.score, serializer);
         <Option<crate::models::result::ImageResult>>::sse_encode(self.avatar, serializer);
     }
 }
@@ -1764,11 +1805,17 @@ impl SseEncode for f64 {
 impl SseEncode for crate::models::result::GalleryParserResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<String>>::sse_encode(self.title, serializer);
-        <Option<String>>::sse_encode(self.subtitle, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.title, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.subtitle, serializer);
         <Option<crate::models::string_result::StringResult>>::sse_encode(self.language, serializer);
-        <Option<String>>::sse_encode(self.upload_time, serializer);
-        <Option<String>>::sse_encode(self.description, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(
+            self.upload_time,
+            serializer,
+        );
+        <Option<crate::models::string_result::StringResult>>::sse_encode(
+            self.description,
+            serializer,
+        );
         <Option<f64>>::sse_encode(self.star, serializer);
         <Option<i64>>::sse_encode(self.image_count, serializer);
         <Option<i64>>::sse_encode(self.page_count, serializer);
@@ -1818,9 +1865,12 @@ impl SseEncode for crate::models::result::ImageReaderResult {
         <Option<crate::models::result::ImageResult>>::sse_encode(self.image, serializer);
         <Option<crate::models::result::ImageResult>>::sse_encode(self.larger_image, serializer);
         <Option<crate::models::result::ImageResult>>::sse_encode(self.raw_image, serializer);
-        <Option<String>>::sse_encode(self.upload_time, serializer);
-        <Option<String>>::sse_encode(self.source, serializer);
-        <Option<String>>::sse_encode(self.rating, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(
+            self.upload_time,
+            serializer,
+        );
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.source, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.rating, serializer);
         <Option<f64>>::sse_encode(self.score, serializer);
         <Vec<crate::models::result::TagResult>>::sse_encode(self.badges, serializer);
         <Vec<crate::models::result::TagResult>>::sse_encode(self.tags, serializer);
@@ -1927,9 +1977,12 @@ impl SseEncode for crate::models::result::ListParserResult {
 impl SseEncode for crate::models::result::ListParserResultItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<String>>::sse_encode(self.title, serializer);
-        <Option<String>>::sse_encode(self.subtitle, serializer);
-        <Option<String>>::sse_encode(self.upload_time, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.title, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.subtitle, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(
+            self.upload_time,
+            serializer,
+        );
         <Option<f64>>::sse_encode(self.star, serializer);
         <Option<i64>>::sse_encode(self.image_count, serializer);
         <Option<crate::models::result::ImageResult>>::sse_encode(self.preview_image, serializer);
@@ -1937,7 +1990,7 @@ impl SseEncode for crate::models::result::ListParserResultItem {
         <Vec<crate::models::result::TagResult>>::sse_encode(self.tags, serializer);
         <Option<crate::models::string_result::StringResult>>::sse_encode(self.language, serializer);
         <Option<String>>::sse_encode(self.id_code, serializer);
-        <Option<String>>::sse_encode(self.paper, serializer);
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.paper, serializer);
     }
 }
 
@@ -2011,14 +2064,12 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<RustOpaqueMoi<crate::api::translation::TranslationDictionary>> {
+impl SseEncode for Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <RustOpaqueMoi<crate::api::translation::TranslationDictionary>>::sse_encode(
-                value, serializer,
-            );
+            <RustOpaqueMoi<crate::api::dictionary::Dictionary>>::sse_encode(value, serializer);
         }
     }
 }
@@ -2222,8 +2273,6 @@ impl SseEncode for crate::models::selector::SelectorRule {
         <String>::sse_encode(self.replace, serializer);
         <crate::models::selector::SelectorScript>::sse_encode(self.script, serializer);
         <String>::sse_encode(self.default_value, serializer);
-        <bool>::sse_encode(self.enable_translate, serializer);
-        <Option<String>>::sse_encode(self.translate_key, serializer);
     }
 }
 
@@ -2253,7 +2302,7 @@ impl SseEncode for crate::models::string_result::StringResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.raw_value, serializer);
-        <Option<String>>::sse_encode(self.translate, serializer);
+        <Option<String>>::sse_encode(self.display_value, serializer);
     }
 }
 
@@ -2303,7 +2352,7 @@ mod io {
     // Section: imports
 
     use super::*;
-    use crate::api::parser::*;
+    use crate::api::dictionary::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -2315,17 +2364,17 @@ mod io {
     flutter_rust_bridge::frb_generated_boilerplate_io!();
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_catweb_rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    pub extern "C" fn frbgen_catweb_rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<crate::api::translation::TranslationDictionary>::increment_strong_count(ptr as _);
+        MoiArc::<crate::api::dictionary::Dictionary>::increment_strong_count(ptr as _);
     }
 
     #[unsafe(no_mangle)]
-    pub extern "C" fn frbgen_catweb_rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    pub extern "C" fn frbgen_catweb_rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<crate::api::translation::TranslationDictionary>::decrement_strong_count(ptr as _);
+        MoiArc::<crate::api::dictionary::Dictionary>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(not(target_family = "wasm"))]
@@ -2340,7 +2389,7 @@ mod web {
     // Section: imports
 
     use super::*;
-    use crate::api::parser::*;
+    use crate::api::dictionary::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -2354,17 +2403,17 @@ mod web {
     flutter_rust_bridge::frb_generated_boilerplate_web!();
 
     #[wasm_bindgen]
-    pub fn rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    pub fn rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<crate::api::translation::TranslationDictionary>::increment_strong_count(ptr as _);
+        MoiArc::<crate::api::dictionary::Dictionary>::increment_strong_count(ptr as _);
     }
 
     #[wasm_bindgen]
-    pub fn rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    pub fn rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary(
         ptr: *const std::ffi::c_void,
     ) {
-        MoiArc::<crate::api::translation::TranslationDictionary>::decrement_strong_count(ptr as _);
+        MoiArc::<crate::api::dictionary::Dictionary>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(target_family = "wasm")]

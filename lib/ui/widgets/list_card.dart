@@ -19,12 +19,12 @@ class SimpleCard extends StatelessWidget {
         _buildImage(context),
         if (model.title != null)
           Text(
-            model.title!,
+            model.title!.display(),
             style: TextStyle(color: FixColor.title.resolveFrom(context)),
           ),
         if (model.subtitle != null)
           Text(
-            model.subtitle!,
+            model.subtitle!.display(),
             style: TextStyle(
               fontSize: 12.5,
               color: FixColor.title.resolveFrom(context),
@@ -134,7 +134,7 @@ class SimpleCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(2),
         ),
         child: Text(
-          model.paper!,
+          model.paper!.display(),
           style: const TextStyle(color: Colors.white, fontSize: 12),
         ),
       ),

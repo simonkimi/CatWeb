@@ -1,36 +1,36 @@
 import 'package:bot_toast/bot_toast.dart';
-import 'package:catweb/data/translation/site_translation_service.dart';
+import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 
-class SiteTranslationSection extends StatefulWidget {
-  const SiteTranslationSection({
+class SiteDictionarySection extends StatefulWidget {
+  const SiteDictionarySection({
     super.key,
     required this.uuid,
-    required this.translations,
+    required this.dictionaries,
     required this.onChanged,
     required this.onBusyChanged,
     this.enabled = true,
   });
 
   final String uuid;
-  final SiteTranslationService translations;
+  final SiteDictionaryService dictionaries;
   final VoidCallback onChanged;
   final ValueChanged<bool> onBusyChanged;
   final bool enabled;
 
   @override
-  State<SiteTranslationSection> createState() => _SiteTranslationSectionState();
+  State<SiteDictionarySection> createState() => _SiteDictionarySectionState();
 }
 
-class _SiteTranslationSectionState extends State<SiteTranslationSection> {
-  late Future<SiteTranslationInfo?> _info = _readInfo();
+class _SiteDictionarySectionState extends State<SiteDictionarySection> {
+  late Future<SiteDictionaryInfo?> _info = _readInfo();
   bool _busy = false;
 
-  Future<SiteTranslationInfo?> _readInfo() {
-    final future = widget.translations.info(widget.uuid);
+  Future<SiteDictionaryInfo?> _readInfo() {
+    final future = widget.dictionaries.info(widget.uuid);
     future.ignore();
     return future;
   }
@@ -61,7 +61,7 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
       if (file.extension?.toLowerCase() != 'json') {
         throw const FormatException('请选择 .json 文件');
       }
-      await widget.translations.importDictionary(
+      await widget.dictionaries.importDictionary(
         widget.uuid,
         file.readAsByteStream(),
       );
@@ -82,13 +82,13 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
       final confirmed = await showCupertinoConfirmDialog(
         context: context,
         title: '移除词典',
-        content: '移除后，使用此词典的翻译将恢复为原文。',
+        content: '移除后，依赖此词典的显示内容和查询结果可能发生变化。',
         confineText: '移除',
         cancelText: '取消',
         confineTextColor: CupertinoColors.systemRed.resolveFrom(context),
       );
       if (confirmed != true || !mounted) return;
-      await widget.translations.remove(widget.uuid);
+      await widget.dictionaries.remove(widget.uuid);
       widget.onChanged();
       _refresh();
     } catch (error) {
@@ -102,14 +102,14 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
   }
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<SiteTranslationInfo?>(
+  Widget build(BuildContext context) => FutureBuilder<SiteDictionaryInfo?>(
     future: _info,
     builder: (context, snapshot) {
       final loading = snapshot.connectionState != ConnectionState.done;
       final info = snapshot.data;
       return CupertinoListSection.insetGrouped(
         hasLeading: false,
-        header: const SettingGroupTitle('翻译'),
+        header: const SettingGroupTitle('词典'),
         children: [
           if (loading)
             const CupertinoListTile(

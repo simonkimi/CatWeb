@@ -105,10 +105,19 @@ fn metadata_collections_and_extras_match_go_reader_result_types() {
          <article><b>Bob</b><p>Second</p><time>Later</time><i>-3</i><img src='b.png' data-key='b'></article>",
         &config,
     ).unwrap();
-    assert_eq!(result.rating.as_deref(), Some("explicit"));
+    assert_eq!(
+        result.rating.as_ref().map(|value| value.raw()),
+        Some("explicit")
+    );
     assert_eq!(result.score, Some(4.5));
-    assert_eq!(result.source.as_deref(), Some("https://source.test/"));
-    assert_eq!(result.upload_time.as_deref(), Some("Today"));
+    assert_eq!(
+        result.source.as_ref().map(|value| value.raw()),
+        Some("https://source.test/")
+    );
+    assert_eq!(
+        result.upload_time.as_ref().map(|value| value.raw()),
+        Some("Today")
+    );
     assert_eq!(result.is_success, Some(true));
     assert_eq!(
         result.tags[0].text.as_ref().map(|value| value.raw()),
@@ -122,10 +131,25 @@ fn metadata_collections_and_extras_match_go_reader_result_types() {
         result.badges[0].text.as_ref().map(|value| value.raw()),
         Some("Badge")
     );
-    assert_eq!(result.comments[0].username.as_deref(), Some("Alice"));
-    assert_eq!(result.comments[1].content.as_deref(), Some("Second"));
-    assert_eq!(result.comments[1].time.as_deref(), Some("Later"));
-    assert_eq!(result.comments[1].score.as_deref(), Some("-3"));
+    assert_eq!(
+        result.comments[0]
+            .username
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("Alice")
+    );
+    assert_eq!(
+        result.comments[1].content.as_ref().map(|value| value.raw()),
+        Some("Second")
+    );
+    assert_eq!(
+        result.comments[1].time.as_ref().map(|value| value.raw()),
+        Some("Later")
+    );
+    assert_eq!(
+        result.comments[1].score.as_ref().map(|value| value.raw()),
+        Some("-3")
+    );
     assert_eq!(
         result.comments[1]
             .avatar

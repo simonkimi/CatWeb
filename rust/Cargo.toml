@@ -16,8 +16,7 @@ thiserror = "2.0.21"
 boa_engine = { version = "0.22.0", features = ["jsvalue-enum"] }
 boa_gc = "0.22.0"
 regex = "1.13.2"
-
-[dev-dependencies]
+rusqlite = { version = "0.38", features = ["bundled"] }
 tempfile = "3.27.0"
 
 [lints.rust]

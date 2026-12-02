@@ -11,15 +11,20 @@ import '../models/result.dart';
 import '../models/runtime.dart';
 import '../models/selector.dart';
 import '../models/string_result.dart';
+import 'dictionary.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+
+// These functions are ignored because they are not marked as `pub`: `trace`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `TraceGuard`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `drop`
 
 /// Parse an HTML list. FRB runs this task off the Dart UI thread.
 Future<ListParserResult> parseList({
   required String html,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
-  TranslationDictionary? dictionary,
+  Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseList(
   html: html,
   config: config,
@@ -32,7 +37,7 @@ Future<ImageReaderResult> parseReader({
   required String html,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
-  TranslationDictionary? dictionary,
+  Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseReader(
   html: html,
   config: config,
@@ -45,13 +50,10 @@ Future<GalleryParserResult> parseGallery({
   required String html,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
-  TranslationDictionary? dictionary,
+  Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseGallery(
   html: html,
   config: config,
   runtime: runtime,
   dictionary: dictionary,
 );
-
-// Rust type: RustOpaqueMoi<crate :: api :: translation :: TranslationDictionary>
-abstract class TranslationDictionary implements RustOpaqueInterface {}

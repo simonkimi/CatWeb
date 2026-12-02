@@ -327,7 +327,7 @@ $ImageResultCopyWith<$Res>? get previewImage {
 /// @nodoc
 mixin _$DetailParserResult implements DiagnosticableTreeMixin {
 
- String? get title; String? get subtitle; StringResult? get language; int? get imageCount; String? get uploadTime; int? get countPrePage; int? get pageCount; String? get description; double? get star; List<DetailPreviewItem>? get previews; ImageResult? get coverImage; List<TagResult>? get badges; List<TagResult>? get tags; List<CommentResult>? get comments; String? get nextPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
+ StringResult? get title; StringResult? get subtitle; StringResult? get language; int? get imageCount; StringResult? get uploadTime; int? get countPrePage; int? get pageCount; StringResult? get description; double? get star; List<DetailPreviewItem>? get previews; ImageResult? get coverImage; List<TagResult>? get badges; List<TagResult>? get tags; List<CommentResult>? get comments; String? get nextPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
 /// Create a copy of DetailParserResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -372,11 +372,11 @@ abstract mixin class $DetailParserResultCopyWith<$Res>  {
   factory $DetailParserResultCopyWith(DetailParserResult value, $Res Function(DetailParserResult) _then) = _$DetailParserResultCopyWithImpl;
 @useResult
 $Res call({
- String? title, String? subtitle, StringResult? language, int? imageCount, String? uploadTime, int? countPrePage, int? pageCount, String? description, double? star, List<DetailPreviewItem>? previews, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ StringResult? title, StringResult? subtitle, StringResult? language, int? imageCount, StringResult? uploadTime, int? countPrePage, int? pageCount, StringResult? description, double? star, List<DetailPreviewItem>? previews, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
-$StringResultCopyWith<$Res>? get language;$ImageResultCopyWith<$Res>? get coverImage;$StringResultCopyWith<$Res>? get failMessage;
+$StringResultCopyWith<$Res>? get title;$StringResultCopyWith<$Res>? get subtitle;$StringResultCopyWith<$Res>? get language;$StringResultCopyWith<$Res>? get uploadTime;$StringResultCopyWith<$Res>? get description;$ImageResultCopyWith<$Res>? get coverImage;$StringResultCopyWith<$Res>? get failMessage;
 
 }
 /// @nodoc
@@ -392,14 +392,14 @@ class _$DetailParserResultCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? imageCount = freezed,Object? uploadTime = freezed,Object? countPrePage = freezed,Object? pageCount = freezed,Object? description = freezed,Object? star = freezed,Object? previews = freezed,Object? coverImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? comments = freezed,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
   return _then(DetailParserResult(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as StringResult?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as StringResult?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as StringResult?,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
 as int?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
-as String?,countPrePage: freezed == countPrePage ? _self.countPrePage : countPrePage // ignore: cast_nullable_to_non_nullable
+as StringResult?,countPrePage: freezed == countPrePage ? _self.countPrePage : countPrePage // ignore: cast_nullable_to_non_nullable
 as int?,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
 as int?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
+as StringResult?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
 as double?,previews: freezed == previews ? _self.previews : previews // ignore: cast_nullable_to_non_nullable
 as List<DetailPreviewItem>?,coverImage: freezed == coverImage ? _self.coverImage : coverImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,badges: freezed == badges ? _self.badges : badges // ignore: cast_nullable_to_non_nullable
@@ -417,6 +417,30 @@ as List<ParserError>,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get title {
+    if (_self.title == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.title!, (value) {
+    return _then(_self.copyWith(title: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get subtitle {
+    if (_self.subtitle == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.subtitle!, (value) {
+    return _then(_self.copyWith(subtitle: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
 $StringResultCopyWith<$Res>? get language {
     if (_self.language == null) {
     return null;
@@ -424,6 +448,30 @@ $StringResultCopyWith<$Res>? get language {
 
   return $StringResultCopyWith<$Res>(_self.language!, (value) {
     return _then(_self.copyWith(language: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get uploadTime {
+    if (_self.uploadTime == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.uploadTime!, (value) {
+    return _then(_self.copyWith(uploadTime: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get description {
+    if (_self.description == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.description!, (value) {
+    return _then(_self.copyWith(description: value));
   });
 }/// Create a copy of DetailParserResult
 /// with the given fields replaced by the non-null parameter values.
@@ -528,7 +576,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  StringResult? language,  int? imageCount,  String? uploadTime,  int? countPrePage,  int? pageCount,  String? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DetailParserResult() when $default != null:
 return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
@@ -549,7 +597,7 @@ return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  StringResult? language,  int? imageCount,  String? uploadTime,  int? countPrePage,  int? pageCount,  String? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _DetailParserResult():
 return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
@@ -566,7 +614,7 @@ return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? subtitle,  StringResult? language,  int? imageCount,  String? uploadTime,  int? countPrePage,  int? pageCount,  String? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _DetailParserResult() when $default != null:
 return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
@@ -584,14 +632,14 @@ class _DetailParserResult with DiagnosticableTreeMixin implements DetailParserRe
   const _DetailParserResult({this.title, this.subtitle, this.language, this.imageCount, this.uploadTime, this.countPrePage, this.pageCount, this.description, this.star,  List<DetailPreviewItem>? previews, this.coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParserError> errors}): _previews = previews,_badges = badges,_tags = tags,_comments = comments,_envs = envs,_errors = errors;
   factory _DetailParserResult.fromJson(Map<String, dynamic> json) => _$DetailParserResultFromJson(json);
 
-@override final  String? title;
-@override final  String? subtitle;
+@override final  StringResult? title;
+@override final  StringResult? subtitle;
 @override final  StringResult? language;
 @override final  int? imageCount;
-@override final  String? uploadTime;
+@override final  StringResult? uploadTime;
 @override final  int? countPrePage;
 @override final  int? pageCount;
-@override final  String? description;
+@override final  StringResult? description;
 @override final  double? star;
  final  List<DetailPreviewItem>? _previews;
 @override List<DetailPreviewItem>? get previews {
@@ -689,11 +737,11 @@ abstract mixin class _$DetailParserResultCopyWith<$Res> implements $DetailParser
   factory _$DetailParserResultCopyWith(_DetailParserResult value, $Res Function(_DetailParserResult) _then) = __$DetailParserResultCopyWithImpl;
 @override @useResult
 $Res call({
- String? title, String? subtitle, StringResult? language, int? imageCount, String? uploadTime, int? countPrePage, int? pageCount, String? description, double? star, List<DetailPreviewItem>? previews, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ StringResult? title, StringResult? subtitle, StringResult? language, int? imageCount, StringResult? uploadTime, int? countPrePage, int? pageCount, StringResult? description, double? star, List<DetailPreviewItem>? previews, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
-@override $StringResultCopyWith<$Res>? get language;@override $ImageResultCopyWith<$Res>? get coverImage;@override $StringResultCopyWith<$Res>? get failMessage;
+@override $StringResultCopyWith<$Res>? get title;@override $StringResultCopyWith<$Res>? get subtitle;@override $StringResultCopyWith<$Res>? get language;@override $StringResultCopyWith<$Res>? get uploadTime;@override $StringResultCopyWith<$Res>? get description;@override $ImageResultCopyWith<$Res>? get coverImage;@override $StringResultCopyWith<$Res>? get failMessage;
 
 }
 /// @nodoc
@@ -709,14 +757,14 @@ class __$DetailParserResultCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? imageCount = freezed,Object? uploadTime = freezed,Object? countPrePage = freezed,Object? pageCount = freezed,Object? description = freezed,Object? star = freezed,Object? previews = freezed,Object? coverImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? comments = freezed,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
   return _then(_DetailParserResult(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
+as StringResult?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as StringResult?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as StringResult?,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
 as int?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
-as String?,countPrePage: freezed == countPrePage ? _self.countPrePage : countPrePage // ignore: cast_nullable_to_non_nullable
+as StringResult?,countPrePage: freezed == countPrePage ? _self.countPrePage : countPrePage // ignore: cast_nullable_to_non_nullable
 as int?,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
 as int?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
-as String?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
+as StringResult?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
 as double?,previews: freezed == previews ? _self._previews : previews // ignore: cast_nullable_to_non_nullable
 as List<DetailPreviewItem>?,coverImage: freezed == coverImage ? _self.coverImage : coverImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,badges: freezed == badges ? _self._badges : badges // ignore: cast_nullable_to_non_nullable
@@ -735,6 +783,30 @@ as List<ParserError>,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get title {
+    if (_self.title == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.title!, (value) {
+    return _then(_self.copyWith(title: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get subtitle {
+    if (_self.subtitle == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.subtitle!, (value) {
+    return _then(_self.copyWith(subtitle: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
 $StringResultCopyWith<$Res>? get language {
     if (_self.language == null) {
     return null;
@@ -742,6 +814,30 @@ $StringResultCopyWith<$Res>? get language {
 
   return $StringResultCopyWith<$Res>(_self.language!, (value) {
     return _then(_self.copyWith(language: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get uploadTime {
+    if (_self.uploadTime == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.uploadTime!, (value) {
+    return _then(_self.copyWith(uploadTime: value));
+  });
+}/// Create a copy of DetailParserResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get description {
+    if (_self.description == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.description!, (value) {
+    return _then(_self.copyWith(description: value));
   });
 }/// Create a copy of DetailParserResult
 /// with the given fields replaced by the non-null parameter values.
@@ -1390,7 +1486,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 /// @nodoc
 mixin _$ImageReaderResult implements DiagnosticableTreeMixin {
 
- ImageResult? get image; ImageResult? get largerImage; ImageResult? get rawImage; String? get uploadTime; String? get source; String? get rating; double? get score; List<TagResult>? get badges; List<TagResult>? get tags; List<CommentResult>? get comments; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
+ ImageResult? get image; ImageResult? get largerImage; ImageResult? get rawImage; StringResult? get uploadTime; StringResult? get source; StringResult? get rating; double? get score; List<TagResult>? get badges; List<TagResult>? get tags; List<CommentResult>? get comments; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
 /// Create a copy of ImageReaderResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1435,11 +1531,11 @@ abstract mixin class $ImageReaderResultCopyWith<$Res>  {
   factory $ImageReaderResultCopyWith(ImageReaderResult value, $Res Function(ImageReaderResult) _then) = _$ImageReaderResultCopyWithImpl;
 @useResult
 $Res call({
- ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, String? uploadTime, String? source, String? rating, double? score, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, StringResult? uploadTime, StringResult? source, StringResult? rating, double? score, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
-$ImageResultCopyWith<$Res>? get image;$ImageResultCopyWith<$Res>? get largerImage;$ImageResultCopyWith<$Res>? get rawImage;$StringResultCopyWith<$Res>? get failMessage;
+$ImageResultCopyWith<$Res>? get image;$ImageResultCopyWith<$Res>? get largerImage;$ImageResultCopyWith<$Res>? get rawImage;$StringResultCopyWith<$Res>? get uploadTime;$StringResultCopyWith<$Res>? get source;$StringResultCopyWith<$Res>? get rating;$StringResultCopyWith<$Res>? get failMessage;
 
 }
 /// @nodoc
@@ -1458,9 +1554,9 @@ image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nu
 as ImageResult?,largerImage: freezed == largerImage ? _self.largerImage : largerImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,rawImage: freezed == rawImage ? _self.rawImage : rawImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
-as String?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
-as String?,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
-as String?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as StringResult?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as StringResult?,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
+as StringResult?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as double?,badges: freezed == badges ? _self.badges : badges // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,tags: freezed == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,comments: freezed == comments ? _self.comments : comments // ignore: cast_nullable_to_non_nullable
@@ -1506,6 +1602,42 @@ $ImageResultCopyWith<$Res>? get rawImage {
 
   return $ImageResultCopyWith<$Res>(_self.rawImage!, (value) {
     return _then(_self.copyWith(rawImage: value));
+  });
+}/// Create a copy of ImageReaderResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get uploadTime {
+    if (_self.uploadTime == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.uploadTime!, (value) {
+    return _then(_self.copyWith(uploadTime: value));
+  });
+}/// Create a copy of ImageReaderResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get source {
+    if (_self.source == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.source!, (value) {
+    return _then(_self.copyWith(source: value));
+  });
+}/// Create a copy of ImageReaderResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get rating {
+    if (_self.rating == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.rating!, (value) {
+    return _then(_self.copyWith(rating: value));
   });
 }/// Create a copy of ImageReaderResult
 /// with the given fields replaced by the non-null parameter values.
@@ -1598,7 +1730,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  StringResult? uploadTime,  StringResult? source,  StringResult? rating,  double? score,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ImageReaderResult() when $default != null:
 return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
@@ -1619,7 +1751,7 @@ return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  StringResult? uploadTime,  StringResult? source,  StringResult? rating,  double? score,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _ImageReaderResult():
 return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
@@ -1636,7 +1768,7 @@ return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  String? uploadTime,  String? source,  String? rating,  double? score,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ImageResult? image,  ImageResult? largerImage,  ImageResult? rawImage,  StringResult? uploadTime,  StringResult? source,  StringResult? rating,  double? score,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _ImageReaderResult() when $default != null:
 return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_that.source,_that.rating,_that.score,_that.badges,_that.tags,_that.comments,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
@@ -1657,9 +1789,9 @@ class _ImageReaderResult with DiagnosticableTreeMixin implements ImageReaderResu
 @override final  ImageResult? image;
 @override final  ImageResult? largerImage;
 @override final  ImageResult? rawImage;
-@override final  String? uploadTime;
-@override final  String? source;
-@override final  String? rating;
+@override final  StringResult? uploadTime;
+@override final  StringResult? source;
+@override final  StringResult? rating;
 @override final  double? score;
  final  List<TagResult>? _badges;
 @override List<TagResult>? get badges {
@@ -1746,11 +1878,11 @@ abstract mixin class _$ImageReaderResultCopyWith<$Res> implements $ImageReaderRe
   factory _$ImageReaderResultCopyWith(_ImageReaderResult value, $Res Function(_ImageReaderResult) _then) = __$ImageReaderResultCopyWithImpl;
 @override @useResult
 $Res call({
- ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, String? uploadTime, String? source, String? rating, double? score, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ ImageResult? image, ImageResult? largerImage, ImageResult? rawImage, StringResult? uploadTime, StringResult? source, StringResult? rating, double? score, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
-@override $ImageResultCopyWith<$Res>? get image;@override $ImageResultCopyWith<$Res>? get largerImage;@override $ImageResultCopyWith<$Res>? get rawImage;@override $StringResultCopyWith<$Res>? get failMessage;
+@override $ImageResultCopyWith<$Res>? get image;@override $ImageResultCopyWith<$Res>? get largerImage;@override $ImageResultCopyWith<$Res>? get rawImage;@override $StringResultCopyWith<$Res>? get uploadTime;@override $StringResultCopyWith<$Res>? get source;@override $StringResultCopyWith<$Res>? get rating;@override $StringResultCopyWith<$Res>? get failMessage;
 
 }
 /// @nodoc
@@ -1769,9 +1901,9 @@ image: freezed == image ? _self.image : image // ignore: cast_nullable_to_non_nu
 as ImageResult?,largerImage: freezed == largerImage ? _self.largerImage : largerImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,rawImage: freezed == rawImage ? _self.rawImage : rawImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
-as String?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
-as String?,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
-as String?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as StringResult?,source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as StringResult?,rating: freezed == rating ? _self.rating : rating // ignore: cast_nullable_to_non_nullable
+as StringResult?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
 as double?,badges: freezed == badges ? _self._badges : badges // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,tags: freezed == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,comments: freezed == comments ? _self._comments : comments // ignore: cast_nullable_to_non_nullable
@@ -1823,6 +1955,42 @@ $ImageResultCopyWith<$Res>? get rawImage {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get uploadTime {
+    if (_self.uploadTime == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.uploadTime!, (value) {
+    return _then(_self.copyWith(uploadTime: value));
+  });
+}/// Create a copy of ImageReaderResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get source {
+    if (_self.source == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.source!, (value) {
+    return _then(_self.copyWith(source: value));
+  });
+}/// Create a copy of ImageReaderResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get rating {
+    if (_self.rating == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.rating!, (value) {
+    return _then(_self.copyWith(rating: value));
+  });
+}/// Create a copy of ImageReaderResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
 $StringResultCopyWith<$Res>? get failMessage {
     if (_self.failMessage == null) {
     return null;
@@ -1838,7 +2006,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 /// @nodoc
 mixin _$ListParserResultItem implements DiagnosticableTreeMixin {
 
- String? get title; String? get subtitle; String? get uploadTime; double? get star; int? get imageCount; ImageResult? get previewImage; List<TagResult>? get badges; List<TagResult>? get tags; String? get idCode; StringResult? get language; String? get paper;
+ StringResult? get title; StringResult? get subtitle; StringResult? get uploadTime; double? get star; int? get imageCount; ImageResult? get previewImage; List<TagResult>? get badges; List<TagResult>? get tags; String? get idCode; StringResult? get language; StringResult? get paper;
 /// Create a copy of ListParserResultItem
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1883,11 +2051,11 @@ abstract mixin class $ListParserResultItemCopyWith<$Res>  {
   factory $ListParserResultItemCopyWith(ListParserResultItem value, $Res Function(ListParserResultItem) _then) = _$ListParserResultItemCopyWithImpl;
 @useResult
 $Res call({
- String? title, String? subtitle, String? uploadTime, double? star, int? imageCount, ImageResult? previewImage, List<TagResult>? badges, List<TagResult>? tags, String? idCode, StringResult? language, String? paper
+ StringResult? title, StringResult? subtitle, StringResult? uploadTime, double? star, int? imageCount, ImageResult? previewImage, List<TagResult>? badges, List<TagResult>? tags, String? idCode, StringResult? language, StringResult? paper
 });
 
 
-$ImageResultCopyWith<$Res>? get previewImage;$StringResultCopyWith<$Res>? get language;
+$StringResultCopyWith<$Res>? get title;$StringResultCopyWith<$Res>? get subtitle;$StringResultCopyWith<$Res>? get uploadTime;$ImageResultCopyWith<$Res>? get previewImage;$StringResultCopyWith<$Res>? get language;$StringResultCopyWith<$Res>? get paper;
 
 }
 /// @nodoc
@@ -1903,9 +2071,9 @@ class _$ListParserResultItemCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? uploadTime = freezed,Object? star = freezed,Object? imageCount = freezed,Object? previewImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? idCode = freezed,Object? language = freezed,Object? paper = freezed,}) {
   return _then(ListParserResultItem(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
-as String?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
+as StringResult?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as StringResult?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
+as StringResult?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
 as double?,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
 as int?,previewImage: freezed == previewImage ? _self.previewImage : previewImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,badges: freezed == badges ? _self.badges : badges // ignore: cast_nullable_to_non_nullable
@@ -1913,10 +2081,46 @@ as List<TagResult>?,tags: freezed == tags ? _self.tags : tags // ignore: cast_nu
 as List<TagResult>?,idCode: freezed == idCode ? _self.idCode : idCode // ignore: cast_nullable_to_non_nullable
 as String?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as StringResult?,paper: freezed == paper ? _self.paper : paper // ignore: cast_nullable_to_non_nullable
-as String?,
+as StringResult?,
   ));
 }
 /// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get title {
+    if (_self.title == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.title!, (value) {
+    return _then(_self.copyWith(title: value));
+  });
+}/// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get subtitle {
+    if (_self.subtitle == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.subtitle!, (value) {
+    return _then(_self.copyWith(subtitle: value));
+  });
+}/// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get uploadTime {
+    if (_self.uploadTime == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.uploadTime!, (value) {
+    return _then(_self.copyWith(uploadTime: value));
+  });
+}/// Create a copy of ListParserResultItem
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -1939,6 +2143,18 @@ $StringResultCopyWith<$Res>? get language {
 
   return $StringResultCopyWith<$Res>(_self.language!, (value) {
     return _then(_self.copyWith(language: value));
+  });
+}/// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get paper {
+    if (_self.paper == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.paper!, (value) {
+    return _then(_self.copyWith(paper: value));
   });
 }
 }
@@ -2019,7 +2235,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? uploadTime,  double? star,  int? imageCount,  ImageResult? previewImage,  List<TagResult>? badges,  List<TagResult>? tags,  String? idCode,  StringResult? language,  String? paper)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? uploadTime,  double? star,  int? imageCount,  ImageResult? previewImage,  List<TagResult>? badges,  List<TagResult>? tags,  String? idCode,  StringResult? language,  StringResult? paper)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ListParserResultItem() when $default != null:
 return $default(_that.title,_that.subtitle,_that.uploadTime,_that.star,_that.imageCount,_that.previewImage,_that.badges,_that.tags,_that.idCode,_that.language,_that.paper);case _:
@@ -2040,7 +2256,7 @@ return $default(_that.title,_that.subtitle,_that.uploadTime,_that.star,_that.ima
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? uploadTime,  double? star,  int? imageCount,  ImageResult? previewImage,  List<TagResult>? badges,  List<TagResult>? tags,  String? idCode,  StringResult? language,  String? paper)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? uploadTime,  double? star,  int? imageCount,  ImageResult? previewImage,  List<TagResult>? badges,  List<TagResult>? tags,  String? idCode,  StringResult? language,  StringResult? paper)  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResultItem():
 return $default(_that.title,_that.subtitle,_that.uploadTime,_that.star,_that.imageCount,_that.previewImage,_that.badges,_that.tags,_that.idCode,_that.language,_that.paper);}
@@ -2057,7 +2273,7 @@ return $default(_that.title,_that.subtitle,_that.uploadTime,_that.star,_that.ima
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? subtitle,  String? uploadTime,  double? star,  int? imageCount,  ImageResult? previewImage,  List<TagResult>? badges,  List<TagResult>? tags,  String? idCode,  StringResult? language,  String? paper)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? title,  StringResult? subtitle,  StringResult? uploadTime,  double? star,  int? imageCount,  ImageResult? previewImage,  List<TagResult>? badges,  List<TagResult>? tags,  String? idCode,  StringResult? language,  StringResult? paper)?  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResultItem() when $default != null:
 return $default(_that.title,_that.subtitle,_that.uploadTime,_that.star,_that.imageCount,_that.previewImage,_that.badges,_that.tags,_that.idCode,_that.language,_that.paper);case _:
@@ -2075,9 +2291,9 @@ class _ListParserResultItem with DiagnosticableTreeMixin implements ListParserRe
   const _ListParserResultItem({this.title, this.subtitle, this.uploadTime, this.star, this.imageCount, this.previewImage,  List<TagResult>? badges,  List<TagResult>? tags, this.idCode, this.language, this.paper}): _badges = badges,_tags = tags;
   factory _ListParserResultItem.fromJson(Map<String, dynamic> json) => _$ListParserResultItemFromJson(json);
 
-@override final  String? title;
-@override final  String? subtitle;
-@override final  String? uploadTime;
+@override final  StringResult? title;
+@override final  StringResult? subtitle;
+@override final  StringResult? uploadTime;
 @override final  double? star;
 @override final  int? imageCount;
 @override final  ImageResult? previewImage;
@@ -2101,7 +2317,7 @@ class _ListParserResultItem with DiagnosticableTreeMixin implements ListParserRe
 
 @override final  String? idCode;
 @override final  StringResult? language;
-@override final  String? paper;
+@override final  StringResult? paper;
 
 /// Create a copy of ListParserResultItem
 /// with the given fields replaced by the non-null parameter values.
@@ -2144,11 +2360,11 @@ abstract mixin class _$ListParserResultItemCopyWith<$Res> implements $ListParser
   factory _$ListParserResultItemCopyWith(_ListParserResultItem value, $Res Function(_ListParserResultItem) _then) = __$ListParserResultItemCopyWithImpl;
 @override @useResult
 $Res call({
- String? title, String? subtitle, String? uploadTime, double? star, int? imageCount, ImageResult? previewImage, List<TagResult>? badges, List<TagResult>? tags, String? idCode, StringResult? language, String? paper
+ StringResult? title, StringResult? subtitle, StringResult? uploadTime, double? star, int? imageCount, ImageResult? previewImage, List<TagResult>? badges, List<TagResult>? tags, String? idCode, StringResult? language, StringResult? paper
 });
 
 
-@override $ImageResultCopyWith<$Res>? get previewImage;@override $StringResultCopyWith<$Res>? get language;
+@override $StringResultCopyWith<$Res>? get title;@override $StringResultCopyWith<$Res>? get subtitle;@override $StringResultCopyWith<$Res>? get uploadTime;@override $ImageResultCopyWith<$Res>? get previewImage;@override $StringResultCopyWith<$Res>? get language;@override $StringResultCopyWith<$Res>? get paper;
 
 }
 /// @nodoc
@@ -2164,9 +2380,9 @@ class __$ListParserResultItemCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? uploadTime = freezed,Object? star = freezed,Object? imageCount = freezed,Object? previewImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? idCode = freezed,Object? language = freezed,Object? paper = freezed,}) {
   return _then(_ListParserResultItem(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
-as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
-as String?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
-as String?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
+as StringResult?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as StringResult?,uploadTime: freezed == uploadTime ? _self.uploadTime : uploadTime // ignore: cast_nullable_to_non_nullable
+as StringResult?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
 as double?,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
 as int?,previewImage: freezed == previewImage ? _self.previewImage : previewImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,badges: freezed == badges ? _self._badges : badges // ignore: cast_nullable_to_non_nullable
@@ -2174,11 +2390,47 @@ as List<TagResult>?,tags: freezed == tags ? _self._tags : tags // ignore: cast_n
 as List<TagResult>?,idCode: freezed == idCode ? _self.idCode : idCode // ignore: cast_nullable_to_non_nullable
 as String?,language: freezed == language ? _self.language : language // ignore: cast_nullable_to_non_nullable
 as StringResult?,paper: freezed == paper ? _self.paper : paper // ignore: cast_nullable_to_non_nullable
-as String?,
+as StringResult?,
   ));
 }
 
 /// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get title {
+    if (_self.title == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.title!, (value) {
+    return _then(_self.copyWith(title: value));
+  });
+}/// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get subtitle {
+    if (_self.subtitle == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.subtitle!, (value) {
+    return _then(_self.copyWith(subtitle: value));
+  });
+}/// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get uploadTime {
+    if (_self.uploadTime == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.uploadTime!, (value) {
+    return _then(_self.copyWith(uploadTime: value));
+  });
+}/// Create a copy of ListParserResultItem
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -2201,6 +2453,18 @@ $StringResultCopyWith<$Res>? get language {
 
   return $StringResultCopyWith<$Res>(_self.language!, (value) {
     return _then(_self.copyWith(language: value));
+  });
+}/// Create a copy of ListParserResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get paper {
+    if (_self.paper == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.paper!, (value) {
+    return _then(_self.copyWith(paper: value));
   });
 }
 }

@@ -192,8 +192,6 @@ sealed class SelectorRule with _$SelectorRule {
     @Default('') String replace,
     @Default(SelectorScript.output()) SelectorScript script,
     @Default('') String defaultValue,
-    @Default(false) bool enableTranslate,
-    String? translateKey,
   }) = _SelectorRule;
 
   factory SelectorRule.fromJson(Map<String, dynamic> json) =>
@@ -205,8 +203,7 @@ sealed class SelectorRule with _$SelectorRule {
       defaultValue.isEmpty &&
       regex.isEmpty &&
       replace.isEmpty &&
-      script is OutputSelectorScript &&
-      !enableTranslate;
+      script is OutputSelectorScript;
 }
 
 @freezed

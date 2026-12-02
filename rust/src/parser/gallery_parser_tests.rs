@@ -11,7 +11,10 @@ fn parse(html: &str, selectors: Value) -> GalleryParserResult {
 #[test]
 fn metadata_only_and_empty_configuration_are_supported() {
     let result = parse("<h1>Gallery</h1>", json!({"title": {"selector": "h1"}}));
-    assert_eq!(result.title.as_deref(), Some("Gallery"));
+    assert_eq!(
+        result.title.as_ref().map(|value| value.raw()),
+        Some("Gallery")
+    );
     assert!(result.previews.is_empty());
     assert!(result.comments.is_empty());
     assert!(result.tags.is_empty());
@@ -44,14 +47,26 @@ fn page_fields_images_tags_and_extras_are_structured() {
         "extras": [{"id":"token", "persistent":true, "selector":{"selector":"#token"}}]
     })).unwrap();
     let result = gallery_parser(r#"<h1>Title</h1><h2>Subtitle</h2><b id="lang">EN</b><time>Today</time><p>Description</p><b id="rating">9</b><b id="count">42 images</b><b id="pages">2</b><b id="size">40</b><img src="fallback" data-src="cover.jpg" data-key="cover" width="100" height="80"><i class="tag">Tag</i><i class="badge" data-category="group">Badge</i><a href="?p=1">Next</a><b id="ok">OK</b><b id="token">secret</b>"#, &config).unwrap();
-    assert_eq!(result.title.as_deref(), Some("Title"));
-    assert_eq!(result.subtitle.as_deref(), Some("Subtitle"));
+    assert_eq!(
+        result.title.as_ref().map(|value| value.raw()),
+        Some("Title")
+    );
+    assert_eq!(
+        result.subtitle.as_ref().map(|value| value.raw()),
+        Some("Subtitle")
+    );
     assert_eq!(
         result.language.as_ref().map(|value| value.raw()),
         Some("EN")
     );
-    assert_eq!(result.upload_time.as_deref(), Some("Today"));
-    assert_eq!(result.description.as_deref(), Some("<p>Description</p>"));
+    assert_eq!(
+        result.upload_time.as_ref().map(|value| value.raw()),
+        Some("Today")
+    );
+    assert_eq!(
+        result.description.as_ref().map(|value| value.raw()),
+        Some("<p>Description</p>")
+    );
     assert_eq!(result.star, Some(4.5));
     assert_eq!(
         (result.image_count, result.page_count, result.count_per_page),
@@ -141,10 +156,25 @@ fn comments_include_string_scores_and_individual_avatar_geometry() {
         }),
     );
     assert_eq!(result.comments.len(), 2);
-    assert_eq!(result.comments[0].username.as_deref(), Some("Alice"));
-    assert_eq!(result.comments[1].content.as_deref(), Some("World"));
-    assert_eq!(result.comments[1].time.as_deref(), Some("Yesterday"));
-    assert_eq!(result.comments[1].score.as_deref(), Some("-3"));
+    assert_eq!(
+        result.comments[0]
+            .username
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("Alice")
+    );
+    assert_eq!(
+        result.comments[1].content.as_ref().map(|value| value.raw()),
+        Some("World")
+    );
+    assert_eq!(
+        result.comments[1].time.as_ref().map(|value| value.raw()),
+        Some("Yesterday")
+    );
+    assert_eq!(
+        result.comments[1].score.as_ref().map(|value| value.raw()),
+        Some("-3")
+    );
     let avatar = result.comments[1].avatar.as_ref().unwrap();
     assert_eq!(avatar.url.as_deref(), Some("bob.png"));
     assert_eq!((avatar.width, avatar.x), (Some(48.0), Some(4.0)));
@@ -164,8 +194,11 @@ fn field_errors_do_not_abort_metadata_or_other_collections() {
             "comment.content":{"selector":"p"},
         }),
     );
-    assert_eq!(result.title.as_deref(), Some("Keep"));
-    assert_eq!(result.comments[0].content.as_deref(), Some("Comment"));
+    assert_eq!(result.title.as_ref().map(|value| value.raw()), Some("Keep"));
+    assert_eq!(
+        result.comments[0].content.as_ref().map(|value| value.raw()),
+        Some("Comment")
+    );
     assert_eq!(
         result
             .errors
@@ -222,7 +255,8 @@ fn comment_scripts_keep_order_and_default_tag_text_is_unchanged() {
     assert!(
         result.comments[0]
             .content
-            .as_deref()
+            .as_ref()
+            .map(|value| value.raw())
             .is_some_and(|content| {
                 content.strip_prefix('A').is_some_and(|count| {
                     !count.is_empty() && count.bytes().all(|byte| byte.is_ascii_digit())
@@ -232,14 +266,18 @@ fn comment_scripts_keep_order_and_default_tag_text_is_unchanged() {
     assert!(
         result.comments[1]
             .content
-            .as_deref()
+            .as_ref()
+            .map(|value| value.raw())
             .is_some_and(|content| {
                 content.strip_prefix('B').is_some_and(|count| {
                     !count.is_empty() && count.bytes().all(|byte| byte.is_ascii_digit())
                 })
             })
     );
-    assert_eq!(result.comments[1].score.as_deref(), Some("-1"));
+    assert_eq!(
+        result.comments[1].score.as_ref().map(|value| value.raw()),
+        Some("-1")
+    );
     assert_eq!(
         result.badges[0].text.as_ref().map(|value| value.raw()),
         Some("Tag")

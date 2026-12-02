@@ -7,8 +7,8 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
-import 'package:catweb/data/translation/site_translation_parser.dart';
-import 'package:catweb/data/translation/site_translation_service.dart';
+import 'package:catweb/data/dictionary/site_dictionary_parser.dart';
+import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/network/interceptor/http_dump_interceptor.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:catweb/network/runtime/site_dio_factory.dart';
@@ -20,14 +20,14 @@ final class SiteRuntimeFactory {
     required this.cacheForSite,
     required this.imageConcurrency,
     required this.cookieJarDao,
-    this.translations,
+    this.dictionaries,
     this.isDark = parserUsesLightTheme,
   });
 
   final SiteCache Function(String uuid) cacheForSite;
   final int Function() imageConcurrency;
   final CookieJarDao cookieJarDao;
-  final SiteTranslationService? translations;
+  final SiteDictionaryService? dictionaries;
   final bool Function() isDark;
 
   SiteSession create({
@@ -54,12 +54,12 @@ final class SiteRuntimeFactory {
     return SiteSession(
       definition: definition,
       parser:
-          translations != null &&
+          dictionaries != null &&
               parser is RustParserEngine &&
               parser.dictionary == null
-          ? SiteTranslationParser(
+          ? SiteDictionaryParser(
               uuid: entity.uuid,
-              translations: translations!,
+              dictionaries: dictionaries!,
               parser: parser,
             )
           : parser,

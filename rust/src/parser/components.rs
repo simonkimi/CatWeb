@@ -116,13 +116,13 @@ pub(super) fn tags(
         .map(|(index, tag)| {
             let prefix = field_path(prefix, &format!("{key}[{index}]"));
             TagResult {
-                text: context.translated_string(tag, Some(text_rule), &format!("{prefix}.text")),
+                text: context.display_string(tag, Some(text_rule), &format!("{prefix}.text")),
                 color: context.string(
                     tag,
                     config.selectors.get(&color_key),
                     &format!("{prefix}.color"),
                 ),
-                category: context.translated_string(
+                category: context.display_string(
                     tag,
                     config.selectors.get(&category_key),
                     &format!("{prefix}.category"),
@@ -141,22 +141,22 @@ pub(super) fn comments(
     context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("comments[{index}]");
         CommentResult {
-            username: context.string(
+            username: context.display_string(
                 node,
                 config.selectors.get("comment.username"),
                 &format!("{prefix}.username"),
             ),
-            content: context.string(
+            content: context.display_string(
                 node,
                 config.selectors.get("comment.content"),
                 &format!("{prefix}.content"),
             ),
-            time: context.string(
+            time: context.display_string(
                 node,
                 config.selectors.get("comment.time"),
                 &format!("{prefix}.time"),
             ),
-            score: context.string(
+            score: context.display_string(
                 node,
                 config.selectors.get("comment.score"),
                 &format!("{prefix}.score"),

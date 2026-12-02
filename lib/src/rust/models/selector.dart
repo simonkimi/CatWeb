@@ -43,8 +43,6 @@ sealed class SelectorRule with _$SelectorRule {
     required String replace,
     required SelectorScript script,
     required String defaultValue,
-    required bool enableTranslate,
-    String? translateKey,
   }) = _SelectorRule;
 }
 

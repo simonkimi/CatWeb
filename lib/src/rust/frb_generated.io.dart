@@ -5,9 +5,9 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/dictionary.dart';
 import 'api/parser.dart';
 import 'api/simple.dart';
-import 'api/translation.dart';
 
 import 'dart:async';
 import 'dart:convert';
@@ -31,8 +31,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   CrossPlatformFinalizerArg
-  get rust_arc_decrement_strong_count_TranslationDictionaryPtr => wire
-      ._rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionaryPtr;
+  get rust_arc_decrement_strong_count_DictionaryPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionaryPtr;
 
   @protected
   int dco_decode_CastedPrimitive_i_64(dynamic raw);
@@ -54,8 +54,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TranslationDictionary
-  dco_decode_RustOpaque_crateapitranslationTranslationDictionary(dynamic raw);
+  Dictionary dco_decode_RustOpaque_crateapidictionaryDictionary(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -64,8 +63,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
-  TranslationDictionary
-  dco_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary dco_decode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     dynamic raw,
   );
 
@@ -171,8 +169,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
-  TranslationDictionary?
-  dco_decode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary?
+  dco_decode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     dynamic raw,
   );
 
@@ -269,8 +267,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  TranslationDictionary
-  sse_decode_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary sse_decode_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   );
 
@@ -281,8 +278,7 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
-  TranslationDictionary
-  sse_decode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary sse_decode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   );
 
@@ -410,8 +406,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
-  TranslationDictionary?
-  sse_decode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
+  Dictionary?
+  sse_decode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   );
 
@@ -529,8 +525,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_RustOpaque_crateapitranslationTranslationDictionary(
-    TranslationDictionary self,
+  void sse_encode_RustOpaque_crateapidictionaryDictionary(
+    Dictionary self,
     SseSerializer serializer,
   );
 
@@ -541,9 +537,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
-  void
-  sse_encode_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
-    TranslationDictionary self,
+  void sse_encode_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+    Dictionary self,
     SseSerializer serializer,
   );
 
@@ -704,9 +699,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
-  void
-  sse_encode_opt_box_autoadd_RustOpaque_crateapitranslationTranslationDictionary(
-    TranslationDictionary? self,
+  void sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+    Dictionary? self,
     SseSerializer serializer,
   );
 
@@ -827,37 +821,35 @@ class RustLibWire implements BaseWire {
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
 
-  void
-  rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+  void rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
     ffi.Pointer<ffi.Void> ptr,
   ) {
-    return _rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    return _rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
       ptr,
     );
   }
 
-  late final _rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionaryPtr =
+  late final _rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionaryPtr =
       _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
-        'frbgen_catweb_rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary',
+        'frbgen_catweb_rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary',
       );
-  late final _rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionary =
-      _rust_arc_increment_strong_count_RustOpaque_crateapitranslationTranslationDictionaryPtr
+  late final _rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary =
+      _rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionaryPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
-  void
-  rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+  void rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary(
     ffi.Pointer<ffi.Void> ptr,
   ) {
-    return _rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary(
+    return _rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary(
       ptr,
     );
   }
 
-  late final _rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionaryPtr =
+  late final _rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionaryPtr =
       _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
-        'frbgen_catweb_rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary',
+        'frbgen_catweb_rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary',
       );
-  late final _rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionary =
-      _rust_arc_decrement_strong_count_RustOpaque_crateapitranslationTranslationDictionaryPtr
+  late final _rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary =
+      _rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionaryPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

@@ -4,6 +4,7 @@ import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/models/ffi/result/base.dart' as model;
 import 'package:catweb/data/models/ffi/result/result.dart' as model;
 import 'package:catweb/src/rust/api/parser.dart' as native_parser;
+import 'package:catweb/src/rust/api/dictionary.dart' as native_dictionary;
 import 'package:catweb/src/rust/errors.dart' as native_error;
 import 'package:catweb/src/rust/models/result.dart' as native_result;
 import 'package:catweb/src/rust/models/selector.dart' as native;
@@ -17,7 +18,7 @@ typedef NativeListParser = Future<native_result.ListParserResult> Function({
   required String html,
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
-  native_parser.TranslationDictionary? dictionary,
+  native_dictionary.Dictionary? dictionary,
 });
 
 typedef NativeGalleryParser =
@@ -25,14 +26,14 @@ typedef NativeGalleryParser =
       required String html,
       required native.ParserConfig config,
       native_runtime.ParserRuntimeContext? runtime,
-      native_parser.TranslationDictionary? dictionary,
+      native_dictionary.Dictionary? dictionary,
     });
 
 typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
   required String html,
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
-  native_parser.TranslationDictionary? dictionary,
+  native_dictionary.Dictionary? dictionary,
 });
 
 /// 将 HTML 列表、画廊、阅读器的站点规则和页面结果适配到 Rust。
@@ -45,7 +46,7 @@ final class RustParserEngine implements ParserEngine {
     this.readerParser = native_parser.parseReader,
   });
 
-  final native_parser.TranslationDictionary? dictionary;
+  final native_dictionary.Dictionary? dictionary;
 
   final NativeListParser listParser;
   final NativeGalleryParser galleryParser;
@@ -328,8 +329,6 @@ native.SelectorRule _rule(SelectorRule rule) => native.SelectorRule(
   regex: rule.regex,
   replace: rule.replace,
   defaultValue: rule.defaultValue,
-  enableTranslate: rule.enableTranslate,
-  translateKey: rule.translateKey,
   script: switch (rule.script) {
     OutputSelectorScript() => const native.SelectorScript.output(),
     ReplaceSelectorScript(:final values) => native.SelectorScript.replace(
@@ -350,17 +349,16 @@ bool _hasRule(SelectorRule? rule) =>
         rule.parameter.isNotEmpty ||
         rule.regex.isNotEmpty ||
         rule.defaultValue.isNotEmpty ||
-        rule.script is! OutputSelectorScript ||
-        rule.enableTranslate);
+        rule.script is! OutputSelectorScript);
 
 model.ListParserResult _listResult(native_result.ListParserResult result) =>
     model.ListParserResult(
       items: result.items
           .map(
             (item) => model.ListParserResultItem(
-              title: item.title,
-              subtitle: item.subtitle,
-              uploadTime: item.uploadTime,
+              title: item.title?.toModel(),
+              subtitle: item.subtitle?.toModel(),
+              uploadTime: item.uploadTime?.toModel(),
               star: item.star,
               imageCount: item.imageCount,
               previewImage: _image(item.previewImage),
@@ -368,7 +366,7 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
               tags: item.tags.map(_tag).toList(growable: false),
               language: item.language?.toModel(),
               idCode: item.idCode,
-              paper: item.paper,
+              paper: item.paper?.toModel(),
             ),
           )
           .toList(growable: false),
@@ -400,10 +398,10 @@ model.TagResult _tag(native_result.TagResult tag) => model.TagResult(
 
 model.CommentResult _comment(native_result.CommentResult comment) =>
     model.CommentResult(
-      username: comment.username,
-      content: comment.content,
-      time: comment.time,
-      score: comment.score,
+      username: comment.username?.toModel(),
+      content: comment.content?.toModel(),
+      time: comment.time?.toModel(),
+      score: comment.score?.toModel(),
       avatar: _image(comment.avatar),
     );
 
@@ -412,9 +410,9 @@ model.ImageReaderResult _readerResult(native_result.ImageReaderResult result) =>
       image: _image(result.image),
       largerImage: _image(result.largerImage),
       rawImage: _image(result.rawImage),
-      uploadTime: result.uploadTime,
-      source: result.source,
-      rating: result.rating,
+      uploadTime: result.uploadTime?.toModel(),
+      source: result.source?.toModel(),
+      rating: result.rating?.toModel(),
       score: result.score,
       tags: result.tags.map(_tag).toList(growable: false),
       badges: result.badges.map(_tag).toList(growable: false),
@@ -452,14 +450,14 @@ model.ImageResult? _image(native_result.ImageResult? image) => image == null
 model.DetailParserResult _galleryResult(
   native_result.GalleryParserResult result,
 ) => model.DetailParserResult(
-  title: result.title,
-  subtitle: result.subtitle,
+  title: result.title?.toModel(),
+  subtitle: result.subtitle?.toModel(),
   language: result.language?.toModel(),
   imageCount: result.imageCount,
   pageCount: result.pageCount,
   countPrePage: result.countPerPage,
-  uploadTime: result.uploadTime,
-  description: result.description,
+  uploadTime: result.uploadTime?.toModel(),
+  description: result.description?.toModel(),
   star: result.star,
   coverImage: _image(result.coverImage),
   previews: result.previews

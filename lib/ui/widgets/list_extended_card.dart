@@ -65,7 +65,7 @@ class ListExtendedCard extends StatelessWidget {
       children: [
         if (model.title != null)
           Text(
-            model.title!,
+            model.title!.display(),
             maxLines: 2,
             softWrap: true,
             overflow: TextOverflow.ellipsis,
@@ -76,7 +76,7 @@ class ListExtendedCard extends StatelessWidget {
           ),
         if (model.subtitle != null)
           Text(
-            model.subtitle!,
+            model.subtitle!.display(),
             style: TextStyle(
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
               fontSize: 13,
@@ -203,7 +203,7 @@ class ListExtendedCard extends StatelessWidget {
               ),
               if (model.uploadTime != null)
                 Text(
-                  model.uploadTime!,
+                  model.uploadTime!.display(),
                   style: TextStyle(
                     fontSize: 12.5,
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),

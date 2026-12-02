@@ -308,7 +308,7 @@ as double?,
 /// @nodoc
 mixin _$CommentResult implements DiagnosticableTreeMixin {
 
- String? get username; String? get content; String? get time; String? get score; ImageResult? get avatar;
+ StringResult? get username; StringResult? get content; StringResult? get time; StringResult? get score; ImageResult? get avatar;
 /// Create a copy of CommentResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -353,11 +353,11 @@ abstract mixin class $CommentResultCopyWith<$Res>  {
   factory $CommentResultCopyWith(CommentResult value, $Res Function(CommentResult) _then) = _$CommentResultCopyWithImpl;
 @useResult
 $Res call({
- String? username, String? content, String? time, String? score, ImageResult? avatar
+ StringResult? username, StringResult? content, StringResult? time, StringResult? score, ImageResult? avatar
 });
 
 
-$ImageResultCopyWith<$Res>? get avatar;
+$StringResultCopyWith<$Res>? get username;$StringResultCopyWith<$Res>? get content;$StringResultCopyWith<$Res>? get time;$StringResultCopyWith<$Res>? get score;$ImageResultCopyWith<$Res>? get avatar;
 
 }
 /// @nodoc
@@ -373,14 +373,62 @@ class _$CommentResultCopyWithImpl<$Res>
 @pragma('vm:prefer-inline') @override $Res call({Object? username = freezed,Object? content = freezed,Object? time = freezed,Object? score = freezed,Object? avatar = freezed,}) {
   return _then(CommentResult(
 username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
-as String?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
-as String?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
-as String?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
-as String?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as StringResult?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as StringResult?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
+as StringResult?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as StringResult?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
 as ImageResult?,
   ));
 }
 /// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get username {
+    if (_self.username == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.username!, (value) {
+    return _then(_self.copyWith(username: value));
+  });
+}/// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get content {
+    if (_self.content == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.content!, (value) {
+    return _then(_self.copyWith(content: value));
+  });
+}/// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get time {
+    if (_self.time == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.time!, (value) {
+    return _then(_self.copyWith(time: value));
+  });
+}/// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get score {
+    if (_self.score == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.score!, (value) {
+    return _then(_self.copyWith(score: value));
+  });
+}/// Create a copy of CommentResult
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -471,7 +519,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? username,  String? content,  String? time,  String? score,  ImageResult? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? username,  StringResult? content,  StringResult? time,  StringResult? score,  ImageResult? avatar)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CommentResult() when $default != null:
 return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar);case _:
@@ -492,7 +540,7 @@ return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? username,  String? content,  String? time,  String? score,  ImageResult? avatar)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? username,  StringResult? content,  StringResult? time,  StringResult? score,  ImageResult? avatar)  $default,) {final _that = this;
 switch (_that) {
 case _CommentResult():
 return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar);}
@@ -509,7 +557,7 @@ return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? username,  String? content,  String? time,  String? score,  ImageResult? avatar)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? username,  StringResult? content,  StringResult? time,  StringResult? score,  ImageResult? avatar)?  $default,) {final _that = this;
 switch (_that) {
 case _CommentResult() when $default != null:
 return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar);case _:
@@ -527,10 +575,10 @@ class _CommentResult with DiagnosticableTreeMixin implements CommentResult {
   const _CommentResult({this.username, this.content, this.time, this.score, this.avatar});
   factory _CommentResult.fromJson(Map<String, dynamic> json) => _$CommentResultFromJson(json);
 
-@override final  String? username;
-@override final  String? content;
-@override final  String? time;
-@override final  String? score;
+@override final  StringResult? username;
+@override final  StringResult? content;
+@override final  StringResult? time;
+@override final  StringResult? score;
 @override final  ImageResult? avatar;
 
 /// Create a copy of CommentResult
@@ -574,11 +622,11 @@ abstract mixin class _$CommentResultCopyWith<$Res> implements $CommentResultCopy
   factory _$CommentResultCopyWith(_CommentResult value, $Res Function(_CommentResult) _then) = __$CommentResultCopyWithImpl;
 @override @useResult
 $Res call({
- String? username, String? content, String? time, String? score, ImageResult? avatar
+ StringResult? username, StringResult? content, StringResult? time, StringResult? score, ImageResult? avatar
 });
 
 
-@override $ImageResultCopyWith<$Res>? get avatar;
+@override $StringResultCopyWith<$Res>? get username;@override $StringResultCopyWith<$Res>? get content;@override $StringResultCopyWith<$Res>? get time;@override $StringResultCopyWith<$Res>? get score;@override $ImageResultCopyWith<$Res>? get avatar;
 
 }
 /// @nodoc
@@ -594,15 +642,63 @@ class __$CommentResultCopyWithImpl<$Res>
 @override @pragma('vm:prefer-inline') $Res call({Object? username = freezed,Object? content = freezed,Object? time = freezed,Object? score = freezed,Object? avatar = freezed,}) {
   return _then(_CommentResult(
 username: freezed == username ? _self.username : username // ignore: cast_nullable_to_non_nullable
-as String?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
-as String?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
-as String?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
-as String?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
+as StringResult?,content: freezed == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as StringResult?,time: freezed == time ? _self.time : time // ignore: cast_nullable_to_non_nullable
+as StringResult?,score: freezed == score ? _self.score : score // ignore: cast_nullable_to_non_nullable
+as StringResult?,avatar: freezed == avatar ? _self.avatar : avatar // ignore: cast_nullable_to_non_nullable
 as ImageResult?,
   ));
 }
 
 /// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get username {
+    if (_self.username == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.username!, (value) {
+    return _then(_self.copyWith(username: value));
+  });
+}/// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get content {
+    if (_self.content == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.content!, (value) {
+    return _then(_self.copyWith(content: value));
+  });
+}/// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get time {
+    if (_self.time == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.time!, (value) {
+    return _then(_self.copyWith(time: value));
+  });
+}/// Create a copy of CommentResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get score {
+    if (_self.score == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.score!, (value) {
+    return _then(_self.copyWith(score: value));
+  });
+}/// Create a copy of CommentResult
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')

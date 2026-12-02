@@ -9,7 +9,7 @@ use xmloxide::{
     xpath::{self, XPathNode, XPathValue},
 };
 
-use crate::api::translation::TranslationDictionary;
+use crate::api::dictionary::Dictionary;
 use crate::models::string_result::StringResult;
 
 use super::script::{Engine, JsTiming, ScriptInput};
@@ -26,7 +26,7 @@ pub(super) struct HtmlContext {
     pub errors: Vec<ParseError>,
     runtime: ParserRuntimeContext,
     dark: bool,
-    dictionary: Option<TranslationDictionary>,
+    dictionary: Option<Dictionary>,
     pub environment: ParserEnvironmentPatch,
     started: Instant,
     html_parse: Duration,
@@ -47,7 +47,7 @@ impl HtmlContext {
     pub fn with_dictionary(
         html: &str,
         runtime: ParserRuntimeContext,
-        dictionary: Option<TranslationDictionary>,
+        dictionary: Option<Dictionary>,
     ) -> Result<Self, ParseError> {
         for (scope, values) in [
             ("global", &runtime.global),
@@ -94,7 +94,7 @@ impl HtmlContext {
         root: NodeId,
         runtime: ParserRuntimeContext,
         dark: bool,
-        dictionary: Option<TranslationDictionary>,
+        dictionary: Option<Dictionary>,
     ) -> Self {
         Self {
             doc,
@@ -196,7 +196,7 @@ impl HtmlContext {
             .map(|value| value.raw_value)
     }
 
-    pub fn translated_string(
+    pub fn display_string(
         &mut self,
         root: NodeId,
         rule: Option<&SelectorRule>,
@@ -225,7 +225,7 @@ impl HtmlContext {
         scope: NodeId,
         rule: Option<&SelectorRule>,
         path: &str,
-        translate: bool,
+        keep_display: bool,
         validate: impl Fn(&StringResult) -> Result<(), String>,
     ) -> Option<StringResult> {
         let rule = rule?;
@@ -268,36 +268,8 @@ impl HtmlContext {
                 }
             }
         }
-        if translate && rule.enable_translate {
-            if value
-                .translate
-                .as_deref()
-                .is_none_or(|text| text.trim().is_empty())
-            {
-                let key = rule
-                    .translate_key
-                    .as_deref()
-                    .filter(|key| !key.trim().is_empty())
-                    .map(|key| key.replace("${0}", value.raw()))
-                    .unwrap_or_else(|| value.raw_value.clone());
-                value.translate = match self
-                    .dictionary
-                    .as_ref()
-                    .map(|dict| dict.lookup(&key))
-                    .transpose()
-                {
-                    Ok(value) => value.flatten(),
-                    Err(error) => {
-                        self.errors.push(ParseError::new(
-                            PARSER_ERROR,
-                            format!("{path}: translation lookup: {error}"),
-                        ));
-                        None
-                    }
-                };
-            }
-        } else {
-            value.translate = None;
+        if !keep_display {
+            value.display_value = None;
         }
         Some(value)
     }

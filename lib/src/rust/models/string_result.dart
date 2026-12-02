@@ -11,9 +11,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'string_result.freezed.dart';
 
-/// A translatable string field's raw output and its optional display-only translation.
+/// A displayable string field's raw output and its optional display-only value.
 @freezed
 sealed class StringResult with _$StringResult {
-  const factory StringResult({required String rawValue, String? translate}) =
+  const factory StringResult({required String rawValue, String? displayValue}) =
       _StringResult;
 }

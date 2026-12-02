@@ -22,7 +22,6 @@ const commonRule = ParserRule(
       ),
       ParserSelectorKey.language: SelectorRule(
         selector: '.gt[title^=language]',
-        enableTranslate: true,
         script: _ehLanguageScript,
       ),
       ParserSelectorKey.imageCount: SelectorRule(
@@ -110,7 +109,6 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
           ParserSelectorKey.language: SelectorRule(
             selector: '#gdd tr:nth-child(4)>.gdt2',
             regex: r'\S+',
-            enableTranslate: true,
             script: _ehLanguageScript,
           ),
           ParserSelectorKey.imageCount: SelectorRule(
@@ -132,8 +130,6 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
           ParserSelectorKey.badgeCategory: SelectorRule(
             selector: "ancestor::tr[1]/td[contains(@class,'tc')][1]",
             queryType: SelectorQueryType.xpath,
-            enableTranslate: true,
-            translateKey: r'rows:${0}',
             script: SelectorScript.javaScript(
               source: r"$setResult($arg.replace(/:\s*$/, '').trim())",
             ),
@@ -411,62 +407,21 @@ $setResult(matched ? colors[matched[0]] || '' : '')
   ),
 );
 
-/// EhTagTranslation 词头是 `namespace:name`；分类页路径对应 `reclass:`。
+/// Shared helpers preserve the visible page text.
 const _ehCategoryText = SelectorRule(
   queryType: SelectorQueryType.self,
-  enableTranslate: true,
-  script: SelectorScript.javaScript(
-    source: r'''
-const click = $self.attr('onclick') || '';
-const matched = click.match(/hentai\.org\/([^'"\s]+)/);
-const translated = matched ? $translate('reclass:' + matched[1]) : null;
-if (translated) $setTranslate(translated);
-$setResult($arg.trim())
-''',
-  ),
+  script: _ehLanguageScript,
 );
-
-/// 列表用 title 里的 `language:name`；画廊详情只有可见名称。
 const _ehLanguageScript = SelectorScript.javaScript(
-  source: r'''
-const title = ($self.attr('title') || '').trim();
-const name = $arg.trim().toLowerCase();
-const key = title || (name ? 'language:' + name : '');
-const translated = key ? $translate(key) : null;
-if (translated) $setTranslate(translated);
-$setResult($arg.trim())
-''',
+  source: r'$setResult($arg.trim())',
 );
-
-/// 列表标签的 title 就是 `namespace:name`。
 const _ehListBadgeText = SelectorRule(
   queryType: SelectorQueryType.self,
-  enableTranslate: true,
-  script: SelectorScript.javaScript(
-    source: r'''
-const key = ($self.attr('title') || '').trim();
-const translated = key ? $translate(key) : null;
-if (translated) $setTranslate(translated);
-$setResult($arg.trim())
-''',
-  ),
+  script: _ehLanguageScript,
 );
-
-/// 画廊标签的词头在 `/tag/` 路径里，空格写成 `+`。
 const _ehGalleryBadgeText = SelectorRule(
   queryType: SelectorQueryType.self,
-  enableTranslate: true,
-  script: SelectorScript.javaScript(
-    source: r'''
-const link = $self.css('a')[0];
-const path = link ? (link.attr('href') || '') : '';
-const raw = (path.split('/tag/')[1] || '').split(/[?#]/)[0];
-const key = decodeURIComponent(raw.replace(/\+/g, ' '));
-const translated = key ? $translate(key) : null;
-if (translated) $setTranslate(translated);
-$setResult($arg.trim())
-''',
-  ),
+  script: _ehLanguageScript,
 );
 
 const _ehNextPage = PaginationRule.continuation(

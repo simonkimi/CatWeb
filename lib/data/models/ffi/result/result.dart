@@ -21,14 +21,14 @@ sealed class DetailPreviewItem with _$DetailPreviewItem {
 sealed class DetailParserResult with _$DetailParserResult {
   @JsonSerializable(explicitToJson: true)
   const factory DetailParserResult({
-    String? title,
-    String? subtitle,
+    StringResult? title,
+    StringResult? subtitle,
     StringResult? language,
     int? imageCount,
-    String? uploadTime,
+    StringResult? uploadTime,
     int? countPrePage,
     int? pageCount,
-    String? description,
+    StringResult? description,
     double? star,
     List<DetailPreviewItem>? previews,
     ImageResult? coverImage,
@@ -81,9 +81,9 @@ sealed class ImageReaderResult with _$ImageReaderResult {
     ImageResult? image,
     ImageResult? largerImage,
     ImageResult? rawImage,
-    String? uploadTime,
-    String? source,
-    String? rating,
+    StringResult? uploadTime,
+    StringResult? source,
+    StringResult? rating,
     double? score,
     List<TagResult>? badges,
     List<TagResult>? tags,
@@ -102,9 +102,9 @@ sealed class ImageReaderResult with _$ImageReaderResult {
 sealed class ListParserResultItem with _$ListParserResultItem {
   @JsonSerializable(explicitToJson: true)
   const factory ListParserResultItem({
-    String? title,
-    String? subtitle,
-    String? uploadTime,
+    StringResult? title,
+    StringResult? subtitle,
+    StringResult? uploadTime,
     double? star,
     int? imageCount,
     ImageResult? previewImage,
@@ -112,7 +112,7 @@ sealed class ListParserResultItem with _$ListParserResultItem {
     List<TagResult>? tags,
     String? idCode,
     StringResult? language,
-    String? paper,
+    StringResult? paper,
   }) = _ListParserResultItem;
 
   factory ListParserResultItem.fromJson(Map<String, dynamic> json) =>

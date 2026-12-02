@@ -18,10 +18,10 @@ part 'result.freezed.dart';
 @freezed
 sealed class CommentResult with _$CommentResult {
   const factory CommentResult({
-    String? username,
-    String? content,
-    String? time,
-    String? score,
+    StringResult? username,
+    StringResult? content,
+    StringResult? time,
+    StringResult? score,
     ImageResult? avatar,
   }) = _CommentResult;
 }
@@ -38,11 +38,11 @@ sealed class EnvResult with _$EnvResult {
 @freezed
 sealed class GalleryParserResult with _$GalleryParserResult {
   const factory GalleryParserResult({
-    String? title,
-    String? subtitle,
+    StringResult? title,
+    StringResult? subtitle,
     StringResult? language,
-    String? uploadTime,
-    String? description,
+    StringResult? uploadTime,
+    StringResult? description,
     double? star,
     int? imageCount,
     int? pageCount,
@@ -75,9 +75,9 @@ sealed class ImageReaderResult with _$ImageReaderResult {
     ImageResult? image,
     ImageResult? largerImage,
     ImageResult? rawImage,
-    String? uploadTime,
-    String? source,
-    String? rating,
+    StringResult? uploadTime,
+    StringResult? source,
+    StringResult? rating,
     double? score,
     required List<TagResult> badges,
     required List<TagResult> tags,
@@ -118,9 +118,9 @@ sealed class ListParserResult with _$ListParserResult {
 @freezed
 sealed class ListParserResultItem with _$ListParserResultItem {
   const factory ListParserResultItem({
-    String? title,
-    String? subtitle,
-    String? uploadTime,
+    StringResult? title,
+    StringResult? subtitle,
+    StringResult? uploadTime,
     double? star,
     int? imageCount,
     ImageResult? previewImage,
@@ -128,7 +128,7 @@ sealed class ListParserResultItem with _$ListParserResultItem {
     required List<TagResult> tags,
     StringResult? language,
     String? idCode,
-    String? paper,
+    StringResult? paper,
   }) = _ListParserResultItem;
 }
 

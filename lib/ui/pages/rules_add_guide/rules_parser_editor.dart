@@ -165,9 +165,6 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
                       parser.config.selectors[field.key] ??
                       const SelectorRule(),
                   onlySelector: field.onlySelector,
-                  allowTranslate: ParserSelectorKey.translationFields.contains(
-                    field.key,
-                  ),
                   onChanged: (value) => _updateSelector(field.key, value),
                 ),
             ],
@@ -258,14 +255,12 @@ class _SelectorTile extends StatelessWidget {
     required this.selector,
     required this.onChanged,
     required this.onlySelector,
-    this.allowTranslate = false,
   });
 
   final String title;
   final SelectorRule selector;
   final ValueChanged<SelectorRule> onChanged;
   final bool onlySelector;
-  final bool allowTranslate;
 
   @override
   Widget build(BuildContext context) {
@@ -278,7 +273,6 @@ class _SelectorTile extends StatelessWidget {
             title: title,
             initialValue: selector,
             onlySelector: onlySelector,
-            allowTranslate: allowTranslate,
           ),
         );
         if (result != null) onChanged(result);
@@ -303,13 +297,11 @@ class _SelectorEditorPage extends StatefulWidget {
     required this.title,
     required this.initialValue,
     this.onlySelector = false,
-    this.allowTranslate = false,
   });
 
   final String title;
   final SelectorRule initialValue;
   final bool onlySelector;
-  final bool allowTranslate;
 
   @override
   State<_SelectorEditorPage> createState() => _SelectorEditorPageState();
@@ -322,9 +314,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   late final TextEditingController replaceController;
   late final TextEditingController defaultController;
   late final TextEditingController scriptController;
-  late final TextEditingController translateKeyController;
-  late bool enableTranslate;
-  String? translateError;
   late SelectorQueryType queryType;
   late SelectorFunctionType function;
   late _ScriptType scriptType;
@@ -339,8 +328,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
     regexController = TextEditingController(text: value.regex);
     replaceController = TextEditingController(text: value.replace);
     defaultController = TextEditingController(text: value.defaultValue);
-    translateKeyController = TextEditingController(text: value.translateKey);
-    enableTranslate = value.enableTranslate;
     queryType = value.queryType;
     function = value.function;
     switch (value.script) {
@@ -400,33 +387,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
                 '脚本',
                 _scriptTypeLabel(scriptType),
                 _selectScriptType,
-              ),
-            ],
-            if (widget.allowTranslate) ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: TripleBoolField(
-                  labelText: '启用翻译',
-                  initialValue: enableTranslate,
-                  onSubmitted: (value) =>
-                      setState(() => enableTranslate = value),
-                ),
-              ),
-              if (enableTranslate)
-                _stackedField('查询键', translateKeyController),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Text(
-                  translateError ??
-                      r'查询键留空使用原始输出；填写时须包含 ${0}，例如 group:${0}。',
-                  style: TextStyle(
-                    color: (translateError == null
-                            ? CupertinoColors.secondaryLabel
-                            : CupertinoColors.systemRed)
-                        .resolveFrom(context),
-                    fontSize: 13,
-                  ),
-                ),
               ),
             ],
             if (!widget.onlySelector && scriptType == _ScriptType.javaScript)
@@ -504,13 +464,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   }
 
   void _save() {
-    final key = translateKeyController.text;
-    if (widget.allowTranslate &&
-        key.trim().isNotEmpty &&
-        !key.contains(r'${0}')) {
-      setState(() => translateError = r'查询键必须包含 ${0}');
-      return;
-    }
     final script = switch (scriptType) {
       _ScriptType.output => const SelectorScript.output(),
       _ScriptType.replace => SelectorScript.replace(values: replacementValues),
@@ -527,8 +480,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
         regex: regexController.text,
         replace: replaceController.text,
         defaultValue: defaultController.text,
-        enableTranslate: enableTranslate,
-        translateKey: key.isEmpty ? null : key,
         script: script,
       ),
     );
@@ -543,7 +494,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
       replaceController,
       defaultController,
       scriptController,
-      translateKeyController,
     ]) {
       controller.dispose();
     }

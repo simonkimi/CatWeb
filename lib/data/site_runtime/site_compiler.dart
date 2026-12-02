@@ -97,18 +97,6 @@ final class SiteCompiler {
       }
     }
 
-    for (final parser in definition.parsers) {
-      for (final entry in parser.config.selectors.entries) {
-        if (ParserSelectorKey.translationFields.contains(entry.key)) {
-          _validateTranslation(
-            entry.value,
-            'Parser ${parser.id}.${entry.key}',
-            errors,
-          );
-        }
-      }
-    }
-
     final endpoints = <String, EndpointRule>{};
     for (final endpoint in definition.endpoints) {
       if (endpoint.id.trim().isEmpty) {
@@ -168,17 +156,6 @@ final class SiteCompiler {
       endpoints: endpoints,
       parsers: parsers,
     );
-  }
-
-  void _validateTranslation(
-    SelectorRule rule,
-    String path,
-    List<String> errors,
-  ) {
-    final key = rule.translateKey;
-    if (key != null && key.trim().isNotEmpty && !key.contains(r'${0}')) {
-      errors.add('$path: translateKey must contain \${0}');
-    }
   }
 
   void _validatePagination(EndpointRule endpoint, List<String> errors) {

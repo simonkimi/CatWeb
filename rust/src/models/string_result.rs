@@ -1,12 +1,12 @@
 use serde::{Deserialize, Serialize};
 
-/// A translatable string field's raw output and its optional display-only translation.
+/// A displayable string field's raw output and its optional display-only value.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct StringResult {
     pub raw_value: String,
-    pub translate: Option<String>,
+    pub display_value: Option<String>,
 }
 
 #[flutter_rust_bridge::frb(ignore)]
@@ -14,7 +14,7 @@ impl StringResult {
     pub fn new(raw_value: impl Into<String>) -> Self {
         Self {
             raw_value: raw_value.into(),
-            translate: None,
+            display_value: None,
         }
     }
 
@@ -23,7 +23,7 @@ impl StringResult {
     }
 
     pub fn display(&self) -> &str {
-        self.translate
+        self.display_value
             .as_deref()
             .filter(|value| !value.trim().is_empty())
             .unwrap_or(self.raw())

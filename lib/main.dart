@@ -27,7 +27,7 @@ Future<void> initializeApp() async {
   );
   _services.registerSingletonAsync<GlobalService>(
     () => GlobalService().init(
-      onTranslationError: (message) => BotToast.showText(text: message),
+      onDictionaryError: (message) => BotToast.showText(text: message),
     ),
     dispose: (service) => service.dispose(),
   );
@@ -51,7 +51,7 @@ Future<void> initializeApp() async {
           cacheForSite: global.cacheForSite,
           imageConcurrency: () => setting.concurrencyCount.value,
           cookieJarDao: repository.cookieJarDao,
-          translations: global.translations,
+          dictionaries: global.dictionaries,
           isDark: () {
             final forced = setting.themeMode.value.forcedBrightness;
             final brightness =

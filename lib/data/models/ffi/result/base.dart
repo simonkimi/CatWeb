@@ -27,10 +27,10 @@ sealed class ImageResult with _$ImageResult {
 sealed class CommentResult with _$CommentResult {
   @JsonSerializable(explicitToJson: true)
   const factory CommentResult({
-    String? username,
-    String? content,
-    String? time,
-    String? score,
+    StringResult? username,
+    StringResult? content,
+    StringResult? time,
+    StringResult? score,
     ImageResult? avatar,
   }) = _CommentResult;
 

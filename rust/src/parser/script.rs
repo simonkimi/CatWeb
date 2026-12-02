@@ -17,7 +17,7 @@ use xmloxide::{
     xpath::{self, XPathNode, XPathValue},
 };
 
-use crate::api::translation::TranslationDictionary;
+use crate::api::dictionary::Dictionary;
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::string_result::StringResult;
 
@@ -25,15 +25,15 @@ use crate::models::string_result::StringResult;
 struct Host {
     doc: Arc<Document>,
     variables: Rc<RefCell<FieldVariables>>,
-    dictionary: Option<TranslationDictionary>,
+    dictionary: Option<Dictionary>,
     dark: bool,
 }
 
 struct FieldVariables {
     runtime: ParserRuntimeContext,
     patch: ParserEnvironmentPatch,
-    translate_set: bool,
-    translate: Option<String>,
+    display_set: bool,
+    display_value: Option<String>,
     result_set: bool,
     result: String,
     diagnostics: Vec<String>,
@@ -306,6 +306,69 @@ fn variables_object(context: &mut Context) -> JsObject {
         .build()
 }
 
+fn search_dictionary(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
+    // An absent dictionary is always an empty data source, even for invalid arguments.
+    let dictionary = context
+        .get_data::<Host>()
+        .expect("script host installed")
+        .dictionary
+        .clone();
+    let Some(dictionary) = dictionary else {
+        return Ok(JsArray::new(context)?.into());
+    };
+    let table = string_arg(args, 0)?;
+    let text = string_arg(args, 1)?;
+    let mut field = "any".to_string();
+    let mut mode = "prefix".to_string();
+    let mut limit = 20;
+    if let Some(options) = args.get(2).filter(|value| !value.is_undefined()) {
+        let options = options
+            .as_object()
+            .ok_or_else(|| type_error("options must be an object"))?;
+        for (name, target) in [("field", &mut field), ("mode", &mut mode)] {
+            let value = options.get(js_string!(name), context)?;
+            if !value.is_undefined() {
+                *target = value
+                    .as_string()
+                    .ok_or_else(|| type_error("option must be a string"))?
+                    .to_std_string_escaped();
+            }
+        }
+        let value = options.get(js_string!("limit"), context)?;
+        if !value.is_undefined() {
+            let number = value
+                .as_number()
+                .filter(|n| n.is_finite())
+                .ok_or_else(|| type_error("limit must be a finite number"))?;
+            if number >= 1.0 {
+                limit = number.min(50.0) as usize;
+            }
+        }
+    }
+    let hits = dictionary
+        .search(&table, &text, &field, &mode, limit)
+        .map_err(|message| JsNativeError::typ().with_message(message))?;
+    let hits = hits
+        .into_iter()
+        .map(|hit| {
+            ObjectInitializer::new(context)
+                .property(
+                    js_string!("raw"),
+                    JsString::from(hit.raw),
+                    boa_engine::property::Attribute::all(),
+                )
+                .property(
+                    js_string!("display"),
+                    JsString::from(hit.display),
+                    boa_engine::property::Attribute::all(),
+                )
+                .build()
+                .into()
+        })
+        .collect::<Vec<JsValue>>();
+    Ok(JsArray::from_iter(hits, context).into())
+}
+
 /// One Boa context for the page. Each script is compiled once into a function, so
 /// `const` and `let` stay inside that call while global bindings are shared.
 #[derive(Default)]
@@ -368,7 +431,7 @@ pub(super) struct ScriptInput<'a> {
     pub selected: Option<NodeId>,
     pub runtime: &'a ParserRuntimeContext,
     pub dark: bool,
-    pub dictionary: Option<TranslationDictionary>,
+    pub dictionary: Option<Dictionary>,
 }
 
 impl Engine {
@@ -385,8 +448,8 @@ impl Engine {
         let variables = Rc::new(RefCell::new(FieldVariables {
             runtime: input.runtime.clone(),
             patch: ParserEnvironmentPatch::default(),
-            translate_set: false,
-            translate: None,
+            display_set: false,
+            display_value: None,
             result_set: false,
             result: String::new(),
             diagnostics: Vec::new(),
@@ -407,6 +470,13 @@ impl Engine {
                 .map(|id| node(id, context))
                 .unwrap_or_else(JsValue::null);
             let vars = variables_object(context);
+            let dict = ObjectInitializer::new(context)
+                .function(
+                    NativeFunction::from_fn_ptr(search_dictionary),
+                    js_string!("search"),
+                    2,
+                )
+                .build();
             let global = context.global_object();
             for (name, value) in [
                 ("$arg", JsString::from(arg).into()),
@@ -414,6 +484,7 @@ impl Engine {
                 ("$scope", scope),
                 ("$self", selected),
                 ("$vars", vars.into()),
+                ("$dict", dict.into()),
             ] {
                 global.set(js_string!(name), value, true, context)?;
             }
@@ -425,7 +496,7 @@ impl Engine {
             // toString can execute user code and write variables, so it is part of the transaction.
             let result = if let Some(text) = captured {
                 text
-            } else if value.is_undefined() && variables.borrow().translate_set {
+            } else if value.is_undefined() && variables.borrow().display_set {
                 arg.to_owned()
             } else {
                 value.to_string(context)?.to_std_string_escaped()
@@ -435,7 +506,7 @@ impl Engine {
             Ok((
                 StringResult {
                     raw_value: result,
-                    translate: variables.translate.clone(),
+                    display_value: variables.display_value.clone(),
                 },
                 patch,
                 variables.diagnostics.clone(),
@@ -483,53 +554,27 @@ impl Engine {
                 }),
             )?;
             context.register_global_builtin_callable(
-                js_string!("$translate"),
-                1,
-                NativeFunction::from_fn_ptr(|_, args, ctx| {
-                    let key = string_arg(args, 0)?;
-                    let host = ctx.get_data::<Host>().expect("script host installed");
-                    match host
-                        .dictionary
-                        .as_ref()
-                        .map(|dict| dict.lookup(&key))
-                        .transpose()
-                    {
-                        Ok(value) => Ok(value
-                            .flatten()
-                            .map(|text| JsString::from(text).into())
-                            .unwrap_or_else(JsValue::null)),
-                        Err(error) => {
-                            host.variables
-                                .borrow_mut()
-                                .diagnostics
-                                .push(format!("translation lookup: {error}"));
-                            Ok(JsValue::null())
-                        }
-                    }
-                }),
-            )?;
-            context.register_global_builtin_callable(
                 js_string!("$setResult"),
                 1,
                 NativeFunction::from_fn_ptr(set_result),
             )?;
             context.register_global_builtin_callable(
-                js_string!("$setTranslate"),
+                js_string!("$setDisplay"),
                 1,
                 NativeFunction::from_fn_ptr(|_, args, ctx| {
                     let value = args.first().unwrap_or(&JsValue::undefined()).clone();
-                    let translate = if value.is_null() || value.is_undefined() {
+                    let display_value = if value.is_null() || value.is_undefined() {
                         None
                     } else {
-                        Some(string_arg(args, 0)?)
+                        Some(string_arg(args, 0)?).filter(|value| !value.trim().is_empty())
                     };
                     let mut variables = ctx
                         .get_data::<Host>()
                         .expect("script host installed")
                         .variables
                         .borrow_mut();
-                    variables.translate_set = true;
-                    variables.translate = translate;
+                    variables.display_set = true;
+                    variables.display_value = display_value;
                     Ok(JsValue::undefined())
                 }),
             )?;

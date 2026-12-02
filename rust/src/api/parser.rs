@@ -24,7 +24,7 @@ pub fn parse_list(
     html: String,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
-    dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
+    dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<ListParserResult, ParseError> {
     let _trace = trace("list");
     crate::parser::list_parser_with_dictionary(
@@ -40,7 +40,7 @@ pub fn parse_reader(
     html: String,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
-    dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
+    dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<ImageReaderResult, ParseError> {
     let _trace = trace("reader");
     crate::parser::reader_parser_with_dictionary(
@@ -56,7 +56,7 @@ pub fn parse_gallery(
     html: String,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
-    dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
+    dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<GalleryParserResult, ParseError> {
     let _trace = trace("gallery");
     crate::parser::gallery_parser_with_dictionary(

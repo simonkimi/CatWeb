@@ -51,7 +51,10 @@ fn item_query_is_required_and_self_allows_one_item() {
         }),
     );
     assert_eq!(result.items.len(), 1);
-    assert_eq!(result.items[0].title.as_deref(), Some("one"));
+    assert_eq!(
+        result.items[0].title.as_ref().map(|value| value.raw()),
+        Some("one")
+    );
     assert!(result.items[0].tags.is_empty());
     assert!(result.items[0].badges.is_empty());
     assert_eq!(result.items[0].preview_image, None);
@@ -77,18 +80,30 @@ fn css_fields_are_relative_to_each_item_in_document_order() {
         result
             .items
             .iter()
-            .map(|item| item.title.as_deref())
+            .map(|item| item.title.as_ref().map(|value| value.raw()))
             .collect::<Vec<_>>(),
         [Some("First"), Some("Second")]
     );
-    assert_eq!(result.items[0].subtitle.as_deref(), Some("A"));
+    assert_eq!(
+        result.items[0].subtitle.as_ref().map(|value| value.raw()),
+        Some("A")
+    );
     assert_eq!(result.items[1].id_code.as_deref(), Some("/2"));
-    assert_eq!(result.items[1].upload_time.as_deref(), Some("yesterday"));
+    assert_eq!(
+        result.items[1]
+            .upload_time
+            .as_ref()
+            .map(|value| value.raw()),
+        Some("yesterday")
+    );
     assert_eq!(
         result.items[1].language.as_ref().map(|value| value.raw()),
         Some("JP")
     );
-    assert_eq!(result.items[1].paper.as_deref(), Some("paper B"));
+    assert_eq!(
+        result.items[1].paper.as_ref().map(|value| value.raw()),
+        Some("paper B")
+    );
     assert!(result.errors.is_empty());
 }
 
@@ -108,9 +123,18 @@ fn xpath_preserves_relative_absolute_and_union_semantics() {
             "rating": {"selector": "count(.//b)", "queryType": "xpath"}
         }),
     );
-    assert_eq!(result.items[0].title.as_deref(), Some("First"));
-    assert_eq!(result.items[1].title.as_deref(), Some("Second"));
-    assert_eq!(result.items[1].subtitle.as_deref(), Some("First"));
+    assert_eq!(
+        result.items[0].title.as_ref().map(|value| value.raw()),
+        Some("First")
+    );
+    assert_eq!(
+        result.items[1].title.as_ref().map(|value| value.raw()),
+        Some("Second")
+    );
+    assert_eq!(
+        result.items[1].subtitle.as_ref().map(|value| value.raw()),
+        Some("First")
+    );
     assert_eq!(result.items[1].id_code.as_deref(), Some("two"));
     assert_eq!(result.items[0].image_count, Some(12));
     assert_eq!(result.items[1].image_count, Some(34));
@@ -274,7 +298,10 @@ fn metadata_and_extras_are_read_from_the_page_root() {
         result.fail_message.as_ref().map(|value| value.raw()),
         Some("message")
     );
-    assert_eq!(result.items[0].title.as_deref(), Some("Item"));
+    assert_eq!(
+        result.items[0].title.as_ref().map(|value| value.raw()),
+        Some("Item")
+    );
     assert_eq!(result.envs.len(), 3);
     assert!(result.envs[0].global);
     assert_eq!(result.envs[0].value.as_deref(), Some("value"));
@@ -299,7 +326,10 @@ fn numeric_conversion_errors_keep_other_items_and_fields() {
         }),
     );
     assert_eq!(result.items.len(), 3);
-    assert_eq!(result.items[0].title.as_deref(), Some("First"));
+    assert_eq!(
+        result.items[0].title.as_ref().map(|value| value.raw()),
+        Some("First")
+    );
     assert_eq!(result.items[0].image_count, None);
     assert_eq!(result.items[1].star, None);
     assert_eq!(result.items[1].image_count, Some(7));
@@ -331,10 +361,13 @@ fn raw_html_and_defaults_preserve_existing_scalar_behavior() {
         }),
     );
     assert_eq!(
-        result.items[0].title.as_deref(),
+        result.items[0].title.as_ref().map(|value| value.raw()),
         Some("<b>中文 &amp; text</b>")
     );
-    assert_eq!(result.items[0].subtitle.as_deref(), Some("fallback"));
+    assert_eq!(
+        result.items[0].subtitle.as_ref().map(|value| value.raw()),
+        Some("fallback")
+    );
     assert_eq!(
         result.items[0].language.as_ref().map(|value| value.raw()),
         Some("EN")
@@ -357,7 +390,10 @@ fn invalid_field_rules_are_local_and_include_field_paths() {
             "rating": {"queryType": "jsonPath", "selector": "$.rating"}
         }),
     );
-    assert_eq!(result.items[0].title.as_deref(), Some("Keep"));
+    assert_eq!(
+        result.items[0].title.as_ref().map(|value| value.raw()),
+        Some("Keep")
+    );
     assert_eq!(result.errors.len(), 5);
     assert!(
         result
@@ -388,7 +424,10 @@ fn replacement_tables_match_the_entire_value_and_misses_use_defaults() {
         Some("EN")
     );
     assert_eq!(result.items[1].language, None);
-    assert_eq!(result.items[2].title.as_deref(), Some("fallback"));
+    assert_eq!(
+        result.items[2].title.as_ref().map(|value| value.raw()),
+        Some("fallback")
+    );
     assert_eq!(result.errors.len(), 4);
     assert!(
         result
@@ -411,21 +450,25 @@ fn javascript_globals_persist_within_an_item_and_reset_between_parses() {
         assert!(
             result.items[0]
                 .title
-                .as_deref()
+                .as_ref()
+                .map(|value| value.raw())
                 .is_some_and(|title| { title.strip_prefix("A:").is_some_and(is_positive_integer) })
         );
         assert!(
             result.items[1]
                 .title
-                .as_deref()
+                .as_ref()
+                .map(|value| value.raw())
                 .is_some_and(|title| { title.strip_prefix("B:").is_some_and(is_positive_integer) })
         );
         assert!(
             result
                 .items
                 .iter()
-                .all(|item| item.subtitle.as_deref() == Some("number")
-                    && item.language.as_ref().map(|value| value.raw()) == Some("fallback"))
+                .all(
+                    |item| item.subtitle.as_ref().map(|value| value.raw()) == Some("number")
+                        && item.language.as_ref().map(|value| value.raw()) == Some("fallback")
+                )
         );
         assert_eq!(result.errors.len(), 2);
     }

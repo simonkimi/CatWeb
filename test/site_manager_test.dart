@@ -43,10 +43,10 @@ void main() {
       database: AppDataBase.forTesting(NativeDatabase.memory()),
     );
     final global = _TestGlobalService();
-    final directory = await Directory.systemTemp.createTemp(
-      'catweb_site_manager_',
-    );
-    await global.init(documentDirectory: directory.path);
+    final directory = (await tester.runAsync(
+      () => Directory.systemTemp.createTemp('catweb_site_manager_'),
+    ))!;
+    await tester.runAsync(() => global.init(documentDirectory: directory.path));
     addTearDown(() => directory.delete(recursive: true));
     addTearDown(global.dispose);
     final rootRoutes = _RootRoutes();
@@ -63,7 +63,7 @@ void main() {
         cacheForSite: global.cacheForSite,
         imageConcurrency: () => 1,
         cookieJarDao: db.cookieJarDao,
-        translations: global.translations,
+        dictionaries: global.dictionaries,
       ),
     );
     addTearDown(db.dispose);
@@ -75,13 +75,15 @@ void main() {
       name: 'Example Site',
       baseUrl: 'https://example.test',
     );
-    await db.webDao.insert(
-      WebTableCompanion.insert(
-        blueprint: jsonEncode(blueprint.toJson()),
-        env: '{}',
+    await tester.runAsync(
+      () => db.webDao.insert(
+        WebTableCompanion.insert(
+          blueprint: jsonEncode(blueprint.toJson()),
+          env: '{}',
+        ),
       ),
     );
-    final site = (await db.webDao.getAll()).single;
+    final site = (await tester.runAsync(db.webDao.getAll))!.single;
 
     await tester.pumpWidget(
       MultiProvider(
@@ -111,7 +113,7 @@ void main() {
     );
     Future<void> settle() async {
       await tester.pump();
-      await tester.runAsync(() => global.translations.info(site.uuid));
+      await tester.runAsync(() => global.dictionaries.info(site.uuid));
       await tester.pumpAndSettle();
     }
 

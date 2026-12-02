@@ -23,7 +23,7 @@ class CommentItem extends StatelessWidget {
             children: [
               if (model.username != null)
                 Text(
-                  model.username!,
+                  model.username!.display(),
                   style: const TextStyle(
                     color: CupertinoColors.activeBlue,
                     fontWeight: FontWeight.bold,
@@ -33,7 +33,7 @@ class CommentItem extends StatelessWidget {
               const Expanded(child: SizedBox()),
               if (model.score != null)
                 Text(
-                  model.score!,
+                  model.score!.display(),
                   style: TextStyle(
                     fontSize: 12,
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),
@@ -44,7 +44,7 @@ class CommentItem extends StatelessWidget {
           const SizedBox(height: 5),
           if (model.content != null)
             Linkify(
-              text: model.content!,
+              text: model.content!.display(),
               options: const LinkifyOptions(looseUrl: true),
               style: TextStyle(
                 fontSize: 15,
@@ -55,7 +55,7 @@ class CommentItem extends StatelessWidget {
           const SizedBox(height: 5),
           if (model.time != null)
             Text(
-              model.time!,
+              model.time!.display(),
               style: TextStyle(
                 fontSize: 12,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),

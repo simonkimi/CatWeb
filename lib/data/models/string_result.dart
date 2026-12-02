@@ -5,17 +5,17 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'string_result.freezed.dart';
 part 'string_result.g.dart';
 
-/// A translatable string field. Only display text may use the translation.
+/// A string field with an optional display value.
 @freezed
 sealed class StringResult with _$StringResult {
   const StringResult._();
 
-  const factory StringResult({required String rawValue, String? translate}) =
+  const factory StringResult({required String rawValue, String? displayValue}) =
       _StringResult;
 
   String raw() => rawValue;
   String display() =>
-      translate?.trim().isNotEmpty == true ? translate! : rawValue;
+      displayValue?.trim().isNotEmpty == true ? displayValue! : rawValue;
 
   bool toBool() => switch (rawValue) {
     'true' || '1' => true,
@@ -54,10 +54,10 @@ sealed class StringResult with _$StringResult {
 /// Pure Dart accessors; no per-field FFI calls.
 extension NativeStringResultValue on native.StringResult {
   StringResult toModel() =>
-      StringResult(rawValue: rawValue, translate: translate);
+      StringResult(rawValue: rawValue, displayValue: displayValue);
   String raw() => rawValue;
   String display() =>
-      translate?.trim().isNotEmpty == true ? translate! : rawValue;
+      displayValue?.trim().isNotEmpty == true ? displayValue! : rawValue;
   bool toBool() => toModel().toBool();
   int toInt() => toModel().toInt();
   double toDouble() => toModel().toDouble();

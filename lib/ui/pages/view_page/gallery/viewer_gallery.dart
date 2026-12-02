@@ -473,7 +473,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   Widget _buildTitle(BuildContext context) {
     final title = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.title,
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.title?.display(),
     );
     if (title == null) return const SizedBox();
     return Text(
@@ -487,7 +487,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   Widget _buildSubtitle(BuildContext context) {
     final subtitle = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.subtitle,
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.subtitle?.display(),
     );
     if (subtitle == null) return const SizedBox();
     return Text(
@@ -501,13 +501,13 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   Widget _buildDescription(BuildContext context) {
     final description = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.description,
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.description?.display(),
     );
     final subtitle = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.subtitle,
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.subtitle?.display(),
     );
     final uploadTime = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.uploadTime,
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.uploadTime?.display(),
     );
 
     if (description == null) {

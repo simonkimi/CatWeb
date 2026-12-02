@@ -46,11 +46,11 @@ fn nodes_keep_document_scope_and_support_traversal() {
     .unwrap();
     assert!(result.errors.is_empty(), "{:?}", result.errors);
     assert_eq!(
-        result.items[0].title.as_deref(),
+        result.items[0].title.as_ref().map(|value| value.raw()),
         Some("Page|one|/1|one|A|<a href=\"/1\">A</a>|/1|1|true|A||0|Page")
     );
     assert_eq!(
-        result.items[1].title.as_deref(),
+        result.items[1].title.as_ref().map(|value| value.raw()),
         Some("Page|two|/2|two|B|<a href=\"/2\">B</a>|/2|1|true|B||0|Page")
     );
 }
@@ -279,7 +279,10 @@ fn extras_keep_their_position_and_share_writes_with_later_fields() {
         )
         .unwrap();
         assert_eq!(result.next_page.as_deref(), Some("false:before"));
-        assert_eq!(result.items[0].title.as_deref(), Some("DOM:extra:DOM"));
+        assert_eq!(
+            result.items[0].title.as_ref().map(|value| value.raw()),
+            Some("DOM:extra:DOM")
+        );
         assert_eq!(
             result.environment.local["token"],
             ParserScalar::String("after".into())
@@ -301,7 +304,10 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
         js("$setResult(typeof hidden + ':' + $vars.get('value'))"),
     );
     let gallery = gallery_parser_with_runtime("", &config, Default::default()).unwrap();
-    assert_eq!(gallery.subtitle.as_deref(), Some("number:3"));
+    assert_eq!(
+        gallery.subtitle.as_ref().map(|value| value.raw()),
+        Some("number:3")
+    );
     assert_eq!(
         gallery.environment.global["value"],
         ParserScalar::Integer(3)

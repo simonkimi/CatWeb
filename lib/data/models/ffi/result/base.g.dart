@@ -27,10 +27,18 @@ Map<String, dynamic> _$ImageResultToJson(_ImageResult instance) =>
 
 _CommentResult _$CommentResultFromJson(Map<String, dynamic> json) =>
     _CommentResult(
-      username: json['username'] as String?,
-      content: json['content'] as String?,
-      time: json['time'] as String?,
-      score: json['score'] as String?,
+      username: json['username'] == null
+          ? null
+          : StringResult.fromJson(json['username'] as Map<String, dynamic>),
+      content: json['content'] == null
+          ? null
+          : StringResult.fromJson(json['content'] as Map<String, dynamic>),
+      time: json['time'] == null
+          ? null
+          : StringResult.fromJson(json['time'] as Map<String, dynamic>),
+      score: json['score'] == null
+          ? null
+          : StringResult.fromJson(json['score'] as Map<String, dynamic>),
       avatar: json['avatar'] == null
           ? null
           : ImageResult.fromJson(json['avatar'] as Map<String, dynamic>),
@@ -38,10 +46,10 @@ _CommentResult _$CommentResultFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CommentResultToJson(_CommentResult instance) =>
     <String, dynamic>{
-      'username': instance.username,
-      'content': instance.content,
-      'time': instance.time,
-      'score': instance.score,
+      'username': instance.username?.toJson(),
+      'content': instance.content?.toJson(),
+      'time': instance.time?.toJson(),
+      'score': instance.score?.toJson(),
       'avatar': instance.avatar?.toJson(),
     };
 

@@ -79,9 +79,9 @@ flutter test test/ui/rules_edit_page_test.dart test/ui/rules_editor_controller_t
 
 ## 字段 JavaScript 接口
 
-`SelectorScript.javaScript(source: ...)` 保持“最后一个表达式作为返回值”的执行方式。
-返回值按 JavaScript 的 `toString` 转换为字段字符串，随后才进行目标字段的数值转换。
-多步逻辑可以直接写多条语句，或使用 IIFE；不是函数体，不能直接在顶层写 `return`。
+`SelectorScript.javaScript(source: ...)` 作为函数体执行。用 `$setResult(value)` 或
+`return value` 设置原文；返回值按 JavaScript 的 `toString` 转换为字段字符串，随后才进行
+目标字段的数值转换。多步逻辑可以直接写多条语句。
 
 | 接口 | 含义 |
 | --- | --- |
@@ -108,7 +108,7 @@ selector 未命中且没有默认值时，不执行 JS；未命中但提供默�
 const prefix = $css($root, 'h1')[0]?.text() ?? '';
 const link = $css($self, 'a')[0];
 $vars.set('lastLink', link?.attr('href') ?? '', 'local');
-prefix + ' / ' + $arg.trim()
+$setResult(prefix + ' / ' + $arg.trim())
 ```
 
 ### 变量作用域与字段事务
@@ -159,49 +159,53 @@ Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生
 
 真实桥接、持久化和回滚测试见 `test/parser/rust_script_runtime_test.dart`。
 
-## StringResult 与 JSON 翻译
+## SQLite 词典与字段显示值
 
-仅 `tag.text`、`tag.category`、`badge.text`、`badge.category`、`failure`、
-`language` 使用 Freezed 的 `StringResult { raw_value, translate }`，JSON 为
-`{"rawValue":"group","translate":"社团"}`。其他字符串、数值和布尔字段保持
-原来的类型，不附加译文，也不自动查词库。Rust 和 Flutter 字符串模型保持一致，
-显示调用 `display()`，需要原始标签或分类时调用 `raw()`；分类按原文分组。
-失败异常 message/toString 保留原文，界面读取 displayMessage。
+词典 JSON 必须包含数字 `version: 1`，其余顶层对象各自导入一张 SQLite 表。
+表名匹配 `[A-Za-z_][A-Za-z0-9_]*`，值为字符串到字符串的对象，允许空对象和零张表。
+空白键不入库；值允许空字符串或纯空白，正常入库并计数。原始大小写和空白保留；查询列仅 trim 后做 Unicode 小写，
+不折叠内部空白或替换全角冒号。非法表名、非对象、非字符串值拒绝整次导入。
 
-SelectorRule 增加 `enableTranslate`（默认 false）和可选 `translateKey`，仅上述
-六个字段使用这些选项。查询键留空时查询最终原文；填写时必须包含 `${0}`，
-全部占位符一次性替换成最终原文。编辑器仅对这六个字段开放配置。
-标题、评论、URL、ID、颜色、分页地址、extras 和数值不受这些选项影响。
+```json
+{"version":1,"rows":{"female:big breasts":"巨乳"},"reclass":{"doujinshi":"同人志"}}
+```
+
+Rust 使用 bundled SQLite；单次事务写入同目录临时库，成功后原子替换目标文件。
+`importDictionary(jsonPath: ..., sqlitePath: ...)` 返回所有表的行数之和。
+`openDictionary(path: ...)` 只读打开导入的 SQLite，共享句柄通过锁串行查询。
+站点 UUID 绑定保存在 `site_dictionaries/<uuid>/dictionary.sqlite` 和 `metadata.json`，
+独立于应用数据库和网页／图片缓存，不包含在分享的规则 JSON 中。
+启动时会将旧 `site_translations` 目录更名为 `site_dictionaries`，保留已导入的数据。
+旧 `dictionary.json` 需要移除后重新导入，不自动迁移；加载故障回退原文并报告一次错误。
+导入、移除刷新绑定，移除等待正在解析的用户释放句柄。
 
 ```javascript
-$setTranslate($translate("group:" + $arg));
-$arg
+const hits = $dict.search("rows", "巨", {field: "value", mode: "prefix", limit: 20});
+if (hits.length) $setDisplay(hits[0].display);
 ```
 
-`$translate(key)` 返回当前词库中的纯文本或 null，不套用 translateKey。
-`$setTranslate(string|null|undefined)` 设置当前字段译文，最后一次设置为准，
-返回 undefined 且不提前结束脚本；设置过译文且完成值为 undefined 时，保留 $arg。
-开启翻译时，有效手动译文优先，否则自动查表；关闭时忽略译文。
-手动设置值按普通文本处理。其他字段中的 $setTranslate 不附加译文，
-但可显式调用 $translate 并使用其返回值作为普通脚本输出。
+`$dict` 每个字段脚本都可用。`search(table, text, options?)` 返回 `{raw, display}` 数组，
+原始 key 为 raw，原始 value 为 display。field 为 key／value／any（默认 any），
+mode 为 exact／prefix／contains（默认 prefix）。limit 默认为 20，小于 1 使用默认值，
+大于 50 钳为 50。exact 比较规范化文本；prefix 使用索引范围；contains 使用 instr。
+any 合并两列条件并按 key 去重。结果按 norm 字符长度、原始 key 排序；any 使用两列
+中命中查询的 norm 长度的较小值。空文本返回空数组。无词典时任何查询均返回空数组；有词典时，
+非法参数或未知表抛出 JS 异常。查询值通过参数绑定，表名须校验并属于导入的表。
 
-脚本异常或数值转换失败时，保留既有的字段回滚与默认值语义。
-支持翻译的字符串在恢复默认值后仍可查表；查表故障仅添加字段诊断并回退原文，
-不回滚已经成功的变量写入。
+可见字段使用 `StringResult {rawValue, displayValue}`，显示用 `display()`，
+分组、失败异常和类型转换使用 `raw()`。displayValue 非空白时优先显示，否则使用原文。
+这些字段包括列表 title／subtitle／uploadTime／paper／language，画廊 title／subtitle／
+uploadTime／description／language，阅读器 uploadTime／source／rating，评论 username／
+content／time／score，标签和徽章 text／category，以及所有结果的 failMessage。
+阅读器 score 仍为数值。自动补全条目的 title／subtitle／complete 保持普通字符串。
 
-```dart
-final dictionary = await openTranslationDictionary(path: localJsonPath);
-final parser = RustParserEngine(dictionary: dictionary);
-// 注入 SiteRenderConfigModel.parserEngine；全部解析结束后释放调用者句柄。
-// dictionary.dispose();
-```
+`$setDisplay(string|null|undefined)` 只设置当前字段显示值，空白、null、undefined 清空，
+多次设置以最后一次为准。函数返回 undefined，不结束脚本；仅设置显示值时保留 `$arg`。
+可用 `$setResult(...)` 或 `return ...` 显式设置原文。地址、ID、颜色、数值和 extras
+在字段结束时丢弃显示值。脚本异常、结果字符串转换或数值转换失败时，显示值和变量
+写入一起回滚；默认值只填原文。引擎不自动查词典，显示值由脚本决定。
+旧规则的自动翻译选项会被忽略，旧翻译脚本函数已移除。
 
-词典文件是 version 1 的 JSON。`entries` 是原词到译文的对象，打开时载入内存表，
-之后按原词精确查询。空白译文不进入表。`$translate` 返回写入的字符串或 null。
-站点详情的“基础 / 翻译”支持导入单份 JSON，显示条目总数，并可移除。
-词典按数据库站点 UUID 独立复制到应用持久目录的 `site_translations`，不随网页和
-图片缓存清除，也不包含在分享的规则 JSON 中。导入不会自动开启字段翻译。
-导入和移除会刷新当前站点页面；打开的页面在下一次解析时读取最新绑定。
-正在使用的词典会等待解析结束再释放和删除；无效词典回退原文并提示错误。
-
-示例词表位于 test/fixtures/translation。
+示例词表和持久化／真实桥接测试见 `test/fixtures/dictionary`、`test/dictionary`、
+`test/parser/sqlite_dictionary_test.dart`。Rust 查询、字段事务测试见
+`rust/src/parser/dictionary_tests.rs`。

@@ -11,12 +11,12 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
-import 'package:catweb/data/translation/site_translation_parser.dart';
-import 'package:catweb/data/translation/site_translation_service.dart';
+import 'package:catweb/data/dictionary/site_dictionary_parser.dart';
+import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
-import 'package:catweb/src/rust/api/translation.dart';
-import 'package:catweb/ui/pages/rules_add_guide/site_translation_section.dart';
+import 'package:catweb/src/rust/api/dictionary.dart';
+import 'package:catweb/ui/pages/rules_add_guide/site_dictionary_section.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
@@ -30,97 +30,139 @@ void main() {
   setUpAll(initializeNativeLibrary);
 
   late Directory directory;
-  late SiteTranslationService translations;
+  late SiteDictionaryService dictionaries;
   late List<String> errors;
 
   Stream<List<int>> fixture([String name = 'one']) =>
-      File('test/fixtures/translation/$name.json').openRead();
+      File('test/fixtures/dictionary/$name.json').openRead();
 
   setUp(() async {
-    directory = await Directory.systemTemp.createTemp('catweb_translation_');
+    directory = await Directory.systemTemp.createTemp('catweb_dictionary_');
     errors = [];
-    translations = SiteTranslationService(
-      directory: p.join(directory.path, 'site_translations'),
+    dictionaries = SiteDictionaryService(
+      directory: p.join(directory.path, 'site_dictionaries'),
       onError: errors.add,
     );
   });
 
   tearDown(() async {
-    await translations.dispose();
+    await dictionaries.dispose();
     await directory.delete(recursive: true);
   });
 
   test(
+    'renames the former storage root without losing saved dictionaries',
+    () async {
+      final legacyRoot = p.join(directory.path, 'site_translations');
+      final legacy = SiteDictionaryService(directory: legacyRoot);
+      await legacy.importDictionary('saved-site', fixture());
+      await legacy.dispose();
+      final savedFile = File(
+        p.join(legacyRoot, 'saved-site', 'dictionary.sqlite'),
+      );
+      final savedBytes = await savedFile.readAsBytes();
+
+      final global = await GlobalService().init(
+        documentDirectory: directory.path,
+      );
+      try {
+        expect(
+          global.dictionaries.directory,
+          p.join(directory.path, 'site_dictionaries'),
+        );
+        expect((await global.dictionaries.info('saved-site'))!.entryCount, 6);
+        expect(
+          await File(
+            p.join(
+              global.dictionaries.directory,
+              'saved-site',
+              'dictionary.sqlite',
+            ),
+          ).readAsBytes(),
+          savedBytes,
+        );
+        expect(await Directory(legacyRoot).exists(), isFalse);
+      } finally {
+        await global.dispose();
+      }
+    },
+  );
+
+  test(
     'copies, counts, isolates, restores and removes site dictionaries',
     () async {
-      expect(await translations.info('site-a'), isNull);
-      await translations.importDictionary('site-a', fixture());
-      await translations.importDictionary('site-b', fixture('two'));
-      expect((await translations.info('site-a'))!.entryCount, 5);
-      expect((await translations.info('site-b'))!.entryCount, 2);
+      expect(await dictionaries.info('site-a'), isNull);
+      await dictionaries.importDictionary('site-a', fixture());
+      await dictionaries.importDictionary('site-b', fixture('two'));
+      expect((await dictionaries.info('site-a'))!.entryCount, 6);
+      expect(
+        File(p.join(dictionaries.directory, 'site-a', 'dictionary.sqlite'))
+            .readAsBytesSync()
+            .take(16),
+        utf8.encode('SQLite format 3\u0000'),
+      );
+      expect((await dictionaries.info('site-b'))!.entryCount, 2);
       await expectLater(
-        translations.importDictionary('site-a', fixture('two')),
+        dictionaries.importDictionary('site-a', fixture('two')),
         throwsStateError,
       );
-      await translations.dispose();
-      translations = SiteTranslationService(directory: translations.directory);
-      expect((await translations.info('site-a'))!.entryCount, 5);
-      expect((await translations.info('site-b'))!.entryCount, 2);
-      await translations.remove('site-a');
-      expect(await translations.info('site-a'), isNull);
+      await dictionaries.dispose();
+      dictionaries = SiteDictionaryService(directory: dictionaries.directory);
+      expect((await dictionaries.info('site-a'))!.entryCount, 6);
+      expect((await dictionaries.info('site-b'))!.entryCount, 2);
+      await dictionaries.remove('site-a');
+      expect(await dictionaries.info('site-a'), isNull);
       expect(
-        Directory(p.join(translations.directory, 'site-a')).existsSync(),
+        Directory(p.join(dictionaries.directory, 'site-a')).existsSync(),
         isFalse,
       );
-      expect((await translations.info('site-b'))!.entryCount, 2);
-      await translations.importDictionary('site-a', fixture('two'));
-      expect((await translations.info('site-a'))!.entryCount, 2);
+      expect((await dictionaries.info('site-b'))!.entryCount, 2);
+      await dictionaries.importDictionary('site-a', fixture('two'));
+      expect((await dictionaries.info('site-a'))!.entryCount, 2);
     },
   );
 
   test('rejects corrupt imports and cleans up partial streams', () async {
     await expectLater(
-      translations.importDictionary(
+      dictionaries.importDictionary(
         'site-a',
         Stream.value(utf8.encode('not JSON')),
       ),
       throwsA(anything),
     );
-    expect(await translations.info('site-a'), isNull);
+    expect(await dictionaries.info('site-a'), isNull);
     await expectLater(
-      translations.importDictionary(
+      dictionaries.importDictionary(
         'site-a',
         Stream.error(const FileSystemException('read failed')),
       ),
       throwsA(isA<FileSystemException>()),
     );
-    expect(await translations.info('site-a'), isNull);
+    expect(await dictionaries.info('site-a'), isNull);
     expect(
-      File(p.join(translations.directory, 'site-a', 'import.json')).existsSync(),
+      File(p.join(dictionaries.directory, 'site-a', 'import.json'))
+          .existsSync(),
       isFalse,
     );
-    await translations.importDictionary('site-a', fixture());
-    expect((await translations.info('site-a'))!.entryCount, 5);
+    await dictionaries.importDictionary('site-a', fixture());
+    expect((await dictionaries.info('site-a'))!.entryCount, 6);
   });
 
   test(
     'keeps a removed dictionary alive until pending native users finish',
     () async {
-      await translations.importDictionary('site-a', fixture());
+      await dictionaries.importDictionary('site-a', fixture());
       final acquired = Completer<void>();
       final finish = Completer<void>();
-      final parsing = translations.withDictionary('site-a', (dictionary) async {
+      final parsing = dictionaries.withDictionary('site-a', (dictionary) async {
         acquired.complete();
         await finish.future;
         expect(dictionary!.isDisposed, isFalse);
-        expect(
-          await translationDictionaryEntryCount(dictionary: dictionary),
-          5,
-        );
+        expect(await dictionaryEntryCount(dictionary: dictionary), 6);
       });
       await acquired.future;
       var removed = false;
-      final removing = translations
+      final removing = dictionaries
           .remove('site-a')
           .then((_) => removed = true);
       await Future<void>.delayed(Duration.zero);
@@ -128,8 +170,8 @@ void main() {
       finish.complete();
       await parsing;
       await removing;
-      expect(await translations.info('site-a'), isNull);
-      await translations.withDictionary('site-a', (dictionary) async {
+      expect(await dictionaries.info('site-a'), isNull);
+      await dictionaries.withDictionary('site-a', (dictionary) async {
         expect(dictionary, isNull);
       });
     },
@@ -138,37 +180,59 @@ void main() {
   test(
     'releases failed parses and falls back for damaged saved bindings',
     () async {
-      await translations.importDictionary('site-a', fixture());
+      await dictionaries.importDictionary('site-a', fixture());
       await expectLater(
-        translations.withDictionary<void>(
+        dictionaries.withDictionary<void>(
           'site-a',
           (_) async => throw StateError('parse failed'),
         ),
         throwsStateError,
       );
-      await translations.dispose();
-      final path = translations.directory;
-      await File(p.join(path, 'site-a', 'dictionary.json'))
+      await dictionaries.dispose();
+      final path = dictionaries.directory;
+      await File(p.join(path, 'site-a', 'dictionary.sqlite'))
           .writeAsString('corrupt');
-      translations = SiteTranslationService(
+      dictionaries = SiteDictionaryService(
         directory: path,
         onError: errors.add,
       );
-      expect((await translations.info('site-a'))!.error, contains('无法读取词典'));
+      expect((await dictionaries.info('site-a'))!.error, contains('无法读取词典'));
       for (var i = 0; i < 2; i++) {
-        await translations.withDictionary('site-a', (dictionary) async {
+        await dictionaries.withDictionary('site-a', (dictionary) async {
           expect(dictionary, isNull);
         });
       }
       expect(errors, hasLength(1));
-      await translations.remove('site-a');
-      await translations.importDictionary('site-a', fixture());
-      await translations.dispose();
-      await File(p.join(path, 'site-a', 'dictionary.json')).delete();
-      translations = SiteTranslationService(directory: path);
-      expect((await translations.info('site-a'))!.error, isNotNull);
-      await translations.remove('site-a');
-      expect(await translations.info('site-a'), isNull);
+      await dictionaries.remove('site-a');
+      await dictionaries.importDictionary('site-a', fixture());
+      await dictionaries.dispose();
+      await File(p.join(path, 'site-a', 'dictionary.sqlite')).delete();
+      dictionaries = SiteDictionaryService(directory: path);
+      expect((await dictionaries.info('site-a'))!.error, isNotNull);
+      await dictionaries.remove('site-a');
+      expect(await dictionaries.info('site-a'), isNull);
+    },
+  );
+
+  test(
+    'old JSON binding requests reimport and reports its error once',
+    () async {
+      final site = Directory(p.join(dictionaries.directory, 'legacy'));
+      await site.create(recursive: true);
+      await File(p.join(site.path, 'dictionary.json'))
+          .writeAsString('{"version":1,"entries":{}}');
+      expect((await dictionaries.info('legacy'))!.error, contains('重新导入'));
+      for (var i = 0; i < 2; i++) {
+        await dictionaries.withDictionary(
+          'legacy',
+          (dictionary) async => expect(dictionary, isNull),
+        );
+      }
+      expect(errors, hasLength(1));
+      expect(errors.single, contains('重新导入'));
+      await dictionaries.remove('legacy');
+      await dictionaries.importDictionary('legacy', fixture());
+      expect((await dictionaries.info('legacy'))!.entryCount, 6);
     },
   );
 
@@ -180,9 +244,9 @@ void main() {
         EndpointKind.gallery,
         EndpointKind.reader,
       ]) {
-        final parser = SiteTranslationParser(
+        final parser = SiteDictionaryParser(
           uuid: kind.name,
-          translations: translations,
+          dictionaries: dictionaries,
           parser: const RustParserEngine(),
         );
         Future<model.StringResult> parse() async {
@@ -211,11 +275,11 @@ void main() {
         }
 
         expect((await parse()).display(), 'group');
-        await translations.importDictionary(kind.name, fixture());
-        final translated = await parse();
-        expect(translated.rawValue, 'group');
-        expect(translated.display(), '社团');
-        await translations.remove(kind.name);
+        await dictionaries.importDictionary(kind.name, fixture());
+        final value = await parse();
+        expect(value.rawValue, 'group');
+        expect(value.display(), '社团');
+        await dictionaries.remove(kind.name);
         expect((await parse()).display(), 'group');
       }
     },
@@ -259,7 +323,7 @@ void main() {
         cacheForSite: global.cacheForSite,
         imageConcurrency: () => 1,
         cookieJarDao: database.cookieJarDao,
-        translations: global.translations,
+        dictionaries: global.dictionaries,
       );
       final sessions = [
         for (var i = 0; i < 2; i++)
@@ -280,8 +344,8 @@ void main() {
           ),
       ];
       try {
-        await global.translations.importDictionary('site-0', fixture());
-        await global.translations.importDictionary('site-1', fixture('two'));
+        await global.dictionaries.importDictionary('site-0', fixture());
+        await global.dictionaries.importDictionary('site-1', fixture('two'));
         await global.clearCache('site-0');
         final results = [
           for (final session in sessions)
@@ -298,7 +362,7 @@ void main() {
           results[1].data.items!.single.tags!.single.text!.display(),
           '另一个社团',
         );
-        await global.translations.remove('site-0');
+        await global.dictionaries.remove('site-0');
         final raw = await sessions.first.execute<model.ListParserResult>(
           SiteOperation(endpointId: 'page'),
           CancellationScope(),
@@ -334,9 +398,9 @@ void main() {
           home: CupertinoPageScaffold(
             child: ListView(
               children: [
-                SiteTranslationSection(
+                SiteDictionarySection(
                   uuid: 'site-a',
-                  translations: translations,
+                  dictionaries: dictionaries,
                   onChanged: () => changes++,
                   onBusyChanged: (value) => busy = value,
                 ),
@@ -363,6 +427,8 @@ void main() {
       }
 
       await settleStorage();
+      expect(find.text('词典'), findsOneWidget);
+      expect(find.text('翻译'), findsNothing);
       expect(find.text('导入 JSON'), findsOneWidget);
       await tap('导入 JSON'); // Cancelled picker.
       expect(changes, 0);
@@ -373,25 +439,25 @@ void main() {
       expect(find.text('导入 JSON'), findsOneWidget);
       picker.file = _JsonFile(
         await tester.runAsync(
-              () => File('test/fixtures/translation/one.json').readAsBytes(),
+              () => File('test/fixtures/dictionary/one.json').readAsBytes(),
             ) ??
             Uint8List(0),
       );
       await tap('导入 JSON');
       await settleStorage();
       expect(picker.extensions, ['json']);
-      expect(find.text('词典条目：5'), findsOneWidget);
+      expect(find.text('词典条目：6'), findsOneWidget);
       expect(find.text('导入 JSON'), findsNothing);
       expect(changes, 1);
       await tap('移除');
       await tap('取消');
-      expect(find.text('词典条目：5'), findsOneWidget);
+      expect(find.text('词典条目：6'), findsOneWidget);
       expect(changes, 1);
       await tap('移除');
       await tap('移除');
       await settleStorage();
       expect(find.text('导入 JSON'), findsOneWidget);
-      expect(find.text('词典条目：5'), findsNothing);
+      expect(find.text('词典条目：6'), findsNothing);
       expect(changes, 2);
       expect(busy, isFalse);
       await tester.pump(const Duration(seconds: 4));
@@ -405,12 +471,13 @@ const _html =
 const _config = ParserConfig(
   selectors: {
     'item': SelectorRule(selector: 'article'),
-    'language': SelectorRule(selector: '.lang', enableTranslate: true),
+    'language': SelectorRule(selector: '.lang'),
     'tag': SelectorRule(selector: 'b'),
     'tag.text': SelectorRule(
       queryType: SelectorQueryType.self,
-      enableTranslate: true,
-      translateKey: r'group:${0}',
+      script: SelectorScript.javaScript(
+        source: r"const hits = $dict.search('rows', 'group:' + $arg, {field:'key',mode:'exact'}); if (hits.length) $setDisplay(hits[0].display); $setResult($arg);",
+      ),
     ),
     'image.url': SelectorRule(
       selector: 'img',

@@ -38,9 +38,9 @@ pub struct EnvResult {
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ListParserResultItem {
-    pub title: Option<String>,
-    pub subtitle: Option<String>,
-    pub upload_time: Option<String>,
+    pub title: Option<StringResult>,
+    pub subtitle: Option<StringResult>,
+    pub upload_time: Option<StringResult>,
     pub star: Option<f64>,
     pub image_count: Option<i64>,
     pub preview_image: Option<ImageResult>,
@@ -48,7 +48,7 @@ pub struct ListParserResultItem {
     pub tags: Vec<TagResult>,
     pub language: Option<StringResult>,
     pub id_code: Option<String>,
-    pub paper: Option<String>,
+    pub paper: Option<StringResult>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -69,10 +69,10 @@ pub struct ListParserResult {
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct CommentResult {
-    pub username: Option<String>,
-    pub content: Option<String>,
-    pub time: Option<String>,
-    pub score: Option<String>,
+    pub username: Option<StringResult>,
+    pub content: Option<StringResult>,
+    pub time: Option<StringResult>,
+    pub score: Option<StringResult>,
     pub avatar: Option<ImageResult>,
 }
 
@@ -91,9 +91,9 @@ pub struct ImageReaderResult {
     pub image: Option<ImageResult>,
     pub larger_image: Option<ImageResult>,
     pub raw_image: Option<ImageResult>,
-    pub upload_time: Option<String>,
-    pub source: Option<String>,
-    pub rating: Option<String>,
+    pub upload_time: Option<StringResult>,
+    pub source: Option<StringResult>,
+    pub rating: Option<StringResult>,
     pub score: Option<f64>,
     pub badges: Vec<TagResult>,
     pub tags: Vec<TagResult>,
@@ -110,11 +110,11 @@ pub struct ImageReaderResult {
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct GalleryParserResult {
-    pub title: Option<String>,
-    pub subtitle: Option<String>,
+    pub title: Option<StringResult>,
+    pub subtitle: Option<StringResult>,
     pub language: Option<StringResult>,
-    pub upload_time: Option<String>,
-    pub description: Option<String>,
+    pub upload_time: Option<StringResult>,
+    pub description: Option<StringResult>,
     pub star: Option<f64>,
     pub image_count: Option<i64>,
     pub page_count: Option<i64>,

@@ -14,7 +14,7 @@ import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/site_cookies_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/site_settings_section.dart';
-import 'package:catweb/ui/pages/rules_add_guide/site_translation_section.dart';
+import 'package:catweb/ui/pages/rules_add_guide/site_dictionary_section.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
@@ -46,7 +46,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
   bool _clearing = false;
   bool _deleting = false;
   bool _importing = false;
-  bool _translationBusy = false;
+  bool _dictionaryBusy = false;
 
   @override
   Widget build(BuildContext context) {
@@ -125,12 +125,12 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
             ),
           ],
         ),
-        SiteTranslationSection(
+        SiteDictionarySection(
           key: ValueKey(site.uuid),
           uuid: site.uuid,
-          translations: context.read<GlobalService>().translations,
+          dictionaries: context.read<GlobalService>().dictionaries,
           enabled: !_deleting,
-          onBusyChanged: (busy) => setState(() => _translationBusy = busy),
+          onBusyChanged: (busy) => setState(() => _dictionaryBusy = busy),
           onChanged: () {
             if (siteService.currentSite?.dbEntity.uuid == site.uuid) {
               siteService.reloadCurrentPages();
@@ -165,7 +165,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
                   color: CupertinoColors.systemRed.resolveFrom(context),
                 ),
               ),
-              onTap: _deleting || _translationBusy
+              onTap: _deleting || _dictionaryBusy
                   ? null
                   : () => _deleteSite(site, blueprint?.name ?? '无效站点'),
             ),
@@ -229,8 +229,8 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
         confineTextColor: CupertinoColors.systemRed.resolveFrom(context),
       );
       if (confirmed != true || !mounted) return;
-      final translations = context.read<GlobalService>().translations;
-      await translations.remove(site.uuid);
+      final dictionaries = context.read<GlobalService>().dictionaries;
+      await dictionaries.remove(site.uuid);
       if (!mounted) return;
       await context.read<DbService>().webDao.remove(site);
       if (mounted && ModalRoute.of(context)?.isCurrent == true) context.pop();

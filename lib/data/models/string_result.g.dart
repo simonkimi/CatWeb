@@ -9,11 +9,11 @@ part of 'string_result.dart';
 _StringResult _$StringResultFromJson(Map<String, dynamic> json) =>
     _StringResult(
       rawValue: json['rawValue'] as String,
-      translate: json['translate'] as String?,
+      displayValue: json['displayValue'] as String?,
     );
 
 Map<String, dynamic> _$StringResultToJson(_StringResult instance) =>
     <String, dynamic>{
       'rawValue': instance.rawValue,
-      'translate': instance.translate,
+      'displayValue': instance.displayValue,
     };

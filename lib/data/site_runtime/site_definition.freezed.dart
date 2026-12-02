@@ -1573,7 +1573,7 @@ as String,
 /// @nodoc
 mixin _$SelectorRule {
 
- String get selector; SelectorQueryType get queryType; SelectorFunctionType get function; String get parameter; String get regex; String get replace; SelectorScript get script; String get defaultValue; bool get enableTranslate; String? get translateKey;
+ String get selector; SelectorQueryType get queryType; SelectorFunctionType get function; String get parameter; String get regex; String get replace; SelectorScript get script; String get defaultValue;
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1587,20 +1587,20 @@ $SelectorRuleCopyWith<SelectorRule> get copyWith => _$SelectorRuleCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as SelectorRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectorRule&&(identical(other.selector, _this.selector) || other.selector == _this.selector)&&(identical(other.queryType, _this.queryType) || other.queryType == _this.queryType)&&(identical(other.function, _this.function) || other.function == _this.function)&&(identical(other.parameter, _this.parameter) || other.parameter == _this.parameter)&&(identical(other.regex, _this.regex) || other.regex == _this.regex)&&(identical(other.replace, _this.replace) || other.replace == _this.replace)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.defaultValue, _this.defaultValue) || other.defaultValue == _this.defaultValue)&&(identical(other.enableTranslate, _this.enableTranslate) || other.enableTranslate == _this.enableTranslate)&&(identical(other.translateKey, _this.translateKey) || other.translateKey == _this.translateKey));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectorRule&&(identical(other.selector, _this.selector) || other.selector == _this.selector)&&(identical(other.queryType, _this.queryType) || other.queryType == _this.queryType)&&(identical(other.function, _this.function) || other.function == _this.function)&&(identical(other.parameter, _this.parameter) || other.parameter == _this.parameter)&&(identical(other.regex, _this.regex) || other.regex == _this.regex)&&(identical(other.replace, _this.replace) || other.replace == _this.replace)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.defaultValue, _this.defaultValue) || other.defaultValue == _this.defaultValue));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SelectorRule;
-  return Object.hash(runtimeType,_this.selector,_this.queryType,_this.function,_this.parameter,_this.regex,_this.replace,_this.script,_this.defaultValue,_this.enableTranslate,_this.translateKey);
+  return Object.hash(runtimeType,_this.selector,_this.queryType,_this.function,_this.parameter,_this.regex,_this.replace,_this.script,_this.defaultValue);
 }
 
 @override
 String toString() {
   final _this = this as SelectorRule;
-  return 'SelectorRule(selector: ${_this.selector}, queryType: ${_this.queryType}, function: ${_this.function}, parameter: ${_this.parameter}, regex: ${_this.regex}, replace: ${_this.replace}, script: ${_this.script}, defaultValue: ${_this.defaultValue}, enableTranslate: ${_this.enableTranslate}, translateKey: ${_this.translateKey})';
+  return 'SelectorRule(selector: ${_this.selector}, queryType: ${_this.queryType}, function: ${_this.function}, parameter: ${_this.parameter}, regex: ${_this.regex}, replace: ${_this.replace}, script: ${_this.script}, defaultValue: ${_this.defaultValue})';
 }
 
 
@@ -1611,7 +1611,7 @@ abstract mixin class $SelectorRuleCopyWith<$Res>  {
   factory $SelectorRuleCopyWith(SelectorRule value, $Res Function(SelectorRule) _then) = _$SelectorRuleCopyWithImpl;
 @useResult
 $Res call({
- String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue, bool enableTranslate, String? translateKey
+ String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue
 });
 
 
@@ -1628,7 +1628,7 @@ class _$SelectorRuleCopyWithImpl<$Res>
 
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,Object? enableTranslate = null,Object? translateKey = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,}) {
   return _then(SelectorRule(
 selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
 as String,queryType: null == queryType ? _self.queryType : queryType // ignore: cast_nullable_to_non_nullable
@@ -1638,9 +1638,7 @@ as String,regex: null == regex ? _self.regex : regex // ignore: cast_nullable_to
 as String,replace: null == replace ? _self.replace : replace // ignore: cast_nullable_to_non_nullable
 as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
 as SelectorScript,defaultValue: null == defaultValue ? _self.defaultValue : defaultValue // ignore: cast_nullable_to_non_nullable
-as String,enableTranslate: null == enableTranslate ? _self.enableTranslate : enableTranslate // ignore: cast_nullable_to_non_nullable
-as bool,translateKey: freezed == translateKey ? _self.translateKey : translateKey // ignore: cast_nullable_to_non_nullable
-as String?,
+as String,
   ));
 }
 /// Create a copy of SelectorRule
@@ -1731,10 +1729,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue,  bool enableTranslate,  String? translateKey)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SelectorRule() when $default != null:
-return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue,_that.enableTranslate,_that.translateKey);case _:
+return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);case _:
   return orElse();
 
 }
@@ -1752,10 +1750,10 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue,  bool enableTranslate,  String? translateKey)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)  $default,) {final _that = this;
 switch (_that) {
 case _SelectorRule():
-return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue,_that.enableTranslate,_that.translateKey);}
+return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1769,10 +1767,10 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue,  bool enableTranslate,  String? translateKey)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)?  $default,) {final _that = this;
 switch (_that) {
 case _SelectorRule() when $default != null:
-return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue,_that.enableTranslate,_that.translateKey);case _:
+return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);case _:
   return null;
 
 }
@@ -1784,7 +1782,7 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 
 @JsonSerializable(explicitToJson: true)
 class _SelectorRule extends SelectorRule {
-  const _SelectorRule({this.selector = '', this.queryType = SelectorQueryType.css, this.function = SelectorFunctionType.text, this.parameter = '', this.regex = '', this.replace = '', this.script = const SelectorScript.output(), this.defaultValue = '', this.enableTranslate = false, this.translateKey}): super._();
+  const _SelectorRule({this.selector = '', this.queryType = SelectorQueryType.css, this.function = SelectorFunctionType.text, this.parameter = '', this.regex = '', this.replace = '', this.script = const SelectorScript.output(), this.defaultValue = ''}): super._();
   factory _SelectorRule.fromJson(Map<String, dynamic> json) => _$SelectorRuleFromJson(json);
 
 @override@JsonKey() final  String selector;
@@ -1795,8 +1793,6 @@ class _SelectorRule extends SelectorRule {
 @override@JsonKey() final  String replace;
 @override@JsonKey() final  SelectorScript script;
 @override@JsonKey() final  String defaultValue;
-@override@JsonKey() final  bool enableTranslate;
-@override final  String? translateKey;
 
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
@@ -1811,18 +1807,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SelectorRule&&(identical(other.selector, selector) || other.selector == selector)&&(identical(other.queryType, queryType) || other.queryType == queryType)&&(identical(other.function, function) || other.function == function)&&(identical(other.parameter, parameter) || other.parameter == parameter)&&(identical(other.regex, regex) || other.regex == regex)&&(identical(other.replace, replace) || other.replace == replace)&&(identical(other.script, script) || other.script == script)&&(identical(other.defaultValue, defaultValue) || other.defaultValue == defaultValue)&&(identical(other.enableTranslate, enableTranslate) || other.enableTranslate == enableTranslate)&&(identical(other.translateKey, translateKey) || other.translateKey == translateKey));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SelectorRule&&(identical(other.selector, selector) || other.selector == selector)&&(identical(other.queryType, queryType) || other.queryType == queryType)&&(identical(other.function, function) || other.function == function)&&(identical(other.parameter, parameter) || other.parameter == parameter)&&(identical(other.regex, regex) || other.regex == regex)&&(identical(other.replace, replace) || other.replace == replace)&&(identical(other.script, script) || other.script == script)&&(identical(other.defaultValue, defaultValue) || other.defaultValue == defaultValue));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,selector,queryType,function,parameter,regex,replace,script,defaultValue,enableTranslate,translateKey);
+    return Object.hash(runtimeType,selector,queryType,function,parameter,regex,replace,script,defaultValue);
 }
 
 @override
 String toString() {
-    return 'SelectorRule(selector: $selector, queryType: $queryType, function: $function, parameter: $parameter, regex: $regex, replace: $replace, script: $script, defaultValue: $defaultValue, enableTranslate: $enableTranslate, translateKey: $translateKey)';
+    return 'SelectorRule(selector: $selector, queryType: $queryType, function: $function, parameter: $parameter, regex: $regex, replace: $replace, script: $script, defaultValue: $defaultValue)';
 }
 
 
@@ -1833,7 +1829,7 @@ abstract mixin class _$SelectorRuleCopyWith<$Res> implements $SelectorRuleCopyWi
   factory _$SelectorRuleCopyWith(_SelectorRule value, $Res Function(_SelectorRule) _then) = __$SelectorRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue, bool enableTranslate, String? translateKey
+ String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue
 });
 
 
@@ -1850,7 +1846,7 @@ class __$SelectorRuleCopyWithImpl<$Res>
 
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,Object? enableTranslate = null,Object? translateKey = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,}) {
   return _then(_SelectorRule(
 selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
 as String,queryType: null == queryType ? _self.queryType : queryType // ignore: cast_nullable_to_non_nullable
@@ -1860,9 +1856,7 @@ as String,regex: null == regex ? _self.regex : regex // ignore: cast_nullable_to
 as String,replace: null == replace ? _self.replace : replace // ignore: cast_nullable_to_non_nullable
 as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
 as SelectorScript,defaultValue: null == defaultValue ? _self.defaultValue : defaultValue // ignore: cast_nullable_to_non_nullable
-as String,enableTranslate: null == enableTranslate ? _self.enableTranslate : enableTranslate // ignore: cast_nullable_to_non_nullable
-as bool,translateKey: freezed == translateKey ? _self.translateKey : translateKey // ignore: cast_nullable_to_non_nullable
-as String?,
+as String,
   ));
 }
 

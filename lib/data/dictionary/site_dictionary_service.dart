@@ -2,34 +2,33 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:catweb/src/rust/api/parser.dart' show TranslationDictionary;
-import 'package:catweb/src/rust/api/translation.dart';
+import 'package:catweb/src/rust/api/dictionary.dart' as native;
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:synchronized/synchronized.dart';
 
-typedef TranslationDictionaryLoader = Future<TranslationDictionary> Function({
+typedef DictionaryLoader = Future<native.Dictionary> Function({
   required String path,
 });
 
 /// A binding remains removable even when its file or metadata is damaged.
-final class SiteTranslationInfo {
-  const SiteTranslationInfo({this.entryCount, this.error});
+final class SiteDictionaryInfo {
+  const SiteDictionaryInfo({this.entryCount, this.error});
 
   final int? entryCount;
   final String? error;
 }
 
-/// Owns persistent JSON dictionaries and their native handles, independently of caches.
-final class SiteTranslationService {
-  SiteTranslationService({
+/// Owns persistent SQLite dictionaries and their native handles, independently of caches.
+final class SiteDictionaryService {
+  SiteDictionaryService({
     required this.directory,
-    this.openDictionary = openTranslationDictionary,
+    this.openDictionary = native.openDictionary,
     this.onError,
   });
 
   final String directory;
-  final TranslationDictionaryLoader openDictionary;
+  final DictionaryLoader openDictionary;
   final ValueChanged<String>? onError;
   final Map<String, Lock> _locks = {};
   final Map<String, _OpenDictionary> _opened = {};
@@ -51,29 +50,33 @@ final class SiteTranslationService {
       File(p.join(_siteDirectory(uuid).path, 'metadata.json'));
 
   File _dictionaryFile(String uuid) =>
-      File(p.join(_siteDirectory(uuid).path, 'dictionary.json'));
+      File(p.join(_siteDirectory(uuid).path, 'dictionary.sqlite'));
 
   Future<T> _synchronized<T>(String uuid, Future<T> Function() action) {
     if (_disposeFuture != null) {
-      throw StateError('Translation service disposed');
+      throw StateError('Dictionary service disposed');
     }
     _siteDirectory(uuid);
     return _locks.putIfAbsent(uuid, Lock.new).synchronized(() {
       if (_disposeFuture != null) {
-        throw StateError('Translation service disposed');
+        throw StateError('Dictionary service disposed');
       }
       return action();
     });
   }
 
-  Future<SiteTranslationInfo?> info(String uuid) =>
+  Future<SiteDictionaryInfo?> info(String uuid) =>
       _synchronized(uuid, () async {
-        if (!await _metadata(uuid).exists()) return null;
+        if (!await _metadata(uuid).exists() &&
+            !await File(p.join(_siteDirectory(uuid).path, 'dictionary.json'))
+                .exists()) {
+          return null;
+        }
         try {
           final opened = await _load(uuid);
-          return SiteTranslationInfo(entryCount: opened!.entryCount);
+          return SiteDictionaryInfo(entryCount: opened!.entryCount);
         } catch (error) {
-          return SiteTranslationInfo(error: '无法读取词典：$error');
+          return SiteDictionaryInfo(error: '无法读取词典：$error');
         }
       });
 
@@ -89,7 +92,6 @@ final class SiteTranslationService {
           p.join(siteDirectory.path, 'metadata.tmp'),
         );
         final target = _dictionaryFile(uuid);
-        TranslationDictionary? dictionary;
         var committed = false;
         try {
           final sink = temporary.openWrite();
@@ -99,15 +101,10 @@ final class SiteTranslationService {
           } finally {
             await sink.close();
           }
-          dictionary = await openDictionary(path: temporary.path);
-          final count = await translationDictionaryEntryCount(
-            dictionary: dictionary,
+          final count = await native.importDictionary(
+            jsonPath: temporary.path,
+            sqlitePath: target.path,
           );
-          dictionary.dispose();
-          dictionary = null;
-          // A prior interrupted import may have left an unbound file behind.
-          if (await target.exists()) await target.delete();
-          await temporary.rename(target.path);
           await temporaryMetadata.writeAsString(
             jsonEncode({'entryCount': count}),
             flush: true,
@@ -116,7 +113,6 @@ final class SiteTranslationService {
           committed = true;
           _reportedErrors.remove(uuid);
         } finally {
-          dictionary?.dispose();
           for (final file in [
             temporary,
             temporaryMetadata,
@@ -141,7 +137,7 @@ final class SiteTranslationService {
   /// Pins a handle until the entire native parse finishes, including failures.
   Future<T> withDictionary<T>(
     String uuid,
-    Future<T> Function(TranslationDictionary? dictionary) parse,
+    Future<T> Function(native.Dictionary? dictionary) parse,
   ) async {
     final opened = await _synchronized(uuid, () async {
       try {
@@ -167,6 +163,10 @@ final class SiteTranslationService {
   Future<_OpenDictionary?> _load(String uuid) async {
     if (_opened[uuid] case final opened?) return opened;
     final metadata = _metadata(uuid);
+    final legacy = File(p.join(_siteDirectory(uuid).path, 'dictionary.json'));
+    if (!await _dictionaryFile(uuid).exists() && await legacy.exists()) {
+      throw const FormatException('旧版词典需要重新导入');
+    }
     if (!await metadata.exists()) return null;
     final json = jsonDecode(await metadata.readAsString());
     if (json is! Map || json['entryCount'] is! int || json['entryCount'] < 0) {
@@ -174,9 +174,7 @@ final class SiteTranslationService {
     }
     final dictionary = await openDictionary(path: _dictionaryFile(uuid).path);
     try {
-      final count = await translationDictionaryEntryCount(
-        dictionary: dictionary,
-      );
+      final count = await native.dictionaryEntryCount(dictionary: dictionary);
       return _opened[uuid] = _OpenDictionary(dictionary, count);
     } catch (_) {
       dictionary.dispose();
@@ -198,7 +196,7 @@ final class SiteTranslationService {
 final class _OpenDictionary {
   _OpenDictionary(this.dictionary, this.entryCount);
 
-  final TranslationDictionary dictionary;
+  final native.Dictionary dictionary;
   final int entryCount;
   int _users = 0;
   Completer<void>? _idle;

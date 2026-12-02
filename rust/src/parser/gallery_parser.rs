@@ -1,4 +1,4 @@
-use crate::api::translation::TranslationDictionary;
+use crate::api::dictionary::Dictionary;
 use crate::errors::ParseError;
 use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
@@ -31,22 +31,25 @@ pub fn gallery_parser_with_dictionary(
     html: &str,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
-    dictionary: Option<TranslationDictionary>,
+    dictionary: Option<Dictionary>,
 ) -> Result<GalleryParserResult, ParseError> {
-    config.validate_translation()?;
     let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
     let root = context.root;
     let mut result = GalleryParserResult {
-        title: context.string(root, config.selectors.get("title"), "title"),
-        subtitle: context.string(root, config.selectors.get("subtitle"), "subtitle"),
-        language: context.translated_string(root, config.selectors.get("language"), "language"),
-        upload_time: context.string(root, config.selectors.get("uploadTime"), "uploadTime"),
-        description: context.string(root, config.selectors.get("description"), "description"),
+        title: context.display_string(root, config.selectors.get("title"), "title"),
+        subtitle: context.display_string(root, config.selectors.get("subtitle"), "subtitle"),
+        language: context.display_string(root, config.selectors.get("language"), "language"),
+        upload_time: context.display_string(root, config.selectors.get("uploadTime"), "uploadTime"),
+        description: context.display_string(
+            root,
+            config.selectors.get("description"),
+            "description",
+        ),
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),
         is_success: context
             .string(root, config.selectors.get("success"), "success")
             .map(|_| true),
-        fail_message: context.translated_string(root, config.selectors.get("failure"), "failure"),
+        fail_message: context.display_string(root, config.selectors.get("failure"), "failure"),
         ..GalleryParserResult::default()
     };
     result.star = context.double(root, config.selectors.get("rating"), "rating");
