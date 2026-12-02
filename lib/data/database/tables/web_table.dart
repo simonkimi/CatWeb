@@ -18,7 +18,8 @@ class WebTable extends Table {
 
   IntColumn get lastOpen => integer().clientDefault(currentTimestampMillis)();
 
-  BoolColumn get securityModel => boolean().clientDefault(() => true)();
+  /// 站点级设置覆盖。JSON 缺字段表示跟随全局。
+  TextColumn get settings => text().clientDefault(() => '{}')();
 
   TextColumn get loginCookies => text().clientDefault(() => '')();
 }

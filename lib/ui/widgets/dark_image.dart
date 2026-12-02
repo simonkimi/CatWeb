@@ -1,4 +1,5 @@
 import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/controller/site.dart';
 
 import 'package:catweb/utils/context_helper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,25 +19,8 @@ class DarkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final setting = context.read<SettingService>();
-    return ValueListenableBuilder(
-      valueListenable: setting.imageMaskInDarkMode,
-      builder: (context, value, _) {
-        if (value && context.isDarkMode) {
-          return ColorFiltered(
-            colorFilter: const ColorFilter.mode(
-              Colors.black26,
-              BlendMode.dstOut,
-            ),
-            child: Image(
-              image: image,
-              fit: fit,
-              loadingBuilder: loadingBuilder,
-            ),
-          );
-        }
-        return Image(image: image, fit: fit, loadingBuilder: loadingBuilder);
-      },
+    return _ImageDarkMask(
+      child: Image(image: image, fit: fit, loadingBuilder: loadingBuilder),
     );
   }
 }
@@ -50,11 +34,32 @@ class DarkWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!context.isDarkMode) {
-      return child;
-    }
-    return ColorFiltered(
-      colorFilter: const ColorFilter.mode(Colors.black26, BlendMode.dstOut),
+    return _ImageDarkMask(child: child);
+  }
+}
+
+class _ImageDarkMask extends StatelessWidget {
+  const _ImageDarkMask({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final settings = context.read<SettingService>();
+    final siteSettings = context.read<SiteService>().siteSettings;
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        settings.imageMaskInDarkMode,
+        siteSettings,
+      ]),
+      builder: (context, child) {
+        final enabled = siteSettings.value.imageMask(settings);
+        if (!enabled || !context.isDarkMode) return child!;
+        return ColorFiltered(
+          colorFilter: const ColorFilter.mode(Colors.black26, BlendMode.dstOut),
+          child: child,
+        );
+      },
       child: child,
     );
   }

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:catweb/app.dart';
 import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/models/image_with_preview.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
@@ -40,6 +41,7 @@ class ImageReader extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final settingService = context.read<SettingService>();
+    final siteSettings = context.read<SiteService>().siteSettings;
     final hideToolbarAniController = useAnimationController(
       duration: const Duration(milliseconds: 200),
     );
@@ -76,12 +78,14 @@ class ImageReader extends HookWidget {
             requestContext: requestContext,
             session: website.session,
             settingService: settingService,
+            siteSettings: siteSettings,
           ),
         ),
         ChangeNotifierProvider(
           create: (context) => ReaderNotifier(
             imageLoadNotifier: context.read<ReaderLoaderNotifier>(),
             settingService: settingService,
+            siteSettings: siteSettings,
           ),
         ),
       ],
@@ -128,7 +132,11 @@ class _ImageReaderTrailing extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final settingService = context.read<SettingService>();
-    final readerDirectory = useValueListenable(settingService.readerDirectory);
+    final overrides = useValueListenable(
+      context.read<SiteService>().siteSettings,
+    );
+    final globalDirection = useValueListenable(settingService.readerDirectory);
+    final readerDirectory = overrides.readerDirection ?? globalDirection;
     final displayType = useValueListenable(settingService.displayType);
 
     return Row(
@@ -180,8 +188,11 @@ class _ImageReaderImage extends HookWidget {
   Widget build(BuildContext context) {
     final readController = context.read<ReaderNotifier>();
     final settingService = context.read<SettingService>();
-
-    final readerDirectory = useValueListenable(settingService.readerDirectory);
+    final overrides = useValueListenable(
+      context.read<SiteService>().siteSettings,
+    );
+    final globalDirection = useValueListenable(settingService.readerDirectory);
+    final readerDirectory = overrides.readerDirection ?? globalDirection;
 
     return switch (readerDirectory) {
       ReaderDirection.ttb => GestureDetector(

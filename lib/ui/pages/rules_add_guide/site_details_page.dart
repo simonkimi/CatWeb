@@ -13,6 +13,7 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/site_cookies_page.dart';
+import 'package:catweb/ui/pages/rules_add_guide/site_settings_section.dart';
 import 'package:catweb/ui/pages/rules_add_guide/site_translation_section.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
@@ -76,7 +77,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
             },
             children: [
               _buildBasicInfo(site),
-              const SizedBox.expand(),
+              SiteSettingsSection(site: site),
               _buildCache(),
             ],
           );

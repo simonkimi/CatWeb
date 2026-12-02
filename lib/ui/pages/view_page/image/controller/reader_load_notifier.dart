@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
@@ -35,6 +36,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     required this.requestContext,
     required this.session,
     required this.settingService,
+    required this.siteSettings,
   }) {
     _source = _ReaderImageSource(
       readerInfo: readerInfo,
@@ -59,6 +61,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
   final RequestContext requestContext;
   final SiteSession session;
   final SettingService settingService;
+  final ValueListenable<SiteSettings> siteSettings;
   late final _ReaderImageSource _source;
   late final ResourceLoader<int, ImageResult> _loader;
   final Map<int, ResourceHandle<int, ImageResult>> _handles = {};
@@ -128,7 +131,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     }
   }
 
-  int get preloadCount => settingService.preloadCount.value;
+  int get preloadCount => siteSettings.value.preload(settingService);
 
   @override
   void dispose() {

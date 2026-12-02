@@ -2,6 +2,7 @@ import 'package:catweb/data/cache/site_cache.dart';
 import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/database/daos/cookie_jar_dao.dart';
 import 'package:catweb/data/database/database.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -36,7 +37,9 @@ final class SiteRuntimeFactory {
     required EnvironmentStore environment,
   }) {
     final cache = cacheForSite(entity.uuid);
-    final configuredConcurrency = imageConcurrency();
+    final configuredConcurrency =
+        SiteSettings.parse(entity.settings).concurrencyCount ??
+        imageConcurrency();
     final cookieJar = PersistCookieJar(
       ignoreExpires: false,
       storage: CookieJarStorage(entity.uuid, cookieJarDao),

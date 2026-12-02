@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/models/site_settings.dart';
+import 'package:flutter/foundation.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:photo_view/photo_view.dart';
@@ -12,6 +14,7 @@ class ReaderNotifier extends ChangeNotifier {
   ReaderNotifier({
     required this.imageLoadNotifier,
     required this.settingService,
+    required this.siteSettings,
   }) {
     listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
   }
@@ -23,6 +26,7 @@ class ReaderNotifier extends ChangeNotifier {
       ItemPositionsListener.create();
   final PageController pageController = PageController();
   final SettingService settingService;
+  final ValueListenable<SiteSettings> siteSettings;
   final PhotoViewController photoViewController = PhotoViewController();
 
   int _isForwardDirection = 0;
@@ -137,7 +141,8 @@ class ReaderNotifier extends ChangeNotifier {
     }
   }
 
-  ReaderDirection get readerDirectory => settingService.readerDirectory.value;
+  ReaderDirection get readerDirectory =>
+      siteSettings.value.direction(settingService);
 
   ReaderDisplayType get displayType => settingService.displayType.value;
 

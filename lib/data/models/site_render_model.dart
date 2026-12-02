@@ -64,6 +64,11 @@ final class SiteRenderConfigModel {
   /// 根据 ID 返回当前站点已校验的 endpoint。
   EndpointRule endpoint(String id) => session.site.endpoint(id);
 
+  /// 用数据库里的新行替换内存实体，不重建会话。
+  void adoptEntity(WebTableData entity) {
+    _dbEntity = entity;
+  }
+
   /// 更新并持久化站点图标。
   Future<void> setFavicon(Uint8List bytes) async {
     await _replaceEntity(_dbEntity.copyWith(favicon: bytes));

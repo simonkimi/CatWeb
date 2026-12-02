@@ -272,7 +272,7 @@ void main() {
               env: '{}',
               favicon: Uint8List(0),
               lastOpen: 0,
-              securityModel: true,
+              settings: '{}',
               loginCookies: '',
             ),
             parser: const RustParserEngine(),

@@ -10,6 +10,7 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
+
 import 'daos/cookie_jar_dao.dart';
 import 'daos/web_dao.dart';
 
@@ -26,10 +27,16 @@ DynamicLibrary openOnWindows() {
   return DynamicLibrary.open(libraryNextToScript.path);
 }
 
+/// 开发期换库用。改这个数字会打开一个新的 sqlite 文件。
+const databaseFileVersion = 1;
+
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
     final file = File(
-      p.join((await getApplicationDocumentsDirectory()).path, 'db.sqlite'),
+      p.join(
+        (await getApplicationDocumentsDirectory()).path,
+        'catweb.v$databaseFileVersion.sqlite',
+      ),
     );
     return NativeDatabase(file);
   });

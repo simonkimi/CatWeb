@@ -76,20 +76,17 @@ class $WebTableTable extends WebTable
     requiredDuringInsert: false,
     clientDefault: currentTimestampMillis,
   );
-  static const VerificationMeta _securityModelMeta = const VerificationMeta(
-    'securityModel',
+  static const VerificationMeta _settingsMeta = const VerificationMeta(
+    'settings',
   );
   @override
-  late final GeneratedColumn<bool> securityModel = GeneratedColumn<bool>(
-    'security_model',
+  late final GeneratedColumn<String> settings = GeneratedColumn<String>(
+    'settings',
     aliasedName,
     false,
-    type: DriftSqlType.bool,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'CHECK ("security_model" IN (0, 1))',
-    ),
-    clientDefault: () => true,
+    clientDefault: () => '{}',
   );
   static const VerificationMeta _loginCookiesMeta = const VerificationMeta(
     'loginCookies',
@@ -111,7 +108,7 @@ class $WebTableTable extends WebTable
     env,
     favicon,
     lastOpen,
-    securityModel,
+    settings,
     loginCookies,
   ];
   @override
@@ -163,13 +160,10 @@ class $WebTableTable extends WebTable
         lastOpen.isAcceptableOrUnknown(data['last_open']!, _lastOpenMeta),
       );
     }
-    if (data.containsKey('security_model')) {
+    if (data.containsKey('settings')) {
       context.handle(
-        _securityModelMeta,
-        securityModel.isAcceptableOrUnknown(
-          data['security_model']!,
-          _securityModelMeta,
-        ),
+        _settingsMeta,
+        settings.isAcceptableOrUnknown(data['settings']!, _settingsMeta),
       );
     }
     if (data.containsKey('login_cookies')) {
@@ -214,9 +208,9 @@ class $WebTableTable extends WebTable
         DriftSqlType.int,
         data['${effectivePrefix}last_open'],
       )!,
-      securityModel: attachedDatabase.typeMapping.read(
-        DriftSqlType.bool,
-        data['${effectivePrefix}security_model'],
+      settings: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}settings'],
       )!,
       loginCookies: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -238,7 +232,9 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
   final String env;
   final Uint8List favicon;
   final int lastOpen;
-  final bool securityModel;
+
+  /// 站点级设置覆盖。JSON 缺字段表示跟随全局。
+  final String settings;
   final String loginCookies;
   const WebTableData({
     required this.id,
@@ -247,7 +243,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
     required this.env,
     required this.favicon,
     required this.lastOpen,
-    required this.securityModel,
+    required this.settings,
     required this.loginCookies,
   });
   @override
@@ -259,7 +255,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
     map['env'] = Variable<String>(env);
     map['favicon'] = Variable<Uint8List>(favicon);
     map['last_open'] = Variable<int>(lastOpen);
-    map['security_model'] = Variable<bool>(securityModel);
+    map['settings'] = Variable<String>(settings);
     map['login_cookies'] = Variable<String>(loginCookies);
     return map;
   }
@@ -272,7 +268,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
       env: Value(env),
       favicon: Value(favicon),
       lastOpen: Value(lastOpen),
-      securityModel: Value(securityModel),
+      settings: Value(settings),
       loginCookies: Value(loginCookies),
     );
   }
@@ -289,7 +285,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
       env: serializer.fromJson<String>(json['env']),
       favicon: serializer.fromJson<Uint8List>(json['favicon']),
       lastOpen: serializer.fromJson<int>(json['lastOpen']),
-      securityModel: serializer.fromJson<bool>(json['securityModel']),
+      settings: serializer.fromJson<String>(json['settings']),
       loginCookies: serializer.fromJson<String>(json['loginCookies']),
     );
   }
@@ -303,7 +299,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
       'env': serializer.toJson<String>(env),
       'favicon': serializer.toJson<Uint8List>(favicon),
       'lastOpen': serializer.toJson<int>(lastOpen),
-      'securityModel': serializer.toJson<bool>(securityModel),
+      'settings': serializer.toJson<String>(settings),
       'loginCookies': serializer.toJson<String>(loginCookies),
     };
   }
@@ -315,7 +311,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
     String? env,
     Uint8List? favicon,
     int? lastOpen,
-    bool? securityModel,
+    String? settings,
     String? loginCookies,
   }) => WebTableData(
     id: id ?? this.id,
@@ -324,7 +320,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
     env: env ?? this.env,
     favicon: favicon ?? this.favicon,
     lastOpen: lastOpen ?? this.lastOpen,
-    securityModel: securityModel ?? this.securityModel,
+    settings: settings ?? this.settings,
     loginCookies: loginCookies ?? this.loginCookies,
   );
   WebTableData copyWithCompanion(WebTableCompanion data) {
@@ -335,9 +331,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
       env: data.env.present ? data.env.value : this.env,
       favicon: data.favicon.present ? data.favicon.value : this.favicon,
       lastOpen: data.lastOpen.present ? data.lastOpen.value : this.lastOpen,
-      securityModel: data.securityModel.present
-          ? data.securityModel.value
-          : this.securityModel,
+      settings: data.settings.present ? data.settings.value : this.settings,
       loginCookies: data.loginCookies.present
           ? data.loginCookies.value
           : this.loginCookies,
@@ -353,7 +347,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
           ..write('env: $env, ')
           ..write('favicon: $favicon, ')
           ..write('lastOpen: $lastOpen, ')
-          ..write('securityModel: $securityModel, ')
+          ..write('settings: $settings, ')
           ..write('loginCookies: $loginCookies')
           ..write(')'))
         .toString();
@@ -367,7 +361,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
     env,
     $driftBlobEquality.hash(favicon),
     lastOpen,
-    securityModel,
+    settings,
     loginCookies,
   );
   @override
@@ -380,7 +374,7 @@ class WebTableData extends DataClass implements Insertable<WebTableData> {
           other.env == this.env &&
           $driftBlobEquality.equals(other.favicon, this.favicon) &&
           other.lastOpen == this.lastOpen &&
-          other.securityModel == this.securityModel &&
+          other.settings == this.settings &&
           other.loginCookies == this.loginCookies);
 }
 
@@ -391,7 +385,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
   final Value<String> env;
   final Value<Uint8List> favicon;
   final Value<int> lastOpen;
-  final Value<bool> securityModel;
+  final Value<String> settings;
   final Value<String> loginCookies;
   const WebTableCompanion({
     this.id = const Value.absent(),
@@ -400,7 +394,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
     this.env = const Value.absent(),
     this.favicon = const Value.absent(),
     this.lastOpen = const Value.absent(),
-    this.securityModel = const Value.absent(),
+    this.settings = const Value.absent(),
     this.loginCookies = const Value.absent(),
   });
   WebTableCompanion.insert({
@@ -410,7 +404,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
     required String env,
     this.favicon = const Value.absent(),
     this.lastOpen = const Value.absent(),
-    this.securityModel = const Value.absent(),
+    this.settings = const Value.absent(),
     this.loginCookies = const Value.absent(),
   }) : blueprint = Value(blueprint),
        env = Value(env);
@@ -421,7 +415,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
     Expression<String>? env,
     Expression<Uint8List>? favicon,
     Expression<int>? lastOpen,
-    Expression<bool>? securityModel,
+    Expression<String>? settings,
     Expression<String>? loginCookies,
   }) {
     return RawValuesInsertable({
@@ -431,7 +425,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
       if (env != null) 'env': env,
       if (favicon != null) 'favicon': favicon,
       if (lastOpen != null) 'last_open': lastOpen,
-      if (securityModel != null) 'security_model': securityModel,
+      if (settings != null) 'settings': settings,
       if (loginCookies != null) 'login_cookies': loginCookies,
     });
   }
@@ -443,7 +437,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
     Value<String>? env,
     Value<Uint8List>? favicon,
     Value<int>? lastOpen,
-    Value<bool>? securityModel,
+    Value<String>? settings,
     Value<String>? loginCookies,
   }) {
     return WebTableCompanion(
@@ -453,7 +447,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
       env: env ?? this.env,
       favicon: favicon ?? this.favicon,
       lastOpen: lastOpen ?? this.lastOpen,
-      securityModel: securityModel ?? this.securityModel,
+      settings: settings ?? this.settings,
       loginCookies: loginCookies ?? this.loginCookies,
     );
   }
@@ -479,8 +473,8 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
     if (lastOpen.present) {
       map['last_open'] = Variable<int>(lastOpen.value);
     }
-    if (securityModel.present) {
-      map['security_model'] = Variable<bool>(securityModel.value);
+    if (settings.present) {
+      map['settings'] = Variable<String>(settings.value);
     }
     if (loginCookies.present) {
       map['login_cookies'] = Variable<String>(loginCookies.value);
@@ -497,7 +491,7 @@ class WebTableCompanion extends UpdateCompanion<WebTableData> {
           ..write('env: $env, ')
           ..write('favicon: $favicon, ')
           ..write('lastOpen: $lastOpen, ')
-          ..write('securityModel: $securityModel, ')
+          ..write('settings: $settings, ')
           ..write('loginCookies: $loginCookies')
           ..write(')'))
         .toString();
@@ -1095,7 +1089,7 @@ typedef $$WebTableTableCreateCompanionBuilder = WebTableCompanion Function({
   required String env,
   Value<Uint8List> favicon,
   Value<int> lastOpen,
-  Value<bool> securityModel,
+  Value<String> settings,
   Value<String> loginCookies,
 });
 typedef $$WebTableTableUpdateCompanionBuilder = WebTableCompanion Function({
@@ -1105,7 +1099,7 @@ typedef $$WebTableTableUpdateCompanionBuilder = WebTableCompanion Function({
   Value<String> env,
   Value<Uint8List> favicon,
   Value<int> lastOpen,
-  Value<bool> securityModel,
+  Value<String> settings,
   Value<String> loginCookies,
 });
 
@@ -1148,8 +1142,8 @@ class $$WebTableTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<bool> get securityModel => $composableBuilder(
-    column: $table.securityModel,
+  ColumnFilters<String> get settings => $composableBuilder(
+    column: $table.settings,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1198,8 +1192,8 @@ class $$WebTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<bool> get securityModel => $composableBuilder(
-    column: $table.securityModel,
+  ColumnOrderings<String> get settings => $composableBuilder(
+    column: $table.settings,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -1236,10 +1230,8 @@ class $$WebTableTableAnnotationComposer
   GeneratedColumn<int> get lastOpen =>
       $composableBuilder(column: $table.lastOpen, builder: (column) => column);
 
-  GeneratedColumn<bool> get securityModel => $composableBuilder(
-    column: $table.securityModel,
-    builder: (column) => column,
-  );
+  GeneratedColumn<String> get settings =>
+      $composableBuilder(column: $table.settings, builder: (column) => column);
 
   GeneratedColumn<String> get loginCookies => $composableBuilder(
     column: $table.loginCookies,
@@ -1284,7 +1276,7 @@ class $$WebTableTableTableManager
                 Value<String> env = const Value.absent(),
                 Value<Uint8List> favicon = const Value.absent(),
                 Value<int> lastOpen = const Value.absent(),
-                Value<bool> securityModel = const Value.absent(),
+                Value<String> settings = const Value.absent(),
                 Value<String> loginCookies = const Value.absent(),
               }) => WebTableCompanion(
                 id: id,
@@ -1293,7 +1285,7 @@ class $$WebTableTableTableManager
                 env: env,
                 favicon: favicon,
                 lastOpen: lastOpen,
-                securityModel: securityModel,
+                settings: settings,
                 loginCookies: loginCookies,
               ),
           createCompanionCallback:
@@ -1304,7 +1296,7 @@ class $$WebTableTableTableManager
                 required String env,
                 Value<Uint8List> favicon = const Value.absent(),
                 Value<int> lastOpen = const Value.absent(),
-                Value<bool> securityModel = const Value.absent(),
+                Value<String> settings = const Value.absent(),
                 Value<String> loginCookies = const Value.absent(),
               }) => WebTableCompanion.insert(
                 id: id,
@@ -1313,7 +1305,7 @@ class $$WebTableTableTableManager
                 env: env,
                 favicon: favicon,
                 lastOpen: lastOpen,
-                securityModel: securityModel,
+                settings: settings,
                 loginCookies: loginCookies,
               ),
           withReferenceMapper: (p0) => p0

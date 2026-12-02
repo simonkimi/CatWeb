@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -109,12 +110,17 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
   Widget build(BuildContext context) {
     final ReaderNotifier controller = context.read();
     final settingService = context.read<SettingService>();
+    final siteSettings = context.read<SiteService>().siteSettings;
 
     return SizedBox(
       height: 50,
-      child: ValueListenableBuilder(
-        valueListenable: settingService.readerDirectory,
-        builder: (context, directory, child) {
+      child: ListenableBuilder(
+        listenable: Listenable.merge([
+          settingService.readerDirectory,
+          siteSettings,
+        ]),
+        builder: (context, _) {
+          final directory = siteSettings.value.direction(settingService);
           return ListView.builder(
             reverse: directory == ReaderDirection.rtl,
             key: listGlobalKey,

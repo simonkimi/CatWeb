@@ -6,6 +6,7 @@ import 'package:catweb/data/controller/site_load_failure.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/models/site_render_model.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/repositories/site_repository.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
@@ -28,6 +29,9 @@ class SiteService {
       ValueNotifier(null);
   final ValueNotifier<LoadFailure?> loadFailureNotifier = ValueNotifier(null);
   final ValueNotifier<int> pageReloadNotifier = ValueNotifier(0);
+  final ValueNotifier<SiteSettings> siteSettings = ValueNotifier(
+    SiteSettings.empty,
+  );
   WebTableData? _failedSite;
 
   SiteRenderConfigModel? get currentSite => currentSiteNotifier.value;
@@ -43,6 +47,7 @@ class SiteService {
       _failedSite = null;
       currentSite = null;
       loadFailureNotifier.value = null;
+      _publishSiteSettings(null);
       await previous?.dispose();
       return;
     }
@@ -65,6 +70,7 @@ class SiteService {
       currentSite = next;
       _failedSite = null;
       loadFailureNotifier.value = null;
+      _publishSiteSettings(db);
     } catch (error, stackTrace) {
       _failedSite = db;
       loadFailureNotifier.value = const SiteLoadFailureMapper().map(
@@ -113,10 +119,17 @@ class SiteService {
     // 检测当前网站的配置是否被更新
     final currentNewSite = findSiteById(event, activeId);
     if (activeSite != null && currentNewSite != null) {
+      final previousSettings = SiteSettings.parse(activeSite.dbEntity.settings);
+      final nextSettings = SiteSettings.parse(currentNewSite.settings);
       if (currentNewSite.loginCookies != activeSite.dbEntity.loginCookies ||
-          currentNewSite.blueprint != activeSite.dbEntity.blueprint) {
+          currentNewSite.blueprint != activeSite.dbEntity.blueprint ||
+          previousSettings.concurrencyCount != nextSettings.concurrencyCount) {
         unawaited(setNewSite(currentNewSite));
         return;
+      }
+      if (currentNewSite.settings != activeSite.dbEntity.settings) {
+        activeSite.adoptEntity(currentNewSite);
+        siteSettings.value = nextSettings;
       }
     }
 
@@ -148,6 +161,13 @@ class SiteService {
     currentSiteNotifier.dispose();
     loadFailureNotifier.dispose();
     pageReloadNotifier.dispose();
+    siteSettings.dispose();
+  }
+
+  void _publishSiteSettings(WebTableData? entity) {
+    siteSettings.value = entity == null
+        ? SiteSettings.empty
+        : SiteSettings.parse(entity.settings);
   }
 
   int? get id => currentSite?.id;
