@@ -1,5 +1,8 @@
 use regex::Regex;
-use std::rc::Rc;
+use std::{
+    sync::Arc,
+    time::{Duration, Instant},
+};
 use xmloxide::{
     Document, NodeId, css,
     html5::parse_html5,
@@ -9,7 +12,7 @@ use xmloxide::{
 use crate::api::translation::TranslationDictionary;
 use crate::models::string_result::StringResult;
 
-use super::script::{self, ScriptInput};
+use super::script::{Engine, JsTiming, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::selector::{
@@ -18,13 +21,18 @@ use crate::models::selector::{
 
 /// One parsed document per request. Nodes always retain their original XPath context.
 pub(super) struct HtmlContext {
-    doc: Rc<Document>,
+    doc: Arc<Document>,
     pub root: NodeId,
     pub errors: Vec<ParseError>,
     runtime: ParserRuntimeContext,
     dark: bool,
     dictionary: Option<TranslationDictionary>,
     pub environment: ParserEnvironmentPatch,
+    started: Instant,
+    html_parse: Duration,
+    js: JsTiming,
+    engine: Engine,
+    trace_label: Option<&'static str>,
 }
 
 impl HtmlContext {
@@ -55,22 +63,127 @@ impl HtmlContext {
                 }
             }
         }
+        let started = Instant::now();
+        let html_started = Instant::now();
         let doc =
             parse_html5(html).map_err(|err| ParseError::new(PARSER_ERROR, err.to_string()))?;
+        let html_parse = html_started.elapsed();
         let root = doc
             .root_element()
             .ok_or_else(|| ParseError::new(INTERNAL_ERROR, "document has no root element"))?;
         let mut runtime = runtime;
         let dark = runtime.take_dark();
         Ok(Self {
-            doc: Rc::new(doc),
+            doc: Arc::new(doc),
             root,
             errors: Vec::new(),
             runtime,
             dark,
             dictionary,
             environment: ParserEnvironmentPatch::default(),
+            started,
+            html_parse,
+            js: JsTiming::default(),
+            engine: Engine::default(),
+            trace_label: super::trace_label(),
         })
+    }
+
+    fn worker(
+        doc: Arc<Document>,
+        root: NodeId,
+        runtime: ParserRuntimeContext,
+        dark: bool,
+        dictionary: Option<TranslationDictionary>,
+    ) -> Self {
+        Self {
+            doc,
+            root,
+            errors: Vec::new(),
+            runtime,
+            dark,
+            dictionary,
+            environment: ParserEnvironmentPatch::default(),
+            started: Instant::now(),
+            html_parse: Duration::ZERO,
+            js: JsTiming::default(),
+            engine: Engine::default(),
+            trace_label: None,
+        }
+    }
+
+    pub(super) fn map_parallel<T: Send>(
+        &mut self,
+        nodes: Vec<NodeId>,
+        map: impl Fn(&mut HtmlContext, NodeId, usize) -> T + Send + Sync,
+    ) -> Vec<T> {
+        let workers = worker_count(nodes.len());
+        if workers == 1 {
+            return nodes
+                .into_iter()
+                .enumerate()
+                .map(|(index, node)| map(self, node, index))
+                .collect();
+        }
+
+        let doc = Arc::clone(&self.doc);
+        let root = self.root;
+        let runtime = self.runtime.clone();
+        let dark = self.dark;
+        let dictionary = self.dictionary.clone();
+        let chunks = contiguous_chunks(nodes, workers);
+        let map = &map;
+        let finished = std::thread::scope(|scope| {
+            let mut handles = Vec::with_capacity(chunks.len());
+            for chunk in chunks {
+                let doc = Arc::clone(&doc);
+                let runtime = runtime.clone();
+                let dictionary = dictionary.clone();
+                handles.push(scope.spawn(move || {
+                    let mut context = HtmlContext::worker(doc, root, runtime, dark, dictionary);
+                    let values = chunk
+                        .into_iter()
+                        .map(|(index, node)| map(&mut context, node, index))
+                        .collect::<Vec<_>>();
+                    (values, context.errors, context.environment, context.js)
+                }));
+            }
+            handles
+                .into_iter()
+                .map(|handle| handle.join().expect("parser worker panicked"))
+                .collect::<Vec<_>>()
+        });
+
+        let mut values = Vec::new();
+        let mut timings = Vec::new();
+        for (chunk_values, errors, environment, timing) in finished {
+            values.extend(chunk_values);
+            self.errors.extend(errors);
+            self.runtime.apply(&environment);
+            self.environment.extend(environment);
+            timings.push(timing);
+        }
+        self.js.absorb_workers(timings);
+        values
+    }
+
+    pub(super) fn log_timing(&self) {
+        let Some(label) = self.trace_label else {
+            return;
+        };
+        let js = self.js.init + self.js.parse + self.js.compile + self.js.exec;
+        let other = self.started.elapsed().saturating_sub(self.html_parse + js);
+        eprintln!(
+            "[load] rust-js {label} calls={} source={}B html={}ms init={}ms parse={}ms compile={}ms exec={}ms other={}ms",
+            self.js.calls,
+            self.js.source_bytes,
+            self.html_parse.as_millis(),
+            self.js.init.as_millis(),
+            self.js.parse.as_millis(),
+            self.js.compile.as_millis(),
+            self.js.exec.as_millis(),
+            other.as_millis(),
+        );
     }
 
     pub fn string(
@@ -131,6 +244,8 @@ impl HtmlContext {
             rule,
             &mut self.errors,
             &mut patch,
+            &mut self.engine,
+            &mut self.js,
         );
         self.annotate_errors(start, path);
         let mut value = value?;
@@ -247,6 +362,28 @@ impl HtmlContext {
             error.message = format!("{path}: {}", error.message);
         }
     }
+}
+
+fn worker_count(len: usize) -> usize {
+    if len <= 1 {
+        return 1;
+    }
+    std::thread::available_parallelism()
+        .map(|count| count.get())
+        .unwrap_or(1)
+        .clamp(1, len)
+}
+
+fn contiguous_chunks(nodes: Vec<NodeId>, workers: usize) -> Vec<Vec<(usize, NodeId)>> {
+    let mut chunks = Vec::with_capacity(workers);
+    let base = nodes.len() / workers;
+    let extra = nodes.len() % workers;
+    let mut rest = nodes.into_iter().enumerate();
+    for index in 0..workers {
+        let size = base + usize::from(index < extra);
+        chunks.push(rest.by_ref().take(size).collect());
+    }
+    chunks
 }
 
 enum SelectResult {
@@ -409,6 +546,8 @@ fn transform(
     errors: &mut Vec<ParseError>,
     script_input: ScriptInput<'_>,
     patch: &mut ParserEnvironmentPatch,
+    engine: &mut Engine,
+    timing: &mut JsTiming,
 ) -> Option<StringResult> {
     let result = input?;
     match &rule.script {
@@ -427,7 +566,7 @@ fn transform(
             }
         },
         SelectorScript::JavaScript { source } => {
-            match script::evaluate(source, &result, script_input) {
+            match engine.evaluate(source, &result, script_input, timing) {
                 Ok((value, writes, diagnostics)) => {
                     errors.extend(
                         diagnostics
@@ -454,6 +593,8 @@ fn apply_rule(
     rule: &SelectorRule,
     errors: &mut Vec<ParseError>,
     patch: &mut ParserEnvironmentPatch,
+    engine: &mut Engine,
+    timing: &mut JsTiming,
 ) -> Option<StringResult> {
     if rule.is_placeholder() {
         return None;
@@ -482,7 +623,7 @@ fn apply_rule(
     };
 
     let value = regex_replace(rule, Some(extracted), errors);
-    let value = transform(value, rule, errors, script_input, patch);
+    let value = transform(value, rule, errors, script_input, patch, engine, timing);
     if value.is_some() {
         return value;
     }

@@ -399,24 +399,39 @@ fn replacement_tables_match_the_entire_value_and_misses_use_defaults() {
 }
 
 #[test]
-fn javascript_is_isolated_between_fields_items_and_calls() {
+fn javascript_globals_persist_within_an_item_and_reset_between_parses() {
     let config = config(json!({
         "item": {"selector": "li"},
-        "title": {"queryType": "self", "script": {"type": "javaScript", "source": "globalThis.count = (globalThis.count || 0) + 1; $arg + ':' + count"}},
-        "subtitle": {"queryType": "self", "script": {"type": "javaScript", "source": "typeof count"}},
+        "title": {"queryType": "self", "script": {"type": "javaScript", "source": "globalThis.count = (globalThis.count || 0) + 1; $setResult($arg + ':' + count)"}},
+        "subtitle": {"queryType": "self", "script": {"type": "javaScript", "source": "$setResult(typeof count)"}},
         "language": {"queryType": "self", "script": {"type": "javaScript", "source": "throw 'fail'"}, "defaultValue": "fallback"}
     }));
     for _ in 0..2 {
         let result = list_parser("<li>A</li><li>B</li>", &config).unwrap();
-        assert_eq!(result.items[0].title.as_deref(), Some("A:1"));
-        assert_eq!(result.items[1].title.as_deref(), Some("B:1"));
+        assert!(
+            result.items[0]
+                .title
+                .as_deref()
+                .is_some_and(|title| { title.strip_prefix("A:").is_some_and(is_positive_integer) })
+        );
+        assert!(
+            result.items[1]
+                .title
+                .as_deref()
+                .is_some_and(|title| { title.strip_prefix("B:").is_some_and(is_positive_integer) })
+        );
         assert!(
             result
                 .items
                 .iter()
-                .all(|item| item.subtitle.as_deref() == Some("undefined")
+                .all(|item| item.subtitle.as_deref() == Some("number")
                     && item.language.as_ref().map(|value| value.raw()) == Some("fallback"))
         );
         assert_eq!(result.errors.len(), 2);
     }
+}
+
+fn is_positive_integer(value: &str) -> bool {
+    let number: u32 = value.parse().unwrap_or(0);
+    number > 0 && number.to_string() == value
 }

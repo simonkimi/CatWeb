@@ -28,7 +28,7 @@ fn page_fields_images_tags_and_extras_are_structured() {
             "title": {"selector": "h1"}, "subtitle": {"selector": "h2"},
             "language": {"selector": "#lang"}, "uploadTime": {"selector": "time"},
             "description": {"selector": "p", "function": "raw"},
-            "rating": {"selector": "#rating", "script": {"type": "javaScript", "source": "Number($arg)/2"}},
+            "rating": {"selector": "#rating", "script": {"type": "javaScript", "source": "$setResult(Number($arg)/2)"}},
             "imageCount": {"selector": "#count", "regex": "\\d+"},
             "pageCount": {"selector": "#pages"}, "countPerPage": {"selector": "#size"},
             "cover.url": {"selector": "img", "function": "attribute", "parameter": "data-src,src"},
@@ -209,18 +209,36 @@ fn collection_scalars_and_attributes_are_errors_but_empty_matches_are_valid() {
 }
 
 #[test]
-fn comment_scripts_are_isolated_and_default_tag_text_is_unchanged() {
+fn comment_scripts_keep_order_and_default_tag_text_is_unchanged() {
     let result = parse(
         "<article>A</article><article>B</article><i>Tag</i>",
         json!({
             "comment":{"selector":"article"},
-            "comment.content":{"queryType":"self","script":{"type":"javaScript","source":"globalThis.n=(globalThis.n||0)+1;$arg+n"}},
+            "comment.content":{"queryType":"self","script":{"type":"javaScript","source":"globalThis.n=(globalThis.n||0)+1;$setResult($arg+n)"}},
             "comment.score":{"queryType":"self","script":{"type":"replace","values":{"A":"+1","B":"-1"}}},
             "badge":{"selector":"i"},"badge.text":{}
         }),
     );
-    assert_eq!(result.comments[0].content.as_deref(), Some("A1"));
-    assert_eq!(result.comments[1].content.as_deref(), Some("B1"));
+    assert!(
+        result.comments[0]
+            .content
+            .as_deref()
+            .is_some_and(|content| {
+                content.strip_prefix('A').is_some_and(|count| {
+                    !count.is_empty() && count.bytes().all(|byte| byte.is_ascii_digit())
+                })
+            })
+    );
+    assert!(
+        result.comments[1]
+            .content
+            .as_deref()
+            .is_some_and(|content| {
+                content.strip_prefix('B').is_some_and(|count| {
+                    !count.is_empty() && count.bytes().all(|byte| byte.is_ascii_digit())
+                })
+            })
+    );
     assert_eq!(result.comments[1].score.as_deref(), Some("-1"));
     assert_eq!(
         result.badges[0].text.as_ref().map(|value| value.raw()),

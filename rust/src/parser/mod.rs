@@ -5,6 +5,20 @@ mod html_parser;
 mod list_parser;
 mod reader_parser;
 mod script;
+
+use std::cell::Cell;
+
+thread_local! {
+    static TRACE_LABEL: Cell<Option<&'static str>> = const { Cell::new(None) };
+}
+
+pub(crate) fn set_trace(label: Option<&'static str>) {
+    TRACE_LABEL.set(label);
+}
+
+pub(super) fn trace_label() -> Option<&'static str> {
+    TRACE_LABEL.with(Cell::get)
+}
 #[cfg(test)]
 mod script_tests;
 

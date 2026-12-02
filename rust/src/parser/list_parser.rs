@@ -54,11 +54,8 @@ pub fn list_parser_with_dictionary(
     };
     result.envs = extras(&mut context, root, config);
 
-    for (index, node) in context
-        .nodes(root, Some(item), "item")
-        .into_iter()
-        .enumerate()
-    {
+    let nodes = context.nodes(root, Some(item), "item");
+    result.items = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("items[{index}]");
         let mut item = ListParserResultItem {
             title: context.string(
@@ -103,11 +100,12 @@ pub fn list_parser_with_dictionary(
             config.selectors.get("imageCount"),
             &format!("{prefix}.imageCount"),
         );
-        item.preview_image = image(&mut context, node, config, &prefix, "preview");
-        item.tags = tags(&mut context, node, config, &prefix, "tag");
-        item.badges = tags(&mut context, node, config, &prefix, "badge");
-        result.items.push(item);
-    }
+        item.preview_image = image(context, node, config, &prefix, "preview");
+        item.tags = tags(context, node, config, &prefix, "tag");
+        item.badges = tags(context, node, config, &prefix, "badge");
+        item
+    });
+    context.log_timing();
     result.environment = context.environment;
     result.errors = context.errors;
     Ok(result)

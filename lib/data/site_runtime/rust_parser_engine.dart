@@ -75,15 +75,20 @@ final class RustParserEngine implements ParserEngine {
     }
     final config = _config(job.parser.config);
     final runtime = _runtime(job.runtime);
+    final html = job.response.bodyText;
+    final bytes = job.response.body.length;
+    final label = '${job.parser.kind.name}/${job.endpoint.id}';
     if (job.parser.kind == EndpointKind.reader) {
       final result = await _invoke(
         () => readerParser(
-          html: job.response.bodyText,
+          html: html,
           config: config,
           runtime: runtime,
           dictionary: dictionary,
         ),
         cancellation,
+        label: label,
+        bytes: bytes,
       );
       _validateResult(
         job.parser.config,
@@ -110,12 +115,14 @@ final class RustParserEngine implements ParserEngine {
     if (job.parser.kind == EndpointKind.gallery) {
       final result = await _invoke(
         () => galleryParser(
-          html: job.response.bodyText,
+          html: html,
           config: config,
           runtime: runtime,
           dictionary: dictionary,
         ),
         cancellation,
+        label: label,
+        bytes: bytes,
       );
       _validateResult(
         job.parser.config,
@@ -139,12 +146,14 @@ final class RustParserEngine implements ParserEngine {
     }
     final result = await _invoke(
       () => listParser(
-        html: job.response.bodyText,
+        html: html,
         config: config,
         runtime: runtime,
         dictionary: dictionary,
       ),
       cancellation,
+      label: label,
+      bytes: bytes,
     );
     _validateResult(
       job.parser.config,
@@ -165,21 +174,33 @@ final class RustParserEngine implements ParserEngine {
 
 Future<R> _invoke<R>(
   Future<R> Function() parse,
-  CancellationScope cancellation,
-) async {
+  CancellationScope cancellation, {
+  required String label,
+  required int bytes,
+}) async {
+  final watch = Stopwatch()..start();
   try {
     final result = await parse();
+    _logRust(label, bytes, watch.elapsedMilliseconds);
     cancellation.throwIfCancelled();
     return result;
   } on native_error.ParseError catch (error) {
+    _logRust(label, bytes, watch.elapsedMilliseconds, error: error.message);
     cancellation.throwIfCancelled();
     throw ParserException(error.message, error);
   } catch (error) {
+    _logRust(label, bytes, watch.elapsedMilliseconds, error: '$error');
     cancellation.throwIfCancelled();
     if (error is CancellationException) rethrow;
     debugPrint('Rust 解析失败: $error');
     throw ParserException('Rust 解析失败', error);
   }
+}
+
+void _logRust(String label, int bytes, int elapsedMs, {String? error}) {
+  if (!kDebugMode) return;
+  final suffix = error == null ? '' : ' failed $error';
+  debugPrint('[load] rust ${elapsedMs}ms $label ${bytes}B$suffix');
 }
 
 void _validateResult(

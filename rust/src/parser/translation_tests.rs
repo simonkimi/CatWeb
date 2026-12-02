@@ -108,7 +108,7 @@ fn script_translation_priority_disable_and_output_semantics() {
         HtmlContext::with_dictionary("english", Default::default(), Some(dictionary)).unwrap();
     let root = ctx.root;
     for (source, expected) in [
-        ("$arg", "英语"),
+        ("$setResult($arg)", "英语"),
         ("$setTranslate('manual')", "manual"),
         ("$setTranslate($translate('group:group'))", "社团"),
         ("$setTranslate('first'); $setTranslate('last')", "last"),
@@ -124,7 +124,7 @@ fn script_translation_priority_disable_and_output_semantics() {
     let value = ctx
         .translated_string(
             root,
-            Some(&rule("$setTranslate('manual'); 'changed'")),
+            Some(&rule("$setTranslate('manual'); $setResult('changed')")),
             "field",
         )
         .unwrap();
@@ -138,7 +138,7 @@ fn script_translation_priority_disable_and_output_semantics() {
     assert_eq!(value.raw(), "english");
     assert_eq!(value.translate, None);
     disabled.script = SelectorScript::JavaScript {
-        source: "$translate('group:group')".into(),
+        source: "$setResult($translate('group:group'))".into(),
     };
     assert_eq!(
         ctx.translated_string(root, Some(&disabled), "field")
@@ -155,9 +155,9 @@ fn templates_defaults_numeric_validation_and_transactions() {
     let config: ParserConfig = serde_json::from_value(json!({"selectors": {
         "item":{"queryType":"self"},
         "language":{"queryType":"self","enableTranslate":true,"translateKey":"repeat:${0}:${0}"},
-        "rating":{"queryType":"self","enableTranslate":true,"defaultValue":"7","script":{"type":"javaScript","source":"$vars.set('leak', 1); $setTranslate('discard'); 'bad'"}},
-        "imageCount":{"queryType":"self","script":{"type":"javaScript","source":"$vars.set('keep', 1); '42'"}},
-        "success":{"queryType":"self","script":{"type":"javaScript","source":"'false'"}}
+        "rating":{"queryType":"self","enableTranslate":true,"defaultValue":"7","script":{"type":"javaScript","source":"$vars.set('leak', 1); $setTranslate('discard'); $setResult('bad')"}},
+        "imageCount":{"queryType":"self","script":{"type":"javaScript","source":"$vars.set('keep', 1); $setResult('42')"}},
+        "success":{"queryType":"self","script":{"type":"javaScript","source":"$setResult('false')"}}
     }})).unwrap();
     let result = list_parser_with_dictionary(
         "english",
@@ -194,7 +194,7 @@ fn invalid_templates_and_scripts_do_not_leak_translations_or_writes() {
     for source in [
         "$vars.set('leak', 1); $setTranslate(42)",
         "$vars.set('leak', 1); $setTranslate('bad'); throw 'fail'",
-        "$setTranslate('bad'); ({toString(){throw 'fail'}})",
+        "$setTranslate('bad'); $setResult({toString(){throw 'fail'}})",
     ] {
         let mut selector = rule(source);
         selector.default_value = "fallback".into();
@@ -209,7 +209,9 @@ fn invalid_templates_and_scripts_do_not_leak_translations_or_writes() {
     assert_eq!(
         ctx.translated_string(
             root,
-            Some(&rule("$translate('absent') === null ? $arg : 'bad'")),
+            Some(&rule(
+                "$setResult($translate('absent') === null ? $arg : 'bad')"
+            )),
             "field"
         )
         .unwrap()
@@ -262,10 +264,10 @@ fn ordinary_fields_remain_primitives_and_never_query_the_dictionary() {
     let config: ParserConfig = serde_json::from_value(json!({
         "selectors": {
             "item": {"queryType":"self"},
-            "title": {"queryType":"self", "enableTranslate":true, "translateKey":"ignored", "script":{"type":"javaScript","source":"$setTranslate('ignored'); $arg"}},
-            "idCode": {"queryType":"self", "enableTranslate":true, "script":{"type":"javaScript","source":"$setTranslate('wrong'); '/target'"}},
-            "imageCount": {"queryType":"self", "enableTranslate":true, "script":{"type":"javaScript","source":"$setTranslate('wrong'); '42'"}},
-            "rating": {"queryType":"self", "enableTranslate":true, "script":{"type":"javaScript","source":"$setTranslate('wrong'); '4.5'"}}
+            "title": {"queryType":"self", "enableTranslate":true, "translateKey":"ignored", "script":{"type":"javaScript","source":"$setTranslate('ignored'); $setResult($arg)"}},
+            "idCode": {"queryType":"self", "enableTranslate":true, "script":{"type":"javaScript","source":"$setTranslate('wrong'); $setResult('/target')"}},
+            "imageCount": {"queryType":"self", "enableTranslate":true, "script":{"type":"javaScript","source":"$setTranslate('wrong'); $setResult('42')"}},
+            "rating": {"queryType":"self", "enableTranslate":true, "script":{"type":"javaScript","source":"$setTranslate('wrong'); $setResult('4.5')"}}
         },
         "extras": [{"id":"token", "selector":{"queryType":"self", "enableTranslate":true, "translateKey":"ignored"}}]
     })).unwrap();
@@ -292,7 +294,8 @@ fn lazy_read_failure_retains_raw_output_and_successful_writes() {
         .unwrap();
     let mut ctx =
         HtmlContext::with_dictionary("english", Default::default(), Some(dictionary)).unwrap();
-    let selector = rule("$vars.set('keep', 'raw'); $setTranslate($translate($arg)); $arg");
+    let selector =
+        rule("$vars.set('keep', 'raw'); $setTranslate($translate($arg)); $setResult($arg)");
     let value = ctx
         .translated_string(ctx.root, Some(&selector), "field")
         .unwrap();

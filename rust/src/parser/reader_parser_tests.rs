@@ -80,7 +80,7 @@ fn metadata_collections_and_extras_match_go_reader_result_types() {
     let config = serde_json::from_value(json!({
         "selectors": {
             "rating": {"selector": "#rating"},
-            "score": {"selector": "#score", "regex": "[0-9.]+", "script": {"type": "javaScript", "source": "Number($arg)/2"}},
+            "score": {"selector": "#score", "regex": "[0-9.]+", "script": {"type": "javaScript", "source": "$setResult(Number($arg)/2)"}},
             "source": {"selector": "#source", "function": "attribute", "parameter": "href"},
             "uploadTime": {"selector": "time"}, "success": {"selector": "#ok"},
             "tag": {"selector": ".tag"}, "tag.category": {"selector": ".//b", "queryType": "xpath"},

@@ -82,7 +82,7 @@
       "defaultValue": "",
       "script": {
         "type": "javaScript",
-        "source": "eval($arg)"
+        "source": "$setResult(eval($arg))"
       }
     },
     "imageCount": {
@@ -107,7 +107,7 @@
       "defaultValue": "",
       "script": {
         "type": "javaScript",
-        "source": "a={chinese:\"中文\",english:\"英语\",french:\"法语\",german:\"德语\",japanese:\"日语\",korean:\"韩语\",russian:\"俄语\",spanish:\"西班牙语\",speechless:\"无字\",italian:\"意大利语\"};a[$arg.toLowerCase()]"
+        "source": "const names={chinese:\"中文\",english:\"英语\",french:\"法语\",german:\"德语\",japanese:\"日语\",korean:\"韩语\",russian:\"俄语\",spanish:\"西班牙语\",speechless:\"无字\",italian:\"意大利语\"};$setResult(names[$arg.toLowerCase()])"
       }
     },
     "badge": {
@@ -300,7 +300,7 @@
       "defaultValue": "",
       "script": {
         "type": "javaScript",
-        "source": "a={ct2:\"#f66158\",ct3:\"#f09e19\",ct4:\"#d2d303\",ct5:\"#0fa911\",cta:\"#2fd92c\",ct9:\"#0bbfd3\",ct6:\"#4f5ce6\",ct7:\"#9030df\",ct8:\"#f38af2\",ct1:\"#8a8a8a\"},a[$arg];"
+        "source": "const colors={ct2:\"#f66158\",ct3:\"#f09e19\",ct4:\"#d2d303\",ct5:\"#0fa911\",cta:\"#2fd92c\",ct9:\"#0bbfd3\",ct6:\"#4f5ce6\",ct7:\"#9030df\",ct8:\"#f38af2\",ct1:\"#8a8a8a\"};$setResult(colors[$arg])"
       }
     },
     "tag.category": {
@@ -467,7 +467,7 @@
       "selector": {
         "selector": ".fp:nth-child(10) div:nth-child(3)",
         "queryType": "css",
-        "function": "text",
+        "function": "text", 
         "parameter": "",
         "regex": "",
         "replace": "",

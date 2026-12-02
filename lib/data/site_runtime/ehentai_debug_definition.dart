@@ -41,7 +41,7 @@ const commonRule = ParserRule(
         parameter: 'style',
         regex: r'background-position:-?(\d+)px -?(\d+)px',
         replace: r'5-${1}/16-(${2}-1)/40',
-        script: SelectorScript.javaScript(source: r'eval($arg)'),
+        script: SelectorScript.javaScript(source: r'$setResult(eval($arg))'),
       ),
       ParserSelectorKey.uploadTime: SelectorRule(
         selector: '.gl2c>div:nth-child(3),.glnew,.gl3e>div:nth-child(2)',
@@ -135,7 +135,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             enableTranslate: true,
             translateKey: r'rows:${0}',
             script: SelectorScript.javaScript(
-              source: r"$arg.replace(/:\s*$/, '').trim()",
+              source: r"$setResult($arg.replace(/:\s*$/, '').trim())",
             ),
           ),
           ParserSelectorKey.description: SelectorRule(
@@ -167,21 +167,21 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             selector: '(.//img/@data-src | .//img[not(@data-src)]/@src | .//div[contains(@style,"url(")]/@style)[1]',
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r'''const m=$arg.match(/url\(\s*['\"]?([^'\")]+)['\"]?\s*\)/);m?m[1]:$arg''',
+              source: r'''const m=$arg.match(/url\(\s*['\"]?([^'\")]+)['\"]?\s*\)/);$setResult(m?m[1]:$arg)''',
             ),
           ),
           ParserSelectorKey.thumbnailWidth: SelectorRule(
             selector: '(.//img/@width | .//img/@style | .//div[contains(@style,"url(")]/@style)[1]',
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/width:\s*(\d+(?:\.\d+)?)px/);m?m[1]:$arg',
+              source: r'const m=$arg.match(/width:\s*(\d+(?:\.\d+)?)px/);$setResult(m?m[1]:$arg)',
             ),
           ),
           ParserSelectorKey.thumbnailHeight: SelectorRule(
             selector: '(.//img/@height | .//img/@style | .//div[contains(@style,"url(")]/@style)[1]',
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/height:\s*(\d+(?:\.\d+)?)px/);m?m[1]:$arg',
+              source: r'const m=$arg.match(/height:\s*(\d+(?:\.\d+)?)px/);$setResult(m?m[1]:$arg)',
             ),
           ),
           ParserSelectorKey.thumbnailX: SelectorRule(
@@ -189,7 +189,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             queryType: SelectorQueryType.xpath,
             defaultValue: '0',
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);m?String(-Number(m[1])):"0"',
+              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);$setResult(m?String(-Number(m[1])):"0")',
             ),
           ),
           ParserSelectorKey.thumbnailY: SelectorRule(
@@ -197,7 +197,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             queryType: SelectorQueryType.xpath,
             defaultValue: '0',
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);m?String(-Number(m[2])):"0"',
+              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);$setResult(m?String(-Number(m[2])):"0")',
             ),
           ),
           ParserSelectorKey.coverUrl: SelectorRule(
@@ -253,12 +253,12 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
           ),
           ParserSelectorKey.title: SelectorRule(
             script: SelectorScript.javaScript(
-              source: r'var r=JSON.parse($arg);r.ns+":"+r.tn',
+              source: r'const item=JSON.parse($arg);$setResult(item.ns+":"+item.tn)',
             ),
           ),
           ParserSelectorKey.subtitle: SelectorRule(
             script: SelectorScript.javaScript(
-              source: r'var r=JSON.parse($arg);r.mns+":"+r.mtn',
+              source: r'const item=JSON.parse($arg);$setResult(item.mns+":"+item.mtn)',
             ),
           ),
         },
@@ -331,7 +331,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       presentation: EndpointPresentation(
         filters: _ehHomeFilters,
         filterScript: SelectorScript.javaScript(
-          source: r'var a=JSON.parse($arg),r=0,i=0,o=["misc","doujinshi","manga","artistcg","gamecg","imageset","cosplay","asianporn","nonh","western"];for(var s in o)r+=a["b_"+o[s]]?0:1<<i,i+=1;var e=["advsearch=1"];for(var s in 0!=r&&e.push("f_cats="+r),a)-1!=s.indexOf("f")&&a[s]&&e.push(s+"=on");e.join("&")',
+          source: r'var a=JSON.parse($arg),r=0,i=0,o=["misc","doujinshi","manga","artistcg","gamecg","imageset","cosplay","asianporn","nonh","western"];for(var s in o)r+=a["b_"+o[s]]?0:1<<i,i+=1;var e=["advsearch=1"];for(var s in 0!=r&&e.push("f_cats="+r),a)-1!=s.indexOf("f")&&a[s]&&e.push(s+"=on");$setResult(e.join("&"))',
         ),
       ),
     ),
@@ -406,7 +406,7 @@ const dark = {
 };
 const colors = $isDark() ? dark : light;
 const matched = ($self.attr('class') || '').match(/\bct[0-9a]\b/);
-matched ? colors[matched[0]] || '' : ''
+$setResult(matched ? colors[matched[0]] || '' : '')
 ''',
   ),
 );
@@ -421,7 +421,7 @@ const click = $self.attr('onclick') || '';
 const matched = click.match(/hentai\.org\/([^'"\s]+)/);
 const translated = matched ? $translate('reclass:' + matched[1]) : null;
 if (translated) $setTranslate(translated);
-$arg.trim()
+$setResult($arg.trim())
 ''',
   ),
 );
@@ -434,7 +434,7 @@ const name = $arg.trim().toLowerCase();
 const key = title || (name ? 'language:' + name : '');
 const translated = key ? $translate(key) : null;
 if (translated) $setTranslate(translated);
-$arg.trim()
+$setResult($arg.trim())
 ''',
 );
 
@@ -447,7 +447,7 @@ const _ehListBadgeText = SelectorRule(
 const key = ($self.attr('title') || '').trim();
 const translated = key ? $translate(key) : null;
 if (translated) $setTranslate(translated);
-$arg.trim()
+$setResult($arg.trim())
 ''',
   ),
 );
@@ -464,7 +464,7 @@ const raw = (path.split('/tag/')[1] || '').split(/[?#]/)[0];
 const key = decodeURIComponent(raw.replace(/\+/g, ' '));
 const translated = key ? $translate(key) : null;
 if (translated) $setTranslate(translated);
-$arg.trim()
+$setResult($arg.trim())
 ''',
   ),
 );

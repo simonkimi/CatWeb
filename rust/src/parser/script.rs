@@ -1,9 +1,15 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{
+    cell::RefCell,
+    collections::HashMap,
+    rc::Rc,
+    sync::Arc,
+    time::{Duration, Instant},
+};
 
 use boa_engine::{
-    Context, JsData, JsNativeError, JsResult, JsString, JsValue, NativeFunction, Source, js_string,
+    Context, JsData, JsNativeError, JsResult, JsString, JsValue, NativeFunction, Script, Source,
+    js_string,
     object::{JsObject, ObjectInitializer, builtins::JsArray},
-    property::Attribute,
 };
 use boa_gc::{Finalize, Trace};
 use xmloxide::{
@@ -17,7 +23,7 @@ use crate::models::string_result::StringResult;
 
 /// The context owns the document, so native callbacks never borrow a parser stack frame.
 struct Host {
-    doc: Rc<Document>,
+    doc: Arc<Document>,
     variables: Rc<RefCell<FieldVariables>>,
     dictionary: Option<TranslationDictionary>,
     dark: bool,
@@ -28,6 +34,8 @@ struct FieldVariables {
     patch: ParserEnvironmentPatch,
     translate_set: bool,
     translate: Option<String>,
+    result_set: bool,
+    result: String,
     diagnostics: Vec<String>,
 }
 
@@ -55,7 +63,7 @@ fn node_id(value: &JsValue) -> JsResult<NodeId> {
         .ok_or_else(|| type_error("expected a parser node as the first argument"))
 }
 
-fn document(context: &Context) -> Rc<Document> {
+fn document(context: &Context) -> Arc<Document> {
     context
         .get_data::<Host>()
         .expect("script host installed")
@@ -243,6 +251,19 @@ fn read_variable(args: &[JsValue], context: &mut Context, has: bool) -> JsResult
     })
 }
 
+fn set_result(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
+    let value = args.first().cloned().unwrap_or(JsValue::undefined());
+    let text = value.to_string(context)?.to_std_string_escaped();
+    let mut variables = context
+        .get_data::<Host>()
+        .expect("script host installed")
+        .variables
+        .borrow_mut();
+    variables.result_set = true;
+    variables.result = text;
+    Ok(JsValue::undefined())
+}
+
 fn set_variable(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
     let (name, scope) = variable_args(args, 2, "local")?;
     let value = scalar_from_js(args.get(1).unwrap_or(&JsValue::undefined()))?;
@@ -285,8 +306,63 @@ fn variables_object(context: &mut Context) -> JsObject {
         .build()
 }
 
+/// One Boa context for the page. Each script is compiled once into a function, so
+/// `const` and `let` stay inside that call while global bindings are shared.
+#[derive(Default)]
+pub(super) struct Engine {
+    context: Option<Context>,
+    functions: HashMap<String, JsObject>,
+}
+
+#[derive(Default)]
+pub(super) struct JsTiming {
+    pub calls: u32,
+    pub source_bytes: u64,
+    pub init: Duration,
+    pub parse: Duration,
+    pub compile: Duration,
+    pub exec: Duration,
+}
+
+impl JsTiming {
+    pub(super) fn absorb_workers(&mut self, workers: impl IntoIterator<Item = Self>) {
+        let mut slowest: Option<Self> = None;
+        for worker in workers {
+            self.calls += worker.calls;
+            self.source_bytes += worker.source_bytes;
+            let cost = worker.init + worker.parse + worker.compile + worker.exec;
+            let slower = slowest.as_ref().is_none_or(|current| {
+                cost > current.init + current.parse + current.compile + current.exec
+            });
+            if slower {
+                slowest = Some(Self {
+                    calls: 0,
+                    source_bytes: 0,
+                    init: worker.init,
+                    parse: worker.parse,
+                    compile: worker.compile,
+                    exec: worker.exec,
+                });
+            }
+        }
+        if let Some(slowest) = slowest {
+            self.init += slowest.init;
+            self.parse += slowest.parse;
+            self.compile += slowest.compile;
+            self.exec += slowest.exec;
+        }
+    }
+}
+
+fn record<T>(slot: &mut Duration, action: impl FnOnce() -> T) -> T {
+    let started = Instant::now();
+    let value = action();
+    *slot += started.elapsed();
+    value
+}
+
 pub(super) struct ScriptInput<'a> {
-    pub doc: Rc<Document>,
+    pub doc: Arc<Document>,
     pub root: NodeId,
     pub scope: NodeId,
     pub selected: Option<NodeId>,
@@ -295,135 +371,202 @@ pub(super) struct ScriptInput<'a> {
     pub dictionary: Option<TranslationDictionary>,
 }
 
-pub(super) fn evaluate(
-    source: &str,
-    arg: &str,
-    input: ScriptInput<'_>,
-) -> JsResult<(StringResult, ParserEnvironmentPatch, Vec<String>)> {
-    let mut context = Context::default();
-    let variables = Rc::new(RefCell::new(FieldVariables {
-        runtime: input.runtime.clone(),
-        patch: ParserEnvironmentPatch::default(),
-        translate_set: false,
-        translate: None,
-        diagnostics: Vec::new(),
-    }));
-    context.insert_data(Host {
-        doc: input.doc,
-        variables: variables.clone(),
-        dictionary: input.dictionary,
-        dark: input.dark,
-    });
-    let root = node(input.root, &mut context);
-    let scope = node(input.scope, &mut context);
-    let selected = input
-        .selected
-        .map(|id| node(id, &mut context))
-        .unwrap_or_else(JsValue::null);
-    let vars = variables_object(&mut context);
-    for (name, value) in [
-        ("$arg", JsString::from(arg).into()),
-        ("$root", root),
-        ("$scope", scope),
-        ("$self", selected),
-        ("$vars", vars.into()),
-    ] {
-        context.register_global_property(JsString::from(name), value, Attribute::all())?;
-    }
-    context.register_global_builtin_callable(
-        js_string!("$css"),
-        2,
-        NativeFunction::from_fn_ptr(|_, args, ctx| {
-            query_css(
-                node_id(args.first().unwrap_or(&JsValue::undefined()))?,
-                &string_arg(args, 1)?,
-                ctx,
-            )
-        }),
-    )?;
-    context.register_global_builtin_callable(
-        js_string!("$xpath"),
-        2,
-        NativeFunction::from_fn_ptr(|_, args, ctx| {
-            query_xpath(
-                node_id(args.first().unwrap_or(&JsValue::undefined()))?,
-                &string_arg(args, 1)?,
-                ctx,
-            )
-        }),
-    )?;
-    context.register_global_builtin_callable(
-        js_string!("$isDark"),
-        0,
-        NativeFunction::from_fn_ptr(|_, _, ctx| {
-            Ok(ctx
-                .get_data::<Host>()
-                .expect("script host installed")
-                .dark
-                .into())
-        }),
-    )?;
-    context.register_global_builtin_callable(
-        js_string!("$translate"),
-        1,
-        NativeFunction::from_fn_ptr(|_, args, ctx| {
-            let key = string_arg(args, 0)?;
-            let host = ctx.get_data::<Host>().expect("script host installed");
-            match host
-                .dictionary
-                .as_ref()
-                .map(|dict| dict.lookup(&key))
-                .transpose()
-            {
-                Ok(value) => Ok(value
-                    .flatten()
-                    .map(|text| JsString::from(text).into())
-                    .unwrap_or_else(JsValue::null)),
-                Err(error) => {
-                    host.variables
-                        .borrow_mut()
-                        .diagnostics
-                        .push(format!("translation lookup: {error}"));
-                    Ok(JsValue::null())
-                }
+impl Engine {
+    pub(super) fn evaluate(
+        &mut self,
+        source: &str,
+        arg: &str,
+        input: ScriptInput<'_>,
+        timing: &mut JsTiming,
+    ) -> JsResult<(StringResult, ParserEnvironmentPatch, Vec<String>)> {
+        timing.calls += 1;
+        timing.source_bytes += source.len() as u64;
+        self.ensure(timing)?;
+        let variables = Rc::new(RefCell::new(FieldVariables {
+            runtime: input.runtime.clone(),
+            patch: ParserEnvironmentPatch::default(),
+            translate_set: false,
+            translate: None,
+            result_set: false,
+            result: String::new(),
+            diagnostics: Vec::new(),
+        }));
+        let function = self.function(source, timing)?;
+        record(&mut timing.exec, || -> JsResult<_> {
+            let context = self.context.as_mut().expect("engine installed");
+            context.insert_data(Host {
+                doc: input.doc,
+                variables: variables.clone(),
+                dictionary: input.dictionary,
+                dark: input.dark,
+            });
+            let root = node(input.root, context);
+            let scope = node(input.scope, context);
+            let selected = input
+                .selected
+                .map(|id| node(id, context))
+                .unwrap_or_else(JsValue::null);
+            let vars = variables_object(context);
+            let global = context.global_object();
+            for (name, value) in [
+                ("$arg", JsString::from(arg).into()),
+                ("$root", root),
+                ("$scope", scope),
+                ("$self", selected),
+                ("$vars", vars.into()),
+            ] {
+                global.set(js_string!(name), value, true, context)?;
             }
-        }),
-    )?;
-    context.register_global_builtin_callable(
-        js_string!("$setTranslate"),
-        1,
-        NativeFunction::from_fn_ptr(|_, args, ctx| {
-            let value = args.first().unwrap_or(&JsValue::undefined()).clone();
-            let translate = if value.is_null() || value.is_undefined() {
-                None
-            } else {
-                Some(string_arg(args, 0)?)
+            let value = function.call(&JsValue::undefined(), &[], context)?;
+            let captured = {
+                let vars = variables.borrow();
+                vars.result_set.then(|| vars.result.clone())
             };
-            let mut variables = ctx
-                .get_data::<Host>()
-                .expect("script host installed")
-                .variables
-                .borrow_mut();
-            variables.translate_set = true;
-            variables.translate = translate;
-            Ok(JsValue::undefined())
-        }),
-    )?;
-    let value = context.eval(Source::from_bytes(source.as_bytes()))?;
-    // toString can execute user code and write variables, so it is part of the transaction.
-    let result = if value.is_undefined() && variables.borrow().translate_set {
-        arg.to_owned()
-    } else {
-        value.to_string(&mut context)?.to_std_string_escaped()
-    };
-    let patch = variables.borrow().patch.clone();
-    let variables = variables.borrow();
-    Ok((
-        StringResult {
-            raw_value: result,
-            translate: variables.translate.clone(),
-        },
-        patch,
-        variables.diagnostics.clone(),
-    ))
+            // toString can execute user code and write variables, so it is part of the transaction.
+            let result = if let Some(text) = captured {
+                text
+            } else if value.is_undefined() && variables.borrow().translate_set {
+                arg.to_owned()
+            } else {
+                value.to_string(context)?.to_std_string_escaped()
+            };
+            let patch = variables.borrow().patch.clone();
+            let variables = variables.borrow();
+            Ok((
+                StringResult {
+                    raw_value: result,
+                    translate: variables.translate.clone(),
+                },
+                patch,
+                variables.diagnostics.clone(),
+            ))
+        })
+    }
+
+    fn ensure(&mut self, timing: &mut JsTiming) -> JsResult<()> {
+        if self.context.is_some() {
+            return Ok(());
+        }
+        let context = record(&mut timing.init, || -> JsResult<Context> {
+            let mut context = Context::default();
+            context.register_global_builtin_callable(
+                js_string!("$css"),
+                2,
+                NativeFunction::from_fn_ptr(|_, args, ctx| {
+                    query_css(
+                        node_id(args.first().unwrap_or(&JsValue::undefined()))?,
+                        &string_arg(args, 1)?,
+                        ctx,
+                    )
+                }),
+            )?;
+            context.register_global_builtin_callable(
+                js_string!("$xpath"),
+                2,
+                NativeFunction::from_fn_ptr(|_, args, ctx| {
+                    query_xpath(
+                        node_id(args.first().unwrap_or(&JsValue::undefined()))?,
+                        &string_arg(args, 1)?,
+                        ctx,
+                    )
+                }),
+            )?;
+            context.register_global_builtin_callable(
+                js_string!("$isDark"),
+                0,
+                NativeFunction::from_fn_ptr(|_, _, ctx| {
+                    Ok(ctx
+                        .get_data::<Host>()
+                        .expect("script host installed")
+                        .dark
+                        .into())
+                }),
+            )?;
+            context.register_global_builtin_callable(
+                js_string!("$translate"),
+                1,
+                NativeFunction::from_fn_ptr(|_, args, ctx| {
+                    let key = string_arg(args, 0)?;
+                    let host = ctx.get_data::<Host>().expect("script host installed");
+                    match host
+                        .dictionary
+                        .as_ref()
+                        .map(|dict| dict.lookup(&key))
+                        .transpose()
+                    {
+                        Ok(value) => Ok(value
+                            .flatten()
+                            .map(|text| JsString::from(text).into())
+                            .unwrap_or_else(JsValue::null)),
+                        Err(error) => {
+                            host.variables
+                                .borrow_mut()
+                                .diagnostics
+                                .push(format!("translation lookup: {error}"));
+                            Ok(JsValue::null())
+                        }
+                    }
+                }),
+            )?;
+            context.register_global_builtin_callable(
+                js_string!("$setResult"),
+                1,
+                NativeFunction::from_fn_ptr(set_result),
+            )?;
+            context.register_global_builtin_callable(
+                js_string!("$setTranslate"),
+                1,
+                NativeFunction::from_fn_ptr(|_, args, ctx| {
+                    let value = args.first().unwrap_or(&JsValue::undefined()).clone();
+                    let translate = if value.is_null() || value.is_undefined() {
+                        None
+                    } else {
+                        Some(string_arg(args, 0)?)
+                    };
+                    let mut variables = ctx
+                        .get_data::<Host>()
+                        .expect("script host installed")
+                        .variables
+                        .borrow_mut();
+                    variables.translate_set = true;
+                    variables.translate = translate;
+                    Ok(JsValue::undefined())
+                }),
+            )?;
+            Ok(context)
+        })?;
+        self.context = Some(context);
+        Ok(())
+    }
+
+    fn function(&mut self, source: &str, timing: &mut JsTiming) -> JsResult<JsObject> {
+        if let Some(function) = self.functions.get(source) {
+            return Ok(function.clone());
+        }
+        let index = self.functions.len();
+        let function = {
+            let context = self.context.as_mut().expect("engine installed");
+            let wrapped = format!("(function() {{\n{source}\n}})");
+            let script = record(&mut timing.parse, || {
+                Script::parse(Source::from_bytes(wrapped.as_bytes()), None, context)
+            })?;
+            let function = record(&mut timing.compile, || -> JsResult<JsObject> {
+                script.codeblock(context)?;
+                let value = script.evaluate(context)?;
+                value
+                    .as_object()
+                    .ok_or_else(|| type_error("compiled script is not a function"))
+            })?;
+            let global = context.global_object();
+            global.set(
+                JsString::from(format!("__catwebFn{index}")),
+                function.clone(),
+                true,
+                context,
+            )?;
+            function
+        };
+        self.functions.insert(source.to_owned(), function.clone());
+        Ok(function)
+    }
 }

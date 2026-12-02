@@ -59,22 +59,20 @@ pub fn gallery_parser_with_dictionary(
     result.badges = tags(&mut context, root, config, "", "badge");
     result.envs = extras(&mut context, root, config);
 
-    for (index, node) in context
-        .nodes(root, config.selectors.get("thumbnail"), "thumbnail")
-        .into_iter()
-        .enumerate()
-    {
+    let nodes = context.nodes(root, config.selectors.get("thumbnail"), "thumbnail");
+    result.previews = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("previews[{index}]");
-        result.previews.push(GalleryPreviewItem {
-            preview_image: image(&mut context, node, config, &prefix, "thumbnail"),
+        GalleryPreviewItem {
+            preview_image: image(context, node, config, &prefix, "thumbnail"),
             target: context.string(
                 node,
                 config.selectors.get("thumbnail.target"),
                 &format!("{prefix}.target"),
             ),
-        });
-    }
+        }
+    });
     result.comments = comments(&mut context, root, config);
+    context.log_timing();
     result.environment = context.environment;
     result.errors = context.errors;
     Ok(result)

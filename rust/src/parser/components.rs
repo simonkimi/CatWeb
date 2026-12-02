@@ -137,14 +137,10 @@ pub(super) fn comments(
     root: NodeId,
     config: &ParserConfig,
 ) -> Vec<CommentResult> {
-    let mut results = Vec::new();
-    for (index, node) in context
-        .nodes(root, config.selectors.get("comment"), "comment")
-        .into_iter()
-        .enumerate()
-    {
+    let nodes = context.nodes(root, config.selectors.get("comment"), "comment");
+    context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("comments[{index}]");
-        results.push(CommentResult {
+        CommentResult {
             username: context.string(
                 node,
                 config.selectors.get("comment.username"),
@@ -166,7 +162,6 @@ pub(super) fn comments(
                 &format!("{prefix}.score"),
             ),
             avatar: image(context, node, config, &prefix, "comment.avatar"),
-        });
-    }
-    results
+        }
+    })
 }

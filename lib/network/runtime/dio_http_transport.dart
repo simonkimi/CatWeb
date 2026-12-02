@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
@@ -8,6 +7,7 @@ import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
+import 'package:flutter/foundation.dart';
 
 /// 传输层可分类、可判断重试能力的异常。
 final class TransportException implements Exception {
@@ -47,14 +47,69 @@ final class DioHttpTransport implements HttpTransport {
     ResolvedRequest request,
     CancellationScope cancellation,
   ) async {
-    for (var attempt = 1; ; attempt++) {
-      try {
-        return await _sendOnce(request, cancellation);
-      } on TransportException catch (error) {
-        if (!error.retryable || attempt >= retryPolicy.maxAttempts) rethrow;
-        await _waitBeforeRetry(attempt, cancellation);
+    final watch = Stopwatch()..start();
+    var attempts = 0;
+    try {
+      for (var attempt = 1; ; attempt++) {
+        attempts = attempt;
+        try {
+          final response = await _sendOnce(request, cancellation);
+          _logNetwork(
+            request,
+            watch.elapsedMilliseconds,
+            attempts: attempts,
+            bytes: response.body.length,
+            statusCode: response.statusCode,
+          );
+          return response;
+        } on TransportException catch (error) {
+          if (!error.retryable || attempt >= retryPolicy.maxAttempts) {
+            _logNetwork(
+              request,
+              watch.elapsedMilliseconds,
+              attempts: attempts,
+              statusCode: error.statusCode,
+              error: error.message,
+            );
+            rethrow;
+          }
+          await _waitBeforeRetry(attempt, cancellation);
+        }
       }
+    } catch (error) {
+      if (error is! TransportException) {
+        _logNetwork(
+          request,
+          watch.elapsedMilliseconds,
+          attempts: attempts,
+          error: error.toString(),
+        );
+      }
+      rethrow;
     }
+  }
+
+  void _logNetwork(
+    ResolvedRequest request,
+    int elapsedMs, {
+    required int attempts,
+    int? bytes,
+    int? statusCode,
+    String? error,
+  }) {
+    if (!kDebugMode) return;
+    final method = request.method.name.toUpperCase();
+    final retry = attempts > 1 ? ' attempts=$attempts' : '';
+    final status = statusCode == null ? '' : ' $statusCode';
+    if (error != null) {
+      debugPrint(
+        '[load] network ${elapsedMs}ms $method ${request.uri}$status failed $error$retry',
+      );
+      return;
+    }
+    debugPrint(
+      '[load] network ${elapsedMs}ms $method ${request.uri}$status ${bytes ?? 0}B$retry',
+    );
   }
 
   Future<RawResponse> _sendOnce(

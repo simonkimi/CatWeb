@@ -48,6 +48,7 @@ pub fn reader_parser_with_dictionary(
     result.badges = tags(&mut context, root, config, "", "badge");
     result.comments = comments(&mut context, root, config);
     result.envs = extras(&mut context, root, config);
+    context.log_timing();
     result.environment = context.environment;
     result.errors = context.errors;
     Ok(result)

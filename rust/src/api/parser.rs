@@ -6,6 +6,19 @@ use crate::models::{
     selector::ParserConfig,
 };
 
+struct TraceGuard;
+
+impl Drop for TraceGuard {
+    fn drop(&mut self) {
+        crate::parser::set_trace(None);
+    }
+}
+
+fn trace(label: &'static str) -> TraceGuard {
+    crate::parser::set_trace(Some(label));
+    TraceGuard
+}
+
 /// Parse an HTML list. FRB runs this task off the Dart UI thread.
 pub fn parse_list(
     html: String,
@@ -13,6 +26,7 @@ pub fn parse_list(
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
 ) -> Result<ListParserResult, ParseError> {
+    let _trace = trace("list");
     crate::parser::list_parser_with_dictionary(
         &html,
         &config,
@@ -28,6 +42,7 @@ pub fn parse_reader(
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
 ) -> Result<ImageReaderResult, ParseError> {
+    let _trace = trace("reader");
     crate::parser::reader_parser_with_dictionary(
         &html,
         &config,
@@ -43,6 +58,7 @@ pub fn parse_gallery(
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::translation::TranslationDictionary>>,
 ) -> Result<GalleryParserResult, ParseError> {
+    let _trace = trace("gallery");
     crate::parser::gallery_parser_with_dictionary(
         &html,
         &config,
