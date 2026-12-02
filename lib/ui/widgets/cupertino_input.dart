@@ -179,6 +179,66 @@ class TripleTextField extends HookWidget {
   }
 }
 
+class TripleSelectField extends HookWidget {
+  const TripleSelectField({
+    super.key,
+    required this.labelText,
+    required this.value,
+    required this.onTap,
+  });
+
+  final String labelText;
+  final String value;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = useTextEditingController(text: value);
+    useEffect(() {
+      if (controller.text != value) controller.text = value;
+      return null;
+    }, [value]);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            labelText,
+            style: TextStyle(
+              color: FixColor.title.resolveFrom(context),
+              fontSize: 13,
+            ),
+          ),
+          const SizedBox(height: 3),
+          CupertinoTextField(
+            controller: controller,
+            readOnly: true,
+            enableInteractiveSelection: false,
+            onTap: onTap,
+            decoration: BoxDecoration(
+              border: const Border(),
+              color: CupertinoColors.systemGrey6,
+              borderRadius: BorderRadius.circular(5),
+            ),
+            suffixMode: OverlayVisibilityMode.always,
+            suffix: Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Icon(
+                CupertinoIcons.right_chevron,
+                size: 16,
+                color: CupertinoColors.systemGrey2.resolveFrom(context),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class TripleIntField extends HookWidget {
   const TripleIntField({
     super.key,

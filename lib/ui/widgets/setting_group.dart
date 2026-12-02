@@ -27,17 +27,28 @@ class SettingGroupSliver extends StatelessWidget {
 }
 
 class SettingGroupTitle extends StatelessWidget {
-  const SettingGroupTitle(this.title, {super.key});
+  const SettingGroupTitle(this.title, {super.key, this.color});
 
   final String title;
+  final Color? color;
+
+  /// Lines the label up with a notched inset-grouped row that has no leading.
+  static const double rowInset = 28;
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      title,
-      style: TextStyle(
-        color: CupertinoColors.inactiveGray.resolveFrom(context),
-        fontSize: 14,
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: rowInset),
+      child: Text(
+        title,
+        style: TextStyle(
+          color: CupertinoDynamicColor.resolve(
+            color ?? CupertinoColors.secondaryLabel,
+            context,
+          ),
+          fontSize: 13,
+          fontWeight: FontWeight.normal,
+        ),
       ),
     );
   }

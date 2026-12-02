@@ -1,7 +1,9 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/pages/javascript_editor/editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_tile.dart';
+import 'package:catweb/ui/widgets/cupertino_input.dart';
 import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
@@ -130,6 +132,7 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
         middle: const Text('规则'),
         border: const Border(),
@@ -359,90 +362,78 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
         automaticallyImplyLeading: false,
-        middle: Text('规则: ${widget.title}'),
+        middle: Text(widget.title),
         transitionBetweenRoutes: false,
+        leading: CupertinoButton(
+          padding: EdgeInsets.zero,
+          minimumSize: Size.zero,
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
         trailing: CupertinoButton(
-          padding: const EdgeInsets.only(right: 10),
+          padding: EdgeInsets.zero,
           minimumSize: Size.zero,
           onPressed: _save,
-          child: const Text('保存'),
+          child: const Text(
+            '完成',
+            style: TextStyle(fontWeight: FontWeight.w600),
+          ),
         ),
       ),
       child: SafeArea(
+        top: false,
         child: ListView(
-          padding: const EdgeInsets.all(10),
           children: [
-            CupertinoListSection.insetGrouped(
-              hasLeading: false,
-              children: [
-                _TextSettingRow(label: '选择器', controller: selectorController),
-                SettingTile(
-                  title: '类型',
-                  trailingText: _queryTypeLabel(queryType),
-                  onTap: _selectQueryType,
-                ),
-              ],
-            ),
-            if (!widget.onlySelector)
-              CupertinoListSection.insetGrouped(
-                hasLeading: false,
-                children: [
-                  SettingTile(
-                    title: '函数',
-                    trailingText: _functionLabel(function),
-                    onTap: _selectFunction,
-                  ),
-                  if (function == SelectorFunctionType.attribute)
-                    _TextSettingRow(
-                      label: '参数',
-                      controller: parameterController,
-                    ),
-                  _TextSettingRow(label: '正则', controller: regexController),
-                  _TextSettingRow(label: '替换', controller: replaceController),
-                  _TextSettingRow(label: '默认值', controller: defaultController),
-                  SettingTile(
-                    title: '脚本',
-                    trailingText: _scriptTypeLabel(scriptType),
-                    onTap: _selectScriptType,
-                  ),
-                ],
+            _stackedField('选择器', selectorController),
+            _stackedPicker('类型', _queryTypeLabel(queryType), _selectQueryType),
+            if (!widget.onlySelector) ...[
+              _stackedPicker('函数', _functionLabel(function), _selectFunction),
+              if (function == SelectorFunctionType.attribute)
+                _stackedField('参数', parameterController),
+              _stackedField('正则', regexController),
+              _stackedField('替换', replaceController),
+              _stackedField('默认值', defaultController),
+              _stackedPicker(
+                '脚本',
+                _scriptTypeLabel(scriptType),
+                _selectScriptType,
               ),
-            if (widget.allowTranslate)
-              CupertinoListSection.insetGrouped(
-                hasLeading: false,
-                header: const SettingGroupTitle('翻译'),
-                footer: Text(
-                  translateError ?? r'查询键留空使用原始输出；填写时须包含 ${0}，例如 group:${0}。',
+            ],
+            if (widget.allowTranslate) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: TripleBoolField(
+                  labelText: '启用翻译',
+                  initialValue: enableTranslate,
+                  onSubmitted: (value) =>
+                      setState(() => enableTranslate = value),
                 ),
-                children: [
-                  CupertinoListTile(
-                    title: const Text('启用翻译'),
-                    trailing: CupertinoSwitch(
-                      value: enableTranslate,
-                      onChanged: (value) =>
-                          setState(() => enableTranslate = value),
-                    ),
-                  ),
-                  if (enableTranslate)
-                    _TextSettingRow(
-                      label: '查询键',
-                      controller: translateKeyController,
-                    ),
-                ],
               ),
+              if (enableTranslate)
+                _stackedField('查询键', translateKeyController),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(
+                  translateError ??
+                      r'查询键留空使用原始输出；填写时须包含 ${0}，例如 group:${0}。',
+                  style: TextStyle(
+                    color: (translateError == null
+                            ? CupertinoColors.secondaryLabel
+                            : CupertinoColors.systemRed)
+                        .resolveFrom(context),
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
             if (!widget.onlySelector && scriptType == _ScriptType.javaScript)
-              CupertinoListSection.insetGrouped(
-                header: const SettingGroupTitle('JavaScript'),
-                hasLeading: false,
-                children: [
-                  SettingTile(
-                    title: '编辑脚本',
-                    trailingText: scriptController.text.isEmpty ? '未配置' : '已配置',
-                    onTap: _openJavaScriptEditor,
-                  ),
-                ],
+              _stackedPicker(
+                '编辑脚本',
+                scriptController.text.isEmpty ? '未配置' : '已配置',
+                _openJavaScriptEditor,
               ),
             if (!widget.onlySelector && scriptType == _ScriptType.replace)
               _ReplacementEditor(
@@ -452,6 +443,20 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
           ],
         ),
       ),
+    );
+  }
+
+  Widget _stackedField(String label, TextEditingController controller) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: TripleTextField(labelText: label, controller: controller),
+    );
+  }
+
+  Widget _stackedPicker(String label, String value, VoidCallback onTap) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: TripleSelectField(labelText: label, value: value, onTap: onTap),
     );
   }
 
@@ -546,34 +551,6 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   }
 }
 
-class _TextSettingRow extends StatelessWidget {
-  const _TextSettingRow({required this.label, required this.controller});
-
-  final String label;
-  final TextEditingController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-      child: CupertinoTextField.borderless(
-        controller: controller,
-        prefix: SizedBox(
-          width: 64,
-          child: Text(
-            label,
-            style: TextStyle(
-              color: CupertinoColors.secondaryLabel.resolveFrom(context),
-              fontSize: 12,
-            ),
-          ),
-        ),
-        padding: const EdgeInsets.all(10),
-      ),
-    );
-  }
-}
-
 class _ReplacementEditor extends StatefulWidget {
   const _ReplacementEditor({
     required this.initialValue,
@@ -592,18 +569,34 @@ class _ReplacementEditorState extends State<_ReplacementEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoListSection.insetGrouped(
-      header: const SettingGroupTitle('替换表'),
-      hasLeading: false,
-      children: [
-        for (final entry in values.entries)
-          SettingTile(
-            title: entry.key,
-            trailingText: entry.value,
-            onTap: () => _edit(entry.key, entry.value),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              '替换表',
+              style: TextStyle(
+                color: FixColor.title.resolveFrom(context),
+                fontSize: 13,
+              ),
+            ),
           ),
-        SettingTile(title: '添加', icon: CupertinoIcons.add, onTap: _add),
-      ],
+          for (final entry in values.entries)
+            TripleSelectField(
+              labelText: entry.key,
+              value: entry.value,
+              onTap: () => _edit(entry.key, entry.value),
+            ),
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            onPressed: _add,
+            child: const Text('添加'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -643,6 +636,7 @@ class _ExtraSelectorEditorState extends State<_ExtraSelectorEditor> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
         middle: Text(extra.id),
         trailing: CupertinoButton(
