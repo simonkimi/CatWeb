@@ -4,6 +4,7 @@ import 'package:catweb/data/constant.dart';
 import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/scheduler.dart';
 
 class CupertinoBackLeading extends StatelessWidget {
   const CupertinoBackLeading({
@@ -78,6 +79,12 @@ class _CupertinoAppBarState extends State<CupertinoAppBar>
   );
 
   double _lastPixel = 0.0;
+  bool _scrollApplyScheduled = false;
+  AppBarScrollNotification? _pendingAppBarScroll;
+
+  bool get _frameLocked =>
+      SchedulerBinding.instance.schedulerPhase ==
+      SchedulerPhase.persistentCallbacks;
 
   void _setTranslateCurve(Curve curve) {
     _translateAnimation.curve = curve;
@@ -105,42 +112,67 @@ class _CupertinoAppBarState extends State<CupertinoAppBar>
     );
   }
 
+  void _handleAppBarScroll(AppBarScrollNotification notification) {
+    final pixel = notification.metrics.pixels;
+    final didReleasePointer = pixel == _lastPixel;
+    final hide = pixel > 0.0 && _translateController.value > 0.5;
+
+    if (!widget.canHide) {
+      if (hide) _fastReverse();
+      return;
+    }
+
+    if (didReleasePointer) {
+      _setTranslateCurve(Curves.easeInOutCubic);
+      hide ? _translateController.forward() : _translateController.reverse();
+    } else {
+      _setTranslateCurve(Curves.linear);
+      final delta = pixel - _lastPixel;
+      _translateController.value +=
+          delta /
+          (kCupertinoNavigatorBar +
+              (widget.tabBar != null
+                  ? widget.tabBarHeight ?? kCupertinoTabBarHeight
+                  : 0.0) +
+              MediaQuery.paddingOf(context).top);
+      _lastPixel = pixel;
+    }
+
+    _lastPixel = pixel;
+  }
+
+  void _deferAppBarScroll(AppBarScrollNotification notification) {
+    _pendingAppBarScroll = notification;
+    if (_scrollApplyScheduled) return;
+    _scrollApplyScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _scrollApplyScheduled = false;
+      final pending = _pendingAppBarScroll;
+      _pendingAppBarScroll = null;
+      if (!mounted || pending == null) return;
+      _handleAppBarScroll(pending);
+    });
+  }
+
   Widget _buildChild(BuildContext context) {
     return NotificationListener<AppBarScrollNotification>(
       onNotification: (notification) {
-        final pixel = notification.metrics.pixels;
-        final didReleasePointer = pixel == _lastPixel;
-        final hide = pixel > 0.0 && _translateController.value > 0.5;
-
-        if (!widget.canHide) {
-          if (hide) _fastReverse();
-          return false;
-        }
-
-        if (didReleasePointer) {
-          _setTranslateCurve(Curves.easeInOutCubic);
-          hide
-              ? _translateController.forward()
-              : _translateController.reverse();
+        if (_frameLocked) {
+          _deferAppBarScroll(notification);
         } else {
-          _setTranslateCurve(Curves.linear);
-          final delta = pixel - _lastPixel;
-          _translateController.value +=
-              delta /
-              (kCupertinoNavigatorBar +
-                  (widget.tabBar != null
-                      ? widget.tabBarHeight ?? kCupertinoTabBarHeight
-                      : 0.0) +
-                  MediaQuery.of(context).padding.top);
-          _lastPixel = pixel;
+          _handleAppBarScroll(notification);
         }
-
-        _lastPixel = pixel;
         return false;
       },
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
           if (notification is AppBarScrollNotification) return false;
+          if (_frameLocked) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _fastReverse();
+            });
+            return false;
+          }
           _fastReverse();
           return false;
         },

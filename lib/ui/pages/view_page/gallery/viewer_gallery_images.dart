@@ -17,6 +17,9 @@ class ViewerGalleryImages extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     ViewerGalleryNotifier notifier = context.read();
+    final failureMessage = context.select(
+      (ViewerGalleryNotifier n) => n.pageSnapshot.failure?.displayMessage,
+    );
     final successiveItems = context
         .select((ViewerGalleryNotifier n) => n.successiveItems)
         .toList();
@@ -31,7 +34,10 @@ class ViewerGalleryImages extends StatelessWidget {
             enablePullUp: true,
             controller: notifier.refreshController,
             onLoading: notifier.loadNextPage,
-            footer: const LoadMoreFooter(),
+            footer: LoadMoreFooter(
+              errorMessage: failureMessage,
+              onRetry: notifier.retryLoadMore,
+            ),
             child: CustomScrollView(
               slivers: [
                 SliverPullToRefresh(onRefresh: notifier.refresh),

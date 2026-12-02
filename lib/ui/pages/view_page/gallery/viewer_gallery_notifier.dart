@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
@@ -77,11 +79,26 @@ class ViewerGalleryNotifier extends ChangeNotifier
       firstPage == null &&
       (pageSnapshot.isLoading || pageSnapshot.failure != null);
 
+  void retryLoadMore() {
+    if (_disposed || refreshController.isLoading) return;
+    if (refreshController.position == null) {
+      unawaited(loadNextPage());
+      return;
+    }
+    refreshController.requestLoading(needMove: false);
+  }
+
   @override
   Future<void> loadNextPage() async {
-    await pageLoader.loadNext();
-    if (_disposed) return;
-    _finishLoadMore();
+    try {
+      if (pageSnapshot.failure != null) {
+        await pageLoader.retry();
+      } else {
+        await pageLoader.loadNext();
+      }
+    } finally {
+      if (!_disposed) _finishLoadMore();
+    }
   }
 
   @override

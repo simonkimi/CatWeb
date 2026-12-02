@@ -140,11 +140,63 @@ class SubListNotifier extends ChangeNotifier
     }
   }
 
+  /// 滚轮不会武装库的上拉判断，接近底部时由页脚进入加载。
+  bool autoLoadMore = false;
+  bool _loadMoreScheduled = false;
+
+  void loadMoreIfAtEnd() {
+    if (!autoLoadMore || _disposed || _loadMoreScheduled) return;
+    if (!scrollController.hasClients || refreshController.position == null) {
+      return;
+    }
+    final position = scrollController.position;
+    if (!position.hasContentDimensions || position.extentAfter > 80) return;
+    if (!pageSnapshot.hasNext ||
+        pageSnapshot.isLoading ||
+        pageSnapshot.failure != null) {
+      return;
+    }
+    final footer = refreshController.footerStatus;
+    if (footer == LoadStatus.loading ||
+        footer == LoadStatus.failed ||
+        footer == LoadStatus.noMore) {
+      return;
+    }
+    _loadMoreScheduled = true;
+    final pending = refreshController.requestLoading(needMove: false);
+    if (pending == null) {
+      _loadMoreScheduled = false;
+      return;
+    }
+    unawaited(
+      pending.whenComplete(() {
+        if (_disposed || pageSnapshot.isLoading) return;
+        _loadMoreScheduled = false;
+      }),
+    );
+  }
+
+  void retryLoadMore() {
+    if (_disposed || refreshController.isLoading) return;
+    if (refreshController.position == null) {
+      unawaited(loadNextPage());
+      return;
+    }
+    refreshController.requestLoading(needMove: false);
+  }
+
   @override
   Future<void> loadNextPage() async {
-    await pageLoader.loadNext();
-    if (_disposed) return;
-    _finishLoadMore();
+    try {
+      if (pageSnapshot.failure != null) {
+        await pageLoader.retry();
+      } else {
+        await pageLoader.loadNext();
+      }
+    } finally {
+      _loadMoreScheduled = false;
+      if (!_disposed) _finishLoadMore();
+    }
   }
 
   @override

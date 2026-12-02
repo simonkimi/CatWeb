@@ -13,6 +13,7 @@ import 'package:catweb/ui/widgets/list_extended_card.dart';
 import 'package:catweb/ui/widgets/load_more_footer.dart';
 import 'package:catweb/ui/widgets/simple_sliver.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
@@ -33,6 +34,52 @@ class SubPageListFragment extends HookWidget {
   Widget build(BuildContext context) {
     useAutomaticKeepAlive(wantKeepAlive: true);
     final SubListNotifier notifier = context.read();
+    useEffect(() {
+      if (!_isDesktopPlatform) return null;
+      notifier.autoLoadMore = true;
+      void onScroll() => notifier.loadMoreIfAtEnd();
+      void onData() {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          notifier.loadMoreIfAtEnd();
+        });
+      }
+
+      notifier.scrollController.addListener(onScroll);
+      notifier.addListener(onData);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        notifier.loadMoreIfAtEnd();
+      });
+      return () {
+        notifier.autoLoadMore = false;
+        notifier.scrollController.removeListener(onScroll);
+        notifier.removeListener(onData);
+      };
+    }, [notifier]);
+    final appending = context.select(
+      (SubListNotifier n) => n.pageSnapshot.activity == PagedActivity.append,
+    );
+    final loadMoreFailed = context.select((SubListNotifier n) {
+      final snapshot = n.pageSnapshot;
+      return snapshot.failure != null && snapshot.loadedCount > 0;
+    });
+    useEffect(() {
+      if (!appending && !loadMoreFailed) return null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = notifier.scrollController;
+        if (!controller.hasClients) return;
+        final position = controller.position;
+        if (!position.hasContentDimensions) return;
+        final footerExtent = LoadMoreFooter.extent(hasToolBar: hasToolBar);
+        if (position.extentAfter > footerExtent + 200) return;
+        final target = (position.maxScrollExtent - footerExtent).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        );
+        if ((target - position.pixels).abs() < 8) return;
+        controller.jumpTo(target);
+      });
+      return null;
+    }, [appending, loadMoreFailed, hasToolBar]);
     return AppBarScrollNotifier(
       child: CupertinoScrollbar(
         controller: notifier.scrollController,
@@ -41,7 +88,7 @@ class SubPageListFragment extends HookWidget {
           enablePullDown: false,
           enablePullUp: true,
           onLoading: notifier.loadNextPage,
-          footer: LoadMoreFooter(hasToolBar: hasToolBar),
+          footer: LoadMoreFooter(hasToolBar: hasToolBar, showStatus: false),
           child:
               Selector<
                 SubListNotifier,
@@ -69,6 +116,16 @@ class SubPageListFragment extends HookWidget {
                             : 0,
                       ),
                       _buildBody(context),
+                      if (value.state.activity == PagedActivity.append)
+                        const SliverToBoxAdapter(child: LoadMoreProgress())
+                      else if (value.items.isNotEmpty &&
+                          value.state.failure != null)
+                        SliverToBoxAdapter(
+                          child: LoadMoreFailure(
+                            message: value.state.failure?.displayMessage,
+                            onRetry: notifier.retryLoadMore,
+                          ),
+                        ),
                     ],
                   );
                 },
@@ -139,4 +196,15 @@ class SubPageListFragment extends HookWidget {
       }, childCount: math.max(0, notifier.pageSnapshot.loadedCount * 2 - 1)),
     );
   }
+}
+
+bool get _isDesktopPlatform {
+  return switch (defaultTargetPlatform) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => true,
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.fuchsia => false,
+  };
 }

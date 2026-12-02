@@ -13,6 +13,7 @@ import 'package:catweb/ui/widgets/side_navigation.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
 import 'subpage_notifier.dart';
@@ -95,22 +96,36 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
   );
 
   List<Widget> _buildActions(BuildContext context) {
-    if (!_supportsSearch(endpoint)) return const [];
+    final search = _supportsSearch(endpoint);
     return [
-      CupertinoButton(
-        padding: EdgeInsets.zero,
-        onPressed: () async {
-          final query = await context.to<String>(const SearchPage(), [
-            Provider.value(value: pageConfig),
-            Provider.value(value: viewerConfig),
-            ChangeNotifierProvider.value(value: notifier),
-          ]);
-          if (query != null) await notifier.onNewSearch(query);
-        },
-        minimumSize: Size.zero,
-        child: const Icon(CupertinoIcons.search),
-      ),
+      if (_isDesktop) const _DesktopRefreshButton(),
+      if (_isDesktop && search) const SizedBox(width: 8),
+      if (search)
+        CupertinoButton(
+          padding: EdgeInsets.zero,
+          onPressed: () async {
+            final query = await context.to<String>(const SearchPage(), [
+              Provider.value(value: pageConfig),
+              Provider.value(value: viewerConfig),
+              ChangeNotifierProvider.value(value: notifier),
+            ]);
+            if (query != null) await notifier.onNewSearch(query);
+          },
+          minimumSize: Size.zero,
+          child: const Icon(CupertinoIcons.search),
+        ),
     ];
+  }
+
+  bool get _isDesktop {
+    return switch (defaultTargetPlatform) {
+      TargetPlatform.linux ||
+      TargetPlatform.macOS ||
+      TargetPlatform.windows => true,
+      TargetPlatform.android ||
+      TargetPlatform.iOS ||
+      TargetPlatform.fuchsia => false,
+    };
   }
 
   bool _supportsSearch(EndpointRule rule) {
@@ -135,6 +150,37 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
     _siteService.pageReloadNotifier.removeListener(_reloadCurrentPage);
     notifier.dispose();
     super.dispose();
+  }
+}
+
+class _DesktopRefreshButton extends StatelessWidget {
+  const _DesktopRefreshButton();
+
+  @override
+  Widget build(BuildContext context) {
+    final notifier = context.read<SubListNotifier>();
+    final refreshing = context.select(
+      (SubListNotifier n) => n.isFullScreenLoading,
+    );
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      onPressed: () {
+        if (refreshing) return;
+        final controller = notifier.scrollController;
+        if (controller.hasClients) controller.jumpTo(0);
+        unawaited(notifier.refresh());
+      },
+      child: SizedBox(
+        width: 24,
+        height: 24,
+        child: Center(
+          child: refreshing
+              ? const CupertinoActivityIndicator(radius: 8)
+              : const Icon(CupertinoIcons.refresh),
+        ),
+      ),
+    );
   }
 }
 
