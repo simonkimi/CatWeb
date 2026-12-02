@@ -13,7 +13,7 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_manager.dart';
-import 'package:cupertino_modal_sheet/cupertino_modal_sheet.dart';
+import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';

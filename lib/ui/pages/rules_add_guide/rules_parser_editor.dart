@@ -8,7 +8,7 @@ import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
-import 'package:cupertino_modal_sheet/cupertino_modal_sheet.dart';
+import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';

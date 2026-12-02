@@ -27,16 +27,27 @@ class FixColor {
         darkColor: Color.fromARGB(180, 30, 30, 30),
       );
 
-  static const CupertinoDynamicColor groupedColor =
-      CupertinoDynamicColor.withBrightness(
-        color: Color(0xffeeeeee),
-        darkColor: Color(0xff171717),
-      );
+  static const CupertinoDynamicColor groupedColor = CupertinoDynamicColor(
+    color: Color(0xffeeeeee),
+    darkColor: Color(0xff171717),
+    highContrastColor: Color(0xffeeeeee),
+    darkHighContrastColor: Color(0xff171717),
+    elevatedColor: Color(0xffeeeeee),
+    darkElevatedColor: Color(0xff2c2c2e),
+    highContrastElevatedColor: Color(0xffeeeeee),
+    darkHighContrastElevatedColor: Color(0xff2c2c2e),
+  );
 
   static const CupertinoDynamicColor scaffoldBackgroundColor =
-      CupertinoDynamicColor.withBrightness(
+      CupertinoDynamicColor(
         color: Color(0xfff9f9f9),
         darkColor: Color(0xff0d0d0d),
+        highContrastColor: Color(0xfff9f9f9),
+        darkHighContrastColor: Color(0xff0d0d0d),
+        elevatedColor: Color(0xfff9f9f9),
+        darkElevatedColor: Color(0xff1c1c1e),
+        highContrastElevatedColor: Color(0xfff9f9f9),
+        darkHighContrastElevatedColor: Color(0xff1c1c1e),
       );
 
   static const CupertinoDynamicColor pressedColor =
