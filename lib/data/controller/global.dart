@@ -18,16 +18,8 @@ class GlobalService {
   }) async {
     final directory = documentDirectory ?? await getDocumentDir();
     _cacheDirectory = p.join(directory, 'site_cache');
-    final dictionaryDirectory = Directory(
-      p.join(directory, 'site_dictionaries'),
-    );
-    // Move the former storage root without changing saved SQLite or legacy JSON files.
-    final legacyDirectory = Directory(p.join(directory, 'site_translations'));
-    if (!await dictionaryDirectory.exists() && await legacyDirectory.exists()) {
-      await legacyDirectory.rename(dictionaryDirectory.path);
-    }
     dictionaries = SiteDictionaryService(
-      directory: dictionaryDirectory.path,
+      directory: p.join(directory, 'site_dictionaries'),
       onError: onDictionaryError,
     );
     return this;

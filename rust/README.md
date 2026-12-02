@@ -69,13 +69,12 @@ dart run build_runner build
 cargo fmt --manifest-path rust/Cargo.toml
 
 # 包含真实动态库调用；测试自动执行 cargo build --locked
-flutter test test/parser
+flutter test test/dictionary
 flutter test test/site_runtime test/ui/gallery_test.dart
 flutter test test/ui/rules_edit_page_test.dart test/ui/rules_editor_controller_test.dart
 ```
 
-真实桥接测试可参考 `test/parser/rust_list_parser_test.dart`，其中展示了强类型配置
-与嵌套结果。解析测试直接内嵌 HTML 和规则，不依赖外部测试样例文件。
+站点词典导入和持久化测试见 `test/dictionary/site_dictionary_test.dart`。
 
 ## 字段 JavaScript 接口
 
@@ -175,8 +174,7 @@ Rust 使用 bundled SQLite；单次事务写入同目录临时库，成功后原
 `openDictionary(path: ...)` 只读打开导入的 SQLite，共享句柄通过锁串行查询。
 站点 UUID 绑定保存在 `site_dictionaries/<uuid>/dictionary.sqlite` 和 `metadata.json`，
 独立于应用数据库和网页／图片缓存，不包含在分享的规则 JSON 中。
-启动时会将旧 `site_translations` 目录更名为 `site_dictionaries`，保留已导入的数据。
-旧 `dictionary.json` 需要移除后重新导入，不自动迁移；加载故障回退原文并报告一次错误。
+加载故障回退原文并报告一次错误。
 导入、移除刷新绑定，移除等待正在解析的用户释放句柄。
 
 ```javascript
@@ -204,8 +202,15 @@ content／time／score，标签和徽章 text／category，以及所有结果的
 可用 `$setResult(...)` 或 `return ...` 显式设置原文。地址、ID、颜色、数值和 extras
 在字段结束时丢弃显示值。脚本异常、结果字符串转换或数值转换失败时，显示值和变量
 写入一起回滚；默认值只填原文。引擎不自动查词典，显示值由脚本决定。
-旧规则的自动翻译选项会被忽略，旧翻译脚本函数已移除。
 
-示例词表和持久化／真实桥接测试见 `test/fixtures/dictionary`、`test/dictionary`、
-`test/parser/sqlite_dictionary_test.dart`。Rust 查询、字段事务测试见
+E-Hentai 模板通过这些通用接口查询 EhTagTranslation 格式：
+`{"version":1,"translate":{"language:english":"英语","rows:female":"女性","reclass:doujinshi":"同人志","female:big breasts":"巨乳"}}`。
+`translate` 是这份站点词典的表名，完整词头作为 key，不按命名空间拆表。
+列表语言和标签使用 title 中的词头，画廊标签先还原链接里的 URL 编码和 `+`；
+标签分类查询 `rows:`，画廊类型查询 `reclass:`。查询固定使用 key 精确匹配，
+通过 `$setDisplay` 设置显示值，原文和分类分组键保持不变。无词典或未命中时显示原文。
+这些站点规则位于 `lib/data/site_runtime/ehentai_debug_definition.dart`，引擎不解释词头。
+
+示例词表和持久化测试见 `test/fixtures/dictionary`、`test/dictionary`。
+Rust 查询、字段事务测试见
 `rust/src/parser/dictionary_tests.rs`。

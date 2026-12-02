@@ -51,44 +51,6 @@ void main() {
   });
 
   test(
-    'renames the former storage root without losing saved dictionaries',
-    () async {
-      final legacyRoot = p.join(directory.path, 'site_translations');
-      final legacy = SiteDictionaryService(directory: legacyRoot);
-      await legacy.importDictionary('saved-site', fixture());
-      await legacy.dispose();
-      final savedFile = File(
-        p.join(legacyRoot, 'saved-site', 'dictionary.sqlite'),
-      );
-      final savedBytes = await savedFile.readAsBytes();
-
-      final global = await GlobalService().init(
-        documentDirectory: directory.path,
-      );
-      try {
-        expect(
-          global.dictionaries.directory,
-          p.join(directory.path, 'site_dictionaries'),
-        );
-        expect((await global.dictionaries.info('saved-site'))!.entryCount, 6);
-        expect(
-          await File(
-            p.join(
-              global.dictionaries.directory,
-              'saved-site',
-              'dictionary.sqlite',
-            ),
-          ).readAsBytes(),
-          savedBytes,
-        );
-        expect(await Directory(legacyRoot).exists(), isFalse);
-      } finally {
-        await global.dispose();
-      }
-    },
-  );
-
-  test(
     'copies, counts, isolates, restores and removes site dictionaries',
     () async {
       expect(await dictionaries.info('site-a'), isNull);
@@ -211,28 +173,6 @@ void main() {
       expect((await dictionaries.info('site-a'))!.error, isNotNull);
       await dictionaries.remove('site-a');
       expect(await dictionaries.info('site-a'), isNull);
-    },
-  );
-
-  test(
-    'old JSON binding requests reimport and reports its error once',
-    () async {
-      final site = Directory(p.join(dictionaries.directory, 'legacy'));
-      await site.create(recursive: true);
-      await File(p.join(site.path, 'dictionary.json'))
-          .writeAsString('{"version":1,"entries":{}}');
-      expect((await dictionaries.info('legacy'))!.error, contains('重新导入'));
-      for (var i = 0; i < 2; i++) {
-        await dictionaries.withDictionary(
-          'legacy',
-          (dictionary) async => expect(dictionary, isNull),
-        );
-      }
-      expect(errors, hasLength(1));
-      expect(errors.single, contains('重新导入'));
-      await dictionaries.remove('legacy');
-      await dictionaries.importDictionary('legacy', fixture());
-      expect((await dictionaries.info('legacy'))!.entryCount, 6);
     },
   );
 

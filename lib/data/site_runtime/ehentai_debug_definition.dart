@@ -131,7 +131,12 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
             selector: "ancestor::tr[1]/td[contains(@class,'tc')][1]",
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r"$setResult($arg.replace(/:\s*$/, '').trim())",
+              source: r"""
+const raw = $arg.replace(/:\s*$/, '').trim();
+const hit = $dict.search('translate', 'rows:' + raw, {field: 'key', mode: 'exact', limit: 1})[0];
+if (hit) $setDisplay(hit.display);
+$setResult(raw);
+""",
             ),
           ),
           ParserSelectorKey.description: SelectorRule(
@@ -407,21 +412,61 @@ $setResult(matched ? colors[matched[0]] || '' : '')
   ),
 );
 
-/// Shared helpers preserve the visible page text.
+/// EhTagTranslation.json 的 translate 表使用完整的 namespace:name 词头。
 const _ehCategoryText = SelectorRule(
   queryType: SelectorQueryType.self,
-  script: _ehLanguageScript,
+  script: SelectorScript.javaScript(
+    source: r'''
+const click = $self.attr('onclick') || '';
+const matched = click.match(/hentai\.org\/([^'"\s]+)/);
+if (matched) {
+  const hit = $dict.search('translate', 'reclass:' + matched[1], {field: 'key', mode: 'exact', limit: 1})[0];
+  if (hit) $setDisplay(hit.display);
+}
+$setResult($arg.trim());
+''',
+  ),
 );
+
+/// 列表取 title 中的完整词头；画廊详情按可见语言名构造词头。
 const _ehLanguageScript = SelectorScript.javaScript(
-  source: r'$setResult($arg.trim())',
+  source: r'''
+const title = ($self.attr('title') || '').trim();
+const name = $arg.trim().toLowerCase();
+const key = title || (name ? 'language:' + name : '');
+const hit = $dict.search('translate', key, {field: 'key', mode: 'exact', limit: 1})[0];
+if (hit) $setDisplay(hit.display);
+$setResult($arg.trim());
+''',
 );
+
+/// 列表标签的 title 就是完整词头，显示值不改变可见原文。
 const _ehListBadgeText = SelectorRule(
   queryType: SelectorQueryType.self,
-  script: _ehLanguageScript,
+  script: SelectorScript.javaScript(
+    source: r'''
+const key = ($self.attr('title') || '').trim();
+const hit = $dict.search('translate', key, {field: 'key', mode: 'exact', limit: 1})[0];
+if (hit) $setDisplay(hit.display);
+$setResult($arg.trim());
+''',
+  ),
 );
+
+/// 画廊标签的完整词头在 /tag/ 路径里，先还原 + 和 URL 编码。
 const _ehGalleryBadgeText = SelectorRule(
   queryType: SelectorQueryType.self,
-  script: _ehLanguageScript,
+  script: SelectorScript.javaScript(
+    source: r'''
+const link = $self.css('a')[0];
+const path = link ? (link.attr('href') || '') : '';
+const raw = (path.split('/tag/')[1] || '').split(/[?#]/)[0];
+const key = decodeURIComponent(raw.replace(/\+/g, ' '));
+const hit = $dict.search('translate', key, {field: 'key', mode: 'exact', limit: 1})[0];
+if (hit) $setDisplay(hit.display);
+$setResult($arg.trim());
+''',
+  ),
 );
 
 const _ehNextPage = PaginationRule.continuation(

@@ -67,11 +67,7 @@ final class SiteDictionaryService {
 
   Future<SiteDictionaryInfo?> info(String uuid) =>
       _synchronized(uuid, () async {
-        if (!await _metadata(uuid).exists() &&
-            !await File(p.join(_siteDirectory(uuid).path, 'dictionary.json'))
-                .exists()) {
-          return null;
-        }
+        if (!await _metadata(uuid).exists()) return null;
         try {
           final opened = await _load(uuid);
           return SiteDictionaryInfo(entryCount: opened!.entryCount);
@@ -163,10 +159,6 @@ final class SiteDictionaryService {
   Future<_OpenDictionary?> _load(String uuid) async {
     if (_opened[uuid] case final opened?) return opened;
     final metadata = _metadata(uuid);
-    final legacy = File(p.join(_siteDirectory(uuid).path, 'dictionary.json'));
-    if (!await _dictionaryFile(uuid).exists() && await legacy.exists()) {
-      throw const FormatException('旧版词典需要重新导入');
-    }
     if (!await metadata.exists()) return null;
     final json = jsonDecode(await metadata.readAsString());
     if (json is! Map || json['entryCount'] is! int || json['entryCount'] < 0) {
