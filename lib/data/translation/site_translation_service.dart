@@ -20,7 +20,7 @@ final class SiteTranslationInfo {
   final String? error;
 }
 
-/// Owns persistent MDX files and their native handles, independently of caches.
+/// Owns persistent JSON dictionaries and their native handles, independently of caches.
 final class SiteTranslationService {
   SiteTranslationService({
     required this.directory,
@@ -51,7 +51,7 @@ final class SiteTranslationService {
       File(p.join(_siteDirectory(uuid).path, 'metadata.json'));
 
   File _dictionaryFile(String uuid) =>
-      File(p.join(_siteDirectory(uuid).path, 'dictionary.mdx'));
+      File(p.join(_siteDirectory(uuid).path, 'dictionary.json'));
 
   Future<T> _synchronized<T>(String uuid, Future<T> Function() action) {
     if (_disposeFuture != null) {
@@ -73,7 +73,7 @@ final class SiteTranslationService {
           final opened = await _load(uuid);
           return SiteTranslationInfo(entryCount: opened!.entryCount);
         } catch (error) {
-          return SiteTranslationInfo(error: '无法读取 MDX：$error');
+          return SiteTranslationInfo(error: '无法读取词典：$error');
         }
       });
 
@@ -81,10 +81,10 @@ final class SiteTranslationService {
   Future<void> importDictionary(String uuid, Stream<List<int>> bytes) =>
       _synchronized(uuid, () async {
         final metadata = _metadata(uuid);
-        if (await metadata.exists()) throw StateError('请先移除已导入的 MDX');
+        if (await metadata.exists()) throw StateError('请先移除已导入的词典');
         final siteDirectory = _siteDirectory(uuid);
         await siteDirectory.create(recursive: true);
-        final temporary = File(p.join(siteDirectory.path, 'import.mdx'));
+        final temporary = File(p.join(siteDirectory.path, 'import.json'));
         final temporaryMetadata = File(
           p.join(siteDirectory.path, 'metadata.tmp'),
         );
@@ -127,7 +127,7 @@ final class SiteTranslationService {
         }
       });
 
-  /// Blocks new parses while existing users finish, then closes and deletes MDX.
+  /// Blocks new parses while existing users finish, then closes and deletes the dictionary.
   Future<void> remove(String uuid) => _synchronized(uuid, () async {
     final opened = _opened.remove(uuid);
     await opened?.close();
@@ -149,7 +149,7 @@ final class SiteTranslationService {
         opened?.acquire();
         return opened;
       } catch (error) {
-        final message = 'MDX 加载失败，已使用原文：$error';
+        final message = '词典加载失败，已使用原文：$error';
         if (_reportedErrors[uuid] != message) {
           _reportedErrors[uuid] = message;
           onError?.call(message);

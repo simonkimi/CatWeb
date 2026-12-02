@@ -12,7 +12,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'parser.dart';
 
-// These functions are ignored because they are not marked as `pub`: `collect_text`, `lookup`, `plain_text`
+// These functions are ignored because they are not marked as `pub`: `lookup`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`
 // These functions are ignored (category: IgnoreBecauseExplicitAttribute): `entry_count`
 
@@ -22,7 +22,7 @@ Future<TranslationDictionary> openTranslationDictionary({
   path: path,
 );
 
-/// Number of physical entries declared by the MDX dictionary.
+/// Number of entries stored in the JSON dictionary.
 Future<int> translationDictionaryEntryCount({
   required TranslationDictionary dictionary,
 }) => RustLib.instance.api.crateApiTranslationTranslationDictionaryEntryCount(

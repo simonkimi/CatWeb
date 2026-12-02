@@ -34,7 +34,7 @@ void main() {
   late List<String> errors;
 
   Stream<List<int>> fixture([String name = 'one']) =>
-      File('test/fixtures/mdx/$name.mdx').openRead();
+      File('test/fixtures/translation/$name.json').openRead();
 
   setUp(() async {
     directory = await Directory.systemTemp.createTemp('catweb_translation_');
@@ -56,7 +56,7 @@ void main() {
       expect(await translations.info('site-a'), isNull);
       await translations.importDictionary('site-a', fixture());
       await translations.importDictionary('site-b', fixture('two'));
-      expect((await translations.info('site-a'))!.entryCount, 311);
+      expect((await translations.info('site-a'))!.entryCount, 5);
       expect((await translations.info('site-b'))!.entryCount, 2);
       await expectLater(
         translations.importDictionary('site-a', fixture('two')),
@@ -64,7 +64,7 @@ void main() {
       );
       await translations.dispose();
       translations = SiteTranslationService(directory: translations.directory);
-      expect((await translations.info('site-a'))!.entryCount, 311);
+      expect((await translations.info('site-a'))!.entryCount, 5);
       expect((await translations.info('site-b'))!.entryCount, 2);
       await translations.remove('site-a');
       expect(await translations.info('site-a'), isNull);
@@ -82,7 +82,7 @@ void main() {
     await expectLater(
       translations.importDictionary(
         'site-a',
-        Stream.value(utf8.encode('not MDX')),
+        Stream.value(utf8.encode('not JSON')),
       ),
       throwsA(anything),
     );
@@ -96,11 +96,11 @@ void main() {
     );
     expect(await translations.info('site-a'), isNull);
     expect(
-      File(p.join(translations.directory, 'site-a', 'import.mdx')).existsSync(),
+      File(p.join(translations.directory, 'site-a', 'import.json')).existsSync(),
       isFalse,
     );
     await translations.importDictionary('site-a', fixture());
-    expect((await translations.info('site-a'))!.entryCount, 311);
+    expect((await translations.info('site-a'))!.entryCount, 5);
   });
 
   test(
@@ -115,7 +115,7 @@ void main() {
         expect(dictionary!.isDisposed, isFalse);
         expect(
           await translationDictionaryEntryCount(dictionary: dictionary),
-          311,
+          5,
         );
       });
       await acquired.future;
@@ -148,13 +148,13 @@ void main() {
       );
       await translations.dispose();
       final path = translations.directory;
-      await File(p.join(path, 'site-a', 'dictionary.mdx'))
+      await File(p.join(path, 'site-a', 'dictionary.json'))
           .writeAsString('corrupt');
       translations = SiteTranslationService(
         directory: path,
         onError: errors.add,
       );
-      expect((await translations.info('site-a'))!.error, contains('无法读取 MDX'));
+      expect((await translations.info('site-a'))!.error, contains('无法读取词典'));
       for (var i = 0; i < 2; i++) {
         await translations.withDictionary('site-a', (dictionary) async {
           expect(dictionary, isNull);
@@ -164,7 +164,7 @@ void main() {
       await translations.remove('site-a');
       await translations.importDictionary('site-a', fixture());
       await translations.dispose();
-      await File(p.join(path, 'site-a', 'dictionary.mdx')).delete();
+      await File(p.join(path, 'site-a', 'dictionary.json')).delete();
       translations = SiteTranslationService(directory: path);
       expect((await translations.info('site-a'))!.error, isNotNull);
       await translations.remove('site-a');
@@ -319,7 +319,7 @@ void main() {
     'shows import or count and remove, supports cancellation and errors',
     (tester) async {
       final priorPicker = FilePickerPlatform.instance;
-      final picker = _MdxPicker();
+      final picker = _JsonPicker();
       FilePickerPlatform.instance = picker;
       addTearDown(() => FilePickerPlatform.instance = priorPicker);
       var changes = 0;
@@ -347,11 +347,14 @@ void main() {
       );
 
       Future<void> settleStorage() async {
-        await tester.runAsync(() async {
-          await Future<void>.delayed(Duration.zero);
-          await translations.info('site-a');
-        });
-        await tester.pumpAndSettle();
+        // The import holds its lock across real file and native calls. Pump
+        // between those turns so the test zone can resume them.
+        for (var i = 0; i < 30; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 5)),
+          );
+          await tester.pump(const Duration(milliseconds: 50));
+        }
       }
 
       Future<void> tap(String text) async {
@@ -360,35 +363,35 @@ void main() {
       }
 
       await settleStorage();
-      expect(find.text('导入 MDX'), findsOneWidget);
-      await tap('导入 MDX'); // Cancelled picker.
+      expect(find.text('导入 JSON'), findsOneWidget);
+      await tap('导入 JSON'); // Cancelled picker.
       expect(changes, 0);
       expect(busy, isFalse);
-      picker.file = _MdxFile(Uint8List.fromList(utf8.encode('bad')));
-      await tap('导入 MDX');
+      picker.file = _JsonFile(Uint8List.fromList(utf8.encode('bad')));
+      await tap('导入 JSON');
       expect(changes, 0);
-      expect(find.text('导入 MDX'), findsOneWidget);
-      picker.file = _MdxFile(
+      expect(find.text('导入 JSON'), findsOneWidget);
+      picker.file = _JsonFile(
         await tester.runAsync(
-              () => File('test/fixtures/mdx/one.mdx').readAsBytes(),
+              () => File('test/fixtures/translation/one.json').readAsBytes(),
             ) ??
             Uint8List(0),
       );
-      await tap('导入 MDX');
+      await tap('导入 JSON');
       await settleStorage();
-      expect(picker.extensions, ['mdx']);
-      expect(find.text('词典条目：311'), findsOneWidget);
-      expect(find.text('导入 MDX'), findsNothing);
+      expect(picker.extensions, ['json']);
+      expect(find.text('词典条目：5'), findsOneWidget);
+      expect(find.text('导入 JSON'), findsNothing);
       expect(changes, 1);
       await tap('移除');
       await tap('取消');
-      expect(find.text('词典条目：311'), findsOneWidget);
+      expect(find.text('词典条目：5'), findsOneWidget);
       expect(changes, 1);
       await tap('移除');
       await tap('移除');
       await settleStorage();
-      expect(find.text('导入 MDX'), findsOneWidget);
-      expect(find.text('词典条目：311'), findsNothing);
+      expect(find.text('导入 JSON'), findsOneWidget);
+      expect(find.text('词典条目：5'), findsNothing);
       expect(changes, 2);
       expect(busy, isFalse);
       await tester.pump(const Duration(seconds: 4));
@@ -417,7 +420,7 @@ const _config = ParserConfig(
   },
 );
 
-class _MdxPicker extends FilePickerPlatform {
+class _JsonPicker extends FilePickerPlatform {
   PlatformFile? file;
   List<String>? extensions;
 
@@ -440,12 +443,12 @@ class _MdxPicker extends FilePickerPlatform {
   }
 }
 
-final class _MdxFile extends PlatformFile {
-  _MdxFile(this.bytes);
+final class _JsonFile extends PlatformFile {
+  _JsonFile(this.bytes);
   final Uint8List bytes;
 
   @override
-  String get name => 'test.mdx';
+  String get name => 'test.json';
   @override
   Future<Uint8List> readAsBytes() async => bytes;
   @override

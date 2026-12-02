@@ -159,7 +159,7 @@ Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生
 
 真实桥接、持久化和回滚测试见 `test/parser/rust_script_runtime_test.dart`。
 
-## StringResult 与 MDX 翻译
+## StringResult 与 JSON 翻译
 
 仅 `tag.text`、`tag.category`、`badge.text`、`badge.category`、`failure`、
 `language` 使用 Freezed 的 `StringResult { raw_value, translate }`，JSON 为
@@ -190,22 +190,18 @@ $arg
 不回滚已经成功的变量写入。
 
 ```dart
-final dictionary = await openTranslationDictionary(path: localMdxPath);
+final dictionary = await openTranslationDictionary(path: localJsonPath);
 final parser = RustParserEngine(dictionary: dictionary);
 // 注入 SiteRenderConfigModel.parserEngine；全部解析结束后释放调用者句柄。
 // dictionary.dispose();
 ```
 
-MDX 使用 mdictlib 0.2.8（要求 Rust 1.97+），正文按块读取，首次普通查询构建
-词头内存索引。每句柄预算 128 MiB、查询索引 64 MiB、单块 16 MiB、单条正文 1 MiB，
-启用校验。不启用 LZO，不提供密码、MDD、图片、样式或 @@@LINK 解析。
-HTML 释义转纯文本，移除 script/style、保留块换行并仅解码实体一次。
-站点详情的“基础 / 翻译”支持导入单份 MDX，显示物理条目总数，并可移除。
+词典文件是 version 1 的 JSON。`entries` 是原词到译文的对象，打开时载入内存表，
+之后按原词精确查询。空白译文不进入表。`$translate` 返回写入的字符串或 null。
+站点详情的“基础 / 翻译”支持导入单份 JSON，显示条目总数，并可移除。
 词典按数据库站点 UUID 独立复制到应用持久目录的 `site_translations`，不随网页和
 图片缓存清除，也不包含在分享的规则 JSON 中。导入不会自动开启字段翻译。
 导入和移除会刷新当前站点页面；打开的页面在下一次解析时读取最新绑定。
 正在使用的词典会等待解析结束再释放和删除；无效词典回退原文并提示错误。
 
-合成词库位于 test/fixtures/mdx，可用 generate.py 重建；不含上游数据。
-设置 CATWEB_TEST_MDX 后运行 test/parser/rust_translation_test.dart，
-可验证本机 EH 词库；默认测试无需外部词库。
+示例词表位于 test/fixtures/translation。

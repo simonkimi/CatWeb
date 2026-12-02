@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": {
+    "english": "英语",
+    "group:group": "社团",
+    "repeat:english:english": "重复",
+    "a&b": "A & B <C>",
+    "html": "A & B\nSecond\nLine",
+    "empty": "  "
+  }
+}

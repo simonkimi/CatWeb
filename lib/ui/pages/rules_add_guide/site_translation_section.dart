@@ -53,13 +53,13 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
     _setBusy(true);
     try {
       final file = await FilePicker.pickFile(
-        dialogTitle: '导入 MDX',
+        dialogTitle: '导入 JSON',
         type: FileType.custom,
-        allowedExtensions: ['mdx'],
+        allowedExtensions: ['json'],
       );
       if (file == null || !mounted) return;
-      if (file.extension?.toLowerCase() != 'mdx') {
-        throw const FormatException('请选择 .mdx 文件');
+      if (file.extension?.toLowerCase() != 'json') {
+        throw const FormatException('请选择 .json 文件');
       }
       await widget.translations.importDictionary(
         widget.uuid,
@@ -67,9 +67,9 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
       );
       widget.onChanged();
       _refresh();
-      if (mounted) BotToast.showText(text: 'MDX 导入完成');
+      if (mounted) BotToast.showText(text: 'JSON 导入完成');
     } catch (error) {
-      if (mounted) BotToast.showText(text: 'MDX 导入失败：$error');
+      if (mounted) BotToast.showText(text: 'JSON 导入失败：$error');
     } finally {
       _setBusy(false);
     }
@@ -81,7 +81,7 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
     try {
       final confirmed = await showCupertinoConfirmDialog(
         context: context,
-        title: '移除 MDX',
+        title: '移除词典',
         content: '移除后，使用此词典的翻译将恢复为原文。',
         confineText: '移除',
         cancelText: '取消',
@@ -93,7 +93,7 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
       _refresh();
     } catch (error) {
       if (mounted) {
-        BotToast.showText(text: 'MDX 移除失败：$error');
+        BotToast.showText(text: '词典移除失败：$error');
         _refresh();
       }
     } finally {
@@ -113,18 +113,18 @@ class _SiteTranslationSectionState extends State<SiteTranslationSection> {
         children: [
           if (loading)
             const CupertinoListTile(
-              title: Text('正在读取 MDX'),
+              title: Text('正在读取词典'),
               trailing: CupertinoActivityIndicator(),
             )
           else if (snapshot.hasError)
             CupertinoListTile(
-              title: const Text('无法读取 MDX 状态'),
+              title: const Text('无法读取词典状态'),
               additionalInfo: const Text('重试'),
               onTap: _refresh,
             )
           else if (info == null)
             CupertinoListTile(
-              title: const Text('导入 MDX'),
+              title: const Text('导入 JSON'),
               trailing: _busy
                   ? const CupertinoActivityIndicator()
                   : const CupertinoListTileChevron(),

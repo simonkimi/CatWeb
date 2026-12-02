@@ -13,14 +13,16 @@ use crate::{
 
 fn dictionary(bytes: &[u8]) -> (tempfile::TempDir, TranslationDictionary) {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("test.mdx");
+    let path = dir.path().join("test.json");
     std::fs::write(&path, bytes).unwrap();
     let dictionary = open_translation_dictionary(path.to_str().unwrap().into()).unwrap();
     (dir, (*dictionary).clone())
 }
 
 fn fixture() -> (tempfile::TempDir, TranslationDictionary) {
-    dictionary(include_bytes!("../../../test/fixtures/mdx/one.mdx"))
+    dictionary(include_bytes!(
+        "../../../test/fixtures/translation/one.json"
+    ))
 }
 
 fn rule(source: &str) -> SelectorRule {
@@ -76,11 +78,13 @@ fn accessors_and_conversions_never_use_translations() {
 }
 
 #[test]
-fn real_mdx_blocks_html_entities_and_independent_handles() {
+fn json_entries_are_exact_and_handles_stay_independent() {
     let (_dir, first) = fixture();
-    let (_other_dir, other) = dictionary(include_bytes!("../../../test/fixtures/mdx/two.mdx"));
+    let (_other_dir, other) = dictionary(include_bytes!(
+        "../../../test/fixtures/translation/two.json"
+    ));
     let clone = first.clone();
-    assert_eq!(first.entry_count(), 311);
+    assert_eq!(first.entry_count(), 5);
     assert_eq!(other.entry_count(), 2);
     drop(first);
     assert_eq!(clone.lookup("english").unwrap().as_deref(), Some("英语"));
@@ -93,11 +97,8 @@ fn real_mdx_blocks_html_entities_and_independent_handles() {
         clone.lookup("html").unwrap().as_deref(),
         Some("A & B\nSecond\nLine")
     );
-    for key in ["absent", "empty", "redirect"] {
+    for key in ["absent", "empty"] {
         assert_eq!(clone.lookup(key).unwrap(), None);
-    }
-    for key in ["filler:0000", "filler:0150", "filler:0299"] {
-        assert!(clone.lookup(key).unwrap().unwrap().starts_with("sample"));
     }
 }
 
@@ -223,9 +224,18 @@ fn invalid_templates_and_scripts_do_not_leak_translations_or_writes() {
 #[test]
 fn corrupt_dictionary_is_an_error() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("bad.mdx");
-    std::fs::write(&path, b"not an MDX").unwrap();
-    assert!(open_translation_dictionary(path.to_str().unwrap().into()).is_err());
+    for (name, bytes) in [
+        ("invalid.json", &b"not json"[..]),
+        ("version.json", br#"{"version":2,"entries":{}}"#),
+        ("entries.json", br#"{"version":1,"entries":[]}"#),
+    ] {
+        let path = dir.path().join(name);
+        std::fs::write(&path, bytes).unwrap();
+        assert!(
+            open_translation_dictionary(path.to_str().unwrap().into()).is_err(),
+            "{name}"
+        );
+    }
 }
 
 #[test]
@@ -254,13 +264,7 @@ fn default_strings_are_translated_after_missing_values_or_script_failure() {
 
 #[test]
 fn ordinary_fields_remain_primitives_and_never_query_the_dictionary() {
-    let (dir, dictionary) = fixture();
-    std::fs::OpenOptions::new()
-        .write(true)
-        .open(dir.path().join("test.mdx"))
-        .unwrap()
-        .set_len(32)
-        .unwrap();
+    let (_dir, dictionary) = fixture();
     let config: ParserConfig = serde_json::from_value(json!({
         "selectors": {
             "item": {"queryType":"self"},
@@ -283,15 +287,9 @@ fn ordinary_fields_remain_primitives_and_never_query_the_dictionary() {
 }
 
 #[test]
-fn lazy_read_failure_retains_raw_output_and_successful_writes() {
+fn loaded_dictionary_does_not_reread_the_file() {
     let (dir, dictionary) = fixture();
-    // Opening reads metadata, so a later truncation fails during lazy lookup.
-    std::fs::OpenOptions::new()
-        .write(true)
-        .open(dir.path().join("test.mdx"))
-        .unwrap()
-        .set_len(32)
-        .unwrap();
+    std::fs::remove_file(dir.path().join("test.json")).unwrap();
     let mut ctx =
         HtmlContext::with_dictionary("english", Default::default(), Some(dictionary)).unwrap();
     let selector =
@@ -300,12 +298,7 @@ fn lazy_read_failure_retains_raw_output_and_successful_writes() {
         .translated_string(ctx.root, Some(&selector), "field")
         .unwrap();
     assert_eq!(value.raw(), "english");
-    assert_eq!(value.translate, None);
+    assert_eq!(value.translate.as_deref(), Some("英语"));
     assert!(ctx.environment.local.contains_key("keep"));
-    assert!(!ctx.errors.is_empty());
-    assert!(
-        ctx.errors
-            .iter()
-            .all(|error| error.message.starts_with("field: translation lookup:"))
-    );
+    assert!(ctx.errors.is_empty(), "{:?}", ctx.errors);
 }
