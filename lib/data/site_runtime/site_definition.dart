@@ -309,7 +309,6 @@ sealed class EndpointConfig with _$EndpointConfig {
   const factory EndpointConfig.reader() = ReaderEndpointConfig;
 
   const factory EndpointConfig.autocomplete({
-    @Default(' ') String splitChar,
     @Default(2000) int timeout,
   }) = AutocompleteEndpointConfig;
 

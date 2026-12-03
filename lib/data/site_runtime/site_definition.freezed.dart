@@ -2908,13 +2908,13 @@ return autocomplete(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)?  list,TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult Function()?  reader,TResult Function( String splitChar,  int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)?  list,TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult Function()?  reader,TResult Function( int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig() when list != null:
 return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript);case GalleryEndpointConfig() when gallery != null:
 return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig() when reader != null:
 return reader();case AutocompleteEndpointConfig() when autocomplete != null:
-return autocomplete(_that.splitChar,_that.timeout);case _:
+return autocomplete(_that.timeout);case _:
   return orElse();
 
 }
@@ -2932,13 +2932,13 @@ return autocomplete(_that.splitChar,_that.timeout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)  list,required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)  gallery,required TResult Function()  reader,required TResult Function( String splitChar,  int timeout)  autocomplete,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)  list,required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)  gallery,required TResult Function()  reader,required TResult Function( int timeout)  autocomplete,}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig():
 return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript);case GalleryEndpointConfig():
 return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig():
 return reader();case AutocompleteEndpointConfig():
-return autocomplete(_that.splitChar,_that.timeout);}
+return autocomplete(_that.timeout);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2952,13 +2952,13 @@ return autocomplete(_that.splitChar,_that.timeout);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)?  list,TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult? Function()?  reader,TResult? Function( String splitChar,  int timeout)?  autocomplete,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)?  list,TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult? Function()?  reader,TResult? Function( int timeout)?  autocomplete,}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig() when list != null:
 return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript);case GalleryEndpointConfig() when gallery != null:
 return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig() when reader != null:
 return reader();case AutocompleteEndpointConfig() when autocomplete != null:
-return autocomplete(_that.splitChar,_that.timeout);case _:
+return autocomplete(_that.timeout);case _:
   return null;
 
 }
@@ -3210,10 +3210,9 @@ String toString() {
 @JsonSerializable()
 
 class AutocompleteEndpointConfig extends EndpointConfig {
-  const AutocompleteEndpointConfig({this.splitChar = ' ', this.timeout = 2000,  String? $type}): $type = $type ?? 'autocomplete',super._();
+  const AutocompleteEndpointConfig({this.timeout = 2000,  String? $type}): $type = $type ?? 'autocomplete',super._();
   factory AutocompleteEndpointConfig.fromJson(Map<String, dynamic> json) => _$AutocompleteEndpointConfigFromJson(json);
 
-@JsonKey() final  String splitChar;
 @JsonKey() final  int timeout;
 
 @JsonKey(name: 'type')
@@ -3233,18 +3232,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutocompleteEndpointConfig&&(identical(other.splitChar, splitChar) || other.splitChar == splitChar)&&(identical(other.timeout, timeout) || other.timeout == timeout));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutocompleteEndpointConfig&&(identical(other.timeout, timeout) || other.timeout == timeout));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,splitChar,timeout);
+    return Object.hash(runtimeType,timeout);
 }
 
 @override
 String toString() {
-    return 'EndpointConfig.autocomplete(splitChar: $splitChar, timeout: $timeout)';
+    return 'EndpointConfig.autocomplete(timeout: $timeout)';
 }
 
 
@@ -3255,7 +3254,7 @@ abstract mixin class $AutocompleteEndpointConfigCopyWith<$Res> implements $Endpo
   factory $AutocompleteEndpointConfigCopyWith(AutocompleteEndpointConfig value, $Res Function(AutocompleteEndpointConfig) _then) = _$AutocompleteEndpointConfigCopyWithImpl;
 @useResult
 $Res call({
- String splitChar, int timeout
+ int timeout
 });
 
 
@@ -3272,10 +3271,9 @@ class _$AutocompleteEndpointConfigCopyWithImpl<$Res>
 
 /// Create a copy of EndpointConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? splitChar = null,Object? timeout = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? timeout = null,}) {
   return _then(AutocompleteEndpointConfig(
-splitChar: null == splitChar ? _self.splitChar : splitChar // ignore: cast_nullable_to_non_nullable
-as String,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
+timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
 as int,
   ));
 }

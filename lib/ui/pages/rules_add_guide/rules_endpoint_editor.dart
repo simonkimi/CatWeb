@@ -179,7 +179,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController pageSizeController;
   late final TextEditingController continuationVariableController;
   late final TextEditingController responseFieldController;
-  late final TextEditingController autocompleteSplitController;
   late final TextEditingController autocompleteTimeoutController;
 
   late EndpointKind kind;
@@ -249,7 +248,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         bodyTextController = TextEditingController();
     }
 
-    var autocompleteSplit = ' ';
     var autocompleteTimeout = 2000;
     final PaginationRule pagination;
     switch (endpoint?.config) {
@@ -264,7 +262,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         readerLink = config.reader;
         pagination = config.pagination;
       case AutocompleteEndpointConfig config:
-        autocompleteSplit = config.splitChar;
         autocompleteTimeout = config.timeout;
         pagination = const PaginationRule.none();
       case ReaderEndpointConfig() || null:
@@ -315,9 +312,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         responseFieldController = TextEditingController(text: responseField);
     }
 
-    autocompleteSplitController = TextEditingController(
-      text: autocompleteSplit,
-    );
     autocompleteTimeoutController = TextEditingController(
       text: '$autocompleteTimeout',
     );
@@ -603,7 +597,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   Widget _buildAutocompleteSettings() {
     return RuleFormPage(
       children: [
-        RuleTextField(label: '分隔符', controller: autocompleteSplitController),
         RuleTextField(
           label: '开始搜索时间',
           controller: autocompleteTimeoutController,
@@ -803,10 +796,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           await _showError('开始搜索时间必须是数字');
           return;
         }
-        config = EndpointConfig.autocomplete(
-          splitChar: autocompleteSplitController.text,
-          timeout: autocompleteTimeout,
-        );
+        config = EndpointConfig.autocomplete(timeout: autocompleteTimeout);
     }
     final endpoint = EndpointRule(
       id: id,
@@ -878,7 +868,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       pageSizeController,
       continuationVariableController,
       responseFieldController,
-      autocompleteSplitController,
       autocompleteTimeoutController,
     ]) {
       controller.dispose();

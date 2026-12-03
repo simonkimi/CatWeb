@@ -280,7 +280,7 @@ $setResult(raw);
         }),
       ),
       parserId: 'eh-autocomplete-parser',
-      config: EndpointConfig.autocomplete(splitChar: ' ', timeout: 2000),
+      config: const EndpointConfig.autocomplete(timeout: 2000),
     ),
     EndpointRule(
       id: 'eh-reader',

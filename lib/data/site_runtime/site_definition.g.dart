@@ -327,18 +327,13 @@ Map<String, dynamic> _$ReaderEndpointConfigToJson(
 AutocompleteEndpointConfig _$AutocompleteEndpointConfigFromJson(
   Map<String, dynamic> json,
 ) => AutocompleteEndpointConfig(
-  splitChar: json['splitChar'] as String? ?? ' ',
   timeout: (json['timeout'] as num?)?.toInt() ?? 2000,
   $type: json['type'] as String?,
 );
 
 Map<String, dynamic> _$AutocompleteEndpointConfigToJson(
   AutocompleteEndpointConfig instance,
-) => <String, dynamic>{
-  'splitChar': instance.splitChar,
-  'timeout': instance.timeout,
-  'type': instance.$type,
-};
+) => <String, dynamic>{'timeout': instance.timeout, 'type': instance.$type};
 
 _EndpointSubpage _$EndpointSubpageFromJson(Map<String, dynamic> json) =>
     _EndpointSubpage(
