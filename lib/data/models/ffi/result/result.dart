@@ -125,6 +125,7 @@ sealed class ListParserResult with _$ListParserResult {
   const factory ListParserResult({
     List<ListParserResultItem>? items,
     String? nextPage,
+    int? pageCount,
     bool? isSuccess,
     StringResult? failMessage,
     required List<EnvResult> envs,

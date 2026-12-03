@@ -231,6 +231,8 @@ final class ParsedPayload<T> {
     required this.data,
     this.continuation,
     this.totalCount,
+    this.countPerPage,
+    this.pageCount,
     this.isLast,
     this.itemCount,
     EnvironmentPatch? environment,
@@ -239,6 +241,8 @@ final class ParsedPayload<T> {
   final T data;
   final String? continuation;
   final int? totalCount;
+  final int? countPerPage;
+  final int? pageCount;
   final bool? isLast;
   final int? itemCount;
   final EnvironmentPatch environment;

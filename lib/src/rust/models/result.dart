@@ -112,6 +112,7 @@ sealed class ListParserResult with _$ListParserResult {
     required List<EnvResult> envs,
     required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
+    int? pageCount,
   }) = _ListParserResult;
 }
 

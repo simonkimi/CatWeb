@@ -17,6 +17,7 @@ class ReaderNotifier extends ChangeNotifier {
     required this.siteSettings,
   }) {
     listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
+    imageLoadNotifier.readerInfo.addListener(notifyListeners);
   }
 
   int currentPage = 0;
@@ -150,6 +151,7 @@ class ReaderNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    imageLoadNotifier.readerInfo.removeListener(notifyListeners);
     listPositionsListener.itemPositions.removeListener(
       _syncCurrentPageFromList,
     );

@@ -186,7 +186,7 @@ class _ImageReaderImage extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final readController = context.read<ReaderNotifier>();
+    final readController = context.watch<ReaderNotifier>();
     final settingService = context.read<SettingService>();
     final overrides = useValueListenable(
       context.read<SiteService>().siteSettings,

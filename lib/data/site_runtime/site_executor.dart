@@ -21,6 +21,9 @@ final class SiteOperation<T> {
     Map<String, Object?> inputs = const {},
     this.pageRequest,
     this.cacheDirective = CacheDirective.normal,
+    this.knownCountPerPage,
+    this.knownTotalCount,
+    this.knownPageCount,
   }) : context = context ?? RequestContext(),
        inputs = freezeScalarMap(inputs, path: r'$.operation.inputs');
 
@@ -29,6 +32,15 @@ final class SiteOperation<T> {
   final Map<String, Object?> inputs;
   final PageRequest? pageRequest;
   final CacheDirective cacheDirective;
+
+  /// 固定分页在首页学到的每页数量。后续页可以不再返回。
+  final int? knownCountPerPage;
+
+  /// 固定分页在首页学到的总张数。后续页可以不再返回。
+  final int? knownTotalCount;
+
+  /// 页码分页在首页学到的总页数。后续页可以不再返回。
+  final int? knownPageCount;
 }
 
 /// 站点操作成功后的业务结果。
@@ -42,6 +54,8 @@ final class ExecutionResult<T> {
     required this.isLast,
     this.nextCursor,
     this.totalCount,
+    this.countPerPage,
+    this.pageCount,
     this.itemCount,
   });
 
@@ -50,6 +64,8 @@ final class ExecutionResult<T> {
   final RawResponse response;
   final PageCursor? nextCursor;
   final int? totalCount;
+  final int? countPerPage;
+  final int? pageCount;
   final int? itemCount;
   final bool isLast;
 }
@@ -185,12 +201,22 @@ final class DefaultSiteExecutor implements SiteExecutor {
         (payload.data is List<Object?>
             ? (payload.data as List<Object?>).length
             : null);
-    _validatePayload(endpoint.pagination, payload, itemCount);
+    final countPerPage = operation.knownCountPerPage ?? payload.countPerPage;
+    final totalCount = operation.knownTotalCount ?? payload.totalCount;
+    final pageCount = operation.knownPageCount ?? payload.pageCount;
+    _validatePayload(
+      endpoint.pagination,
+      payload,
+      itemCount,
+      countPerPage: countPerPage,
+      totalCount: totalCount,
+      pageCount: pageCount,
+    );
     final pagination = _resolveResultPagination(
       endpoint.pagination,
       page,
       payload,
-      itemCount,
+      pageCount: pageCount,
     );
     if (payload.environment.global.isNotEmpty) {
       await _applyEnvironment(payload.environment.global);
@@ -201,7 +227,9 @@ final class DefaultSiteExecutor implements SiteExecutor {
       context: operation.context.apply(payload.environment.local),
       response: response,
       nextCursor: pagination.nextCursor,
-      totalCount: payload.totalCount,
+      totalCount: totalCount,
+      countPerPage: countPerPage,
+      pageCount: pageCount,
       itemCount: itemCount,
       isLast: pagination.isLast,
     );
@@ -228,12 +256,15 @@ final class DefaultSiteExecutor implements SiteExecutor {
   void _validatePayload<T>(
     PaginationRule rule,
     ParsedPayload<T> payload,
-    int? itemCount,
-  ) {
+    int? itemCount, {
+    required int? countPerPage,
+    required int? totalCount,
+    required int? pageCount,
+  }) {
     if (itemCount != null && itemCount < 0) {
       throw const SiteRuntimeException('Parser returned a negative itemCount');
     }
-    if (payload.totalCount case final total?) {
+    if (totalCount case final total?) {
       if (total < 0) {
         throw const SiteRuntimeException(
           'Parser returned a negative totalCount',
@@ -247,16 +278,38 @@ final class DefaultSiteExecutor implements SiteExecutor {
     switch (rule) {
       case NoPaginationRule():
         break;
-      case PageNumberPaginationRule(:final endCondition)
-          when endCondition != PageEndCondition.missingContinuation &&
-              itemCount == null:
-        throw const SiteRuntimeException(
-          'Parser must return itemCount for this page end condition',
-        );
-      case PageNumberPaginationRule(
-        endCondition: PageEndCondition.missingContinuation,
-      ):
-        break;
+      case VariablePaginationRule():
+        if (pageCount == null || pageCount < 1) {
+          throw const SiteRuntimeException(
+            'Variable pagination requires a positive pageCount from the parser',
+          );
+        }
+      case FixedPaginationRule():
+        if (pageCount == null || pageCount < 1) {
+          throw const SiteRuntimeException(
+            'Fixed pagination requires a positive pageCount from the parser',
+          );
+        }
+        if (countPerPage == null || countPerPage < 1) {
+          throw const SiteRuntimeException(
+            'Fixed pagination requires a positive countPerPage from the parser',
+          );
+        }
+        if (totalCount == null) {
+          throw const SiteRuntimeException(
+            'Fixed pagination requires totalCount from the parser',
+          );
+        }
+        if (itemCount == null) {
+          throw const SiteRuntimeException(
+            'Fixed pagination requires itemCount from the parser',
+          );
+        }
+        if (itemCount > countPerPage) {
+          throw const SiteRuntimeException(
+            'Page itemCount exceeds countPerPage',
+          );
+        }
       case ContinuationPaginationRule():
         if (payload.isLast == false &&
             (payload.continuation == null || payload.continuation!.isEmpty)) {
@@ -264,8 +317,6 @@ final class DefaultSiteExecutor implements SiteExecutor {
             'Parser marked the page as non-final without a continuation',
           );
         }
-      case PageNumberPaginationRule():
-        break;
     }
   }
 
@@ -276,11 +327,8 @@ final class DefaultSiteExecutor implements SiteExecutor {
           throw const SiteRuntimeException('Endpoint is not paginated');
         }
         return const _ResolvedPage();
-      case PageNumberPaginationRule(
-        :final variable,
-        :final initial,
-        :final step,
-      ):
+      case FixedPaginationRule(:final variable, :final initial, :final step) ||
+          VariablePaginationRule(:final variable, :final initial, :final step):
         final pageNumber = switch (request) {
           null || InitialPageRequest() => initial,
           NextPageRequest(cursor: NumberPageCursor(:final value)) => value,
@@ -322,27 +370,19 @@ final class DefaultSiteExecutor implements SiteExecutor {
   _ResolvedPagination _resolveResultPagination<T>(
     PaginationRule rule,
     _ResolvedPage page,
-    ParsedPayload<T> payload,
-    int? itemCount,
-  ) {
+    ParsedPayload<T> payload, {
+    required int? pageCount,
+  }) {
     if (payload.isLast == true) {
       return const _ResolvedPagination(isLast: true);
     }
     switch (rule) {
       case NoPaginationRule():
         return const _ResolvedPagination(isLast: true);
-      case PageNumberPaginationRule(
-        :final step,
-        :final pageSize,
-        :final endCondition,
-      ):
-        final isLast = switch (endCondition) {
-          PageEndCondition.emptyItems => itemCount == 0,
-          PageEndCondition.shortPage =>
-            itemCount != null && itemCount < pageSize,
-          PageEndCondition.missingContinuation =>
-            payload.continuation == null || payload.continuation!.isEmpty,
-        };
+      case FixedPaginationRule(:final initial, :final step) ||
+          VariablePaginationRule(:final initial, :final step):
+        final pageIndex = (page.pageNumber! - initial) ~/ step;
+        final isLast = pageIndex + 1 >= pageCount!;
         return _ResolvedPagination(
           nextCursor: isLast
               ? null

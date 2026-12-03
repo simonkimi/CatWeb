@@ -118,6 +118,7 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
         listenable: Listenable.merge([
           settingService.readerDirectory,
           siteSettings,
+          controller.imageLoadNotifier.readerInfo,
         ]),
         builder: (context, _) {
           final directory = siteSettings.value.direction(settingService);

@@ -793,8 +793,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ListParserResult dco_decode_list_parser_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return ListParserResult(
       items: dco_decode_list_list_parser_result_item(arr[0]),
       nextPage: dco_decode_opt_String(arr[1]),
@@ -803,6 +803,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       envs: dco_decode_list_env_result(arr[4]),
       environment: dco_decode_parser_environment_patch(arr[5]),
       errors: dco_decode_list_parse_error(arr[6]),
+      pageCount: dco_decode_opt_CastedPrimitive_i_64(arr[7]),
     );
   }
 
@@ -1585,6 +1586,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_envs = sse_decode_list_env_result(deserializer);
     var var_environment = sse_decode_parser_environment_patch(deserializer);
     var var_errors = sse_decode_list_parse_error(deserializer);
+    var var_pageCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
     return ListParserResult(
       items: var_items,
       nextPage: var_nextPage,
@@ -1593,6 +1595,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       envs: var_envs,
       environment: var_environment,
       errors: var_errors,
+      pageCount: var_pageCount,
     );
   }
 
@@ -2394,6 +2397,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_env_result(self.envs, serializer);
     sse_encode_parser_environment_patch(self.environment, serializer);
     sse_encode_list_parse_error(self.errors, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.pageCount, serializer);
   }
 
   @protected

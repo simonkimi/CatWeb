@@ -44,6 +44,9 @@ mixin PagedLoaderNotifier<T> on ChangeNotifier {
   /// 确保绝对 [index] 所在页已加载。
   Future<void> loadIndex(int index) => pageLoader.ensureIndex(index);
 
+  /// 不固定分页从指定页码重新打开列表。
+  Future<void> jumpToPage(int pageIndex) => pageLoader.jumpToPage(pageIndex);
+
   /// 精确重试最近一次失败的页面请求。
   Future<void> retry() => pageLoader.retry();
 

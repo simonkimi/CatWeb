@@ -152,6 +152,8 @@ final class RustParserEngine implements ParserEngine {
         continuation: result.nextPage,
         itemCount: result.previews.length,
         totalCount: thumbnails ? result.imageCount : null,
+        countPerPage: thumbnails ? result.countPerPage : null,
+        pageCount: thumbnails ? result.pageCount : null,
         isLast: thumbnails ? null : true,
       );
     }
@@ -179,6 +181,7 @@ final class RustParserEngine implements ParserEngine {
       environment: result.environment,
       continuation: result.nextPage,
       itemCount: result.items.length,
+      pageCount: result.pageCount,
     );
   }
 
@@ -206,6 +209,8 @@ final class RustParserEngine implements ParserEngine {
       continuation: decoded.continuation,
       itemCount: decoded.itemCount,
       totalCount: decoded.totalCount,
+      countPerPage: decoded.countPerPage,
+      pageCount: decoded.pageCount,
       isLast: decoded.isLast,
     );
   }
@@ -280,6 +285,8 @@ ParsedPayload<T> _payload<T>({
   String? continuation,
   required int itemCount,
   int? totalCount,
+  int? countPerPage,
+  int? pageCount,
   bool? isLast,
 }) {
   if (data is! T) {
@@ -290,6 +297,8 @@ ParsedPayload<T> _payload<T>({
     continuation: continuation,
     itemCount: itemCount,
     totalCount: totalCount,
+    countPerPage: countPerPage,
+    pageCount: pageCount,
     isLast: isLast,
     environment: EnvironmentPatch(
       global: environment.global.map(
@@ -430,6 +439,7 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
           )
           .toList(growable: false),
       nextPage: result.nextPage,
+      pageCount: result.pageCount,
       isSuccess: result.isSuccess,
       failMessage: result.failMessage?.toModel(),
       envs: result.envs

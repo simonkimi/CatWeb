@@ -77,17 +77,15 @@ class RulesEndpointList extends StatelessWidget {
         .where((parser) => parser.kind == created.kind)
         .firstOrNull;
     final id = '${created.kind.name}-${DateTime.now().microsecondsSinceEpoch}';
-    const pageNumber = PaginationRule.pageNumber(
+    const variablePage = PaginationRule.variable(
       variable: 'page',
       initial: 0,
       step: 1,
-      pageSize: 20,
-      endCondition: PageEndCondition.emptyItems,
     );
     final config = switch (created.kind) {
-      EndpointKind.list => const EndpointConfig.list(pagination: pageNumber),
+      EndpointKind.list => const EndpointConfig.list(pagination: variablePage),
       EndpointKind.gallery => const EndpointConfig.gallery(
-        pagination: pageNumber,
+        pagination: variablePage,
       ),
       EndpointKind.reader => const EndpointConfig.reader(),
       EndpointKind.autocomplete => const EndpointConfig.autocomplete(),
@@ -163,7 +161,7 @@ class RulesEndpointEditorPage extends StatefulWidget {
 
 enum _BodyType { none, form, text, json }
 
-enum _PaginationType { none, pageNumber, continuation }
+enum _PaginationType { none, fixed, variable, continuation }
 
 class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController idController;
@@ -173,7 +171,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController pageVariableController;
   late final TextEditingController pageInitialController;
   late final TextEditingController pageStepController;
-  late final TextEditingController pageSizeController;
   late final TextEditingController continuationVariableController;
   late final TextEditingController responseFieldController;
   late final TextEditingController autocompleteTimeoutController;
@@ -192,7 +189,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late _BodyType bodyType;
   late Map<String, Object?> bodyFields;
   late _PaginationType paginationType;
-  late PageEndCondition endCondition;
   late ContinuationTarget continuationTarget;
   late List<EndpointSubpage> subpages;
   late List<EndpointFilter> filters;
@@ -288,24 +284,22 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         pageVariableController = TextEditingController(text: 'page');
         pageInitialController = TextEditingController(text: '0');
         pageStepController = TextEditingController(text: '1');
-        pageSizeController = TextEditingController(text: '20');
-        endCondition = PageEndCondition.emptyItems;
         continuationTarget = ContinuationTarget.url;
         continuationVariableController = TextEditingController();
         responseFieldController = TextEditingController(text: 'continuation');
-      case PageNumberPaginationRule(
-        :final variable,
-        :final initial,
-        :final step,
-        :final pageSize,
-        :final endCondition,
-      ):
-        paginationType = _PaginationType.pageNumber;
+      case FixedPaginationRule(:final variable, :final initial, :final step):
+        paginationType = _PaginationType.fixed;
         pageVariableController = TextEditingController(text: variable);
         pageInitialController = TextEditingController(text: '$initial');
         pageStepController = TextEditingController(text: '$step');
-        pageSizeController = TextEditingController(text: '$pageSize');
-        this.endCondition = endCondition;
+        continuationTarget = ContinuationTarget.url;
+        continuationVariableController = TextEditingController();
+        responseFieldController = TextEditingController(text: 'continuation');
+      case VariablePaginationRule(:final variable, :final initial, :final step):
+        paginationType = _PaginationType.variable;
+        pageVariableController = TextEditingController(text: variable);
+        pageInitialController = TextEditingController(text: '$initial');
+        pageStepController = TextEditingController(text: '$step');
         continuationTarget = ContinuationTarget.url;
         continuationVariableController = TextEditingController();
         responseFieldController = TextEditingController(text: 'continuation');
@@ -318,8 +312,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         pageVariableController = TextEditingController(text: 'page');
         pageInitialController = TextEditingController(text: '0');
         pageStepController = TextEditingController(text: '1');
-        pageSizeController = TextEditingController(text: '20');
-        endCondition = PageEndCondition.missingContinuation;
         continuationTarget = target;
         continuationVariableController = TextEditingController(
           text: variable ?? '',
@@ -468,7 +460,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                     onSelected: (value) => paginationType = value,
                   ),
                 ),
-                if (paginationType == _PaginationType.pageNumber) ...[
+                if (paginationType == _PaginationType.fixed ||
+                    paginationType == _PaginationType.variable) ...[
                   RuleTextField(
                     label: '页码变量',
                     controller: pageVariableController,
@@ -482,21 +475,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                     label: '递增步长',
                     controller: pageStepController,
                     keyboardType: TextInputType.number,
-                  ),
-                  RuleTextField(
-                    label: '每页数量',
-                    controller: pageSizeController,
-                    keyboardType: TextInputType.number,
-                  ),
-                  RuleSelectField(
-                    label: '结束条件',
-                    value: _endConditionLabel(endCondition),
-                    onPressed: () => _selectEnum(
-                      values: PageEndCondition.values,
-                      selected: endCondition,
-                      label: _endConditionLabel,
-                      onSelected: (value) => endCondition = value,
-                    ),
                   ),
                 ],
                 if (paginationType == _PaginationType.continuation) ...[
@@ -886,21 +864,25 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     switch (paginationType) {
       case _PaginationType.none:
         return const PaginationRule.none();
-      case _PaginationType.pageNumber:
+      case _PaginationType.fixed || _PaginationType.variable:
         final initial = int.tryParse(pageInitialController.text);
         final step = int.tryParse(pageStepController.text);
-        final pageSize = int.tryParse(pageSizeController.text);
-        if (initial == null || step == null || pageSize == null) {
+        if (initial == null || step == null) {
           _showError('分页数字格式不正确');
           return null;
         }
-        return PaginationRule.pageNumber(
-          variable: pageVariableController.text.trim(),
-          initial: initial,
-          step: step,
-          pageSize: pageSize,
-          endCondition: endCondition,
-        );
+        final variable = pageVariableController.text.trim();
+        return paginationType == _PaginationType.fixed
+            ? PaginationRule.fixed(
+                variable: variable,
+                initial: initial,
+                step: step,
+              )
+            : PaginationRule.variable(
+                variable: variable,
+                initial: initial,
+                step: step,
+              );
       case _PaginationType.continuation:
         return PaginationRule.continuation(
           target: continuationTarget,
@@ -931,7 +913,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       pageVariableController,
       pageInitialController,
       pageStepController,
-      pageSizeController,
       continuationVariableController,
       responseFieldController,
       autocompleteTimeoutController,
@@ -1002,9 +983,7 @@ class _NewEndpointDialogState extends State<_NewEndpointDialog> {
               setState(() => nameMissing = true);
               return;
             }
-            Navigator.of(
-              context,
-            ).pop(_NewEndpoint(name: trimmed, kind: kind));
+            Navigator.of(context).pop(_NewEndpoint(name: trimmed, kind: kind));
           },
           child: const Text('确定'),
         ),
@@ -1191,14 +1170,9 @@ String _bodyLabel(_BodyType type) => switch (type) {
 
 String _paginationLabel(_PaginationType type) => switch (type) {
   _PaginationType.none => '无',
-  _PaginationType.pageNumber => '页码',
-  _PaginationType.continuation => '续页标记',
-};
-
-String _endConditionLabel(PageEndCondition condition) => switch (condition) {
-  PageEndCondition.emptyItems => '返回空列表',
-  PageEndCondition.shortPage => '返回数量少于每页数量',
-  PageEndCondition.missingContinuation => '缺少续页标记',
+  _PaginationType.fixed => '固定分页',
+  _PaginationType.variable => '不固定分页',
+  _PaginationType.continuation => '续页标志',
 };
 
 String _continuationTargetLabel(ContinuationTarget target) => switch (target) {

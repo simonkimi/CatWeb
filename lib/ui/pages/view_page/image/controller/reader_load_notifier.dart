@@ -21,6 +21,9 @@ abstract interface class ReaderInfo<T extends ImageWithPreviewModel>
     implements Listenable {
   T? itemAt(int index);
   int get itemCount;
+  int get loadedCount;
+  bool get hasNext;
+  bool get hasFailure;
   Future<void> loadIndexModel(int index);
   int? get startReadIndex;
   ImageRepository get previewRepository;
@@ -85,6 +88,21 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     if (_disposed) return;
     readerIsForward = isForward;
     currentIndex = index;
+    if (isForward) {
+      var guard = 0;
+      while (!_disposed &&
+          readerInfo.hasNext &&
+          !readerInfo.hasFailure &&
+          readerInfo.loadedCount == readerInfo.itemCount &&
+          currentIndex + preloadCount >= readerInfo.itemCount &&
+          guard < 8) {
+        guard++;
+        final loaded = readerInfo.itemCount;
+        await readerInfo.loadIndexModel(loaded);
+        if (readerInfo.itemCount == loaded) break;
+      }
+      if (_disposed) return;
+    }
     final direction = isForward ? 1 : -1;
     final requiredIndices = <int>{};
     for (var distance = 0; distance <= preloadCount; distance++) {

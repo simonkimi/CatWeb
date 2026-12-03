@@ -171,19 +171,13 @@ final class SiteCompiler {
     switch (endpoint.pagination) {
       case NoPaginationRule():
         break;
-      case PageNumberPaginationRule(
-        :final variable,
-        :final step,
-        :final pageSize,
-      ):
+      case FixedPaginationRule(:final variable, :final step) ||
+          VariablePaginationRule(:final variable, :final step):
         if (variable.trim().isEmpty) {
           errors.add('Endpoint ${endpoint.id} page variable is required');
         }
         if (step <= 0) {
           errors.add('Endpoint ${endpoint.id} page step must be positive');
-        }
-        if (pageSize <= 0) {
-          errors.add('Endpoint ${endpoint.id} pageSize must be positive');
         }
       case ContinuationPaginationRule(
         :final target,

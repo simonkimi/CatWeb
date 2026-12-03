@@ -110,7 +110,7 @@ sealed class PaginationCapabilities {
 
   const factory PaginationCapabilities.sequential() =
       SequentialPaginationCapabilities;
-  const factory PaginationCapabilities.indexed({required int pageSize}) =
+  const factory PaginationCapabilities.indexed() =
       IndexedPaginationCapabilities;
 }
 
@@ -119,12 +119,11 @@ final class SequentialPaginationCapabilities extends PaginationCapabilities {
   const SequentialPaginationCapabilities();
 }
 
-/// 可根据固定 [pageSize] 随机访问页的数据源。
+/// 页长固定、可以按条目下标直接请求对应页的数据源。
+///
+/// 页长由数据源在首页解析后决定，不写在分页规则里。
 final class IndexedPaginationCapabilities extends PaginationCapabilities {
-  const IndexedPaginationCapabilities({required this.pageSize})
-    : assert(pageSize > 0, 'pageSize must be greater than zero');
-
-  final int pageSize;
+  const IndexedPaginationCapabilities();
 }
 
 /// 数据源一次成功加载返回的不可变页面片段。
@@ -156,6 +155,15 @@ final class PageChunk<T> {
 abstract interface class PageSource<T> {
   /// 当前数据源支持的分页访问方式。
   PaginationCapabilities get capabilities;
+
+  /// 固定页长时，返回条目下标所在的页序号。页长尚未得知时返回 `null`。
+  int? pageForItem(int itemIndex);
+
+  /// 不固定分页可以清空当前窗口，从指定页码重新往后接。
+  bool get canResetToPage;
+
+  /// 下一次按页码加载前清空续页游标，并把该页当作新窗口的起点。
+  void preparePageReset();
 
   /// 执行一次页面请求。
   ///
@@ -235,11 +243,6 @@ final class PagedLoader<T> {
         'maxConsecutiveEmptyPages',
       );
     }
-    if (source.capabilities case IndexedPaginationCapabilities(
-      :final pageSize,
-    ) when pageSize < 1) {
-      throw RangeError.range(pageSize, 1, null, 'pageSize');
-    }
   }
 
   final PageSource<T> source;
@@ -303,9 +306,17 @@ final class PagedLoader<T> {
     }
 
     switch (source.capabilities) {
-      case IndexedPaginationCapabilities(:final pageSize):
+      case IndexedPaginationCapabilities():
+        if (source.pageForItem(index) == null && !_loadedInitial) {
+          await _load(const PageRequest.initial(), PagedActivity.initial);
+        }
+        if (_state.failure != null || _state.itemAt(index) != null) return;
+        final page = source.pageForItem(index);
+        if (page == null) {
+          throw StateError('固定分页缺少每页数量');
+        }
         await _load(
-          PageRequest.index(index ~/ pageSize),
+          PageRequest.index(page),
           PagedActivity.randomAccess,
           updateContinuation: false,
         );
@@ -315,6 +326,24 @@ final class PagedLoader<T> {
           if (_state.failure != null) break;
         }
     }
+  }
+
+  /// 清空当前窗口，从 [pageIndex] 这一页重新往后加载。
+  ///
+  /// 只适用于不固定分页。新窗口的第一项下标从 0 开始，不补前面没加载过的页。
+  Future<void> jumpToPage(int pageIndex) async {
+    _checkNotDisposed();
+    if (pageIndex < 0) {
+      throw RangeError.range(pageIndex, 0, null, 'pageIndex');
+    }
+    if (!source.canResetToPage) {
+      throw StateError('当前分页不能按页码跳转');
+    }
+    _generation++;
+    _cancelActive('jump');
+    source.preparePageReset();
+    _reset(activity: PagedActivity.randomAccess);
+    await _load(PageRequest.index(pageIndex), PagedActivity.randomAccess);
   }
 
   /// 立即清空现有数据、取消当前 generation，并重新加载初始页。
@@ -424,9 +453,8 @@ final class PagedLoader<T> {
       throw StateError('Final page must not include a next cursor');
     }
     if (chunk.isLast) return;
-    if (request case NextPageRequest(
-      :final cursor,
-    ) when cursor == chunk.nextCursor) {
+    if (request case NextPageRequest(:final cursor)
+        when cursor == chunk.nextCursor) {
       throw StateError('Pagination cursor did not advance');
     }
     if (_seenCursors.contains(chunk.nextCursor)) {

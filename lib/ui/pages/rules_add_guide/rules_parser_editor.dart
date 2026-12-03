@@ -681,7 +681,10 @@ const _listSections = [
     _SelectorField(ParserSelectorKey.badgeCategory, '徽章类型'),
     _SelectorField(ParserSelectorKey.badgeColor, '徽章颜色'),
   ]),
-  _SelectorSection('索引', [_SelectorField(ParserSelectorKey.nextPage, '下一页地址')]),
+  _SelectorSection('索引', [
+    _SelectorField(ParserSelectorKey.nextPage, '下一页地址'),
+    _SelectorField(ParserSelectorKey.pageCount, '总页数'),
+  ]),
   _SelectorSection('标志位', [
     _SelectorField(ParserSelectorKey.success, '请求成功'),
     _SelectorField(ParserSelectorKey.failure, '请求失败'),
@@ -697,7 +700,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.language, '语言'),
     _SelectorField(ParserSelectorKey.description, '描述'),
     _SelectorField(ParserSelectorKey.imageCount, '图片数量'),
-    _SelectorField(ParserSelectorKey.pageCount, '页数'),
+    _SelectorField(ParserSelectorKey.pageCount, '总页数'),
     _SelectorField(ParserSelectorKey.countPerPage, '每页图片数'),
   ]),
   _SelectorSection('封面', [

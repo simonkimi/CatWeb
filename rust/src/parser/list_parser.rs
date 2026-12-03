@@ -45,6 +45,7 @@ pub fn list_parser_with_dictionary(
     let root = context.root;
     let mut result = ListParserResult {
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),
+        page_count: context.integer(root, config.selectors.get("pageCount"), "pageCount"),
         is_success: context
             .string(root, config.selectors.get("success"), "success")
             .map(|_| true),

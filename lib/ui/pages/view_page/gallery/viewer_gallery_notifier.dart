@@ -67,6 +67,15 @@ class ViewerGalleryNotifier extends ChangeNotifier
   int get itemCount => pageSnapshot.visibleLength;
 
   @override
+  int get loadedCount => pageSnapshot.loadedCount;
+
+  @override
+  bool get hasNext => pageSnapshot.hasNext;
+
+  @override
+  bool get hasFailure => pageSnapshot.failure != null;
+
+  @override
   Future<void> loadIndexModel(int index) => loadIndex(index);
 
   @override

@@ -249,6 +249,7 @@ _ListParserResult _$ListParserResultFromJson(Map<String, dynamic> json) =>
           ?.map((e) => ListParserResultItem.fromJson(e as Map<String, dynamic>))
           .toList(),
       nextPage: json['nextPage'] as String?,
+      pageCount: (json['pageCount'] as num?)?.toInt(),
       isSuccess: json['isSuccess'] as bool?,
       failMessage: json['failMessage'] == null
           ? null
@@ -265,6 +266,7 @@ Map<String, dynamic> _$ListParserResultToJson(_ListParserResult instance) =>
     <String, dynamic>{
       'items': instance.items?.map((e) => e.toJson()).toList(),
       'nextPage': instance.nextPage,
+      'pageCount': instance.pageCount,
       'isSuccess': instance.isSuccess,
       'failMessage': instance.failMessage?.toJson(),
       'envs': instance.envs.map((e) => e.toJson()).toList(),

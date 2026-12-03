@@ -233,6 +233,15 @@ class SubListNotifier extends ChangeNotifier
   int get itemCount => pageSnapshot.visibleLength;
 
   @override
+  int get loadedCount => pageSnapshot.loadedCount;
+
+  @override
+  bool get hasNext => pageSnapshot.hasNext;
+
+  @override
+  bool get hasFailure => pageSnapshot.failure != null;
+
+  @override
   int? get startReadIndex => null;
 
   @override

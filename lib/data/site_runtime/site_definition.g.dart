@@ -478,32 +478,39 @@ NoPaginationRule _$NoPaginationRuleFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$NoPaginationRuleToJson(NoPaginationRule instance) =>
     <String, dynamic>{'type': instance.$type};
 
-PageNumberPaginationRule _$PageNumberPaginationRuleFromJson(
-  Map<String, dynamic> json,
-) => PageNumberPaginationRule(
-  variable: json['variable'] as String,
-  initial: (json['initial'] as num).toInt(),
-  step: (json['step'] as num).toInt(),
-  pageSize: (json['pageSize'] as num).toInt(),
-  endCondition: $enumDecode(_$PageEndConditionEnumMap, json['endCondition']),
-  $type: json['type'] as String?,
-);
+FixedPaginationRule _$FixedPaginationRuleFromJson(Map<String, dynamic> json) =>
+    FixedPaginationRule(
+      variable: json['variable'] as String,
+      initial: (json['initial'] as num).toInt(),
+      step: (json['step'] as num).toInt(),
+      $type: json['type'] as String?,
+    );
 
-Map<String, dynamic> _$PageNumberPaginationRuleToJson(
-  PageNumberPaginationRule instance,
+Map<String, dynamic> _$FixedPaginationRuleToJson(
+  FixedPaginationRule instance,
 ) => <String, dynamic>{
   'variable': instance.variable,
   'initial': instance.initial,
   'step': instance.step,
-  'pageSize': instance.pageSize,
-  'endCondition': _$PageEndConditionEnumMap[instance.endCondition]!,
   'type': instance.$type,
 };
 
-const _$PageEndConditionEnumMap = {
-  PageEndCondition.emptyItems: 'emptyItems',
-  PageEndCondition.shortPage: 'shortPage',
-  PageEndCondition.missingContinuation: 'missingContinuation',
+VariablePaginationRule _$VariablePaginationRuleFromJson(
+  Map<String, dynamic> json,
+) => VariablePaginationRule(
+  variable: json['variable'] as String,
+  initial: (json['initial'] as num).toInt(),
+  step: (json['step'] as num).toInt(),
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$VariablePaginationRuleToJson(
+  VariablePaginationRule instance,
+) => <String, dynamic>{
+  'variable': instance.variable,
+  'initial': instance.initial,
+  'step': instance.step,
+  'type': instance.$type,
 };
 
 ContinuationPaginationRule _$ContinuationPaginationRuleFromJson(

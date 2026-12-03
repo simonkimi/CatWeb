@@ -32,6 +32,8 @@ final class PageScriptData {
     this.continuation,
     required this.itemCount,
     this.totalCount,
+    this.countPerPage,
+    this.pageCount,
     this.isLast,
   });
 
@@ -39,6 +41,8 @@ final class PageScriptData {
   final String? continuation;
   final int itemCount;
   final int? totalCount;
+  final int? countPerPage;
+  final int? pageCount;
   final bool? isLast;
 }
 
@@ -66,6 +70,7 @@ PageScriptData decodePageScript(EndpointKind kind, String jsonText) {
         data: result,
         continuation: result.nextPage,
         itemCount: result.items?.length ?? 0,
+        pageCount: result.pageCount,
       );
     case EndpointKind.gallery:
       final result = DetailParserResult.fromJson(json);
@@ -75,6 +80,8 @@ PageScriptData decodePageScript(EndpointKind kind, String jsonText) {
         continuation: result.nextPage,
         itemCount: result.previews?.length ?? 0,
         totalCount: result.imageCount,
+        countPerPage: result.countPrePage,
+        pageCount: result.pageCount,
       );
     case EndpointKind.reader:
       final result = ImageReaderResult.fromJson(json);

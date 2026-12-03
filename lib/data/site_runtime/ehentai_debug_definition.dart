@@ -207,6 +207,20 @@ $setResult(raw);
             parameter: 'style',
             regex: r'''url\(\s*['"]?([^'")]+)['"]?\s*\)''',
           ),
+          ParserSelectorKey.countPerPage: SelectorRule(
+            selector: '#gdo',
+            function: SelectorFunctionType.raw,
+            regex: r'<div class="ths nosel">(\d+) rows.+sel">(\w)',
+            replace: r'${1}|${2}',
+            script: SelectorScript.javaScript(
+              source: r'''
+const parts = $arg.split('|');
+const row = parseInt(parts[0], 10);
+const column = parts[1] == 'L' ? 5 : 10;
+$setResult(String(row * column));
+''',
+            ),
+          ),
           ParserSelectorKey.pageCount: SelectorRule(
             selector: "(//table[contains(@class,'ptt')])[1]//a[normalize-space(.)!='' and number(normalize-space(.))=number(normalize-space(.))][last()]",
             queryType: SelectorQueryType.xpath,
@@ -307,13 +321,7 @@ $setResult(raw);
         parserId: 'eh-gallery-parser',
       ),
       config: EndpointConfig.gallery(
-        pagination: PaginationRule.pageNumber(
-          variable: 'page',
-          initial: 0,
-          step: 1,
-          pageSize: 40,
-          endCondition: PageEndCondition.emptyItems,
-        ),
+        pagination: PaginationRule.fixed(variable: 'page', initial: 0, step: 1),
         reader: 'eh-reader',
       ),
     ),

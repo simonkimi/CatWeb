@@ -19,9 +19,6 @@ enum RequestMethod { get, post, put, delete }
 /// endpoint 的默认文档缓存策略。
 enum EndpointCachePolicy { networkFirst, cacheFirst, noCache }
 
-/// 页码分页判断结束的方式。
-enum PageEndCondition { emptyItems, shortPage, missingContinuation }
-
 /// continuation 值在下一次请求中的注入位置。
 enum ContinuationTarget { url, variable }
 
@@ -411,13 +408,19 @@ sealed class RequestBodyRule with _$RequestBodyRule {
 sealed class PaginationRule with _$PaginationRule {
   const factory PaginationRule.none() = NoPaginationRule;
 
-  const factory PaginationRule.pageNumber({
+  /// 页码递增。每页数量、总张数和总页数由解析器返回。
+  const factory PaginationRule.fixed({
     required String variable,
     required int initial,
     required int step,
-    required int pageSize,
-    required PageEndCondition endCondition,
-  }) = PageNumberPaginationRule;
+  }) = FixedPaginationRule;
+
+  /// 页码递增，每页条数不固定。是否最后一页看解析器返回的总页数。
+  const factory PaginationRule.variable({
+    required String variable,
+    required int initial,
+    required int step,
+  }) = VariablePaginationRule;
 
   const factory PaginationRule.continuation({
     required ContinuationTarget target,

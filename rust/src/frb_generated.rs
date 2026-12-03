@@ -772,6 +772,7 @@ impl SseDecode for crate::models::result::ListParserResult {
         let mut var_environment =
             <crate::models::runtime::ParserEnvironmentPatch>::sse_decode(deserializer);
         let mut var_errors = <Vec<crate::errors::ParseError>>::sse_decode(deserializer);
+        let mut var_pageCount = <Option<i64>>::sse_decode(deserializer);
         return crate::models::result::ListParserResult {
             items: var_items,
             next_page: var_nextPage,
@@ -780,6 +781,7 @@ impl SseDecode for crate::models::result::ListParserResult {
             envs: var_envs,
             environment: var_environment,
             errors: var_errors,
+            page_count: var_pageCount,
         };
     }
 }
@@ -1535,6 +1537,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::result::ListParserResult {
             self.envs.into_into_dart().into_dart(),
             self.environment.into_into_dart().into_dart(),
             self.errors.into_into_dart().into_dart(),
+            self.page_count.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2171,6 +2174,7 @@ impl SseEncode for crate::models::result::ListParserResult {
         <Vec<crate::models::result::EnvResult>>::sse_encode(self.envs, serializer);
         <crate::models::runtime::ParserEnvironmentPatch>::sse_encode(self.environment, serializer);
         <Vec<crate::errors::ParseError>>::sse_encode(self.errors, serializer);
+        <Option<i64>>::sse_encode(self.page_count, serializer);
     }
 }
 
