@@ -13,6 +13,285 @@ part of 'runtime.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$PageScriptOutput {
+
+ String get json; ParserEnvironmentPatch get environment;
+/// Create a copy of PageScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PageScriptOutputCopyWith<PageScriptOutput> get copyWith => _$PageScriptOutputCopyWithImpl<PageScriptOutput>(this as PageScriptOutput, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PageScriptOutput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PageScriptOutput&&(identical(other.json, _this.json) || other.json == _this.json)&&(identical(other.environment, _this.environment) || other.environment == _this.environment));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as PageScriptOutput;
+  return Object.hash(runtimeType,_this.json,_this.environment);
+}
+
+@override
+String toString() {
+  final _this = this as PageScriptOutput;
+  return 'PageScriptOutput(json: ${_this.json}, environment: ${_this.environment})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PageScriptOutputCopyWith<$Res>  {
+  factory $PageScriptOutputCopyWith(PageScriptOutput value, $Res Function(PageScriptOutput) _then) = _$PageScriptOutputCopyWithImpl;
+@useResult
+$Res call({
+ String json, ParserEnvironmentPatch environment
+});
+
+
+$ParserEnvironmentPatchCopyWith<$Res> get environment;
+
+}
+/// @nodoc
+class _$PageScriptOutputCopyWithImpl<$Res>
+    implements $PageScriptOutputCopyWith<$Res> {
+  _$PageScriptOutputCopyWithImpl(this._self, this._then);
+
+  final PageScriptOutput _self;
+  final $Res Function(PageScriptOutput) _then;
+
+/// Create a copy of PageScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? json = null,Object? environment = null,}) {
+  return _then(PageScriptOutput(
+json: null == json ? _self.json : json // ignore: cast_nullable_to_non_nullable
+as String,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,
+  ));
+}
+/// Create a copy of PageScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<$Res> get environment {
+  
+  return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
+    return _then(_self.copyWith(environment: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PageScriptOutput].
+extension PageScriptOutputPatterns on PageScriptOutput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PageScriptOutput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PageScriptOutput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PageScriptOutput value)  $default,){
+final _that = this;
+switch (_that) {
+case _PageScriptOutput():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PageScriptOutput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PageScriptOutput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String json,  ParserEnvironmentPatch environment)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PageScriptOutput() when $default != null:
+return $default(_that.json,_that.environment);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String json,  ParserEnvironmentPatch environment)  $default,) {final _that = this;
+switch (_that) {
+case _PageScriptOutput():
+return $default(_that.json,_that.environment);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String json,  ParserEnvironmentPatch environment)?  $default,) {final _that = this;
+switch (_that) {
+case _PageScriptOutput() when $default != null:
+return $default(_that.json,_that.environment);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PageScriptOutput implements PageScriptOutput {
+  const _PageScriptOutput({required this.json, required this.environment});
+  
+
+@override final  String json;
+@override final  ParserEnvironmentPatch environment;
+
+/// Create a copy of PageScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PageScriptOutputCopyWith<_PageScriptOutput> get copyWith => __$PageScriptOutputCopyWithImpl<_PageScriptOutput>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PageScriptOutput&&(identical(other.json, json) || other.json == json)&&(identical(other.environment, environment) || other.environment == environment));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,json,environment);
+}
+
+@override
+String toString() {
+    return 'PageScriptOutput(json: $json, environment: $environment)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PageScriptOutputCopyWith<$Res> implements $PageScriptOutputCopyWith<$Res> {
+  factory _$PageScriptOutputCopyWith(_PageScriptOutput value, $Res Function(_PageScriptOutput) _then) = __$PageScriptOutputCopyWithImpl;
+@override @useResult
+$Res call({
+ String json, ParserEnvironmentPatch environment
+});
+
+
+@override $ParserEnvironmentPatchCopyWith<$Res> get environment;
+
+}
+/// @nodoc
+class __$PageScriptOutputCopyWithImpl<$Res>
+    implements _$PageScriptOutputCopyWith<$Res> {
+  __$PageScriptOutputCopyWithImpl(this._self, this._then);
+
+  final _PageScriptOutput _self;
+  final $Res Function(_PageScriptOutput) _then;
+
+/// Create a copy of PageScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? json = null,Object? environment = null,}) {
+  return _then(_PageScriptOutput(
+json: null == json ? _self.json : json // ignore: cast_nullable_to_non_nullable
+as String,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,
+  ));
+}
+
+/// Create a copy of PageScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<$Res> get environment {
+  
+  return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
+    return _then(_self.copyWith(environment: value));
+  });
+}
+}
+
+/// @nodoc
 mixin _$ParserCookie {
 
  String get name; String get value; String get domain; String get path; bool get secure; bool get hostOnly;

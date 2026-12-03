@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
@@ -30,29 +29,58 @@ void main() {
     expect(fetchAllowedDomain(Uri.parse('http://127.0.0.1:9/')), '127.0.0.1');
   });
 
-  test('executor passes cookies and page URL without request headers', () async {
-    final transport = _HeaderTransport();
-    final parser = _CaptureParser();
-    final site = const SiteCompiler().compile(
-      SiteDefinition(
-        schemaVersion: SiteDefinition.currentSchemaVersion,
-        id: 'site',
-        name: 'Site',
-        baseUrl: 'https://abc.e-hentai.org',
-        parsers: const [ParserRule(id: 'page', kind: EndpointKind.reader)],
-        endpoints: const [
-          EndpointRule(
-            id: 'read',
-            name: 'Read',
+  test(
+    'fetch sends request headers and does not read the cookie jar',
+    () async {
+      final transport = _HeaderTransport();
+      final parser = _CaptureParser();
+      final site = _site(
+        EndpointRule(
+          id: 'read',
+          name: 'Read',
+          source: EndpointSource.fetch(
             request: RequestRule(
               method: RequestMethod.get,
               url: '/g/1',
               headers: {'X-Site': 'secret'},
             ),
             parserId: 'page',
-            config: EndpointConfig.reader(),
           ),
-        ],
+          config: const EndpointConfig.reader(),
+        ),
+      );
+      final executor = DefaultSiteExecutor(
+        site: site,
+        transport: transport,
+        parser: parser,
+        environment: InMemoryEnvironmentStore(),
+        safeMode: true,
+        readCookies: () async =>
+            throw StateError('fetch does not read cookies'),
+      );
+
+      await executor.execute<String>(
+        SiteOperation(endpointId: 'read'),
+        CancellationScope(),
+      );
+
+    expect(transport.sentHeaders['X-Site'], 'secret');
+    expect(parser.parsed, isTrue);
+    expect(parser.pageJob, isNull);
+    },
+  );
+
+  test('script receives cookies and the site URL without a request', () async {
+    final transport = _HeaderTransport();
+    final parser = _CaptureParser();
+    final site = _site(
+      const EndpointRule(
+        id: 'read',
+        name: 'Read',
+        source: EndpointSource.script(
+          source: 'return { image: { url: "a" } };',
+        ),
+        config: EndpointConfig.reader(),
       ),
     );
     const cookie = (
@@ -77,23 +105,38 @@ void main() {
       CancellationScope(),
     );
 
-    expect(transport.sentHeaders['X-Site'], 'secret');
-    final job = parser.job!;
-    expect(job.documentUri, Uri.parse('https://abc.e-hentai.org/g/1'));
+    expect(transport.sent, isFalse);
+    final job = parser.pageJob!;
+    expect(job.pageUrl, 'https://abc.e-hentai.org');
     expect(job.allowedDomain, 'abc.e-hentai.org');
     expect(job.cookies, [cookie]);
-    expect(job.cookies.single.secure, isTrue);
+    expect(job.source, contains('image'));
   });
+}
+
+CompiledSite _site(EndpointRule endpoint) {
+  return const SiteCompiler().compile(
+    SiteDefinition(
+      schemaVersion: SiteDefinition.currentSchemaVersion,
+      id: 'site',
+      name: 'Site',
+      baseUrl: 'https://abc.e-hentai.org',
+      parsers: [ParserRule(id: 'page', kind: EndpointKind.reader)],
+      endpoints: [endpoint],
+    ),
+  );
 }
 
 final class _HeaderTransport implements HttpTransport {
   Map<String, String> sentHeaders = const {};
+  var sent = false;
 
   @override
   Future<RawResponse> send(
     ResolvedRequest request,
     CancellationScope cancellation,
   ) async {
+    sent = true;
     sentHeaders = request.headers;
     return RawResponse(
       statusCode: 200,
@@ -103,20 +146,29 @@ final class _HeaderTransport implements HttpTransport {
 }
 
 final class _CaptureParser implements ParserEngine {
-  ParseJob<String>? job;
+  var parsed = false;
+  PageScriptJob<Never>? pageJob;
 
   @override
   Future<ParsedPayload<T>> parse<T>(
     ParseJob<T> job,
     CancellationScope cancellation,
   ) async {
-    this.job = ParseJob<String>(
+    parsed = true;
+    return ParsedPayload<T>(data: 'ok' as T);
+  }
+
+  @override
+  Future<ParsedPayload<T>> runPage<T>(
+    PageScriptJob<T> job,
+    CancellationScope cancellation,
+  ) async {
+    pageJob = PageScriptJob<Never>(
       endpoint: job.endpoint,
-      parser: job.parser,
-      response: job.response,
-      documentUri: job.documentUri,
-      cookies: job.cookies,
+      source: job.source,
+      pageUrl: job.pageUrl,
       allowedDomain: job.allowedDomain,
+      cookies: job.cookies,
     );
     return ParsedPayload<T>(data: 'ok' as T);
   }

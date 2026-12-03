@@ -6,37 +6,13 @@ use std::{
     time::Duration,
 };
 
-use super::{context::HtmlContext, list_parser_with_fetch};
-use crate::models::{
-    runtime::{ParserCookie, ParserFetchContext, ParserRuntimeContext},
-    selector::{ParserConfig, SelectorQueryType, SelectorRule, SelectorScript},
-};
+use super::run_page_script;
+use crate::models::runtime::{ParserCookie, ParserFetchContext, ParserRuntimeContext};
 
-fn js(source: &str) -> SelectorRule {
-    SelectorRule {
-        query_type: SelectorQueryType::This,
-        script: SelectorScript::JavaScript {
-            source: source.into(),
-        },
-        ..Default::default()
-    }
-}
-
-fn run(fetch: ParserFetchContext, source: &str) -> (Option<String>, Vec<String>) {
-    let mut context = HtmlContext::with_fetch(
-        "<p></p>",
-        ParserRuntimeContext::default(),
-        None,
-        Some(fetch),
-    )
-    .unwrap();
-    let value = context.string(context.root, Some(&js(source)), "field");
-    let errors = context
-        .errors
-        .iter()
-        .map(|error| error.message.clone())
-        .collect();
-    (value, errors)
+fn run(fetch: ParserFetchContext, source: &str) -> Result<serde_json::Value, String> {
+    run_page_script(source, ParserRuntimeContext::default(), None, fetch)
+        .map(|output| serde_json::from_str(&output.json).unwrap())
+        .map_err(|error| error.message)
 }
 
 struct Server {
@@ -107,16 +83,16 @@ fn text_response(body: &str, extra_headers: &str) -> String {
 
 #[test]
 fn safe_mode_blocks_other_domains_without_a_request() {
-    let (value, errors) = run(
+    let value = run(
         ParserFetchContext {
             page_url: "https://abc.e-hentai.org/g/1".into(),
             allowed_domain: "e-hentai.org".into(),
             cookies: Vec::new(),
         },
-        r#"$setResult(String($fetch("https://e-hentai.org.cn/x")))"#,
-    );
-    assert!(errors.is_empty(), "{errors:?}");
-    assert_eq!(value.as_deref(), Some("null"));
+        r#"return { value: $fetch("https://e-hentai.org.cn/x") };"#,
+    )
+    .unwrap();
+    assert!(value["value"].is_null());
 }
 
 #[test]
@@ -139,11 +115,11 @@ fn fetch_sends_cookies_headers_params_and_json() {
           data: {{ q: "cat" }},
           responseType: "text"
         }});
-        $setResult([res.status, res.data, res.headers["content-type"]].join("|"));
+        return {{ status: res.status, data: res.data, type: res.headers["content-type"] }};
         "#,
         server.origin
     );
-    let (value, errors) = run(
+    let value = run(
         ParserFetchContext {
             page_url: format!("{}/page", server.origin),
             allowed_domain: "127.0.0.1".into(),
@@ -157,9 +133,11 @@ fn fetch_sends_cookies_headers_params_and_json() {
             }],
         },
         &source,
-    );
-    assert!(errors.is_empty(), "{errors:?}");
-    assert_eq!(value.as_deref(), Some("200|posted|text/plain"));
+    )
+    .unwrap();
+    assert_eq!(value["status"].as_f64(), Some(200.0));
+    assert_eq!(value["data"], "posted");
+    assert_eq!(value["type"], "text/plain");
     let request = server
         .requests
         .recv_timeout(Duration::from_secs(5))
@@ -195,9 +173,9 @@ fn with_cookies_false_skips_saved_cookies_and_set_cookie_stays_local() {
     let source = r#"
         const first = $fetch("/first", { withCookies: false, cookies: { only: "now" } });
         const second = $fetch("/second");
-        $setResult(first.data + "|" + second.data);
+        return { value: first.data + "|" + second.data };
         "#;
-    let (value, errors) = run(
+    let value = run(
         ParserFetchContext {
             page_url: format!("{}/page", server.origin),
             allowed_domain: String::new(),
@@ -211,9 +189,9 @@ fn with_cookies_false_skips_saved_cookies_and_set_cookie_stays_local() {
             }],
         },
         source,
-    );
-    assert!(errors.is_empty(), "{errors:?}");
-    assert_eq!(value.as_deref(), Some("one|two"));
+    )
+    .unwrap();
+    assert_eq!(value["value"], "one|two");
     let first = server
         .requests
         .recv_timeout(Duration::from_secs(5))
@@ -235,40 +213,30 @@ fn redirect_outside_the_safe_domain_returns_null() {
         "HTTP/1.1 302 Found\r\nLocation: http://evil.test/out\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
             .to_owned()
     });
-    let source = format!(r#"$setResult(String($fetch("{}/jump")))"#, server.origin);
-    let (value, errors) = run(
+    let source = format!(r#"return {{ value: $fetch("{}/jump") }};"#, server.origin);
+    let value = run(
         ParserFetchContext {
             page_url: format!("{}/page", server.origin),
             allowed_domain: "127.0.0.1".into(),
             cookies: Vec::new(),
         },
         &source,
-    );
-    assert!(errors.is_empty(), "{errors:?}");
-    assert_eq!(value.as_deref(), Some("null"));
+    )
+    .unwrap();
+    assert!(value["value"].is_null());
 }
 
 #[test]
-fn fetch_context_is_not_part_of_the_parse_result() {
-    let result = list_parser_with_fetch(
-        "<p></p>",
-        &ParserConfig::default(),
-        ParserRuntimeContext::default(),
-        None,
-        Some(ParserFetchContext {
-            page_url: "https://e-hentai.org/".into(),
-            allowed_domain: "e-hentai.org".into(),
-            cookies: vec![ParserCookie {
-                name: "secret".into(),
-                value: "token".into(),
-                domain: "e-hentai.org".into(),
-                path: "/".into(),
-                secure: true,
-                host_only: false,
-            }],
-        }),
-    );
-    let error = result.expect_err("a list still requires an item query");
-    assert!(!error.message.contains("secret"), "{}", error.message);
-    assert!(!error.message.contains("token"), "{}", error.message);
+fn parse_html_can_be_queried() {
+    let value = run(
+        ParserFetchContext::default(),
+        r#"
+        const doc = $parseHtml("<ul><li class='item'><a href='/a'>Cat</a></li></ul>");
+        const item = $css(doc, "li.item")[0];
+        return { title: item.text(), href: item.css("a")[0].attr("href") };
+        "#,
+    )
+    .unwrap();
+    assert_eq!(value["title"], "Cat");
+    assert_eq!(value["href"], "/a");
 }

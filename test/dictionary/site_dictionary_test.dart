@@ -195,8 +195,10 @@ void main() {
               endpoint: EndpointRule(
                 id: 'page',
                 name: 'Page',
-                parserId: 'html',
-                request: const RequestRule(method: RequestMethod.get, url: '/'),
+                source: const EndpointSource.fetch(
+                  parserId: 'html',
+                  request: RequestRule(method: RequestMethod.get, url: '/'),
+                ),
                 config: switch (kind) {
                   EndpointKind.list => const EndpointConfig.list(
                     pagination: PaginationRule.none(),
@@ -261,8 +263,10 @@ void main() {
           EndpointRule(
             id: 'page',
             name: 'Page',
-            parserId: 'html',
-            request: RequestRule(method: RequestMethod.get, url: '/'),
+            source: EndpointSource.fetch(
+              parserId: 'html',
+              request: RequestRule(method: RequestMethod.get, url: '/'),
+            ),
             config: EndpointConfig.list(pagination: PaginationRule.none()),
           ),
         ],

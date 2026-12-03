@@ -75,14 +75,6 @@ class RulesEndpointList extends StatelessWidget {
     final parser = editor.definition.parsers
         .where((parser) => parser.kind == kind)
         .firstOrNull;
-    if (parser == null) {
-      await showCupertinoConfirmDialog(
-        context: context,
-        content: '请先添加对应类型的解析器。',
-        showCancel: false,
-      );
-      return;
-    }
     final id = '${kind.name}-${DateTime.now().microsecondsSinceEpoch}';
     const pageNumber = PaginationRule.pageNumber(
       variable: 'page',
@@ -102,8 +94,12 @@ class RulesEndpointList extends StatelessWidget {
     final endpoint = EndpointRule(
       id: id,
       name: name,
-      request: const RequestRule(method: RequestMethod.get, url: '/'),
-      parserId: parser.id,
+      source: parser == null
+          ? const EndpointSource.script(source: '')
+          : EndpointSource.fetch(
+              request: const RequestRule(method: RequestMethod.get, url: '/'),
+              parserId: parser.id,
+            ),
       config: config,
     );
     await _openEditor(context, endpoint);
@@ -182,6 +178,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController autocompleteTimeoutController;
 
   late EndpointKind kind;
+  late bool usesScript;
+  late String pageScript;
   late String icon;
   late bool visible;
   late RequestMethod method;
@@ -206,22 +204,38 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   void initState() {
     super.initState();
     final endpoint = widget.endpoint;
-    final request = endpoint?.request;
+    final request = switch (endpoint?.source) {
+      FetchEndpointSource(:final request) => request,
+      _ => null,
+    };
     idController = TextEditingController(text: endpoint?.id ?? '');
     nameController = TextEditingController(text: endpoint?.name ?? '');
     urlController = TextEditingController(text: request?.url ?? '');
     kind = endpoint?.kind ?? EndpointKind.list;
+    switch (endpoint?.source) {
+      case ScriptEndpointSource(:final source):
+        usesScript = true;
+        pageScript = source;
+      case FetchEndpointSource() || null:
+        usesScript = false;
+        pageScript = '';
+    }
     subpages = const [];
     filters = const [];
     filterScript = const SelectorScript.output();
     icon = endpoint?.icon ?? '';
     visible = endpoint?.visible ?? true;
     method = request?.method ?? RequestMethod.get;
-    parserId =
-        endpoint?.parserId ??
+    parserId = switch (endpoint?.source) {
+      FetchEndpointSource(:final parserId) => parserId,
+      _ =>
         widget.parsers.where((parser) => parser.kind == kind).firstOrNull?.id ??
-        '';
-    cachePolicy = endpoint?.cachePolicy ?? EndpointCachePolicy.networkFirst;
+            '',
+    };
+    cachePolicy = switch (endpoint?.source) {
+      FetchEndpointSource(:final cachePolicy) => cachePolicy,
+      _ => EndpointCachePolicy.networkFirst,
+    };
     idempotent = request?.idempotent ?? false;
     query = Map.of(request?.query ?? const {});
     headers = Map.of(request?.headers ?? const {});
@@ -354,72 +368,90 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                 value: visible,
                 onChanged: (value) => setState(() => visible = value),
               ),
-              const RuleSectionTitle('请求'),
               RuleSelectField(
-                label: '请求方法',
-                value: method.name.toUpperCase(),
+                label: '数据来源',
+                value: usesScript ? '脚本' : '网络请求',
                 onPressed: () => _selectEnum(
-                  values: RequestMethod.values,
-                  selected: method,
-                  label: (value) => value.name.toUpperCase(),
-                  onSelected: (value) => method = value,
+                  values: const [false, true],
+                  selected: usesScript,
+                  label: (value) => value ? '脚本' : '网络请求',
+                  onSelected: (value) => usesScript = value,
                 ),
               ),
-              RuleTextField(label: 'URL', controller: urlController),
-              RuleSelectField(
-                label: '解析器',
-                value: parserId.isEmpty ? '未选择' : parserId,
-                onPressed: _selectParser,
-              ),
-              RuleSelectField(
-                label: '缓存策略',
-                value: _cacheLabel(cachePolicy),
-                onPressed: () => _selectEnum(
-                  values: EndpointCachePolicy.values,
-                  selected: cachePolicy,
-                  label: _cacheLabel,
-                  onSelected: (value) => cachePolicy = value,
+              if (usesScript)
+                RuleSelectField(
+                  label: '页面脚本',
+                  value: pageScript.trim().isEmpty ? '未填写' : '已填写',
+                  onPressed: _editPageScript,
                 ),
-              ),
-              RuleSwitchField(
-                label: '允许自动重试非 GET 请求',
-                value: idempotent,
-                onChanged: (value) => setState(() => idempotent = value),
-              ),
-              RuleKeyValueEditor(
-                label: '查询参数',
-                initialValue: query,
-                onChanged: (value) => query = value,
-              ),
-              RuleKeyValueEditor(
-                label: '请求头',
-                initialValue: headers,
-                onChanged: (value) => headers = value,
-              ),
-              const RuleSectionTitle('请求体'),
-              RuleSelectField(
-                label: '请求体类型',
-                value: _bodyLabel(bodyType),
-                onPressed: () => _selectEnum(
-                  values: _BodyType.values,
-                  selected: bodyType,
-                  label: _bodyLabel,
-                  onSelected: (value) => bodyType = value,
+              if (!usesScript) ...[
+                const RuleSectionTitle('请求'),
+                RuleSelectField(
+                  label: '请求方法',
+                  value: method.name.toUpperCase(),
+                  onPressed: () => _selectEnum(
+                    values: RequestMethod.values,
+                    selected: method,
+                    label: (value) => value.name.toUpperCase(),
+                    onSelected: (value) => method = value,
+                  ),
                 ),
-              ),
-              if (bodyType == _BodyType.form || bodyType == _BodyType.json)
+                RuleTextField(label: 'URL', controller: urlController),
+                RuleSelectField(
+                  label: '解析器',
+                  value: parserId.isEmpty ? '未选择' : parserId,
+                  onPressed: _selectParser,
+                ),
+                RuleSelectField(
+                  label: '缓存策略',
+                  value: _cacheLabel(cachePolicy),
+                  onPressed: () => _selectEnum(
+                    values: EndpointCachePolicy.values,
+                    selected: cachePolicy,
+                    label: _cacheLabel,
+                    onSelected: (value) => cachePolicy = value,
+                  ),
+                ),
+                RuleSwitchField(
+                  label: '允许自动重试非 GET 请求',
+                  value: idempotent,
+                  onChanged: (value) => setState(() => idempotent = value),
+                ),
                 RuleKeyValueEditor(
-                  key: ValueKey(bodyType),
-                  label: bodyType == _BodyType.form ? '表单字段' : '对象字段',
-                  initialValue: bodyFields,
-                  onChanged: (value) => bodyFields = value,
+                  label: '查询参数',
+                  initialValue: query,
+                  onChanged: (value) => query = value,
                 ),
-              if (bodyType == _BodyType.text)
-                RuleTextField(
-                  label: '文本内容',
-                  controller: bodyTextController,
-                  maxLines: 4,
+                RuleKeyValueEditor(
+                  label: '请求头',
+                  initialValue: headers,
+                  onChanged: (value) => headers = value,
                 ),
+                const RuleSectionTitle('请求体'),
+                RuleSelectField(
+                  label: '请求体类型',
+                  value: _bodyLabel(bodyType),
+                  onPressed: () => _selectEnum(
+                    values: _BodyType.values,
+                    selected: bodyType,
+                    label: _bodyLabel,
+                    onSelected: (value) => bodyType = value,
+                  ),
+                ),
+                if (bodyType == _BodyType.form || bodyType == _BodyType.json)
+                  RuleKeyValueEditor(
+                    key: ValueKey(bodyType),
+                    label: bodyType == _BodyType.form ? '表单字段' : '对象字段',
+                    initialValue: bodyFields,
+                    onChanged: (value) => bodyFields = value,
+                  ),
+                if (bodyType == _BodyType.text)
+                  RuleTextField(
+                    label: '文本内容',
+                    controller: bodyTextController,
+                    maxLines: 4,
+                  ),
+              ],
               if (kind == EndpointKind.list ||
                   kind == EndpointKind.gallery) ...[
                 const RuleSectionTitle('分页'),
@@ -469,7 +501,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                     label: '续页值用途',
                     value: _continuationTargetLabel(continuationTarget),
                     onPressed: () => _selectEnum(
-                      values: ContinuationTarget.values,
+                      values: usesScript
+                          ? const [ContinuationTarget.variable]
+                          : ContinuationTarget.values,
                       selected: continuationTarget,
                       label: _continuationTargetLabel,
                       onSelected: (value) => continuationTarget = value,
@@ -644,6 +678,15 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     });
   }
 
+  Future<void> _editPageScript() async {
+    final notifier = ValueNotifier(pageScript);
+    await Navigator.of(context).push<void>(
+      CupertinoPageRoute(builder: (_) => JavaScriptEditor(script: notifier)),
+    );
+    setState(() => pageScript = notifier.value);
+    notifier.dispose();
+  }
+
   Future<void> _editFilterScript() async {
     final source = switch (filterScript) {
       JavaScriptSelectorScript(:final source) => source,
@@ -746,8 +789,22 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   Future<void> _save() async {
     final id = idController.text.trim();
     final name = nameController.text.trim();
-    if (id.isEmpty || name.isEmpty || urlController.text.trim().isEmpty) {
-      await _showError('页面 ID、显示名称和 URL 不能为空');
+    if (id.isEmpty || name.isEmpty) {
+      await _showError('页面 ID 和显示名称不能为空');
+      return;
+    }
+    if (!usesScript && urlController.text.trim().isEmpty) {
+      await _showError('URL 不能为空');
+      return;
+    }
+    if (usesScript && pageScript.trim().isEmpty) {
+      await _showError('页面脚本不能为空');
+      return;
+    }
+    if (usesScript &&
+        paginationType == _PaginationType.continuation &&
+        continuationTarget == ContinuationTarget.url) {
+      await _showError('脚本页面不能把续页值写回请求 URL');
       return;
     }
     if (id != widget.endpoint?.id &&
@@ -755,7 +812,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       await _showError('页面 ID 已存在');
       return;
     }
-    if (parserId.isEmpty) {
+    if (!usesScript && parserId.isEmpty) {
       await _showError('必须选择解析器');
       return;
     }
@@ -803,16 +860,20 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       name: name,
       icon: icon,
       visible: visible,
-      request: RequestRule(
-        method: method,
-        url: urlController.text.trim(),
-        query: query,
-        headers: headers,
-        body: body,
-        idempotent: idempotent,
-      ),
-      parserId: parserId,
-      cachePolicy: cachePolicy,
+      source: usesScript
+          ? EndpointSource.script(source: pageScript)
+          : EndpointSource.fetch(
+              request: RequestRule(
+                method: method,
+                url: urlController.text.trim(),
+                query: query,
+                headers: headers,
+                body: body,
+                idempotent: idempotent,
+              ),
+              parserId: parserId,
+              cachePolicy: cachePolicy,
+            ),
       config: config,
     );
     if (mounted) Navigator.of(context).pop(endpoint);

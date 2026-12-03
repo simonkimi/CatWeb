@@ -38,23 +38,18 @@ final class CompiledSite {
       parsers[id] ?? (throw StateError('Parser not found: $id'));
 }
 
-/// schema v3 站点规则编译器。
+/// schema v4 站点规则编译器。
 ///
 /// 编译在站点启用前一次性校验 schema 版本、ID、引用、模板、请求结构和分页配置。
+/// schema v3 在解码前把平铺的 request、parserId、cachePolicy 收成 `source.fetch`。
 final class SiteCompiler {
   const SiteCompiler();
 
   /// 从未经信任的 JSON object 解码并编译站点定义。
   CompiledSite compileJson(JsonMap json) {
-    final schemaVersion = json['schemaVersion'];
-    if (schemaVersion != SiteDefinition.currentSchemaVersion) {
-      throw SiteCompileException([
-        'Unsupported schemaVersion $schemaVersion; '
-            'expected ${SiteDefinition.currentSchemaVersion}',
-      ]);
-    }
+    final migrated = _migrate(json);
     try {
-      return compile(SiteDefinition.fromJson(json));
+      return compile(SiteDefinition.fromJson(migrated));
     } on SiteCompileException {
       rethrow;
     } on FormatException catch (error) {
@@ -106,21 +101,27 @@ final class SiteCompiler {
       } else {
         endpoints[endpoint.id] = endpoint;
       }
-      if (endpoint.request.url.trim().isEmpty) {
-        errors.add('Endpoint ${endpoint.id} has an empty request URL');
-      }
-      _validateRequest(endpoint, errors);
-      final parser = parsers[endpoint.parserId];
-      if (parser == null) {
-        errors.add(
-          'Endpoint ${endpoint.id} references missing parser '
-          '${endpoint.parserId}',
-        );
-      } else if (parser.kind != endpoint.kind) {
-        errors.add(
-          'Endpoint ${endpoint.id} and parser ${parser.id} have '
-          'different kinds',
-        );
+      switch (endpoint.source) {
+        case FetchEndpointSource(:final request, :final parserId):
+          if (request.url.trim().isEmpty) {
+            errors.add('Endpoint ${endpoint.id} has an empty request URL');
+          }
+          _validateRequest(endpoint.id, request, errors);
+          final parser = parsers[parserId];
+          if (parser == null) {
+            errors.add(
+              'Endpoint ${endpoint.id} references missing parser $parserId',
+            );
+          } else if (parser.kind != endpoint.kind) {
+            errors.add(
+              'Endpoint ${endpoint.id} and parser ${parser.id} have '
+              'different kinds',
+            );
+          }
+        case ScriptEndpointSource(:final source):
+          if (source.trim().isEmpty) {
+            errors.add('Endpoint ${endpoint.id} has an empty script');
+          }
       }
       _validatePagination(endpoint, errors);
     }
@@ -189,6 +190,12 @@ final class SiteCompiler {
         :final variable,
         :final responseField,
       ):
+        if (endpoint.source is ScriptEndpointSource &&
+            target == ContinuationTarget.url) {
+          errors.add(
+            'Endpoint ${endpoint.id} script source cannot rewrite the request URL',
+          );
+        }
         if (target == ContinuationTarget.variable &&
             (variable == null || variable.trim().isEmpty)) {
           errors.add(
@@ -222,41 +229,82 @@ final class SiteCompiler {
     }
   }
 
-  void _validateRequest(EndpointRule endpoint, List<String> errors) {
-    final request = endpoint.request;
+  JsonMap _migrate(JsonMap json) {
+    final schemaVersion = json['schemaVersion'];
+    if (schemaVersion == SiteDefinition.currentSchemaVersion) return json;
+    if (schemaVersion != 3) {
+      throw SiteCompileException([
+        'Unsupported schemaVersion $schemaVersion; '
+            'expected ${SiteDefinition.currentSchemaVersion}',
+      ]);
+    }
+    final endpoints = json['endpoints'];
+    return {
+      ...json,
+      'schemaVersion': SiteDefinition.currentSchemaVersion,
+      'endpoints': endpoints is List
+          ? [for (final endpoint in endpoints) _migrateV3Endpoint(endpoint)]
+          : endpoints,
+    };
+  }
+
+  Object? _migrateV3Endpoint(Object? endpoint) {
+    if (endpoint is! Map) return endpoint;
+    final map = endpoint.map((key, value) => MapEntry(key.toString(), value));
+    if (map.containsKey('source')) return map;
+    return {
+      for (final entry in map.entries)
+        if (entry.key != 'request' &&
+            entry.key != 'parserId' &&
+            entry.key != 'cachePolicy')
+          entry.key: entry.value,
+      'source': {
+        'type': 'fetch',
+        'request': map['request'],
+        'parserId': map['parserId'],
+        if (map['cachePolicy'] != null) 'cachePolicy': map['cachePolicy'],
+      },
+    };
+  }
+
+  void _validateRequest(
+    String endpointId,
+    RequestRule request,
+    List<String> errors,
+  ) {
     if (_hasMalformedTemplate(request.url)) {
-      errors.add('Endpoint ${endpoint.id} has an invalid URL template');
+      errors.add('Endpoint $endpointId has an invalid URL template');
     }
     for (final entry in request.query.entries) {
       if (entry.key.trim().isEmpty) {
-        errors.add('Endpoint ${endpoint.id} has an empty query key');
+        errors.add('Endpoint $endpointId has an empty query key');
       }
       _validateTemplateValue(
         entry.value,
         'query.${entry.key}',
-        endpoint.id,
+        endpointId,
         errors,
       );
       if (entry.value is Map<Object?, Object?>) {
         errors.add(
-          'Endpoint ${endpoint.id} query.${entry.key} must be a scalar or list',
+          'Endpoint $endpointId query.${entry.key} must be a scalar or list',
         );
       }
     }
     for (final entry in request.headers.entries) {
       if (entry.key.trim().isEmpty) {
-        errors.add('Endpoint ${endpoint.id} has an empty header name');
+        errors.add('Endpoint $endpointId has an empty header name');
       }
       _validateTemplateValue(
         entry.value,
         'headers.${entry.key}',
-        endpoint.id,
+        endpointId,
         errors,
       );
       if (entry.value is List<Object?> ||
           entry.value is Map<Object?, Object?>) {
         errors.add(
-          'Endpoint ${endpoint.id} headers.${entry.key} must be a scalar',
+          'Endpoint $endpointId headers.${entry.key} must be a scalar',
         );
       }
     }
@@ -264,25 +312,25 @@ final class SiteCompiler {
       case NoRequestBodyRule():
         break;
       case JsonRequestBodyRule(:final value):
-        _validateTemplateValue(value, 'body.value', endpoint.id, errors);
+        _validateTemplateValue(value, 'body.value', endpointId, errors);
       case FormRequestBodyRule(:final fields):
         for (final entry in fields.entries) {
           _validateTemplateValue(
             entry.value,
             'body.fields.${entry.key}',
-            endpoint.id,
+            endpointId,
             errors,
           );
           if (entry.value is List<Object?> ||
               entry.value is Map<Object?, Object?>) {
             errors.add(
-              'Endpoint ${endpoint.id} form field ${entry.key} must be a scalar',
+              'Endpoint $endpointId form field ${entry.key} must be a scalar',
             );
           }
         }
       case TextRequestBodyRule(:final value):
         if (_hasMalformedTemplate(value)) {
-          errors.add('Endpoint ${endpoint.id} has an invalid body template');
+          errors.add('Endpoint $endpointId has an invalid body template');
         }
     }
   }

@@ -17,11 +17,7 @@ final class RequestResolver {
 
   /// 替换展示文案中的模板。省略语法 `${name?}` 不能用在这里。
   String resolveText(String input, Map<String, Object?> variables) {
-    return _resolveText(
-      input,
-      variables,
-      location: _TemplateLocation.textBody,
-    );
+    return _resolveText(input, variables, location: _TemplateLocation.textBody);
   }
 
   /// 解析一次请求。
@@ -34,20 +30,24 @@ final class RequestResolver {
     Uri? overrideUri,
     CacheDirective cacheDirective = CacheDirective.normal,
   }) {
+    final source = switch (endpoint.source) {
+      FetchEndpointSource source => source,
+      ScriptEndpointSource() => throw const SiteRuntimeException(
+        'Script endpoints do not resolve HTTP requests',
+      ),
+    };
+    final request = source.request;
+    final cachePolicy = source.cachePolicy;
     final resolvedUrl =
         overrideUri ??
         baseUri.resolve(
-          _resolveText(
-            endpoint.request.url,
-            variables,
-            location: _TemplateLocation.url,
-          ),
+          _resolveText(request.url, variables, location: _TemplateLocation.url),
         );
     final query = <String, List<String>>{
       for (final entry in resolvedUrl.queryParametersAll.entries)
         entry.key: List<String>.of(entry.value),
     };
-    for (final entry in endpoint.request.query.entries) {
+    for (final entry in request.query.entries) {
       final value = _resolveValue(entry.value, variables);
       if (value == null || identical(value, _omitted)) {
         query.remove(entry.key);
@@ -59,7 +59,7 @@ final class RequestResolver {
     }
 
     final headers = <String, String>{};
-    for (final entry in endpoint.request.headers.entries) {
+    for (final entry in request.headers.entries) {
       final value = _resolveValue(entry.value, variables);
       if (value != null && !identical(value, _omitted)) {
         headers[entry.key] = value.toString();
@@ -68,15 +68,15 @@ final class RequestResolver {
 
     final encodedQuery = _encodeQuery(query);
     return ResolvedRequest(
-      method: endpoint.request.method,
+      method: request.method,
       uri: encodedQuery == null
           ? resolvedUrl
           : resolvedUrl.replace(query: encodedQuery),
       headers: headers,
-      body: _resolveBody(endpoint.request.body, variables),
-      cachePolicy: endpoint.cachePolicy,
+      body: _resolveBody(request.body, variables),
+      cachePolicy: cachePolicy,
       cacheDirective: cacheDirective,
-      canRetryAutomatically: endpoint.request.canRetryAutomatically,
+      canRetryAutomatically: request.canRetryAutomatically,
     );
   }
 

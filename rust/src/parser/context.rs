@@ -14,9 +14,7 @@ use crate::models::string_result::StringResult;
 
 use super::script::{Engine, JsTiming, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
-use crate::models::runtime::{
-    ParserEnvironmentPatch, ParserFetchContext, ParserRuntimeContext, ParserScalar,
-};
+use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::selector::{
     SelectorFunctionType, SelectorQueryType, SelectorRule, SelectorScript,
 };
@@ -29,7 +27,6 @@ pub(super) struct HtmlContext {
     runtime: ParserRuntimeContext,
     dark: bool,
     dictionary: Option<Dictionary>,
-    fetch: ParserFetchContext,
     pub environment: ParserEnvironmentPatch,
     started: Instant,
     html_parse: Duration,
@@ -52,14 +49,13 @@ impl HtmlContext {
         runtime: ParserRuntimeContext,
         dictionary: Option<Dictionary>,
     ) -> Result<Self, ParseError> {
-        Self::with_fetch(html, runtime, dictionary, None)
+        Self::parse(html, runtime, dictionary)
     }
 
-    pub fn with_fetch(
+    fn parse(
         html: &str,
         runtime: ParserRuntimeContext,
         dictionary: Option<Dictionary>,
-        fetch: Option<ParserFetchContext>,
     ) -> Result<Self, ParseError> {
         for (scope, values) in [
             ("global", &runtime.global),
@@ -92,7 +88,6 @@ impl HtmlContext {
             runtime,
             dark,
             dictionary,
-            fetch: fetch.unwrap_or_default(),
             environment: ParserEnvironmentPatch::default(),
             started,
             html_parse,
@@ -108,7 +103,6 @@ impl HtmlContext {
         runtime: ParserRuntimeContext,
         dark: bool,
         dictionary: Option<Dictionary>,
-        fetch: ParserFetchContext,
     ) -> Self {
         Self {
             doc,
@@ -117,7 +111,6 @@ impl HtmlContext {
             runtime,
             dark,
             dictionary,
-            fetch,
             environment: ParserEnvironmentPatch::default(),
             started: Instant::now(),
             html_parse: Duration::ZERO,
@@ -146,7 +139,6 @@ impl HtmlContext {
         let runtime = self.runtime.clone();
         let dark = self.dark;
         let dictionary = self.dictionary.clone();
-        let fetch = self.fetch.clone();
         let chunks = contiguous_chunks(nodes, workers);
         let map = &map;
         let finished = std::thread::scope(|scope| {
@@ -155,10 +147,8 @@ impl HtmlContext {
                 let doc = Arc::clone(&doc);
                 let runtime = runtime.clone();
                 let dictionary = dictionary.clone();
-                let fetch = fetch.clone();
                 handles.push(scope.spawn(move || {
-                    let mut context =
-                        HtmlContext::worker(doc, root, runtime, dark, dictionary, fetch);
+                    let mut context = HtmlContext::worker(doc, root, runtime, dark, dictionary);
                     let values = chunk
                         .into_iter()
                         .map(|(index, node)| map(&mut context, node, index))
@@ -258,7 +248,6 @@ impl HtmlContext {
                 runtime: &self.runtime,
                 dark: self.dark,
                 dictionary: self.dictionary.clone(),
-                fetch: &self.fetch,
             },
             rule,
             &mut self.errors,

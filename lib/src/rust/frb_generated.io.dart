@@ -203,6 +203,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StringResult? dco_decode_opt_box_autoadd_string_result(dynamic raw);
 
   @protected
+  PageScriptOutput dco_decode_page_script_output(dynamic raw);
+
+  @protected
   ParseError dco_decode_parse_error(dynamic raw);
 
   @protected
@@ -463,6 +466,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   StringResult? sse_decode_opt_box_autoadd_string_result(
     SseDeserializer deserializer,
   );
+
+  @protected
+  PageScriptOutput sse_decode_page_script_output(SseDeserializer deserializer);
 
   @protected
   ParseError sse_decode_parse_error(SseDeserializer deserializer);
@@ -783,6 +789,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_string_result(
     StringResult? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_page_script_output(
+    PageScriptOutput self,
     SseSerializer serializer,
   );
 

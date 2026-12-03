@@ -11,6 +11,7 @@ import 'package:catweb/src/rust/models/selector.dart' as native;
 import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
 import 'package:flutter/foundation.dart';
 
+import 'page_script_result.dart';
 import 'runtime_contracts.dart';
 import 'site_definition.dart';
 
@@ -19,7 +20,6 @@ typedef NativeListParser = Future<native_result.ListParserResult> Function({
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
   native_dictionary.Dictionary? dictionary,
-  native_runtime.ParserFetchContext? fetch,
 });
 
 typedef NativeGalleryParser =
@@ -28,12 +28,17 @@ typedef NativeGalleryParser =
       required native.ParserConfig config,
       native_runtime.ParserRuntimeContext? runtime,
       native_dictionary.Dictionary? dictionary,
-      native_runtime.ParserFetchContext? fetch,
     });
 
 typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
   required String html,
   required native.ParserConfig config,
+  native_runtime.ParserRuntimeContext? runtime,
+  native_dictionary.Dictionary? dictionary,
+});
+
+typedef NativePageScript = Future<native_runtime.PageScriptOutput> Function({
+  required String source,
   native_runtime.ParserRuntimeContext? runtime,
   native_dictionary.Dictionary? dictionary,
   native_runtime.ParserFetchContext? fetch,
@@ -47,6 +52,7 @@ final class RustParserEngine implements ParserEngine {
     this.listParser = native_parser.parseList,
     this.galleryParser = native_parser.parseGallery,
     this.readerParser = native_parser.parseReader,
+    this.pageScript = native_parser.runPageScript,
   });
 
   final native_dictionary.Dictionary? dictionary;
@@ -54,6 +60,7 @@ final class RustParserEngine implements ParserEngine {
   final NativeListParser listParser;
   final NativeGalleryParser galleryParser;
   final NativeReaderParser readerParser;
+  final NativePageScript pageScript;
 
   @override
   Future<ParsedPayload<T>> parse<T>(
@@ -89,7 +96,6 @@ final class RustParserEngine implements ParserEngine {
           config: config,
           runtime: runtime,
           dictionary: dictionary,
-          fetch: _fetch(job),
         ),
         cancellation,
         label: label,
@@ -124,7 +130,6 @@ final class RustParserEngine implements ParserEngine {
           config: config,
           runtime: runtime,
           dictionary: dictionary,
-          fetch: _fetch(job),
         ),
         cancellation,
         label: label,
@@ -156,7 +161,6 @@ final class RustParserEngine implements ParserEngine {
         config: config,
         runtime: runtime,
         dictionary: dictionary,
-        fetch: _fetch(job),
       ),
       cancellation,
       label: label,
@@ -175,6 +179,34 @@ final class RustParserEngine implements ParserEngine {
       environment: result.environment,
       continuation: result.nextPage,
       itemCount: result.items.length,
+    );
+  }
+
+  @override
+  Future<ParsedPayload<T>> runPage<T>(
+    PageScriptJob<T> job,
+    CancellationScope cancellation,
+  ) async {
+    cancellation.throwIfCancelled();
+    final output = await _invoke(
+      () => pageScript(
+        source: job.source,
+        runtime: _runtime(job.runtime),
+        dictionary: dictionary,
+        fetch: _fetchContext(job),
+      ),
+      cancellation,
+      label: 'script/${job.endpoint.id}',
+      bytes: job.source.length,
+    );
+    final decoded = decodePageScript(job.endpoint.kind, output.json);
+    return _payload<T>(
+      data: decoded.data,
+      environment: output.environment,
+      continuation: decoded.continuation,
+      itemCount: decoded.itemCount,
+      totalCount: decoded.totalCount,
+      isLast: decoded.isLast,
     );
   }
 }
@@ -272,14 +304,12 @@ ParsedPayload<T> _payload<T>({
 
 const _parserDarkKey = '\u0001dark';
 
-native_runtime.ParserFetchContext? _fetch<T>(ParseJob<T> job) {
-  if (job.documentUri == null &&
-      job.cookies.isEmpty &&
-      job.allowedDomain.isEmpty) {
+native_runtime.ParserFetchContext? _fetchContext<T>(PageScriptJob<T> job) {
+  if (job.pageUrl.isEmpty && job.cookies.isEmpty && job.allowedDomain.isEmpty) {
     return null;
   }
   return native_runtime.ParserFetchContext(
-    pageUrl: job.documentUri?.toString() ?? '',
+    pageUrl: job.pageUrl,
     allowedDomain: job.allowedDomain,
     cookies: [
       for (final cookie in job.cookies)

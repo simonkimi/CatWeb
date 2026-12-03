@@ -136,12 +136,19 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
       ListEndpointConfig(:final autocomplete) => autocomplete,
       _ => null,
     };
-    if (autocomplete != null || rule.request.url.contains('{search}')) {
-      return true;
-    }
-    return rule.request.query.values.any(
-      (value) => value is String && value.contains('{search}'),
-    );
+    if (autocomplete != null) return true;
+    return switch (rule.source) {
+      FetchEndpointSource(:final request) =>
+        request.url.contains('{search}') ||
+            request.query.values.any(
+              (value) => value is String && value.contains('{search}'),
+            ),
+      ScriptEndpointSource(:final source) =>
+        source.contains('{search}') ||
+            RegExp(
+              r"""\$vars\s*\.\s*get\s*\(\s*['"]search['"]""",
+            ).hasMatch(source),
+    };
   }
 
   EndpointRule get endpoint => pageConfig.endpoint;

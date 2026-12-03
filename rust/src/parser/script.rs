@@ -18,142 +18,156 @@ use xmloxide::{
 };
 
 use crate::api::dictionary::Dictionary;
-use crate::models::runtime::{
-    ParserEnvironmentPatch, ParserFetchContext, ParserRuntimeContext, ParserScalar,
-};
+use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 
-use super::fetch::{self, FetchState};
 use crate::models::string_result::StringResult;
 
-/// The context owns the document, so native callbacks never borrow a parser stack frame.
-struct Host {
-    doc: Arc<Document>,
-    variables: Rc<RefCell<FieldVariables>>,
-    dictionary: Option<Dictionary>,
-    dark: bool,
-    fetch: Rc<RefCell<FetchState>>,
+/// Native callbacks read the node they were given, so one script can hold several documents.
+pub(super) struct Host {
+    pub(super) variables: Rc<RefCell<FieldVariables>>,
+    pub(super) dictionary: Option<Dictionary>,
+    pub(super) dark: bool,
 }
 
-struct FieldVariables {
-    runtime: ParserRuntimeContext,
-    patch: ParserEnvironmentPatch,
-    display_set: bool,
-    display_value: Option<String>,
-    result_set: bool,
-    result: String,
-    diagnostics: Vec<String>,
+pub(super) struct FieldVariables {
+    pub(super) runtime: ParserRuntimeContext,
+    pub(super) patch: ParserEnvironmentPatch,
+    pub(super) display_set: bool,
+    pub(super) display_value: Option<String>,
+    pub(super) result_set: bool,
+    pub(super) result: String,
+    pub(super) diagnostics: Vec<String>,
 }
 
 #[derive(Debug, Trace, Finalize, JsData)]
 struct ScriptNode {
     #[unsafe_ignore_trace]
+    doc: Arc<Document>,
+    #[unsafe_ignore_trace]
     id: NodeId,
 }
 
-fn type_error(message: &'static str) -> boa_engine::JsError {
+pub(super) fn type_error(message: &'static str) -> boa_engine::JsError {
     JsNativeError::typ().with_message(message).into()
 }
 
-fn string_arg(args: &[JsValue], index: usize) -> JsResult<String> {
+pub(super) fn string_arg(args: &[JsValue], index: usize) -> JsResult<String> {
     args.get(index)
         .and_then(JsValue::as_string)
         .map(|value| value.to_std_string_escaped())
         .ok_or_else(|| type_error("expected a string argument"))
 }
 
-fn node_id(value: &JsValue) -> JsResult<NodeId> {
+pub(super) fn node_ref(value: &JsValue) -> JsResult<(Arc<Document>, NodeId)> {
     value
         .as_object()
-        .and_then(|object| object.downcast_ref::<ScriptNode>().map(|node| node.id))
+        .and_then(|object| {
+            object
+                .downcast_ref::<ScriptNode>()
+                .map(|node| (Arc::clone(&node.doc), node.id))
+        })
         .ok_or_else(|| type_error("expected a parser node as the first argument"))
 }
 
-fn document(context: &Context) -> Arc<Document> {
-    context
-        .get_data::<Host>()
-        .expect("script host installed")
-        .doc
-        .clone()
+pub(super) fn node(doc: Arc<Document>, id: NodeId, context: &mut Context) -> JsValue {
+    ObjectInitializer::with_native_data(
+        ScriptNode {
+            doc: Arc::clone(&doc),
+            id,
+        },
+        context,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, args, ctx| {
+            let (doc, id) = node_ref(this)?;
+            query_css(doc, id, &string_arg(args, 0)?, ctx)
+        }),
+        js_string!("css"),
+        1,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, args, ctx| {
+            let (doc, id) = node_ref(this)?;
+            query_xpath(doc, id, &string_arg(args, 0)?, ctx)
+        }),
+        js_string!("xpath"),
+        1,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, _, _ctx| {
+            let (doc, id) = node_ref(this)?;
+            Ok(JsString::from(doc.text_content(id)).into())
+        }),
+        js_string!("text"),
+        0,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, _, _ctx| {
+            let (doc, id) = node_ref(this)?;
+            Ok(JsString::from(doc.outer_html(id)).into())
+        }),
+        js_string!("html"),
+        0,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, args, _ctx| {
+            let (doc, id) = node_ref(this)?;
+            Ok(doc
+                .attribute(id, &string_arg(args, 0)?)
+                .map(|value| JsString::from(value).into())
+                .unwrap_or_else(JsValue::null))
+        }),
+        js_string!("attr"),
+        1,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, _, ctx| {
+            let (doc, id) = node_ref(this)?;
+            Ok(doc
+                .parent(id)
+                .map(|parent| node(doc, parent, ctx))
+                .unwrap_or_else(JsValue::null))
+        }),
+        js_string!("parent"),
+        0,
+    )
+    .function(
+        NativeFunction::from_fn_ptr(|this, _, ctx| {
+            let (doc, id) = node_ref(this)?;
+            let children = doc
+                .children(id)
+                .map(|child| node(Arc::clone(&doc), child, ctx))
+                .collect::<Vec<_>>();
+            Ok(JsArray::from_iter(children, ctx).into())
+        }),
+        js_string!("children"),
+        0,
+    )
+    .build()
+    .into()
 }
 
-fn node(id: NodeId, context: &mut Context) -> JsValue {
-    ObjectInitializer::with_native_data(ScriptNode { id }, context)
-        .function(
-            NativeFunction::from_fn_ptr(|this, args, ctx| {
-                query_css(node_id(this)?, &string_arg(args, 0)?, ctx)
-            }),
-            js_string!("css"),
-            1,
-        )
-        .function(
-            NativeFunction::from_fn_ptr(|this, args, ctx| {
-                query_xpath(node_id(this)?, &string_arg(args, 0)?, ctx)
-            }),
-            js_string!("xpath"),
-            1,
-        )
-        .function(
-            NativeFunction::from_fn_ptr(|this, _, ctx| {
-                Ok(JsString::from(document(ctx).text_content(node_id(this)?)).into())
-            }),
-            js_string!("text"),
-            0,
-        )
-        .function(
-            NativeFunction::from_fn_ptr(|this, _, ctx| {
-                Ok(JsString::from(document(ctx).outer_html(node_id(this)?)).into())
-            }),
-            js_string!("html"),
-            0,
-        )
-        .function(
-            NativeFunction::from_fn_ptr(|this, args, ctx| {
-                Ok(document(ctx)
-                    .attribute(node_id(this)?, &string_arg(args, 0)?)
-                    .map(|value| JsString::from(value).into())
-                    .unwrap_or_else(JsValue::null))
-            }),
-            js_string!("attr"),
-            1,
-        )
-        .function(
-            NativeFunction::from_fn_ptr(|this, _, ctx| {
-                Ok(document(ctx)
-                    .parent(node_id(this)?)
-                    .map(|id| node(id, ctx))
-                    .unwrap_or_else(JsValue::null))
-            }),
-            js_string!("parent"),
-            0,
-        )
-        .function(
-            NativeFunction::from_fn_ptr(|this, _, ctx| {
-                let doc = document(ctx);
-                let children = doc
-                    .children(node_id(this)?)
-                    .map(|id| node(id, ctx))
-                    .collect::<Vec<_>>();
-                Ok(JsArray::from_iter(children, ctx).into())
-            }),
-            js_string!("children"),
-            0,
-        )
-        .build()
-        .into()
-}
-
-fn query_css(id: NodeId, selector: &str, context: &mut Context) -> JsResult<JsValue> {
-    let nodes = css::select(&document(context), id, selector)
+pub(super) fn query_css(
+    doc: Arc<Document>,
+    id: NodeId,
+    selector: &str,
+    context: &mut Context,
+) -> JsResult<JsValue> {
+    let nodes = css::select(&doc, id, selector)
         .map_err(|error| JsNativeError::syntax().with_message(error.to_string()))?;
     let values = nodes
         .into_iter()
-        .map(|id| node(id, context))
+        .map(|id| node(Arc::clone(&doc), id, context))
         .collect::<Vec<_>>();
     Ok(JsArray::from_iter(values, context).into())
 }
 
-fn query_xpath(id: NodeId, expression: &str, context: &mut Context) -> JsResult<JsValue> {
-    let doc = document(context);
+pub(super) fn query_xpath(
+    doc: Arc<Document>,
+    id: NodeId,
+    expression: &str,
+    context: &mut Context,
+) -> JsResult<JsValue> {
     let result = xpath::evaluate(&doc, id, expression)
         .map_err(|error| JsNativeError::syntax().with_message(error.to_string()))?;
     Ok(match result {
@@ -164,7 +178,7 @@ fn query_xpath(id: NodeId, expression: &str, context: &mut Context) -> JsResult<
             let values = nodes
                 .into_iter()
                 .map(|selected| match selected {
-                    XPathNode::Node(id) => node(id, context),
+                    XPathNode::Node(id) => node(Arc::clone(&doc), id, context),
                     XPathNode::Attribute { owner, index } => {
                         JsString::from(doc.attributes(owner)[index as usize].value.as_str()).into()
                     }
@@ -291,7 +305,7 @@ fn set_variable(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResul
     Ok(JsValue::undefined())
 }
 
-fn variables_object(context: &mut Context) -> JsObject {
+pub(super) fn variables_object(context: &mut Context) -> JsObject {
     ObjectInitializer::new(context)
         .function(
             NativeFunction::from_fn_ptr(|_, args, ctx| read_variable(args, ctx, false)),
@@ -311,7 +325,11 @@ fn variables_object(context: &mut Context) -> JsObject {
         .build()
 }
 
-fn search_dictionary(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
+pub(super) fn search_dictionary(
+    _: &JsValue,
+    args: &[JsValue],
+    context: &mut Context,
+) -> JsResult<JsValue> {
     // An absent dictionary is always an empty data source, even for invalid arguments.
     let dictionary = context
         .get_data::<Host>()
@@ -380,7 +398,6 @@ fn search_dictionary(_: &JsValue, args: &[JsValue], context: &mut Context) -> Js
 pub(super) struct Engine {
     context: Option<Context>,
     functions: HashMap<String, JsObject>,
-    fetch: Option<Rc<RefCell<FetchState>>>,
 }
 
 #[derive(Default)]
@@ -438,7 +455,6 @@ pub(super) struct ScriptInput<'a> {
     pub runtime: &'a ParserRuntimeContext,
     pub dark: bool,
     pub dictionary: Option<Dictionary>,
-    pub fetch: &'a ParserFetchContext,
 }
 
 impl Engine {
@@ -462,21 +478,18 @@ impl Engine {
             diagnostics: Vec::new(),
         }));
         let function = self.function(source, timing)?;
-        let fetch = self.fetch_state(input.fetch);
         record(&mut timing.exec, || -> JsResult<_> {
             let context = self.context.as_mut().expect("engine installed");
             context.insert_data(Host {
-                doc: input.doc,
                 variables: variables.clone(),
                 dictionary: input.dictionary,
                 dark: input.dark,
-                fetch: fetch.clone(),
             });
-            let root = node(input.root, context);
-            let scope = node(input.scope, context);
+            let root = node(Arc::clone(&input.doc), input.root, context);
+            let scope = node(Arc::clone(&input.doc), input.scope, context);
             let selected = input
                 .selected
-                .map(|id| node(id, context))
+                .map(|id| node(Arc::clone(&input.doc), id, context))
                 .unwrap_or_else(JsValue::null);
             let vars = variables_object(context);
             let dict = ObjectInitializer::new(context)
@@ -533,22 +546,16 @@ impl Engine {
                 js_string!("$css"),
                 2,
                 NativeFunction::from_fn_ptr(|_, args, ctx| {
-                    query_css(
-                        node_id(args.first().unwrap_or(&JsValue::undefined()))?,
-                        &string_arg(args, 1)?,
-                        ctx,
-                    )
+                    let (doc, id) = node_ref(args.first().unwrap_or(&JsValue::undefined()))?;
+                    query_css(doc, id, &string_arg(args, 1)?, ctx)
                 }),
             )?;
             context.register_global_builtin_callable(
                 js_string!("$xpath"),
                 2,
                 NativeFunction::from_fn_ptr(|_, args, ctx| {
-                    query_xpath(
-                        node_id(args.first().unwrap_or(&JsValue::undefined()))?,
-                        &string_arg(args, 1)?,
-                        ctx,
-                    )
+                    let (doc, id) = node_ref(args.first().unwrap_or(&JsValue::undefined()))?;
+                    query_xpath(doc, id, &string_arg(args, 1)?, ctx)
                 }),
             )?;
             context.register_global_builtin_callable(
@@ -566,18 +573,6 @@ impl Engine {
                 js_string!("$setResult"),
                 1,
                 NativeFunction::from_fn_ptr(set_result),
-            )?;
-            context.register_global_builtin_callable(
-                js_string!("$fetch"),
-                1,
-                NativeFunction::from_fn_ptr(|_, args, ctx| {
-                    let fetch = ctx
-                        .get_data::<Host>()
-                        .expect("script host installed")
-                        .fetch
-                        .clone();
-                    fetch::invoke(&fetch, args, ctx)
-                }),
             )?;
             context.register_global_builtin_callable(
                 js_string!("$setDisplay"),
@@ -603,15 +598,6 @@ impl Engine {
         })?;
         self.context = Some(context);
         Ok(())
-    }
-
-    fn fetch_state(&mut self, fetch: &ParserFetchContext) -> Rc<RefCell<FetchState>> {
-        if let Some(state) = &self.fetch {
-            return state.clone();
-        }
-        let state = Rc::new(RefCell::new(FetchState::new(fetch)));
-        self.fetch = Some(state.clone());
-        state
     }
 
     fn function(&mut self, source: &str, timing: &mut JsTiming) -> JsResult<JsObject> {

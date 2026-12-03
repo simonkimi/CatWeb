@@ -64,9 +64,11 @@ void main() {
         EndpointRule(
           id: 'document',
           name: 'Document',
-          request: RequestRule(method: RequestMethod.get, url: '/document'),
-          parserId: 'text',
-          cachePolicy: EndpointCachePolicy.cacheFirst,
+          source: EndpointSource.fetch(
+            request: RequestRule(method: RequestMethod.get, url: '/document'),
+            parserId: 'text',
+            cachePolicy: EndpointCachePolicy.cacheFirst,
+          ),
           config: EndpointConfig.reader(),
         ),
       ],
@@ -341,4 +343,10 @@ final class _TextParser implements ParserEngine {
     ParseJob<T> job,
     CancellationScope cancellation,
   ) async => ParsedPayload(data: job.response.bodyText as T);
+
+  @override
+  Future<ParsedPayload<T>> runPage<T>(
+    PageScriptJob<T> job,
+    CancellationScope cancellation,
+  ) async => throw UnimplementedError();
 }

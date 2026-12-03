@@ -63,6 +63,15 @@ pub struct ParserEnvironmentPatch {
     pub local: HashMap<String, ParserScalar>,
 }
 
+/// JSON returned by a page script, plus variables the script asked to store.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct PageScriptOutput {
+    pub json: String,
+    pub environment: ParserEnvironmentPatch,
+}
+
 impl ParserRuntimeContext {
     pub(crate) fn take_dark(&mut self) -> bool {
         match self.global.remove(PARSER_DARK_KEY) {

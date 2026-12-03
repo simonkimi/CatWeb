@@ -28,7 +28,26 @@ final class SiteDictionaryParser implements ParserEngine {
         listParser: parser.listParser,
         galleryParser: parser.galleryParser,
         readerParser: parser.readerParser,
+        pageScript: parser.pageScript,
       ).parse(job, cancellation);
+    });
+  }
+
+  @override
+  Future<ParsedPayload<T>> runPage<T>(
+    PageScriptJob<T> job,
+    CancellationScope cancellation,
+  ) {
+    cancellation.throwIfCancelled();
+    return dictionaries.withDictionary(uuid, (dictionary) {
+      cancellation.throwIfCancelled();
+      return RustParserEngine(
+        dictionary: dictionary,
+        listParser: parser.listParser,
+        galleryParser: parser.galleryParser,
+        readerParser: parser.readerParser,
+        pageScript: parser.pageScript,
+      ).runPage(job, cancellation);
     });
   }
 }

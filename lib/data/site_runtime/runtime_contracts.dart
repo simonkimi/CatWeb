@@ -196,16 +196,29 @@ final class ParseJob<T> {
     required this.parser,
     required this.response,
     this.runtime,
-    this.documentUri,
-    this.cookies = const [],
-    this.allowedDomain = '',
   });
 
   final EndpointRule endpoint;
   final ParserRule parser;
   final RawResponse response;
   final ParserRuntimeContext? runtime;
-  final Uri? documentUri;
+}
+
+/// 一次页面脚本执行。脚本自己请求和解析，不经过外层 HTTP。
+final class PageScriptJob<T> {
+  const PageScriptJob({
+    required this.endpoint,
+    required this.source,
+    this.runtime,
+    this.pageUrl = '',
+    this.cookies = const [],
+    this.allowedDomain = '',
+  });
+
+  final EndpointRule endpoint;
+  final String source;
+  final ParserRuntimeContext? runtime;
+  final String pageUrl;
   final List<ParserFetchCookie> cookies;
 
   /// Empty when safe mode is off, so `$fetch` may use any host.
@@ -238,6 +251,12 @@ abstract interface class ParserEngine {
   /// 根据 endpoint 和 parser 规则解析响应。
   Future<ParsedPayload<T>> parse<T>(
     ParseJob<T> job,
+    CancellationScope cancellation,
+  );
+
+  /// 执行页面脚本并解码成该页的结果。
+  Future<ParsedPayload<T>> runPage<T>(
+    PageScriptJob<T> job,
     CancellationScope cancellation,
   );
 }
@@ -288,6 +307,15 @@ final class UnavailableParserEngine implements ParserEngine {
   @override
   Future<ParsedPayload<T>> parse<T>(
     ParseJob<T> job,
+    CancellationScope cancellation,
+  ) async {
+    cancellation.throwIfCancelled();
+    throw const ParserUnavailableException();
+  }
+
+  @override
+  Future<ParsedPayload<T>> runPage<T>(
+    PageScriptJob<T> job,
     CancellationScope cancellation,
   ) async {
     cancellation.throwIfCancelled();

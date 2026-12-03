@@ -227,12 +227,8 @@ Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
       'extras': instance.extras.map((e) => e.toJson()).toList(),
     };
 
-_EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
-    _EndpointRule(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      icon: json['icon'] as String? ?? '',
-      visible: json['visible'] as bool? ?? true,
+FetchEndpointSource _$FetchEndpointSourceFromJson(Map<String, dynamic> json) =>
+    FetchEndpointSource(
       request: RequestRule.fromJson(json['request'] as Map<String, dynamic>),
       parserId: json['parserId'] as String,
       cachePolicy:
@@ -241,6 +237,42 @@ _EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
             json['cachePolicy'],
           ) ??
           EndpointCachePolicy.networkFirst,
+      $type: json['type'] as String?,
+    );
+
+Map<String, dynamic> _$FetchEndpointSourceToJson(
+  FetchEndpointSource instance,
+) => <String, dynamic>{
+  'request': instance.request.toJson(),
+  'parserId': instance.parserId,
+  'cachePolicy': _$EndpointCachePolicyEnumMap[instance.cachePolicy]!,
+  'type': instance.$type,
+};
+
+const _$EndpointCachePolicyEnumMap = {
+  EndpointCachePolicy.networkFirst: 'networkFirst',
+  EndpointCachePolicy.cacheFirst: 'cacheFirst',
+  EndpointCachePolicy.noCache: 'noCache',
+};
+
+ScriptEndpointSource _$ScriptEndpointSourceFromJson(
+  Map<String, dynamic> json,
+) => ScriptEndpointSource(
+  source: json['source'] as String,
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$ScriptEndpointSourceToJson(
+  ScriptEndpointSource instance,
+) => <String, dynamic>{'source': instance.source, 'type': instance.$type};
+
+_EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
+    _EndpointRule(
+      id: json['id'] as String,
+      name: json['name'] as String,
+      icon: json['icon'] as String? ?? '',
+      visible: json['visible'] as bool? ?? true,
+      source: EndpointSource.fromJson(json['source'] as Map<String, dynamic>),
       config: EndpointConfig.fromJson(json['config'] as Map<String, dynamic>),
     );
 
@@ -250,17 +282,9 @@ Map<String, dynamic> _$EndpointRuleToJson(_EndpointRule instance) =>
       'name': instance.name,
       'icon': instance.icon,
       'visible': instance.visible,
-      'request': instance.request.toJson(),
-      'parserId': instance.parserId,
-      'cachePolicy': _$EndpointCachePolicyEnumMap[instance.cachePolicy]!,
+      'source': instance.source.toJson(),
       'config': instance.config.toJson(),
     };
-
-const _$EndpointCachePolicyEnumMap = {
-  EndpointCachePolicy.networkFirst: 'networkFirst',
-  EndpointCachePolicy.cacheFirst: 'cacheFirst',
-  EndpointCachePolicy.noCache: 'noCache',
-};
 
 ListEndpointConfig _$ListEndpointConfigFromJson(Map<String, dynamic> json) =>
     ListEndpointConfig(

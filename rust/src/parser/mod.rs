@@ -4,6 +4,7 @@ mod fetch;
 mod gallery_parser;
 mod html_parser;
 mod list_parser;
+mod page_script;
 mod reader_parser;
 mod script;
 
@@ -34,11 +35,9 @@ pub use reader_parser::reader_parser;
 pub use reader_parser::reader_parser_with_runtime;
 
 pub use gallery_parser::gallery_parser_with_dictionary;
-pub use gallery_parser::gallery_parser_with_fetch;
 pub use list_parser::list_parser_with_dictionary;
-pub use list_parser::list_parser_with_fetch;
+pub use page_script::run_page_script;
 pub use reader_parser::reader_parser_with_dictionary;
-pub use reader_parser::reader_parser_with_fetch;
 
 #[cfg(test)]
 mod dictionary_tests;

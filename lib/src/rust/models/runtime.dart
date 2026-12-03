@@ -11,6 +11,15 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'runtime.freezed.dart';
 
+/// JSON returned by a page script, plus variables the script asked to store.
+@freezed
+sealed class PageScriptOutput with _$PageScriptOutput {
+  const factory PageScriptOutput({
+    required String json,
+    required ParserEnvironmentPatch environment,
+  }) = _PageScriptOutput;
+}
+
 /// One cookie from the site jar. `$fetch` does not write these back.
 @freezed
 sealed class ParserCookie with _$ParserCookie {

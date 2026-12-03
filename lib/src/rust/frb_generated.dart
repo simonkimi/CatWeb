@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1973470132;
+  int get rustContentHash => 737424487;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -110,7 +110,6 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
-    ParserFetchContext? fetch,
   });
 
   Future<ListParserResult> crateApiParserParseList({
@@ -118,12 +117,17 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
-    ParserFetchContext? fetch,
   });
 
   Future<ImageReaderResult> crateApiParserParseReader({
     required String html,
     required ParserConfig config,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+  });
+
+  Future<PageScriptOutput> crateApiParserRunPageScript({
+    required String source,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
     ParserFetchContext? fetch,
@@ -301,7 +305,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
-    ParserFetchContext? fetch,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -317,7 +320,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             dictionary,
             serializer,
           );
-          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -330,7 +332,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseGalleryConstMeta,
-        argValues: [html, config, runtime, dictionary, fetch],
+        argValues: [html, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -338,7 +340,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseGalleryConstMeta => const TaskConstMeta(
     debugName: "parse_gallery",
-    argNames: ["html", "config", "runtime", "dictionary", "fetch"],
+    argNames: ["html", "config", "runtime", "dictionary"],
   );
 
   @override
@@ -347,7 +349,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
-    ParserFetchContext? fetch,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -363,7 +364,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             dictionary,
             serializer,
           );
-          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -376,7 +376,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseListConstMeta,
-        argValues: [html, config, runtime, dictionary, fetch],
+        argValues: [html, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -384,7 +384,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseListConstMeta => const TaskConstMeta(
     debugName: "parse_list",
-    argNames: ["html", "config", "runtime", "dictionary", "fetch"],
+    argNames: ["html", "config", "runtime", "dictionary"],
   );
 
   @override
@@ -393,7 +393,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
-    ParserFetchContext? fetch,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -409,7 +408,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             dictionary,
             serializer,
           );
-          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -422,7 +420,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseReaderConstMeta,
-        argValues: [html, config, runtime, dictionary, fetch],
+        argValues: [html, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -430,8 +428,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseReaderConstMeta => const TaskConstMeta(
     debugName: "parse_reader",
-    argNames: ["html", "config", "runtime", "dictionary", "fetch"],
+    argNames: ["html", "config", "runtime", "dictionary"],
   );
+
+  @override
+  Future<PageScriptOutput> crateApiParserRunPageScript({
+    required String source,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(source, serializer);
+          sse_encode_opt_box_autoadd_parser_runtime_context(
+            runtime,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+            dictionary,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_page_script_output,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiParserRunPageScriptConstMeta,
+        argValues: [source, runtime, dictionary, fetch],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiParserRunPageScriptConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_page_script",
+        argNames: ["source", "runtime", "dictionary", "fetch"],
+      );
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Dictionary => wire
@@ -887,6 +930,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   StringResult? dco_decode_opt_box_autoadd_string_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_string_result(raw);
+  }
+
+  @protected
+  PageScriptOutput dco_decode_page_script_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return PageScriptOutput(
+      json: dco_decode_String(arr[0]),
+      environment: dco_decode_parser_environment_patch(arr[1]),
+    );
   }
 
   @protected
@@ -1748,6 +1803,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  PageScriptOutput sse_decode_page_script_output(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_json = sse_decode_String(deserializer);
+    var var_environment = sse_decode_parser_environment_patch(deserializer);
+    return PageScriptOutput(json: var_json, environment: var_environment);
+  }
+
+  @protected
   ParseError sse_decode_parse_error(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_code = sse_decode_i_32(deserializer);
@@ -2519,6 +2582,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     if (self != null) {
       sse_encode_box_autoadd_string_result(self, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_page_script_output(
+    PageScriptOutput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.json, serializer);
+    sse_encode_parser_environment_patch(self.environment, serializer);
   }
 
   @protected

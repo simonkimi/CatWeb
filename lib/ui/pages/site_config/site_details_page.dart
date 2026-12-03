@@ -101,7 +101,10 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
                 subtitle: Text(definition.baseUrl),
               ),
             ] else
-              const CupertinoListTile(title: Text('无效规则，仅支持 schemaVersion 3')),
+              const CupertinoListTile(
+                title: Text('无效规则，仅支持 schemaVersion 4'),
+                subtitle: Text('schemaVersion 3 会在加载时迁移'),
+              ),
             CupertinoListTile(
               title: const Text('编辑规则'),
               trailing: const CupertinoListTileChevron(),

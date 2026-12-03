@@ -25,7 +25,7 @@ enum PageEndCondition { emptyItems, shortPage, missingContinuation }
 /// continuation 值在下一次请求中的注入位置。
 enum ContinuationTarget { url, variable }
 
-/// schema v3 站点的声明式定义。
+/// schema v4 站点的声明式定义。
 ///
 /// 定义本身不执行网络或解析操作，必须先通过 `SiteCompiler` 校验。
 @freezed
@@ -44,7 +44,7 @@ sealed class SiteDefinition with _$SiteDefinition {
   }) = _SiteDefinition;
 
   /// 当前加载层唯一接受的 schema 版本。
-  static const currentSchemaVersion = 3;
+  static const currentSchemaVersion = 4;
 
   factory SiteDefinition.fromJson(Map<String, dynamic> json) =>
       _$SiteDefinitionFromJson(json);
@@ -231,6 +231,26 @@ sealed class ParserConfig with _$ParserConfig {
       _$ParserConfigFromJson(json);
 }
 
+/// 页面数据从哪来。`fetch` 发请求再解析，`script` 由页面脚本直接返回 JSON。
+@Freezed(unionKey: 'type')
+sealed class EndpointSource with _$EndpointSource {
+  const EndpointSource._();
+
+  @JsonSerializable(explicitToJson: true)
+  const factory EndpointSource.fetch({
+    required RequestRule request,
+    required String parserId,
+    @Default(EndpointCachePolicy.networkFirst) EndpointCachePolicy cachePolicy,
+  }) = FetchEndpointSource;
+
+  @JsonSerializable(explicitToJson: true)
+  const factory EndpointSource.script({required String source}) =
+      ScriptEndpointSource;
+
+  factory EndpointSource.fromJson(Map<String, dynamic> json) =>
+      _$EndpointSourceFromJson(json);
+}
+
 /// 一个业务操作的完整声明。
 ///
 /// 各类型不共享的配置放在 [config] 里。
@@ -244,9 +264,7 @@ sealed class EndpointRule with _$EndpointRule {
     required String name,
     @Default('') String icon,
     @Default(true) bool visible,
-    required RequestRule request,
-    required String parserId,
-    @Default(EndpointCachePolicy.networkFirst) EndpointCachePolicy cachePolicy,
+    required EndpointSource source,
     required EndpointConfig config,
   }) = _EndpointRule;
 
@@ -308,9 +326,8 @@ sealed class EndpointConfig with _$EndpointConfig {
 
   const factory EndpointConfig.reader() = ReaderEndpointConfig;
 
-  const factory EndpointConfig.autocomplete({
-    @Default(2000) int timeout,
-  }) = AutocompleteEndpointConfig;
+  const factory EndpointConfig.autocomplete({@Default(2000) int timeout}) =
+      AutocompleteEndpointConfig;
 
   factory EndpointConfig.fromJson(Map<String, dynamic> json) =>
       _$EndpointConfigFromJson(json);

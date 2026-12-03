@@ -1,4 +1,7 @@
 import 'package:catweb/data/database/cookie_jar_storage.dart';
+
+import 'dart:typed_data';
+
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 
@@ -109,7 +112,6 @@ final class DefaultSiteExecutor implements SiteExecutor {
   ) async {
     cancellation.throwIfCancelled();
     final endpoint = site.endpoint(operation.endpointId);
-    final parserRule = site.parser(endpoint.parserId);
     final globalVariables = await _environmentSnapshot();
     cancellation.throwIfCancelled();
 
@@ -120,46 +122,63 @@ final class DefaultSiteExecutor implements SiteExecutor {
       ...operation.inputs,
       ...page.variables,
     };
-    final request = resolver.resolve(
-      baseUri: site.baseUri,
-      endpoint: endpoint,
-      variables: variables,
-      overrideUri: page.overrideUri,
-      cacheDirective: operation.cacheDirective,
+    final runtime = ParserRuntimeContext(
+      global: globalVariables,
+      local: operation.context.variables,
+      overrides: {...operation.inputs, ...page.variables},
+      dark: isDark(),
     );
-    final response = await transport.send(request, cancellation);
-    cancellation.throwIfCancelled();
-    final storedCookies = readCookies == null
-        ? const <StoredFetchCookie>[]
-        : await readCookies!();
-    cancellation.throwIfCancelled();
-    final payload = await parser.parse<T>(
-      ParseJob<T>(
-        endpoint: endpoint,
-        parser: parserRule,
-        response: response,
-        documentUri: request.uri,
-        allowedDomain: safeMode ? fetchAllowedDomain(site.baseUri) : '',
-        cookies: [
-          for (final cookie in storedCookies)
-            (
-              name: cookie.name,
-              value: cookie.value,
-              domain: cookie.domain,
-              path: cookie.path,
-              secure: cookie.secure,
-              hostOnly: cookie.hostOnly,
-            ),
-        ],
-        runtime: ParserRuntimeContext(
-          global: globalVariables,
-          local: operation.context.variables,
-          overrides: {...operation.inputs, ...page.variables},
-          dark: isDark(),
-        ),
-      ),
-      cancellation,
-    );
+    final RawResponse response;
+    final ParsedPayload<T> payload;
+    switch (endpoint.source) {
+      case FetchEndpointSource(:final parserId):
+        final parserRule = site.parser(parserId);
+        final request = resolver.resolve(
+          baseUri: site.baseUri,
+          endpoint: endpoint,
+          variables: variables,
+          overrideUri: page.overrideUri,
+          cacheDirective: operation.cacheDirective,
+        );
+        response = await transport.send(request, cancellation);
+        cancellation.throwIfCancelled();
+        payload = await parser.parse<T>(
+          ParseJob<T>(
+            endpoint: endpoint,
+            parser: parserRule,
+            response: response,
+            runtime: runtime,
+          ),
+          cancellation,
+        );
+      case ScriptEndpointSource(:final source):
+        final storedCookies = readCookies == null
+            ? const <StoredFetchCookie>[]
+            : await readCookies!();
+        cancellation.throwIfCancelled();
+        response = RawResponse(statusCode: 200, body: Uint8List(0));
+        payload = await parser.runPage<T>(
+          PageScriptJob<T>(
+            endpoint: endpoint,
+            source: source,
+            runtime: runtime,
+            pageUrl: site.baseUri.toString(),
+            allowedDomain: safeMode ? fetchAllowedDomain(site.baseUri) : '',
+            cookies: [
+              for (final cookie in storedCookies)
+                (
+                  name: cookie.name,
+                  value: cookie.value,
+                  domain: cookie.domain,
+                  path: cookie.path,
+                  secure: cookie.secure,
+                  hostOnly: cookie.hostOnly,
+                ),
+            ],
+          ),
+          cancellation,
+        );
+    }
     cancellation.throwIfCancelled();
     final itemCount =
         payload.itemCount ??

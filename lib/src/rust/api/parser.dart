@@ -25,13 +25,11 @@ Future<ListParserResult> parseList({
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
-  ParserFetchContext? fetch,
 }) => RustLib.instance.api.crateApiParserParseList(
   html: html,
   config: config,
   runtime: runtime,
   dictionary: dictionary,
-  fetch: fetch,
 );
 
 /// Parse an HTML image reader, including all quality variants and metadata.
@@ -40,13 +38,11 @@ Future<ImageReaderResult> parseReader({
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
-  ParserFetchContext? fetch,
 }) => RustLib.instance.api.crateApiParserParseReader(
   html: html,
   config: config,
   runtime: runtime,
   dictionary: dictionary,
-  fetch: fetch,
 );
 
 /// Parse an HTML gallery, including metadata, previews and comments.
@@ -55,10 +51,21 @@ Future<GalleryParserResult> parseGallery({
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
-  ParserFetchContext? fetch,
 }) => RustLib.instance.api.crateApiParserParseGallery(
   html: html,
   config: config,
+  runtime: runtime,
+  dictionary: dictionary,
+);
+
+/// Run a page script. The return value is the page JSON.
+Future<PageScriptOutput> runPageScript({
+  required String source,
+  ParserRuntimeContext? runtime,
+  Dictionary? dictionary,
+  ParserFetchContext? fetch,
+}) => RustLib.instance.api.crateApiParserRunPageScript(
+  source: source,
   runtime: runtime,
   dictionary: dictionary,
   fetch: fetch,

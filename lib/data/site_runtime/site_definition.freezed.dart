@@ -2439,11 +2439,360 @@ as List<ExtraSelectorRule>,
 
 }
 
+EndpointSource _$EndpointSourceFromJson(
+  Map<String, dynamic> json
+) {
+        switch (json['type']) {
+                  case 'fetch':
+          return FetchEndpointSource.fromJson(
+            json
+          );
+                case 'script':
+          return ScriptEndpointSource.fromJson(
+            json
+          );
+        
+          default:
+            throw CheckedFromJsonException(
+  json,
+  'type',
+  'EndpointSource',
+  'Invalid union type "${json['type']}"!'
+);
+        }
+      
+}
+
+/// @nodoc
+mixin _$EndpointSource {
+
+
+
+  /// Serializes this EndpointSource to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointSource);
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'EndpointSource()';
+}
+
+
+}
+
+/// @nodoc
+class $EndpointSourceCopyWith<$Res>  {
+$EndpointSourceCopyWith(EndpointSource _, $Res Function(EndpointSource) __);
+}
+
+
+/// Adds pattern-matching-related methods to [EndpointSource].
+extension EndpointSourcePatterns on EndpointSource {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchEndpointSource value)?  fetch,TResult Function( ScriptEndpointSource value)?  script,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case FetchEndpointSource() when fetch != null:
+return fetch(_that);case ScriptEndpointSource() when script != null:
+return script(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchEndpointSource value)  fetch,required TResult Function( ScriptEndpointSource value)  script,}){
+final _that = this;
+switch (_that) {
+case FetchEndpointSource():
+return fetch(_that);case ScriptEndpointSource():
+return script(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchEndpointSource value)?  fetch,TResult? Function( ScriptEndpointSource value)?  script,}){
+final _that = this;
+switch (_that) {
+case FetchEndpointSource() when fetch != null:
+return fetch(_that);case ScriptEndpointSource() when script != null:
+return script(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy)?  fetch,TResult Function( String source)?  script,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case FetchEndpointSource() when fetch != null:
+return fetch(_that.request,_that.parserId,_that.cachePolicy);case ScriptEndpointSource() when script != null:
+return script(_that.source);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy)  fetch,required TResult Function( String source)  script,}) {final _that = this;
+switch (_that) {
+case FetchEndpointSource():
+return fetch(_that.request,_that.parserId,_that.cachePolicy);case ScriptEndpointSource():
+return script(_that.source);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy)?  fetch,TResult? Function( String source)?  script,}) {final _that = this;
+switch (_that) {
+case FetchEndpointSource() when fetch != null:
+return fetch(_that.request,_that.parserId,_that.cachePolicy);case ScriptEndpointSource() when script != null:
+return script(_that.source);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class FetchEndpointSource extends EndpointSource {
+  const FetchEndpointSource({required this.request, required this.parserId, this.cachePolicy = EndpointCachePolicy.networkFirst,  String? $type}): $type = $type ?? 'fetch',super._();
+  factory FetchEndpointSource.fromJson(Map<String, dynamic> json) => _$FetchEndpointSourceFromJson(json);
+
+ final  RequestRule request;
+ final  String parserId;
+@JsonKey() final  EndpointCachePolicy cachePolicy;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of EndpointSource
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$FetchEndpointSourceCopyWith<FetchEndpointSource> get copyWith => _$FetchEndpointSourceCopyWithImpl<FetchEndpointSource>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$FetchEndpointSourceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchEndpointSource&&(identical(other.request, request) || other.request == request)&&(identical(other.parserId, parserId) || other.parserId == parserId)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,request,parserId,cachePolicy);
+}
+
+@override
+String toString() {
+    return 'EndpointSource.fetch(request: $request, parserId: $parserId, cachePolicy: $cachePolicy)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $FetchEndpointSourceCopyWith<$Res> implements $EndpointSourceCopyWith<$Res> {
+  factory $FetchEndpointSourceCopyWith(FetchEndpointSource value, $Res Function(FetchEndpointSource) _then) = _$FetchEndpointSourceCopyWithImpl;
+@useResult
+$Res call({
+ RequestRule request, String parserId, EndpointCachePolicy cachePolicy
+});
+
+
+$RequestRuleCopyWith<$Res> get request;
+
+}
+/// @nodoc
+class _$FetchEndpointSourceCopyWithImpl<$Res>
+    implements $FetchEndpointSourceCopyWith<$Res> {
+  _$FetchEndpointSourceCopyWithImpl(this._self, this._then);
+
+  final FetchEndpointSource _self;
+  final $Res Function(FetchEndpointSource) _then;
+
+/// Create a copy of EndpointSource
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? request = null,Object? parserId = null,Object? cachePolicy = null,}) {
+  return _then(FetchEndpointSource(
+request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
+as RequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
+as String,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,
+  ));
+}
+
+/// Create a copy of EndpointSource
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequestRuleCopyWith<$Res> get request {
+  
+  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
+    return _then(_self.copyWith(request: value));
+  });
+}
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class ScriptEndpointSource extends EndpointSource {
+  const ScriptEndpointSource({required this.source,  String? $type}): $type = $type ?? 'script',super._();
+  factory ScriptEndpointSource.fromJson(Map<String, dynamic> json) => _$ScriptEndpointSourceFromJson(json);
+
+ final  String source;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of EndpointSource
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ScriptEndpointSourceCopyWith<ScriptEndpointSource> get copyWith => _$ScriptEndpointSourceCopyWithImpl<ScriptEndpointSource>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ScriptEndpointSourceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ScriptEndpointSource&&(identical(other.source, source) || other.source == source));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,source);
+}
+
+@override
+String toString() {
+    return 'EndpointSource.script(source: $source)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ScriptEndpointSourceCopyWith<$Res> implements $EndpointSourceCopyWith<$Res> {
+  factory $ScriptEndpointSourceCopyWith(ScriptEndpointSource value, $Res Function(ScriptEndpointSource) _then) = _$ScriptEndpointSourceCopyWithImpl;
+@useResult
+$Res call({
+ String source
+});
+
+
+
+
+}
+/// @nodoc
+class _$ScriptEndpointSourceCopyWithImpl<$Res>
+    implements $ScriptEndpointSourceCopyWith<$Res> {
+  _$ScriptEndpointSourceCopyWithImpl(this._self, this._then);
+
+  final ScriptEndpointSource _self;
+  final $Res Function(ScriptEndpointSource) _then;
+
+/// Create a copy of EndpointSource
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? source = null,}) {
+  return _then(ScriptEndpointSource(
+source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
 
 /// @nodoc
 mixin _$EndpointRule {
 
- String get id; String get name; String get icon; bool get visible; RequestRule get request; String get parserId; EndpointCachePolicy get cachePolicy; EndpointConfig get config;
+ String get id; String get name; String get icon; bool get visible; EndpointSource get source; EndpointConfig get config;
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2457,20 +2806,20 @@ $EndpointRuleCopyWith<EndpointRule> get copyWith => _$EndpointRuleCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as EndpointRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.visible, _this.visible) || other.visible == _this.visible)&&(identical(other.request, _this.request) || other.request == _this.request)&&(identical(other.parserId, _this.parserId) || other.parserId == _this.parserId)&&(identical(other.cachePolicy, _this.cachePolicy) || other.cachePolicy == _this.cachePolicy)&&(identical(other.config, _this.config) || other.config == _this.config));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.visible, _this.visible) || other.visible == _this.visible)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.config, _this.config) || other.config == _this.config));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EndpointRule;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.visible,_this.request,_this.parserId,_this.cachePolicy,_this.config);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.visible,_this.source,_this.config);
 }
 
 @override
 String toString() {
   final _this = this as EndpointRule;
-  return 'EndpointRule(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, visible: ${_this.visible}, request: ${_this.request}, parserId: ${_this.parserId}, cachePolicy: ${_this.cachePolicy}, config: ${_this.config})';
+  return 'EndpointRule(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, visible: ${_this.visible}, source: ${_this.source}, config: ${_this.config})';
 }
 
 
@@ -2481,11 +2830,11 @@ abstract mixin class $EndpointRuleCopyWith<$Res>  {
   factory $EndpointRuleCopyWith(EndpointRule value, $Res Function(EndpointRule) _then) = _$EndpointRuleCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String icon, bool visible, RequestRule request, String parserId, EndpointCachePolicy cachePolicy, EndpointConfig config
+ String id, String name, String icon, bool visible, EndpointSource source, EndpointConfig config
 });
 
 
-$RequestRuleCopyWith<$Res> get request;$EndpointConfigCopyWith<$Res> get config;
+$EndpointSourceCopyWith<$Res> get source;$EndpointConfigCopyWith<$Res> get config;
 
 }
 /// @nodoc
@@ -2498,16 +2847,14 @@ class _$EndpointRuleCopyWithImpl<$Res>
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? request = null,Object? parserId = null,Object? cachePolicy = null,Object? config = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? source = null,Object? config = null,}) {
   return _then(EndpointRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,visible: null == visible ? _self.visible : visible // ignore: cast_nullable_to_non_nullable
-as bool,request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
-as RequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
-as String,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
-as EndpointCachePolicy,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as bool,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as EndpointSource,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as EndpointConfig,
   ));
 }
@@ -2515,10 +2862,10 @@ as EndpointConfig,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$RequestRuleCopyWith<$Res> get request {
+$EndpointSourceCopyWith<$Res> get source {
   
-  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
-    return _then(_self.copyWith(request: value));
+  return $EndpointSourceCopyWith<$Res>(_self.source, (value) {
+    return _then(_self.copyWith(source: value));
   });
 }/// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
@@ -2608,10 +2955,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy,  EndpointConfig config)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  EndpointSource source,  EndpointConfig config)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EndpointRule() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.cachePolicy,_that.config);case _:
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.config);case _:
   return orElse();
 
 }
@@ -2629,10 +2976,10 @@ return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy,  EndpointConfig config)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  EndpointSource source,  EndpointConfig config)  $default,) {final _that = this;
 switch (_that) {
 case _EndpointRule():
-return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.cachePolicy,_that.config);}
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.config);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2646,10 +2993,10 @@ return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy,  EndpointConfig config)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  bool visible,  EndpointSource source,  EndpointConfig config)?  $default,) {final _that = this;
 switch (_that) {
 case _EndpointRule() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.cachePolicy,_that.config);case _:
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.config);case _:
   return null;
 
 }
@@ -2661,16 +3008,14 @@ return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that
 
 @JsonSerializable(explicitToJson: true)
 class _EndpointRule extends EndpointRule {
-  const _EndpointRule({required this.id, required this.name, this.icon = '', this.visible = true, required this.request, required this.parserId, this.cachePolicy = EndpointCachePolicy.networkFirst, required this.config}): super._();
+  const _EndpointRule({required this.id, required this.name, this.icon = '', this.visible = true, required this.source, required this.config}): super._();
   factory _EndpointRule.fromJson(Map<String, dynamic> json) => _$EndpointRuleFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override@JsonKey() final  String icon;
 @override@JsonKey() final  bool visible;
-@override final  RequestRule request;
-@override final  String parserId;
-@override@JsonKey() final  EndpointCachePolicy cachePolicy;
+@override final  EndpointSource source;
 @override final  EndpointConfig config;
 
 /// Create a copy of EndpointRule
@@ -2686,18 +3031,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.visible, visible) || other.visible == visible)&&(identical(other.request, request) || other.request == request)&&(identical(other.parserId, parserId) || other.parserId == parserId)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy)&&(identical(other.config, config) || other.config == config));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.visible, visible) || other.visible == visible)&&(identical(other.source, source) || other.source == source)&&(identical(other.config, config) || other.config == config));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,icon,visible,request,parserId,cachePolicy,config);
+    return Object.hash(runtimeType,id,name,icon,visible,source,config);
 }
 
 @override
 String toString() {
-    return 'EndpointRule(id: $id, name: $name, icon: $icon, visible: $visible, request: $request, parserId: $parserId, cachePolicy: $cachePolicy, config: $config)';
+    return 'EndpointRule(id: $id, name: $name, icon: $icon, visible: $visible, source: $source, config: $config)';
 }
 
 
@@ -2708,11 +3053,11 @@ abstract mixin class _$EndpointRuleCopyWith<$Res> implements $EndpointRuleCopyWi
   factory _$EndpointRuleCopyWith(_EndpointRule value, $Res Function(_EndpointRule) _then) = __$EndpointRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String icon, bool visible, RequestRule request, String parserId, EndpointCachePolicy cachePolicy, EndpointConfig config
+ String id, String name, String icon, bool visible, EndpointSource source, EndpointConfig config
 });
 
 
-@override $RequestRuleCopyWith<$Res> get request;@override $EndpointConfigCopyWith<$Res> get config;
+@override $EndpointSourceCopyWith<$Res> get source;@override $EndpointConfigCopyWith<$Res> get config;
 
 }
 /// @nodoc
@@ -2725,16 +3070,14 @@ class __$EndpointRuleCopyWithImpl<$Res>
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? request = null,Object? parserId = null,Object? cachePolicy = null,Object? config = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? source = null,Object? config = null,}) {
   return _then(_EndpointRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,visible: null == visible ? _self.visible : visible // ignore: cast_nullable_to_non_nullable
-as bool,request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
-as RequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
-as String,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
-as EndpointCachePolicy,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as bool,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as EndpointSource,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as EndpointConfig,
   ));
 }
@@ -2743,10 +3086,10 @@ as EndpointConfig,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$RequestRuleCopyWith<$Res> get request {
+$EndpointSourceCopyWith<$Res> get source {
   
-  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
-    return _then(_self.copyWith(request: value));
+  return $EndpointSourceCopyWith<$Res>(_self.source, (value) {
+    return _then(_self.copyWith(source: value));
   });
 }/// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
