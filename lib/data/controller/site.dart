@@ -66,6 +66,7 @@ class SiteService {
         definition: definition,
         repository: repository,
         runtimeFactory: runtimeFactory,
+        safeMode: SiteSettings.parse(db.settings).cookieProtection(setting),
       );
       currentSite = next;
       _failedSite = null;

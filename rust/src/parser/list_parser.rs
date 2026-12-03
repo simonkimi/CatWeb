@@ -1,6 +1,6 @@
 use crate::api::dictionary::Dictionary;
 use crate::errors::{PARSER_ERROR, ParseError};
-use crate::models::runtime::ParserRuntimeContext;
+use crate::models::runtime::{ParserFetchContext, ParserRuntimeContext};
 use crate::models::{
     result::{ListParserResult, ListParserResultItem},
     selector::{ParserConfig, SelectorQueryType},
@@ -30,6 +30,16 @@ pub fn list_parser_with_dictionary(
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,
 ) -> Result<ListParserResult, ParseError> {
+    list_parser_with_fetch(html, config, runtime, dictionary, None)
+}
+
+pub fn list_parser_with_fetch(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+    dictionary: Option<Dictionary>,
+    fetch: Option<ParserFetchContext>,
+) -> Result<ListParserResult, ParseError> {
     let item = config
         .selectors
         .get("item")
@@ -41,7 +51,7 @@ pub fn list_parser_with_dictionary(
         ));
     }
 
-    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
+    let mut context = HtmlContext::with_fetch(html, runtime, dictionary, fetch)?;
     let root = context.root;
     let mut result = ListParserResult {
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),

@@ -179,6 +179,16 @@ final class ParserRuntimeContext {
   final bool dark;
 }
 
+/// One site cookie copied into a parse. `$fetch` does not write it back.
+typedef ParserFetchCookie = ({
+  String name,
+  String value,
+  String domain,
+  String path,
+  bool secure,
+  bool hostOnly,
+});
+
 /// 传递给解析器的一次解析任务。
 final class ParseJob<T> {
   const ParseJob({
@@ -186,12 +196,20 @@ final class ParseJob<T> {
     required this.parser,
     required this.response,
     this.runtime,
+    this.documentUri,
+    this.cookies = const [],
+    this.allowedDomain = '',
   });
 
   final EndpointRule endpoint;
   final ParserRule parser;
   final RawResponse response;
   final ParserRuntimeContext? runtime;
+  final Uri? documentUri;
+  final List<ParserFetchCookie> cookies;
+
+  /// Empty when safe mode is off, so `$fetch` may use any host.
+  final String allowedDomain;
 }
 
 /// 解析器成功返回的业务数据、分页元数据和环境补丁。

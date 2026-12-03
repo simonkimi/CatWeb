@@ -110,6 +110,7 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+    ParserFetchContext? fetch,
   });
 
   Future<ListParserResult> crateApiParserParseList({
@@ -117,6 +118,7 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+    ParserFetchContext? fetch,
   });
 
   Future<ImageReaderResult> crateApiParserParseReader({
@@ -124,6 +126,7 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+    ParserFetchContext? fetch,
   });
 
   RustArcIncrementStrongCountFnType
@@ -298,6 +301,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+    ParserFetchContext? fetch,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -313,6 +317,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             dictionary,
             serializer,
           );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -325,7 +330,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseGalleryConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [html, config, runtime, dictionary, fetch],
         apiImpl: this,
       ),
     );
@@ -333,7 +338,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseGalleryConstMeta => const TaskConstMeta(
     debugName: "parse_gallery",
-    argNames: ["html", "config", "runtime", "dictionary"],
+    argNames: ["html", "config", "runtime", "dictionary", "fetch"],
   );
 
   @override
@@ -342,6 +347,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+    ParserFetchContext? fetch,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -357,6 +363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             dictionary,
             serializer,
           );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -369,7 +376,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseListConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [html, config, runtime, dictionary, fetch],
         apiImpl: this,
       ),
     );
@@ -377,7 +384,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseListConstMeta => const TaskConstMeta(
     debugName: "parse_list",
-    argNames: ["html", "config", "runtime", "dictionary"],
+    argNames: ["html", "config", "runtime", "dictionary", "fetch"],
   );
 
   @override
@@ -386,6 +393,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+    ParserFetchContext? fetch,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -401,6 +409,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             dictionary,
             serializer,
           );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -413,7 +422,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseReaderConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [html, config, runtime, dictionary, fetch],
         apiImpl: this,
       ),
     );
@@ -421,7 +430,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseReaderConstMeta => const TaskConstMeta(
     debugName: "parse_reader",
-    argNames: ["html", "config", "runtime", "dictionary"],
+    argNames: ["html", "config", "runtime", "dictionary", "fetch"],
   );
 
   RustArcIncrementStrongCountFnType
@@ -527,6 +536,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserConfig dco_decode_box_autoadd_parser_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_parser_config(raw);
+  }
+
+  @protected
+  ParserFetchContext dco_decode_box_autoadd_parser_fetch_context(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_parser_fetch_context(raw);
   }
 
   @protected
@@ -726,6 +741,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ParserCookie> dco_decode_list_parser_cookie(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_parser_cookie).toList();
+  }
+
+  @protected
   ListParserResult dco_decode_list_parser_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -843,6 +864,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ParserFetchContext? dco_decode_opt_box_autoadd_parser_fetch_context(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_parser_fetch_context(raw);
+  }
+
+  @protected
   ParserRuntimeContext? dco_decode_opt_box_autoadd_parser_runtime_context(
     dynamic raw,
   ) {
@@ -883,6 +914,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ParserCookie dco_decode_parser_cookie(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return ParserCookie(
+      name: dco_decode_String(arr[0]),
+      value: dco_decode_String(arr[1]),
+      domain: dco_decode_String(arr[2]),
+      path: dco_decode_String(arr[3]),
+      secure: dco_decode_bool(arr[4]),
+      hostOnly: dco_decode_bool(arr[5]),
+    );
+  }
+
+  @protected
   ParserEnvironmentPatch dco_decode_parser_environment_patch(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -891,6 +938,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ParserEnvironmentPatch(
       global: dco_decode_Map_String_parser_scalar_None(arr[0]),
       local: dco_decode_Map_String_parser_scalar_None(arr[1]),
+    );
+  }
+
+  @protected
+  ParserFetchContext dco_decode_parser_fetch_context(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return ParserFetchContext(
+      pageUrl: dco_decode_String(arr[0]),
+      allowedDomain: dco_decode_String(arr[1]),
+      cookies: dco_decode_list_parser_cookie(arr[2]),
     );
   }
 
@@ -1151,6 +1211,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_parser_config(deserializer));
+  }
+
+  @protected
+  ParserFetchContext sse_decode_box_autoadd_parser_fetch_context(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_parser_fetch_context(deserializer));
   }
 
   @protected
@@ -1437,6 +1505,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<ParserCookie> sse_decode_list_parser_cookie(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <ParserCookie>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_parser_cookie(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   ListParserResult sse_decode_list_parser_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_items = sse_decode_list_list_parser_result_item(deserializer);
@@ -1627,6 +1709,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ParserFetchContext? sse_decode_opt_box_autoadd_parser_fetch_context(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_parser_fetch_context(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   ParserRuntimeContext? sse_decode_opt_box_autoadd_parser_runtime_context(
     SseDeserializer deserializer,
   ) {
@@ -1669,6 +1764,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ParserCookie sse_decode_parser_cookie(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_value = sse_decode_String(deserializer);
+    var var_domain = sse_decode_String(deserializer);
+    var var_path = sse_decode_String(deserializer);
+    var var_secure = sse_decode_bool(deserializer);
+    var var_hostOnly = sse_decode_bool(deserializer);
+    return ParserCookie(
+      name: var_name,
+      value: var_value,
+      domain: var_domain,
+      path: var_path,
+      secure: var_secure,
+      hostOnly: var_hostOnly,
+    );
+  }
+
+  @protected
   ParserEnvironmentPatch sse_decode_parser_environment_patch(
     SseDeserializer deserializer,
   ) {
@@ -1676,6 +1790,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_global = sse_decode_Map_String_parser_scalar_None(deserializer);
     var var_local = sse_decode_Map_String_parser_scalar_None(deserializer);
     return ParserEnvironmentPatch(global: var_global, local: var_local);
+  }
+
+  @protected
+  ParserFetchContext sse_decode_parser_fetch_context(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_pageUrl = sse_decode_String(deserializer);
+    var var_allowedDomain = sse_decode_String(deserializer);
+    var var_cookies = sse_decode_list_parser_cookie(deserializer);
+    return ParserFetchContext(
+      pageUrl: var_pageUrl,
+      allowedDomain: var_allowedDomain,
+      cookies: var_cookies,
+    );
   }
 
   @protected
@@ -1960,6 +2089,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_parser_fetch_context(
+    ParserFetchContext self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_parser_fetch_context(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_parser_runtime_context(
     ParserRuntimeContext self,
     SseSerializer serializer,
@@ -2169,6 +2307,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_parser_cookie(
+    List<ParserCookie> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_parser_cookie(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_parser_result(
     ListParserResult self,
     SseSerializer serializer,
@@ -2333,6 +2483,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_parser_fetch_context(
+    ParserFetchContext? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_parser_fetch_context(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_parser_runtime_context(
     ParserRuntimeContext? self,
     SseSerializer serializer,
@@ -2373,6 +2536,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_parser_cookie(ParserCookie self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.value, serializer);
+    sse_encode_String(self.domain, serializer);
+    sse_encode_String(self.path, serializer);
+    sse_encode_bool(self.secure, serializer);
+    sse_encode_bool(self.hostOnly, serializer);
+  }
+
+  @protected
   void sse_encode_parser_environment_patch(
     ParserEnvironmentPatch self,
     SseSerializer serializer,
@@ -2380,6 +2554,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_Map_String_parser_scalar_None(self.global, serializer);
     sse_encode_Map_String_parser_scalar_None(self.local, serializer);
+  }
+
+  @protected
+  void sse_encode_parser_fetch_context(
+    ParserFetchContext self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.pageUrl, serializer);
+    sse_encode_String(self.allowedDomain, serializer);
+    sse_encode_list_parser_cookie(self.cookies, serializer);
   }
 
   @protected

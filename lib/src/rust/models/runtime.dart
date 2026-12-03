@@ -11,6 +11,19 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'runtime.freezed.dart';
 
+/// One cookie from the site jar. `$fetch` does not write these back.
+@freezed
+sealed class ParserCookie with _$ParserCookie {
+  const factory ParserCookie({
+    required String name,
+    required String value,
+    required String domain,
+    required String path,
+    required bool secure,
+    required bool hostOnly,
+  }) = _ParserCookie;
+}
+
 /// Only successful field writes and extras are included; null means a stored null.
 @freezed
 sealed class ParserEnvironmentPatch with _$ParserEnvironmentPatch {
@@ -18,6 +31,20 @@ sealed class ParserEnvironmentPatch with _$ParserEnvironmentPatch {
     required Map<String, ParserScalar> global,
     required Map<String, ParserScalar> local,
   }) = _ParserEnvironmentPatch;
+}
+
+/// Cookies and the page URL available to `$fetch` for one parse.
+///
+/// `allowed_domain` is the site host. Requests are allowed when the Public Suffix
+/// List gives both hosts the same registrable domain. An empty value does not
+/// restrict the request host.
+@freezed
+sealed class ParserFetchContext with _$ParserFetchContext {
+  const factory ParserFetchContext({
+    required String pageUrl,
+    required String allowedDomain,
+    required List<ParserCookie> cookies,
+  }) = _ParserFetchContext;
 }
 
 /// Request-time snapshots. Overrides contain inputs followed by pagination values.

@@ -15,6 +15,9 @@ xmloxide = { git = "https://github.com/simonkimi/xmloxide.git", branch = "featur
 thiserror = "2.0.21"
 boa_engine = { version = "0.22.0", features = ["jsvalue-enum"] }
 boa_gc = "0.22.0"
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "charset", "http2", "rustls-no-provider"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+psl = "2"
 regex = "1.13.2"
 rusqlite = { version = "0.38", features = ["bundled"] }
 tempfile = "3.27.0"

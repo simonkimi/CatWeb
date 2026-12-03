@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
@@ -32,6 +33,8 @@ final class SiteSession {
     CookieJar? cookieJar,
     LoadFailureMapper failureMapper = const SiteRuntimeFailureMapper(),
     bool Function() isDark = parserUsesLightTheme,
+    Future<List<StoredFetchCookie>> Function()? readCookies,
+    bool safeMode = false,
   }) : site = const SiteCompiler().compile(definition),
        documentDio = documentDio,
        imageDio = imageDio,
@@ -45,6 +48,8 @@ final class SiteSession {
       parser: parser,
       environment: environment,
       isDark: isDark,
+      readCookies: readCookies,
+      safeMode: safeMode,
     );
     _executor = _SessionExecutor(delegate: delegate, lifetime: _lifetime);
     images = ImageRepository(

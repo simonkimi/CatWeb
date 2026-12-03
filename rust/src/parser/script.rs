@@ -18,7 +18,11 @@ use xmloxide::{
 };
 
 use crate::api::dictionary::Dictionary;
-use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
+use crate::models::runtime::{
+    ParserEnvironmentPatch, ParserFetchContext, ParserRuntimeContext, ParserScalar,
+};
+
+use super::fetch::{self, FetchState};
 use crate::models::string_result::StringResult;
 
 /// The context owns the document, so native callbacks never borrow a parser stack frame.
@@ -27,6 +31,7 @@ struct Host {
     variables: Rc<RefCell<FieldVariables>>,
     dictionary: Option<Dictionary>,
     dark: bool,
+    fetch: Rc<RefCell<FetchState>>,
 }
 
 struct FieldVariables {
@@ -375,6 +380,7 @@ fn search_dictionary(_: &JsValue, args: &[JsValue], context: &mut Context) -> Js
 pub(super) struct Engine {
     context: Option<Context>,
     functions: HashMap<String, JsObject>,
+    fetch: Option<Rc<RefCell<FetchState>>>,
 }
 
 #[derive(Default)]
@@ -432,6 +438,7 @@ pub(super) struct ScriptInput<'a> {
     pub runtime: &'a ParserRuntimeContext,
     pub dark: bool,
     pub dictionary: Option<Dictionary>,
+    pub fetch: &'a ParserFetchContext,
 }
 
 impl Engine {
@@ -455,6 +462,7 @@ impl Engine {
             diagnostics: Vec::new(),
         }));
         let function = self.function(source, timing)?;
+        let fetch = self.fetch_state(input.fetch);
         record(&mut timing.exec, || -> JsResult<_> {
             let context = self.context.as_mut().expect("engine installed");
             context.insert_data(Host {
@@ -462,6 +470,7 @@ impl Engine {
                 variables: variables.clone(),
                 dictionary: input.dictionary,
                 dark: input.dark,
+                fetch: fetch.clone(),
             });
             let root = node(input.root, context);
             let scope = node(input.scope, context);
@@ -559,6 +568,18 @@ impl Engine {
                 NativeFunction::from_fn_ptr(set_result),
             )?;
             context.register_global_builtin_callable(
+                js_string!("$fetch"),
+                1,
+                NativeFunction::from_fn_ptr(|_, args, ctx| {
+                    let fetch = ctx
+                        .get_data::<Host>()
+                        .expect("script host installed")
+                        .fetch
+                        .clone();
+                    fetch::invoke(&fetch, args, ctx)
+                }),
+            )?;
+            context.register_global_builtin_callable(
                 js_string!("$setDisplay"),
                 1,
                 NativeFunction::from_fn_ptr(|_, args, ctx| {
@@ -582,6 +603,15 @@ impl Engine {
         })?;
         self.context = Some(context);
         Ok(())
+    }
+
+    fn fetch_state(&mut self, fetch: &ParserFetchContext) -> Rc<RefCell<FetchState>> {
+        if let Some(state) = &self.fetch {
+            return state.clone();
+        }
+        let state = Rc::new(RefCell::new(FetchState::new(fetch)));
+        self.fetch = Some(state.clone());
+        state
     }
 
     fn function(&mut self, source: &str, timing: &mut JsTiming) -> JsResult<JsObject> {

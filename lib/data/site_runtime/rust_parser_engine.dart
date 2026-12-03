@@ -19,6 +19,7 @@ typedef NativeListParser = Future<native_result.ListParserResult> Function({
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
   native_dictionary.Dictionary? dictionary,
+  native_runtime.ParserFetchContext? fetch,
 });
 
 typedef NativeGalleryParser =
@@ -27,6 +28,7 @@ typedef NativeGalleryParser =
       required native.ParserConfig config,
       native_runtime.ParserRuntimeContext? runtime,
       native_dictionary.Dictionary? dictionary,
+      native_runtime.ParserFetchContext? fetch,
     });
 
 typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
@@ -34,6 +36,7 @@ typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
   native_dictionary.Dictionary? dictionary,
+  native_runtime.ParserFetchContext? fetch,
 });
 
 /// 将 HTML 列表、画廊、阅读器的站点规则和页面结果适配到 Rust。
@@ -86,6 +89,7 @@ final class RustParserEngine implements ParserEngine {
           config: config,
           runtime: runtime,
           dictionary: dictionary,
+          fetch: _fetch(job),
         ),
         cancellation,
         label: label,
@@ -120,6 +124,7 @@ final class RustParserEngine implements ParserEngine {
           config: config,
           runtime: runtime,
           dictionary: dictionary,
+          fetch: _fetch(job),
         ),
         cancellation,
         label: label,
@@ -151,6 +156,7 @@ final class RustParserEngine implements ParserEngine {
         config: config,
         runtime: runtime,
         dictionary: dictionary,
+        fetch: _fetch(job),
       ),
       cancellation,
       label: label,
@@ -265,6 +271,29 @@ ParsedPayload<T> _payload<T>({
 }
 
 const _parserDarkKey = '\u0001dark';
+
+native_runtime.ParserFetchContext? _fetch<T>(ParseJob<T> job) {
+  if (job.documentUri == null &&
+      job.cookies.isEmpty &&
+      job.allowedDomain.isEmpty) {
+    return null;
+  }
+  return native_runtime.ParserFetchContext(
+    pageUrl: job.documentUri?.toString() ?? '',
+    allowedDomain: job.allowedDomain,
+    cookies: [
+      for (final cookie in job.cookies)
+        native_runtime.ParserCookie(
+          name: cookie.name,
+          value: cookie.value,
+          domain: cookie.domain,
+          path: cookie.path,
+          secure: cookie.secure,
+          hostOnly: cookie.hostOnly,
+        ),
+    ],
+  );
+}
 
 native_runtime.ParserRuntimeContext? _runtime(ParserRuntimeContext? runtime) =>
     runtime == null

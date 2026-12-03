@@ -18,6 +18,9 @@ class CookieJarDao extends DatabaseAccessor<AppDataBase>
     cookieJarTable,
   )..where((tbl) => tbl.webUuid.equals(uuid))).watch();
 
+  Future<List<CookieJarTableData>> listForSite(String uuid) =>
+      (select(cookieJarTable)..where((tbl) => tbl.webUuid.equals(uuid))).get();
+
   Future<CookieJarTableData?> read(String uuid, String key) =>
       (select(cookieJarTable)
             ..where((tbl) => tbl.webUuid.equals(uuid) & tbl.key.equals(key)))

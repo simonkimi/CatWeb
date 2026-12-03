@@ -22,6 +22,7 @@ final class SiteRenderConfigModel {
     required this.repository,
     required SiteRuntimeFactory runtimeFactory,
     this.parserEngine = const RustParserEngine(),
+    bool safeMode = false,
   }) : _dbEntity = dbEntity,
        favicon = dbEntity.favicon.isNotEmpty
            ? ValueNotifier<Uint8List?>(dbEntity.favicon)
@@ -38,6 +39,7 @@ final class SiteRenderConfigModel {
       parser: parserEngine,
       entity: dbEntity,
       environment: _environment,
+      safeMode: safeMode,
     );
   }
 

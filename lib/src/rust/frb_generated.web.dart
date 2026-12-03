@@ -82,6 +82,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserConfig dco_decode_box_autoadd_parser_config(dynamic raw);
 
   @protected
+  ParserFetchContext dco_decode_box_autoadd_parser_fetch_context(dynamic raw);
+
+  @protected
   ParserRuntimeContext dco_decode_box_autoadd_parser_runtime_context(
     dynamic raw,
   );
@@ -140,6 +143,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ParseError> dco_decode_list_parse_error(dynamic raw);
 
   @protected
+  List<ParserCookie> dco_decode_list_parser_cookie(dynamic raw);
+
+  @protected
   ListParserResult dco_decode_list_parser_result(dynamic raw);
 
   @protected
@@ -186,6 +192,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ImageResult? dco_decode_opt_box_autoadd_image_result(dynamic raw);
 
   @protected
+  ParserFetchContext? dco_decode_opt_box_autoadd_parser_fetch_context(
+    dynamic raw,
+  );
+
+  @protected
   ParserRuntimeContext? dco_decode_opt_box_autoadd_parser_runtime_context(
     dynamic raw,
   );
@@ -200,7 +211,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserConfig dco_decode_parser_config(dynamic raw);
 
   @protected
+  ParserCookie dco_decode_parser_cookie(dynamic raw);
+
+  @protected
   ParserEnvironmentPatch dco_decode_parser_environment_patch(dynamic raw);
+
+  @protected
+  ParserFetchContext dco_decode_parser_fetch_context(dynamic raw);
 
   @protected
   ParserRuntimeContext dco_decode_parser_runtime_context(dynamic raw);
@@ -299,6 +316,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ParserFetchContext sse_decode_box_autoadd_parser_fetch_context(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ParserRuntimeContext sse_decode_box_autoadd_parser_runtime_context(
     SseDeserializer deserializer,
   );
@@ -373,6 +395,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ParseError> sse_decode_list_parse_error(SseDeserializer deserializer);
 
   @protected
+  List<ParserCookie> sse_decode_list_parser_cookie(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ListParserResult sse_decode_list_parser_result(SseDeserializer deserializer);
 
   @protected
@@ -425,6 +452,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ParserFetchContext? sse_decode_opt_box_autoadd_parser_fetch_context(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   ParserRuntimeContext? sse_decode_opt_box_autoadd_parser_runtime_context(
     SseDeserializer deserializer,
   );
@@ -441,7 +473,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserConfig sse_decode_parser_config(SseDeserializer deserializer);
 
   @protected
+  ParserCookie sse_decode_parser_cookie(SseDeserializer deserializer);
+
+  @protected
   ParserEnvironmentPatch sse_decode_parser_environment_patch(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ParserFetchContext sse_decode_parser_fetch_context(
     SseDeserializer deserializer,
   );
 
@@ -563,6 +603,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_parser_fetch_context(
+    ParserFetchContext self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_parser_runtime_context(
     ParserRuntimeContext self,
     SseSerializer serializer,
@@ -653,6 +699,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_parser_cookie(
+    List<ParserCookie> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_parser_result(
     ListParserResult self,
     SseSerializer serializer,
@@ -719,6 +771,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_parser_fetch_context(
+    ParserFetchContext? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_parser_runtime_context(
     ParserRuntimeContext? self,
     SseSerializer serializer,
@@ -737,8 +795,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_parser_config(ParserConfig self, SseSerializer serializer);
 
   @protected
+  void sse_encode_parser_cookie(ParserCookie self, SseSerializer serializer);
+
+  @protected
   void sse_encode_parser_environment_patch(
     ParserEnvironmentPatch self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_parser_fetch_context(
+    ParserFetchContext self,
     SseSerializer serializer,
   );
 

@@ -27,6 +27,33 @@ pub struct ParserRuntimeContext {
     pub overrides: HashMap<String, ParserScalar>,
 }
 
+/// Cookies and the page URL available to `$fetch` for one parse.
+///
+/// `allowed_domain` is the site host. Requests are allowed when the Public Suffix
+/// List gives both hosts the same registrable domain. An empty value does not
+/// restrict the request host.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct ParserFetchContext {
+    pub page_url: String,
+    pub allowed_domain: String,
+    pub cookies: Vec<ParserCookie>,
+}
+
+/// One cookie from the site jar. `$fetch` does not write these back.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct ParserCookie {
+    pub name: String,
+    pub value: String,
+    pub domain: String,
+    pub path: String,
+    pub secure: bool,
+    pub host_only: bool,
+}
+
 /// Only successful field writes and extras are included; null means a stored null.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]

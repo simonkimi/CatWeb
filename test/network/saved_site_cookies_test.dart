@@ -86,6 +86,19 @@ login.example.test	FALSE	/	TRUE	0	login	other-host
           hostOnly: true,
         ),
       ]);
+      final stored = await siteA.readCookies();
+      expect(
+        stored
+            .firstWhere(
+              (cookie) => cookie.name == 'host' && cookie.path == '/',
+            )
+            .secure,
+        isTrue,
+      );
+      expect(
+        stored.firstWhere((cookie) => cookie.name == 'retained').secure,
+        isFalse,
+      );
       expect((await siteB.watchCookies().first).single.value, 'site-b');
       final reopened = PersistCookieJar(storage: siteA);
       expect(

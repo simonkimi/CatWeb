@@ -1,5 +1,6 @@
 mod components;
 mod context;
+mod fetch;
 mod gallery_parser;
 mod html_parser;
 mod list_parser;
@@ -20,6 +21,8 @@ pub(super) fn trace_label() -> Option<&'static str> {
     TRACE_LABEL.with(Cell::get)
 }
 #[cfg(test)]
+mod fetch_tests;
+#[cfg(test)]
 mod script_tests;
 
 pub use gallery_parser::gallery_parser;
@@ -31,8 +34,11 @@ pub use reader_parser::reader_parser;
 pub use reader_parser::reader_parser_with_runtime;
 
 pub use gallery_parser::gallery_parser_with_dictionary;
+pub use gallery_parser::gallery_parser_with_fetch;
 pub use list_parser::list_parser_with_dictionary;
+pub use list_parser::list_parser_with_fetch;
 pub use reader_parser::reader_parser_with_dictionary;
+pub use reader_parser::reader_parser_with_fetch;
 
 #[cfg(test)]
 mod dictionary_tests;

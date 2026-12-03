@@ -1,3 +1,4 @@
+import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 
@@ -64,6 +65,15 @@ abstract interface class SiteExecutor {
 
 bool parserUsesLightTheme() => false;
 
+/// Site host used as the safe-mode anchor. Rust compares registrable domains.
+String fetchAllowedDomain(Uri baseUri) {
+  var host = baseUri.host.toLowerCase();
+  while (host.endsWith('.')) {
+    host = host.substring(0, host.length - 1);
+  }
+  return host;
+}
+
 /// [SiteExecutor] 的标准流水线实现。
 ///
 /// 执行顺序为：读取环境、合并变量、解析请求、HTTP 传输、解析响应、校验分页元数据、
@@ -76,6 +86,8 @@ final class DefaultSiteExecutor implements SiteExecutor {
     required this.environment,
     this.resolver = const RequestResolver(),
     this.isDark = parserUsesLightTheme,
+    this.readCookies,
+    this.safeMode = false,
   });
 
   @override
@@ -85,6 +97,10 @@ final class DefaultSiteExecutor implements SiteExecutor {
   final EnvironmentStore environment;
   final RequestResolver resolver;
   final bool Function() isDark;
+  final Future<List<StoredFetchCookie>> Function()? readCookies;
+
+  /// Captured when the site session is created.
+  final bool safeMode;
 
   @override
   Future<ExecutionResult<T>> execute<T>(
@@ -113,11 +129,28 @@ final class DefaultSiteExecutor implements SiteExecutor {
     );
     final response = await transport.send(request, cancellation);
     cancellation.throwIfCancelled();
+    final storedCookies = readCookies == null
+        ? const <StoredFetchCookie>[]
+        : await readCookies!();
+    cancellation.throwIfCancelled();
     final payload = await parser.parse<T>(
       ParseJob<T>(
         endpoint: endpoint,
         parser: parserRule,
         response: response,
+        documentUri: request.uri,
+        allowedDomain: safeMode ? fetchAllowedDomain(site.baseUri) : '',
+        cookies: [
+          for (final cookie in storedCookies)
+            (
+              name: cookie.name,
+              value: cookie.value,
+              domain: cookie.domain,
+              path: cookie.path,
+              secure: cookie.secure,
+              hostOnly: cookie.hostOnly,
+            ),
+        ],
         runtime: ParserRuntimeContext(
           global: globalVariables,
           local: operation.context.variables,

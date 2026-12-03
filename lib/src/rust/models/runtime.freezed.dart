@@ -13,6 +13,279 @@ part of 'runtime.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$ParserCookie {
+
+ String get name; String get value; String get domain; String get path; bool get secure; bool get hostOnly;
+/// Create a copy of ParserCookie
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ParserCookieCopyWith<ParserCookie> get copyWith => _$ParserCookieCopyWithImpl<ParserCookie>(this as ParserCookie, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ParserCookie;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserCookie&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.secure, _this.secure) || other.secure == _this.secure)&&(identical(other.hostOnly, _this.hostOnly) || other.hostOnly == _this.hostOnly));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ParserCookie;
+  return Object.hash(runtimeType,_this.name,_this.value,_this.domain,_this.path,_this.secure,_this.hostOnly);
+}
+
+@override
+String toString() {
+  final _this = this as ParserCookie;
+  return 'ParserCookie(name: ${_this.name}, value: ${_this.value}, domain: ${_this.domain}, path: ${_this.path}, secure: ${_this.secure}, hostOnly: ${_this.hostOnly})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ParserCookieCopyWith<$Res>  {
+  factory $ParserCookieCopyWith(ParserCookie value, $Res Function(ParserCookie) _then) = _$ParserCookieCopyWithImpl;
+@useResult
+$Res call({
+ String name, String value, String domain, String path, bool secure, bool hostOnly
+});
+
+
+
+
+}
+/// @nodoc
+class _$ParserCookieCopyWithImpl<$Res>
+    implements $ParserCookieCopyWith<$Res> {
+  _$ParserCookieCopyWithImpl(this._self, this._then);
+
+  final ParserCookie _self;
+  final $Res Function(ParserCookie) _then;
+
+/// Create a copy of ParserCookie
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? value = null,Object? domain = null,Object? path = null,Object? secure = null,Object? hostOnly = null,}) {
+  return _then(ParserCookie(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
+as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,secure: null == secure ? _self.secure : secure // ignore: cast_nullable_to_non_nullable
+as bool,hostOnly: null == hostOnly ? _self.hostOnly : hostOnly // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ParserCookie].
+extension ParserCookiePatterns on ParserCookie {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ParserCookie value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ParserCookie() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ParserCookie value)  $default,){
+final _that = this;
+switch (_that) {
+case _ParserCookie():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ParserCookie value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ParserCookie() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ParserCookie() when $default != null:
+return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly)  $default,) {final _that = this;
+switch (_that) {
+case _ParserCookie():
+return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly)?  $default,) {final _that = this;
+switch (_that) {
+case _ParserCookie() when $default != null:
+return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ParserCookie implements ParserCookie {
+  const _ParserCookie({required this.name, required this.value, required this.domain, required this.path, required this.secure, required this.hostOnly});
+  
+
+@override final  String name;
+@override final  String value;
+@override final  String domain;
+@override final  String path;
+@override final  bool secure;
+@override final  bool hostOnly;
+
+/// Create a copy of ParserCookie
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ParserCookieCopyWith<_ParserCookie> get copyWith => __$ParserCookieCopyWithImpl<_ParserCookie>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserCookie&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.path, path) || other.path == path)&&(identical(other.secure, secure) || other.secure == secure)&&(identical(other.hostOnly, hostOnly) || other.hostOnly == hostOnly));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,name,value,domain,path,secure,hostOnly);
+}
+
+@override
+String toString() {
+    return 'ParserCookie(name: $name, value: $value, domain: $domain, path: $path, secure: $secure, hostOnly: $hostOnly)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ParserCookieCopyWith<$Res> implements $ParserCookieCopyWith<$Res> {
+  factory _$ParserCookieCopyWith(_ParserCookie value, $Res Function(_ParserCookie) _then) = __$ParserCookieCopyWithImpl;
+@override @useResult
+$Res call({
+ String name, String value, String domain, String path, bool secure, bool hostOnly
+});
+
+
+
+
+}
+/// @nodoc
+class __$ParserCookieCopyWithImpl<$Res>
+    implements _$ParserCookieCopyWith<$Res> {
+  __$ParserCookieCopyWithImpl(this._self, this._then);
+
+  final _ParserCookie _self;
+  final $Res Function(_ParserCookie) _then;
+
+/// Create a copy of ParserCookie
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? value = null,Object? domain = null,Object? path = null,Object? secure = null,Object? hostOnly = null,}) {
+  return _then(_ParserCookie(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,domain: null == domain ? _self.domain : domain // ignore: cast_nullable_to_non_nullable
+as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
+as String,secure: null == secure ? _self.secure : secure // ignore: cast_nullable_to_non_nullable
+as bool,hostOnly: null == hostOnly ? _self.hostOnly : hostOnly // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$ParserEnvironmentPatch {
 
  Map<String, ParserScalar> get global; Map<String, ParserScalar> get local;
@@ -279,6 +552,276 @@ class __$ParserEnvironmentPatchCopyWithImpl<$Res>
 global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,local: null == local ? _self._local : local // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,
+  ));
+}
+
+
+}
+
+/// @nodoc
+mixin _$ParserFetchContext {
+
+ String get pageUrl; String get allowedDomain; List<ParserCookie> get cookies;
+/// Create a copy of ParserFetchContext
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ParserFetchContextCopyWith<ParserFetchContext> get copyWith => _$ParserFetchContextCopyWithImpl<ParserFetchContext>(this as ParserFetchContext, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ParserFetchContext;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserFetchContext&&(identical(other.pageUrl, _this.pageUrl) || other.pageUrl == _this.pageUrl)&&(identical(other.allowedDomain, _this.allowedDomain) || other.allowedDomain == _this.allowedDomain)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as ParserFetchContext;
+  return Object.hash(runtimeType,_this.pageUrl,_this.allowedDomain,const DeepCollectionEquality().hash(_this.cookies));
+}
+
+@override
+String toString() {
+  final _this = this as ParserFetchContext;
+  return 'ParserFetchContext(pageUrl: ${_this.pageUrl}, allowedDomain: ${_this.allowedDomain}, cookies: ${_this.cookies})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ParserFetchContextCopyWith<$Res>  {
+  factory $ParserFetchContextCopyWith(ParserFetchContext value, $Res Function(ParserFetchContext) _then) = _$ParserFetchContextCopyWithImpl;
+@useResult
+$Res call({
+ String pageUrl, String allowedDomain, List<ParserCookie> cookies
+});
+
+
+
+
+}
+/// @nodoc
+class _$ParserFetchContextCopyWithImpl<$Res>
+    implements $ParserFetchContextCopyWith<$Res> {
+  _$ParserFetchContextCopyWithImpl(this._self, this._then);
+
+  final ParserFetchContext _self;
+  final $Res Function(ParserFetchContext) _then;
+
+/// Create a copy of ParserFetchContext
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? pageUrl = null,Object? allowedDomain = null,Object? cookies = null,}) {
+  return _then(ParserFetchContext(
+pageUrl: null == pageUrl ? _self.pageUrl : pageUrl // ignore: cast_nullable_to_non_nullable
+as String,allowedDomain: null == allowedDomain ? _self.allowedDomain : allowedDomain // ignore: cast_nullable_to_non_nullable
+as String,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
+as List<ParserCookie>,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ParserFetchContext].
+extension ParserFetchContextPatterns on ParserFetchContext {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ParserFetchContext value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ParserFetchContext() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ParserFetchContext value)  $default,){
+final _that = this;
+switch (_that) {
+case _ParserFetchContext():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ParserFetchContext value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ParserFetchContext() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String pageUrl,  String allowedDomain,  List<ParserCookie> cookies)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ParserFetchContext() when $default != null:
+return $default(_that.pageUrl,_that.allowedDomain,_that.cookies);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String pageUrl,  String allowedDomain,  List<ParserCookie> cookies)  $default,) {final _that = this;
+switch (_that) {
+case _ParserFetchContext():
+return $default(_that.pageUrl,_that.allowedDomain,_that.cookies);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String pageUrl,  String allowedDomain,  List<ParserCookie> cookies)?  $default,) {final _that = this;
+switch (_that) {
+case _ParserFetchContext() when $default != null:
+return $default(_that.pageUrl,_that.allowedDomain,_that.cookies);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _ParserFetchContext implements ParserFetchContext {
+  const _ParserFetchContext({required this.pageUrl, required this.allowedDomain, required  List<ParserCookie> cookies}): _cookies = cookies;
+  
+
+@override final  String pageUrl;
+@override final  String allowedDomain;
+ final  List<ParserCookie> _cookies;
+@override List<ParserCookie> get cookies {
+  if (_cookies is EqualUnmodifiableListView) return _cookies;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_cookies);
+}
+
+
+/// Create a copy of ParserFetchContext
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ParserFetchContextCopyWith<_ParserFetchContext> get copyWith => __$ParserFetchContextCopyWithImpl<_ParserFetchContext>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserFetchContext&&(identical(other.pageUrl, pageUrl) || other.pageUrl == pageUrl)&&(identical(other.allowedDomain, allowedDomain) || other.allowedDomain == allowedDomain)&&const DeepCollectionEquality().equals(other.cookies, _cookies));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,pageUrl,allowedDomain,const DeepCollectionEquality().hash(_cookies));
+}
+
+@override
+String toString() {
+    return 'ParserFetchContext(pageUrl: $pageUrl, allowedDomain: $allowedDomain, cookies: $cookies)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ParserFetchContextCopyWith<$Res> implements $ParserFetchContextCopyWith<$Res> {
+  factory _$ParserFetchContextCopyWith(_ParserFetchContext value, $Res Function(_ParserFetchContext) _then) = __$ParserFetchContextCopyWithImpl;
+@override @useResult
+$Res call({
+ String pageUrl, String allowedDomain, List<ParserCookie> cookies
+});
+
+
+
+
+}
+/// @nodoc
+class __$ParserFetchContextCopyWithImpl<$Res>
+    implements _$ParserFetchContextCopyWith<$Res> {
+  __$ParserFetchContextCopyWithImpl(this._self, this._then);
+
+  final _ParserFetchContext _self;
+  final $Res Function(_ParserFetchContext) _then;
+
+/// Create a copy of ParserFetchContext
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? pageUrl = null,Object? allowedDomain = null,Object? cookies = null,}) {
+  return _then(_ParserFetchContext(
+pageUrl: null == pageUrl ? _self.pageUrl : pageUrl // ignore: cast_nullable_to_non_nullable
+as String,allowedDomain: null == allowedDomain ? _self.allowedDomain : allowedDomain // ignore: cast_nullable_to_non_nullable
+as String,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
+as List<ParserCookie>,
   ));
 }
 

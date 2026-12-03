@@ -37,6 +37,24 @@ void main() {
     );
   });
 
+  test('cookie protection uses the site value or follows global', () async {
+    SharedPreferences.setMockInitialValues({'protectCookie': true});
+    final settings = SettingService(await SharedPreferences.getInstance());
+    addTearDown(settings.dispose);
+
+    expect(SiteSettings.empty.cookieProtection(settings), isTrue);
+    settings.protectCookie.value = false;
+    expect(SiteSettings.empty.cookieProtection(settings), isFalse);
+    expect(
+      const SiteSettings(protectCookie: true).cookieProtection(settings),
+      isTrue,
+    );
+    expect(
+      const SiteSettings(protectCookie: false).cookieProtection(settings),
+      isFalse,
+    );
+  });
+
   testWidgets('DarkWidget masks only when the resolved setting is on', (
     tester,
   ) async {

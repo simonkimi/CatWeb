@@ -1,6 +1,6 @@
 use crate::api::dictionary::Dictionary;
 use crate::errors::ParseError;
-use crate::models::runtime::ParserRuntimeContext;
+use crate::models::runtime::{ParserFetchContext, ParserRuntimeContext};
 use crate::models::{result::ImageReaderResult, selector::ParserConfig};
 
 use super::{
@@ -27,7 +27,17 @@ pub fn reader_parser_with_dictionary(
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,
 ) -> Result<ImageReaderResult, ParseError> {
-    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
+    reader_parser_with_fetch(html, config, runtime, dictionary, None)
+}
+
+pub fn reader_parser_with_fetch(
+    html: &str,
+    config: &ParserConfig,
+    runtime: ParserRuntimeContext,
+    dictionary: Option<Dictionary>,
+    fetch: Option<ParserFetchContext>,
+) -> Result<ImageReaderResult, ParseError> {
+    let mut context = HtmlContext::with_fetch(html, runtime, dictionary, fetch)?;
     let root = context.root;
     let mut result = ImageReaderResult {
         upload_time: context.display_string(root, config.selectors.get("uploadTime"), "uploadTime"),

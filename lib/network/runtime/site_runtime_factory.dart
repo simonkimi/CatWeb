@@ -35,14 +35,16 @@ final class SiteRuntimeFactory {
     required WebTableData entity,
     required ParserEngine parser,
     required EnvironmentStore environment,
+    bool safeMode = false,
   }) {
     final cache = cacheForSite(entity.uuid);
     final configuredConcurrency =
         SiteSettings.parse(entity.settings).concurrencyCount ??
         imageConcurrency();
+    final storage = CookieJarStorage(entity.uuid, cookieJarDao);
     final cookieJar = PersistCookieJar(
       ignoreExpires: false,
-      storage: CookieJarStorage(entity.uuid, cookieJarDao),
+      storage: storage,
     );
     final clients = const SiteDioFactory().create(
       definition: definition,
@@ -72,6 +74,8 @@ final class SiteRuntimeFactory {
       imageConcurrency: configuredConcurrency < 1 ? 1 : configuredConcurrency,
       failureMapper: const SiteRuntimeFailureMapper(),
       isDark: isDark,
+      readCookies: storage.readCookies,
+      safeMode: safeMode,
     );
   }
 }
