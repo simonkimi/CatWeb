@@ -4,7 +4,7 @@ import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
-import 'package:catweb/ui/pages/rules_add_guide/site_details_page.dart';
+import 'package:catweb/ui/pages/site_config/site_details_page.dart';
 import 'package:catweb/ui/pages/setting_page/setting_page.dart';
 import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
 import 'package:catweb/utils/widget.dart';

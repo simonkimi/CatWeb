@@ -6,7 +6,7 @@ import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/repositories/site_repository.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
-import 'package:catweb/ui/pages/rules_add_guide/site_settings_section.dart';
+import 'package:catweb/ui/pages/site_config/site_settings_section.dart';
 import 'package:catweb/ui/widgets/dark_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/native.dart';

@@ -16,7 +16,7 @@ import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
 import 'package:catweb/src/rust/api/dictionary.dart';
-import 'package:catweb/ui/pages/rules_add_guide/site_dictionary_section.dart';
+import 'package:catweb/ui/pages/site_config/site_dictionary_section.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:drift/native.dart';
 import 'package:file_picker/file_picker.dart';
