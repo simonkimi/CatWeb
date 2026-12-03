@@ -5,6 +5,7 @@ import 'package:catweb/app.dart';
 import 'package:catweb/data/constant.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/models/subpage_models.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/view_page/list/subpage_notifier.dart';
 import 'package:catweb/ui/pages/view_page/viewer_subpage_scaffold.dart';
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
@@ -176,7 +177,10 @@ class SubPageListFragment extends HookWidget {
                 BotToast.showText(text: '跳转目标为空');
                 return;
               }
-              final targetId = notifier.endpoint.links.item;
+              final targetId = switch (notifier.endpoint.config) {
+                ListEndpointConfig(:final item) => item,
+                _ => null,
+              };
               if (targetId == null) {
                 BotToast.showText(text: '列表端点未配置详情链接');
                 return;

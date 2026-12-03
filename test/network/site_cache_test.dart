@@ -63,12 +63,11 @@ void main() {
       endpoints: const [
         EndpointRule(
           id: 'document',
-          kind: EndpointKind.reader,
           name: 'Document',
           request: RequestRule(method: RequestMethod.get, url: '/document'),
           parserId: 'text',
-          pagination: PaginationRule.none(),
           cachePolicy: EndpointCachePolicy.cacheFirst,
+          config: EndpointConfig.reader(),
         ),
       ],
     );

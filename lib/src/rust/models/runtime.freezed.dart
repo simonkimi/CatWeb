@@ -208,7 +208,7 @@ return $default(_that.global,_that.local);case _:
 
 class _ParserEnvironmentPatch implements ParserEnvironmentPatch {
   const _ParserEnvironmentPatch({required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local}): _global = global,_local = local;
-
+  
 
  final  Map<String, ParserScalar> _global;
 @override Map<String, ParserScalar> get global {
@@ -482,7 +482,7 @@ return $default(_that.global,_that.local,_that.overrides);case _:
 
 class _ParserRuntimeContext implements ParserRuntimeContext {
   const _ParserRuntimeContext({required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local, required  Map<String, ParserScalar> overrides}): _global = global,_local = local,_overrides = overrides;
-
+  
 
  final  Map<String, ParserScalar> _global;
 @override Map<String, ParserScalar> get global {
@@ -750,7 +750,7 @@ return string(_that.field0);case _:
 
 class ParserScalar_Null extends ParserScalar {
   const ParserScalar_Null(): super._();
-
+  
 
 
 
@@ -782,7 +782,7 @@ String toString() {
 
 class ParserScalar_Boolean extends ParserScalar {
   const ParserScalar_Boolean(this.field0): super._();
-
+  
 
  final  bool field0;
 
@@ -850,7 +850,7 @@ as bool,
 
 class ParserScalar_Integer extends ParserScalar {
   const ParserScalar_Integer(this.field0): super._();
-
+  
 
  final  int field0;
 
@@ -918,7 +918,7 @@ as int,
 
 class ParserScalar_Number extends ParserScalar {
   const ParserScalar_Number(this.field0): super._();
-
+  
 
  final  double field0;
 
@@ -986,7 +986,7 @@ as double,
 
 class ParserScalar_String extends ParserScalar {
   const ParserScalar_String(this.field0): super._();
-
+  
 
  final  String field0;
 

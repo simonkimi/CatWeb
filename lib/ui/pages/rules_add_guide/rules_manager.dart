@@ -97,7 +97,7 @@ class _SiteManagerList extends StatelessWidget {
       return CupertinoCardTile(
         selected: site?.id == db.id,
         title: Text(blueprint?.name ?? 'Invalid site'),
-        subtitle: Text(blueprint?.baseUrl ?? '无效规则，仅支持 schemaVersion 2'),
+        subtitle: Text(blueprint?.baseUrl ?? '无效规则，仅支持 schemaVersion 3'),
         trailing: const Icon(Icons.more_horiz, semanticLabel: '站点详情'),
         onTrailingTap: () => context.to(SiteDetailsPage(site: db)),
         onTap: () async {

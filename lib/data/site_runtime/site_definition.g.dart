@@ -230,52 +230,114 @@ Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
 _EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
     _EndpointRule(
       id: json['id'] as String,
-      kind: const EndpointEndpointKindJsonConverter().fromJson(
-        json['kind'] as String,
-      ),
       name: json['name'] as String,
       icon: json['icon'] as String? ?? '',
       visible: json['visible'] as bool? ?? true,
       request: RequestRule.fromJson(json['request'] as Map<String, dynamic>),
       parserId: json['parserId'] as String,
-      pagination: PaginationRule.fromJson(
-        json['pagination'] as Map<String, dynamic>,
-      ),
       cachePolicy:
           $enumDecodeNullable(
             _$EndpointCachePolicyEnumMap,
             json['cachePolicy'],
           ) ??
           EndpointCachePolicy.networkFirst,
-      links: json['links'] == null
-          ? const EndpointLinks()
-          : EndpointLinks.fromJson(json['links'] as Map<String, dynamic>),
-      presentation: json['presentation'] == null
-          ? const EndpointPresentation()
-          : EndpointPresentation.fromJson(
-              json['presentation'] as Map<String, dynamic>,
-            ),
+      config: EndpointConfig.fromJson(json['config'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$EndpointRuleToJson(_EndpointRule instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'kind': const EndpointEndpointKindJsonConverter().toJson(instance.kind),
       'name': instance.name,
       'icon': instance.icon,
       'visible': instance.visible,
       'request': instance.request.toJson(),
       'parserId': instance.parserId,
-      'pagination': instance.pagination.toJson(),
       'cachePolicy': _$EndpointCachePolicyEnumMap[instance.cachePolicy]!,
-      'links': instance.links.toJson(),
-      'presentation': instance.presentation.toJson(),
+      'config': instance.config.toJson(),
     };
 
 const _$EndpointCachePolicyEnumMap = {
   EndpointCachePolicy.networkFirst: 'networkFirst',
   EndpointCachePolicy.cacheFirst: 'cacheFirst',
   EndpointCachePolicy.noCache: 'noCache',
+};
+
+ListEndpointConfig _$ListEndpointConfigFromJson(Map<String, dynamic> json) =>
+    ListEndpointConfig(
+      pagination: PaginationRule.fromJson(
+        json['pagination'] as Map<String, dynamic>,
+      ),
+      item: json['item'] as String?,
+      autocomplete: json['autocomplete'] as String?,
+      subpages:
+          (json['subpages'] as List<dynamic>?)
+              ?.map((e) => EndpointSubpage.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <EndpointSubpage>[],
+      filters:
+          (json['filters'] as List<dynamic>?)
+              ?.map((e) => EndpointFilter.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <EndpointFilter>[],
+      filterScript: json['filterScript'] == null
+          ? const SelectorScript.output()
+          : SelectorScript.fromJson(
+              json['filterScript'] as Map<String, dynamic>,
+            ),
+      $type: json['type'] as String?,
+    );
+
+Map<String, dynamic> _$ListEndpointConfigToJson(ListEndpointConfig instance) =>
+    <String, dynamic>{
+      'pagination': instance.pagination.toJson(),
+      'item': ?instance.item,
+      'autocomplete': ?instance.autocomplete,
+      'subpages': instance.subpages.map((e) => e.toJson()).toList(),
+      'filters': instance.filters.map((e) => e.toJson()).toList(),
+      'filterScript': instance.filterScript.toJson(),
+      'type': instance.$type,
+    };
+
+GalleryEndpointConfig _$GalleryEndpointConfigFromJson(
+  Map<String, dynamic> json,
+) => GalleryEndpointConfig(
+  pagination: PaginationRule.fromJson(
+    json['pagination'] as Map<String, dynamic>,
+  ),
+  reader: json['reader'] as String?,
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$GalleryEndpointConfigToJson(
+  GalleryEndpointConfig instance,
+) => <String, dynamic>{
+  'pagination': instance.pagination.toJson(),
+  'reader': ?instance.reader,
+  'type': instance.$type,
+};
+
+ReaderEndpointConfig _$ReaderEndpointConfigFromJson(
+  Map<String, dynamic> json,
+) => ReaderEndpointConfig($type: json['type'] as String?);
+
+Map<String, dynamic> _$ReaderEndpointConfigToJson(
+  ReaderEndpointConfig instance,
+) => <String, dynamic>{'type': instance.$type};
+
+AutocompleteEndpointConfig _$AutocompleteEndpointConfigFromJson(
+  Map<String, dynamic> json,
+) => AutocompleteEndpointConfig(
+  splitChar: json['splitChar'] as String? ?? ' ',
+  timeout: (json['timeout'] as num?)?.toInt() ?? 2000,
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$AutocompleteEndpointConfigToJson(
+  AutocompleteEndpointConfig instance,
+) => <String, dynamic>{
+  'splitChar': instance.splitChar,
+  'timeout': instance.timeout,
+  'type': instance.$type,
 };
 
 _EndpointSubpage _$EndpointSubpageFromJson(Map<String, dynamic> json) =>
@@ -316,50 +378,6 @@ const _$EndpointFilterTypeEnumMap = {
   EndpointFilterType.decimal: 'decimal',
   EndpointFilterType.text: 'text',
 };
-
-_EndpointPresentation _$EndpointPresentationFromJson(
-  Map<String, dynamic> json,
-) => _EndpointPresentation(
-  subpages:
-      (json['subpages'] as List<dynamic>?)
-          ?.map((e) => EndpointSubpage.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const <EndpointSubpage>[],
-  filters:
-      (json['filters'] as List<dynamic>?)
-          ?.map((e) => EndpointFilter.fromJson(e as Map<String, dynamic>))
-          .toList() ??
-      const <EndpointFilter>[],
-  filterScript: json['filterScript'] == null
-      ? const SelectorScript.output()
-      : SelectorScript.fromJson(json['filterScript'] as Map<String, dynamic>),
-  autocompleteSplitChar: json['autocompleteSplitChar'] as String? ?? ' ',
-  autocompleteTimeout: (json['autocompleteTimeout'] as num?)?.toInt() ?? 2000,
-);
-
-Map<String, dynamic> _$EndpointPresentationToJson(
-  _EndpointPresentation instance,
-) => <String, dynamic>{
-  'subpages': instance.subpages.map((e) => e.toJson()).toList(),
-  'filters': instance.filters.map((e) => e.toJson()).toList(),
-  'filterScript': instance.filterScript.toJson(),
-  'autocompleteSplitChar': instance.autocompleteSplitChar,
-  'autocompleteTimeout': instance.autocompleteTimeout,
-};
-
-_EndpointLinks _$EndpointLinksFromJson(Map<String, dynamic> json) =>
-    _EndpointLinks(
-      item: json['item'] as String?,
-      autocomplete: json['autocomplete'] as String?,
-      reader: json['reader'] as String?,
-    );
-
-Map<String, dynamic> _$EndpointLinksToJson(_EndpointLinks instance) =>
-    <String, dynamic>{
-      'item': ?instance.item,
-      'autocomplete': ?instance.autocomplete,
-      'reader': ?instance.reader,
-    };
 
 _RequestRule _$RequestRuleFromJson(Map<String, dynamic> json) => _RequestRule(
   method: $enumDecode(_$RequestMethodEnumMap, json['method']),

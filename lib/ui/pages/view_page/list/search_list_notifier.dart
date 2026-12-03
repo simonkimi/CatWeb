@@ -16,9 +16,11 @@ class SearchNotifier with ChangeNotifier {
     required this.listEndpoint,
     required this.website,
     required this.requestContext,
-  }) : autocompleteEndpoint = listEndpoint.links.autocomplete == null
-           ? null
-           : website.endpoint(listEndpoint.links.autocomplete!) {
+  }) : autocompleteEndpoint = switch (listEndpoint.config) {
+         ListEndpointConfig(:final autocomplete) =>
+           autocomplete == null ? null : website.endpoint(autocomplete),
+         _ => null,
+       } {
     if (autocompleteEndpoint != null) {
       textController.addListener(_onTextChanged);
       focusNode.addListener(_onFocusChanged);

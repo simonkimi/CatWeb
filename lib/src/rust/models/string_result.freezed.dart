@@ -208,7 +208,7 @@ return $default(_that.rawValue,_that.displayValue);case _:
 
 class _StringResult implements StringResult {
   const _StringResult({required this.rawValue, this.displayValue});
-
+  
 
 @override final  String rawValue;
 @override final  String? displayValue;

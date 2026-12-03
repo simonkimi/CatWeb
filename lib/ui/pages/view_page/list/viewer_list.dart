@@ -57,7 +57,10 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
         child: Selector<SubListNotifier, bool>(
           selector: (_, state) => state.pageSnapshot.loadedCount > 0,
           builder: (context, hasItem, _) {
-            final subpages = endpoint.presentation.subpages;
+            final subpages = switch (endpoint.config) {
+              ListEndpointConfig(:final subpages) => subpages,
+              _ => const <EndpointSubpage>[],
+            };
             final useMenu = subpages.length > kMaxSegmentedChoices;
             final useSegment = subpages.length > 1 && !useMenu;
             final siteManagerInSidebar = SiteManagerInSidebar.of(context);
@@ -129,8 +132,11 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
   }
 
   bool _supportsSearch(EndpointRule rule) {
-    if (rule.links.autocomplete != null ||
-        rule.request.url.contains('{search}')) {
+    final autocomplete = switch (rule.config) {
+      ListEndpointConfig(:final autocomplete) => autocomplete,
+      _ => null,
+    };
+    if (autocomplete != null || rule.request.url.contains('{search}')) {
       return true;
     }
     return rule.request.query.values.any(

@@ -271,7 +271,7 @@ return $default(_that.username,_that.content,_that.time,_that.score,_that.avatar
 
 class _CommentResult implements CommentResult {
   const _CommentResult({this.username, this.content, this.time, this.score, this.avatar});
-
+  
 
 @override final  StringResult? username;
 @override final  StringResult? content;
@@ -599,7 +599,7 @@ return $default(_that.id,_that.global,_that.value);case _:
 
 class _EnvResult implements EnvResult {
   const _EnvResult({required this.id, required this.global, this.value});
-
+  
 
 @override final  String id;
 @override final  bool global;
@@ -836,7 +836,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -973,7 +973,7 @@ return $default(_that.title,_that.subtitle,_that.language,_that.uploadTime,_that
 
 class _GalleryParserResult implements GalleryParserResult {
   const _GalleryParserResult({this.title, this.subtitle, this.language, this.uploadTime, this.description, this.star, this.imageCount, this.pageCount, this.countPerPage, this.coverImage, required  List<GalleryPreviewItem> previews, required  List<TagResult> tags, required  List<TagResult> badges, required  List<CommentResult> comments, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _previews = previews,_tags = tags,_badges = badges,_comments = comments,_envs = envs,_errors = errors;
-
+  
 
 @override final  StringResult? title;
 @override final  StringResult? subtitle;
@@ -1196,7 +1196,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -1411,7 +1411,7 @@ return $default(_that.previewImage,_that.target);case _:
 
 class _GalleryPreviewItem implements GalleryPreviewItem {
   const _GalleryPreviewItem({this.previewImage, this.target});
-
+  
 
 @override final  ImageResult? previewImage;
 @override final  String? target;
@@ -1653,7 +1653,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -1790,7 +1790,7 @@ return $default(_that.image,_that.largerImage,_that.rawImage,_that.uploadTime,_t
 
 class _ImageReaderResult implements ImageReaderResult {
   const _ImageReaderResult({this.image, this.largerImage, this.rawImage, this.uploadTime, this.source, this.rating, this.score, required  List<TagResult> badges, required  List<TagResult> tags, required  List<CommentResult> comments, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _badges = badges,_tags = tags,_comments = comments,_envs = envs,_errors = errors;
-
+  
 
 @override final  ImageResult? image;
 @override final  ImageResult? largerImage;
@@ -1997,7 +1997,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -2204,7 +2204,7 @@ return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.
 
 class _ImageResult implements ImageResult {
   const _ImageResult({this.url, this.cacheKey, this.width, this.height, this.x, this.y});
-
+  
 
 @override final  String? url;
 @override final  String? cacheKey;
@@ -2362,7 +2362,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -2499,7 +2499,7 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 
 class _ListParserResult implements ListParserResult {
   const _ListParserResult({required  List<ListParserResultItem> items, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _items = items,_envs = envs,_errors = errors;
-
+  
 
  final  List<ListParserResultItem> _items;
 @override List<ListParserResultItem> get items {
@@ -2606,7 +2606,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -2890,7 +2890,7 @@ return $default(_that.title,_that.subtitle,_that.uploadTime,_that.star,_that.ima
 
 class _ListParserResultItem implements ListParserResultItem {
   const _ListParserResultItem({this.title, this.subtitle, this.uploadTime, this.star, this.imageCount, this.previewImage, required  List<TagResult> badges, required  List<TagResult> tags, this.language, this.idCode, this.paper}): _badges = badges,_tags = tags;
-
+  
 
 @override final  StringResult? title;
 @override final  StringResult? subtitle;
@@ -3278,7 +3278,7 @@ return $default(_that.text,_that.color,_that.category);case _:
 
 class _TagResult implements TagResult {
   const _TagResult({this.text, this.color, this.category});
-
+  
 
 @override final  StringResult? text;
 @override final  String? color;

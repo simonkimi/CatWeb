@@ -38,7 +38,7 @@ final class CompiledSite {
       parsers[id] ?? (throw StateError('Parser not found: $id'));
 }
 
-/// schema v2 站点规则编译器。
+/// schema v3 站点规则编译器。
 ///
 /// 编译在站点启用前一次性校验 schema 版本、ID、引用、模板、请求结构和分页配置。
 final class SiteCompiler {
@@ -126,27 +126,35 @@ final class SiteCompiler {
     }
 
     for (final endpoint in definition.endpoints) {
-      for (final target in endpoint.links.ids) {
-        if (!endpoints.containsKey(target)) {
-          errors.add(
-            'Endpoint ${endpoint.id} links to missing endpoint $target',
+      switch (endpoint.config) {
+        case ListEndpointConfig(:final item, :final autocomplete):
+          _requireLink(
+            endpoint.id,
+            endpoints,
+            item,
+            EndpointKind.gallery,
+            'item link must target a gallery',
+            errors,
           );
-        }
-      }
-      final item = endpoint.links.item;
-      if (item != null && endpoints[item]?.kind != EndpointKind.gallery) {
-        errors.add('Endpoint ${endpoint.id} item link must target a gallery');
-      }
-      final autocomplete = endpoint.links.autocomplete;
-      if (autocomplete != null &&
-          endpoints[autocomplete]?.kind != EndpointKind.autocomplete) {
-        errors.add(
-          'Endpoint ${endpoint.id} autocomplete link must target autocomplete',
-        );
-      }
-      final reader = endpoint.links.reader;
-      if (reader != null && endpoints[reader]?.kind != EndpointKind.reader) {
-        errors.add('Endpoint ${endpoint.id} reader link must target a reader');
+          _requireLink(
+            endpoint.id,
+            endpoints,
+            autocomplete,
+            EndpointKind.autocomplete,
+            'autocomplete link must target autocomplete',
+            errors,
+          );
+        case GalleryEndpointConfig(:final reader):
+          _requireLink(
+            endpoint.id,
+            endpoints,
+            reader,
+            EndpointKind.reader,
+            'reader link must target a reader',
+            errors,
+          );
+        case ReaderEndpointConfig() || AutocompleteEndpointConfig():
+          break;
       }
     }
 
@@ -193,10 +201,24 @@ final class SiteCompiler {
           );
         }
     }
-    if (endpoint.pagination is! NoPaginationRule &&
-        endpoint.kind != EndpointKind.list &&
-        endpoint.kind != EndpointKind.gallery) {
-      errors.add('Only list and gallery endpoints may be paginated');
+  }
+
+  void _requireLink(
+    String endpointId,
+    Map<String, EndpointRule> endpoints,
+    String? target,
+    EndpointKind expected,
+    String message,
+    List<String> errors,
+  ) {
+    if (target == null) return;
+    final linked = endpoints[target];
+    if (linked == null) {
+      errors.add('Endpoint $endpointId links to missing endpoint $target');
+      return;
+    }
+    if (linked.kind != expected) {
+      errors.add('Endpoint $endpointId $message');
     }
   }
 

@@ -194,11 +194,20 @@ void main() {
             ParseJob(
               endpoint: EndpointRule(
                 id: 'page',
-                kind: kind,
                 name: 'Page',
                 parserId: 'html',
                 request: const RequestRule(method: RequestMethod.get, url: '/'),
-                pagination: const PaginationRule.none(),
+                config: switch (kind) {
+                  EndpointKind.list => const EndpointConfig.list(
+                    pagination: PaginationRule.none(),
+                  ),
+                  EndpointKind.gallery => const EndpointConfig.gallery(
+                    pagination: PaginationRule.none(),
+                  ),
+                  EndpointKind.reader => const EndpointConfig.reader(),
+                  EndpointKind.autocomplete =>
+                    const EndpointConfig.autocomplete(),
+                },
               ),
               parser: ParserRule(id: 'html', kind: kind, config: _config),
               response: RawResponse(statusCode: 200, body: utf8.encode(_html)),
@@ -241,7 +250,7 @@ void main() {
         await request.response.close();
       });
       final definition = SiteDefinition(
-        schemaVersion: 2,
+        schemaVersion: SiteDefinition.currentSchemaVersion,
         id: 'same-rule-id',
         name: 'Test',
         baseUrl: 'http://127.0.0.1:${server.port}',
@@ -251,11 +260,10 @@ void main() {
         endpoints: const [
           EndpointRule(
             id: 'page',
-            kind: EndpointKind.list,
             name: 'Page',
             parserId: 'html',
             request: RequestRule(method: RequestMethod.get, url: '/'),
-            pagination: PaginationRule.none(),
+            config: EndpointConfig.list(pagination: PaginationRule.none()),
           ),
         ],
       );

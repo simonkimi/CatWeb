@@ -25,7 +25,7 @@ enum PageEndCondition { emptyItems, shortPage, missingContinuation }
 /// continuation 值在下一次请求中的注入位置。
 enum ContinuationTarget { url, variable }
 
-/// schema v2 站点的声明式定义。
+/// schema v3 站点的声明式定义。
 ///
 /// 定义本身不执行网络或解析操作，必须先通过 `SiteCompiler` 校验。
 @freezed
@@ -44,7 +44,7 @@ sealed class SiteDefinition with _$SiteDefinition {
   }) = _SiteDefinition;
 
   /// 当前加载层唯一接受的 schema 版本。
-  static const currentSchemaVersion = 2;
+  static const currentSchemaVersion = 3;
 
   factory SiteDefinition.fromJson(Map<String, dynamic> json) =>
       _$SiteDefinitionFromJson(json);
@@ -233,26 +233,88 @@ sealed class ParserConfig with _$ParserConfig {
 
 /// 一个业务操作的完整声明。
 ///
-/// [links] 只描述业务 endpoint 之间的导航关系，不包含 UI 路由对象。
+/// 各类型不共享的配置放在 [config] 里。
 @freezed
 sealed class EndpointRule with _$EndpointRule {
+  const EndpointRule._();
+
   @JsonSerializable(explicitToJson: true)
   const factory EndpointRule({
     required String id,
-    @EndpointEndpointKindJsonConverter() required EndpointKind kind,
     required String name,
     @Default('') String icon,
     @Default(true) bool visible,
     required RequestRule request,
     required String parserId,
-    required PaginationRule pagination,
     @Default(EndpointCachePolicy.networkFirst) EndpointCachePolicy cachePolicy,
-    @Default(EndpointLinks()) EndpointLinks links,
-    @Default(EndpointPresentation()) EndpointPresentation presentation,
+    required EndpointConfig config,
   }) = _EndpointRule;
 
   factory EndpointRule.fromJson(Map<String, dynamic> json) =>
       _$EndpointRuleFromJson(json);
+
+  EndpointKind get kind => switch (config) {
+    ListEndpointConfig() => EndpointKind.list,
+    GalleryEndpointConfig() => EndpointKind.gallery,
+    ReaderEndpointConfig() => EndpointKind.reader,
+    AutocompleteEndpointConfig() => EndpointKind.autocomplete,
+  };
+
+  /// 阅读器和自动补全没有分页，这里返回 [PaginationRule.none]。
+  PaginationRule get pagination => switch (config) {
+    ListEndpointConfig(:final pagination) => pagination,
+    GalleryEndpointConfig(:final pagination) => pagination,
+    ReaderEndpointConfig() ||
+    AutocompleteEndpointConfig() => const PaginationRule.none(),
+  };
+
+  /// 把指向 [from] 的跳转改成 [to]。[to] 为空时断开这条跳转。
+  EndpointRule retarget(String from, String? to) => switch (config) {
+    ListEndpointConfig config => copyWith(
+      config: config.copyWith(
+        item: config.item == from ? to : config.item,
+        autocomplete: config.autocomplete == from ? to : config.autocomplete,
+      ),
+    ),
+    GalleryEndpointConfig config => copyWith(
+      config: config.copyWith(
+        reader: config.reader == from ? to : config.reader,
+      ),
+    ),
+    ReaderEndpointConfig() || AutocompleteEndpointConfig() => this,
+  };
+}
+
+/// 只属于某一种页面的配置。
+@Freezed(unionKey: 'type')
+sealed class EndpointConfig with _$EndpointConfig {
+  const EndpointConfig._();
+
+  @JsonSerializable(explicitToJson: true)
+  const factory EndpointConfig.list({
+    required PaginationRule pagination,
+    @JsonKey(includeIfNull: false) String? item,
+    @JsonKey(includeIfNull: false) String? autocomplete,
+    @Default(<EndpointSubpage>[]) List<EndpointSubpage> subpages,
+    @Default(<EndpointFilter>[]) List<EndpointFilter> filters,
+    @Default(SelectorScript.output()) SelectorScript filterScript,
+  }) = ListEndpointConfig;
+
+  @JsonSerializable(explicitToJson: true)
+  const factory EndpointConfig.gallery({
+    required PaginationRule pagination,
+    @JsonKey(includeIfNull: false) String? reader,
+  }) = GalleryEndpointConfig;
+
+  const factory EndpointConfig.reader() = ReaderEndpointConfig;
+
+  const factory EndpointConfig.autocomplete({
+    @Default(' ') String splitChar,
+    @Default(2000) int timeout,
+  }) = AutocompleteEndpointConfig;
+
+  factory EndpointConfig.fromJson(Map<String, dynamic> json) =>
+      _$EndpointConfigFromJson(json);
 }
 
 enum EndpointFilterType { boolean, integer, decimal, text }
@@ -280,39 +342,6 @@ sealed class EndpointFilter with _$EndpointFilter {
 
   factory EndpointFilter.fromJson(Map<String, dynamic> json) =>
       _$EndpointFilterFromJson(json);
-}
-
-@freezed
-sealed class EndpointPresentation with _$EndpointPresentation {
-  @JsonSerializable(explicitToJson: true)
-  const factory EndpointPresentation({
-    @Default(<EndpointSubpage>[]) List<EndpointSubpage> subpages,
-    @Default(<EndpointFilter>[]) List<EndpointFilter> filters,
-    @Default(SelectorScript.output()) SelectorScript filterScript,
-    @Default(' ') String autocompleteSplitChar,
-    @Default(2000) int autocompleteTimeout,
-  }) = _EndpointPresentation;
-
-  factory EndpointPresentation.fromJson(Map<String, dynamic> json) =>
-      _$EndpointPresentationFromJson(json);
-}
-
-/// endpoint 之间的业务关联。
-@freezed
-sealed class EndpointLinks with _$EndpointLinks {
-  const EndpointLinks._();
-
-  const factory EndpointLinks({
-    @JsonKey(includeIfNull: false) String? item,
-    @JsonKey(includeIfNull: false) String? autocomplete,
-    @JsonKey(includeIfNull: false) String? reader,
-  }) = _EndpointLinks;
-
-  factory EndpointLinks.fromJson(Map<String, dynamic> json) =>
-      _$EndpointLinksFromJson(json);
-
-  /// 返回所有非空目标 ID，供编译器统一校验引用。
-  Iterable<String> get ids => [item, autocomplete, reader].whereType<String>();
 }
 
 /// URI、query、header 和 body 分离的结构化请求规则。
@@ -418,18 +447,6 @@ final class ParserEndpointKindJsonConverter
   @override
   EndpointKind fromJson(String json) =>
       _requiredEnumByName(EndpointKind.values, json, 'parser.kind');
-
-  @override
-  String toJson(EndpointKind object) => object.name;
-}
-
-final class EndpointEndpointKindJsonConverter
-    implements JsonConverter<EndpointKind, String> {
-  const EndpointEndpointKindJsonConverter();
-
-  @override
-  EndpointKind fromJson(String json) =>
-      _requiredEnumByName(EndpointKind.values, json, 'endpoint.kind');
 
   @override
   String toJson(EndpointKind object) => object.name;

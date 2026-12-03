@@ -453,7 +453,10 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       BotToast.showText(text: '缩略图未配置阅读目标');
       return;
     }
-    final readerId = widget.endpoint.links.reader;
+    final readerId = switch (widget.endpoint.config) {
+      GalleryEndpointConfig(:final reader) => reader,
+      _ => null,
+    };
     if (readerId == null) {
       BotToast.showText(text: '详情端点未配置阅读链接');
       return;

@@ -208,7 +208,7 @@ return $default(_that.code,_that.message);case _:
 
 class _ParseError implements ParseError {
   const _ParseError({required this.code, required this.message});
-
+  
 
 @override final  int code;
 @override final  String message;

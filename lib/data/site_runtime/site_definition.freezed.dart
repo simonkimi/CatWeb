@@ -2443,7 +2443,7 @@ as List<ExtraSelectorRule>,
 /// @nodoc
 mixin _$EndpointRule {
 
- String get id;@EndpointEndpointKindJsonConverter() EndpointKind get kind; String get name; String get icon; bool get visible; RequestRule get request; String get parserId; PaginationRule get pagination; EndpointCachePolicy get cachePolicy; EndpointLinks get links; EndpointPresentation get presentation;
+ String get id; String get name; String get icon; bool get visible; RequestRule get request; String get parserId; EndpointCachePolicy get cachePolicy; EndpointConfig get config;
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2457,20 +2457,20 @@ $EndpointRuleCopyWith<EndpointRule> get copyWith => _$EndpointRuleCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as EndpointRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.visible, _this.visible) || other.visible == _this.visible)&&(identical(other.request, _this.request) || other.request == _this.request)&&(identical(other.parserId, _this.parserId) || other.parserId == _this.parserId)&&(identical(other.pagination, _this.pagination) || other.pagination == _this.pagination)&&(identical(other.cachePolicy, _this.cachePolicy) || other.cachePolicy == _this.cachePolicy)&&(identical(other.links, _this.links) || other.links == _this.links)&&(identical(other.presentation, _this.presentation) || other.presentation == _this.presentation));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.visible, _this.visible) || other.visible == _this.visible)&&(identical(other.request, _this.request) || other.request == _this.request)&&(identical(other.parserId, _this.parserId) || other.parserId == _this.parserId)&&(identical(other.cachePolicy, _this.cachePolicy) || other.cachePolicy == _this.cachePolicy)&&(identical(other.config, _this.config) || other.config == _this.config));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EndpointRule;
-  return Object.hash(runtimeType,_this.id,_this.kind,_this.name,_this.icon,_this.visible,_this.request,_this.parserId,_this.pagination,_this.cachePolicy,_this.links,_this.presentation);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.visible,_this.request,_this.parserId,_this.cachePolicy,_this.config);
 }
 
 @override
 String toString() {
   final _this = this as EndpointRule;
-  return 'EndpointRule(id: ${_this.id}, kind: ${_this.kind}, name: ${_this.name}, icon: ${_this.icon}, visible: ${_this.visible}, request: ${_this.request}, parserId: ${_this.parserId}, pagination: ${_this.pagination}, cachePolicy: ${_this.cachePolicy}, links: ${_this.links}, presentation: ${_this.presentation})';
+  return 'EndpointRule(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, visible: ${_this.visible}, request: ${_this.request}, parserId: ${_this.parserId}, cachePolicy: ${_this.cachePolicy}, config: ${_this.config})';
 }
 
 
@@ -2481,11 +2481,11 @@ abstract mixin class $EndpointRuleCopyWith<$Res>  {
   factory $EndpointRuleCopyWith(EndpointRule value, $Res Function(EndpointRule) _then) = _$EndpointRuleCopyWithImpl;
 @useResult
 $Res call({
- String id,@EndpointEndpointKindJsonConverter() EndpointKind kind, String name, String icon, bool visible, RequestRule request, String parserId, PaginationRule pagination, EndpointCachePolicy cachePolicy, EndpointLinks links, EndpointPresentation presentation
+ String id, String name, String icon, bool visible, RequestRule request, String parserId, EndpointCachePolicy cachePolicy, EndpointConfig config
 });
 
 
-$RequestRuleCopyWith<$Res> get request;$PaginationRuleCopyWith<$Res> get pagination;$EndpointLinksCopyWith<$Res> get links;$EndpointPresentationCopyWith<$Res> get presentation;
+$RequestRuleCopyWith<$Res> get request;$EndpointConfigCopyWith<$Res> get config;
 
 }
 /// @nodoc
@@ -2498,20 +2498,17 @@ class _$EndpointRuleCopyWithImpl<$Res>
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? kind = null,Object? name = null,Object? icon = null,Object? visible = null,Object? request = null,Object? parserId = null,Object? pagination = null,Object? cachePolicy = null,Object? links = null,Object? presentation = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? request = null,Object? parserId = null,Object? cachePolicy = null,Object? config = null,}) {
   return _then(EndpointRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as EndpointKind,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,visible: null == visible ? _self.visible : visible // ignore: cast_nullable_to_non_nullable
 as bool,request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
 as RequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
-as String,pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
-as PaginationRule,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
-as EndpointCachePolicy,links: null == links ? _self.links : links // ignore: cast_nullable_to_non_nullable
-as EndpointLinks,presentation: null == presentation ? _self.presentation : presentation // ignore: cast_nullable_to_non_nullable
-as EndpointPresentation,
+as String,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as EndpointConfig,
   ));
 }
 /// Create a copy of EndpointRule
@@ -2527,28 +2524,10 @@ $RequestRuleCopyWith<$Res> get request {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$PaginationRuleCopyWith<$Res> get pagination {
+$EndpointConfigCopyWith<$Res> get config {
   
-  return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
-    return _then(_self.copyWith(pagination: value));
-  });
-}/// Create a copy of EndpointRule
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$EndpointLinksCopyWith<$Res> get links {
-  
-  return $EndpointLinksCopyWith<$Res>(_self.links, (value) {
-    return _then(_self.copyWith(links: value));
-  });
-}/// Create a copy of EndpointRule
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$EndpointPresentationCopyWith<$Res> get presentation {
-  
-  return $EndpointPresentationCopyWith<$Res>(_self.presentation, (value) {
-    return _then(_self.copyWith(presentation: value));
+  return $EndpointConfigCopyWith<$Res>(_self.config, (value) {
+    return _then(_self.copyWith(config: value));
   });
 }
 }
@@ -2629,10 +2608,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id, @EndpointEndpointKindJsonConverter()  EndpointKind kind,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  PaginationRule pagination,  EndpointCachePolicy cachePolicy,  EndpointLinks links,  EndpointPresentation presentation)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy,  EndpointConfig config)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EndpointRule() when $default != null:
-return $default(_that.id,_that.kind,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.pagination,_that.cachePolicy,_that.links,_that.presentation);case _:
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.cachePolicy,_that.config);case _:
   return orElse();
 
 }
@@ -2650,10 +2629,10 @@ return $default(_that.id,_that.kind,_that.name,_that.icon,_that.visible,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id, @EndpointEndpointKindJsonConverter()  EndpointKind kind,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  PaginationRule pagination,  EndpointCachePolicy cachePolicy,  EndpointLinks links,  EndpointPresentation presentation)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy,  EndpointConfig config)  $default,) {final _that = this;
 switch (_that) {
 case _EndpointRule():
-return $default(_that.id,_that.kind,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.pagination,_that.cachePolicy,_that.links,_that.presentation);}
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.cachePolicy,_that.config);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2667,10 +2646,10 @@ return $default(_that.id,_that.kind,_that.name,_that.icon,_that.visible,_that.re
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id, @EndpointEndpointKindJsonConverter()  EndpointKind kind,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  PaginationRule pagination,  EndpointCachePolicy cachePolicy,  EndpointLinks links,  EndpointPresentation presentation)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  bool visible,  RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy,  EndpointConfig config)?  $default,) {final _that = this;
 switch (_that) {
 case _EndpointRule() when $default != null:
-return $default(_that.id,_that.kind,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.pagination,_that.cachePolicy,_that.links,_that.presentation);case _:
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.request,_that.parserId,_that.cachePolicy,_that.config);case _:
   return null;
 
 }
@@ -2681,21 +2660,18 @@ return $default(_that.id,_that.kind,_that.name,_that.icon,_that.visible,_that.re
 /// @nodoc
 
 @JsonSerializable(explicitToJson: true)
-class _EndpointRule implements EndpointRule {
-  const _EndpointRule({required this.id, @EndpointEndpointKindJsonConverter() required this.kind, required this.name, this.icon = '', this.visible = true, required this.request, required this.parserId, required this.pagination, this.cachePolicy = EndpointCachePolicy.networkFirst, this.links = const EndpointLinks(), this.presentation = const EndpointPresentation()});
+class _EndpointRule extends EndpointRule {
+  const _EndpointRule({required this.id, required this.name, this.icon = '', this.visible = true, required this.request, required this.parserId, this.cachePolicy = EndpointCachePolicy.networkFirst, required this.config}): super._();
   factory _EndpointRule.fromJson(Map<String, dynamic> json) => _$EndpointRuleFromJson(json);
 
 @override final  String id;
-@override@EndpointEndpointKindJsonConverter() final  EndpointKind kind;
 @override final  String name;
 @override@JsonKey() final  String icon;
 @override@JsonKey() final  bool visible;
 @override final  RequestRule request;
 @override final  String parserId;
-@override final  PaginationRule pagination;
 @override@JsonKey() final  EndpointCachePolicy cachePolicy;
-@override@JsonKey() final  EndpointLinks links;
-@override@JsonKey() final  EndpointPresentation presentation;
+@override final  EndpointConfig config;
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
@@ -2710,18 +2686,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointRule&&(identical(other.id, id) || other.id == id)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.visible, visible) || other.visible == visible)&&(identical(other.request, request) || other.request == request)&&(identical(other.parserId, parserId) || other.parserId == parserId)&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy)&&(identical(other.links, links) || other.links == links)&&(identical(other.presentation, presentation) || other.presentation == presentation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.visible, visible) || other.visible == visible)&&(identical(other.request, request) || other.request == request)&&(identical(other.parserId, parserId) || other.parserId == parserId)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy)&&(identical(other.config, config) || other.config == config));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,kind,name,icon,visible,request,parserId,pagination,cachePolicy,links,presentation);
+    return Object.hash(runtimeType,id,name,icon,visible,request,parserId,cachePolicy,config);
 }
 
 @override
 String toString() {
-    return 'EndpointRule(id: $id, kind: $kind, name: $name, icon: $icon, visible: $visible, request: $request, parserId: $parserId, pagination: $pagination, cachePolicy: $cachePolicy, links: $links, presentation: $presentation)';
+    return 'EndpointRule(id: $id, name: $name, icon: $icon, visible: $visible, request: $request, parserId: $parserId, cachePolicy: $cachePolicy, config: $config)';
 }
 
 
@@ -2732,11 +2708,11 @@ abstract mixin class _$EndpointRuleCopyWith<$Res> implements $EndpointRuleCopyWi
   factory _$EndpointRuleCopyWith(_EndpointRule value, $Res Function(_EndpointRule) _then) = __$EndpointRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String id,@EndpointEndpointKindJsonConverter() EndpointKind kind, String name, String icon, bool visible, RequestRule request, String parserId, PaginationRule pagination, EndpointCachePolicy cachePolicy, EndpointLinks links, EndpointPresentation presentation
+ String id, String name, String icon, bool visible, RequestRule request, String parserId, EndpointCachePolicy cachePolicy, EndpointConfig config
 });
 
 
-@override $RequestRuleCopyWith<$Res> get request;@override $PaginationRuleCopyWith<$Res> get pagination;@override $EndpointLinksCopyWith<$Res> get links;@override $EndpointPresentationCopyWith<$Res> get presentation;
+@override $RequestRuleCopyWith<$Res> get request;@override $EndpointConfigCopyWith<$Res> get config;
 
 }
 /// @nodoc
@@ -2749,20 +2725,17 @@ class __$EndpointRuleCopyWithImpl<$Res>
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? kind = null,Object? name = null,Object? icon = null,Object? visible = null,Object? request = null,Object? parserId = null,Object? pagination = null,Object? cachePolicy = null,Object? links = null,Object? presentation = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? request = null,Object? parserId = null,Object? cachePolicy = null,Object? config = null,}) {
   return _then(_EndpointRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
-as EndpointKind,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,visible: null == visible ? _self.visible : visible // ignore: cast_nullable_to_non_nullable
 as bool,request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
 as RequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
-as String,pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
-as PaginationRule,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
-as EndpointCachePolicy,links: null == links ? _self.links : links // ignore: cast_nullable_to_non_nullable
-as EndpointLinks,presentation: null == presentation ? _self.presentation : presentation // ignore: cast_nullable_to_non_nullable
-as EndpointPresentation,
+as String,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
+as EndpointConfig,
   ));
 }
 
@@ -2779,30 +2752,535 @@ $RequestRuleCopyWith<$Res> get request {
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
+$EndpointConfigCopyWith<$Res> get config {
+  
+  return $EndpointConfigCopyWith<$Res>(_self.config, (value) {
+    return _then(_self.copyWith(config: value));
+  });
+}
+}
+
+EndpointConfig _$EndpointConfigFromJson(
+  Map<String, dynamic> json
+) {
+        switch (json['type']) {
+                  case 'list':
+          return ListEndpointConfig.fromJson(
+            json
+          );
+                case 'gallery':
+          return GalleryEndpointConfig.fromJson(
+            json
+          );
+                case 'reader':
+          return ReaderEndpointConfig.fromJson(
+            json
+          );
+                case 'autocomplete':
+          return AutocompleteEndpointConfig.fromJson(
+            json
+          );
+        
+          default:
+            throw CheckedFromJsonException(
+  json,
+  'type',
+  'EndpointConfig',
+  'Invalid union type "${json['type']}"!'
+);
+        }
+      
+}
+
+/// @nodoc
+mixin _$EndpointConfig {
+
+
+
+  /// Serializes this EndpointConfig to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointConfig);
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'EndpointConfig()';
+}
+
+
+}
+
+/// @nodoc
+class $EndpointConfigCopyWith<$Res>  {
+$EndpointConfigCopyWith(EndpointConfig _, $Res Function(EndpointConfig) __);
+}
+
+
+/// Adds pattern-matching-related methods to [EndpointConfig].
+extension EndpointConfigPatterns on EndpointConfig {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( ListEndpointConfig value)?  list,TResult Function( GalleryEndpointConfig value)?  gallery,TResult Function( ReaderEndpointConfig value)?  reader,TResult Function( AutocompleteEndpointConfig value)?  autocomplete,required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case ListEndpointConfig() when list != null:
+return list(_that);case GalleryEndpointConfig() when gallery != null:
+return gallery(_that);case ReaderEndpointConfig() when reader != null:
+return reader(_that);case AutocompleteEndpointConfig() when autocomplete != null:
+return autocomplete(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( ListEndpointConfig value)  list,required TResult Function( GalleryEndpointConfig value)  gallery,required TResult Function( ReaderEndpointConfig value)  reader,required TResult Function( AutocompleteEndpointConfig value)  autocomplete,}){
+final _that = this;
+switch (_that) {
+case ListEndpointConfig():
+return list(_that);case GalleryEndpointConfig():
+return gallery(_that);case ReaderEndpointConfig():
+return reader(_that);case AutocompleteEndpointConfig():
+return autocomplete(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( ListEndpointConfig value)?  list,TResult? Function( GalleryEndpointConfig value)?  gallery,TResult? Function( ReaderEndpointConfig value)?  reader,TResult? Function( AutocompleteEndpointConfig value)?  autocomplete,}){
+final _that = this;
+switch (_that) {
+case ListEndpointConfig() when list != null:
+return list(_that);case GalleryEndpointConfig() when gallery != null:
+return gallery(_that);case ReaderEndpointConfig() when reader != null:
+return reader(_that);case AutocompleteEndpointConfig() when autocomplete != null:
+return autocomplete(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)?  list,TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult Function()?  reader,TResult Function( String splitChar,  int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case ListEndpointConfig() when list != null:
+return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript);case GalleryEndpointConfig() when gallery != null:
+return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig() when reader != null:
+return reader();case AutocompleteEndpointConfig() when autocomplete != null:
+return autocomplete(_that.splitChar,_that.timeout);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)  list,required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)  gallery,required TResult Function()  reader,required TResult Function( String splitChar,  int timeout)  autocomplete,}) {final _that = this;
+switch (_that) {
+case ListEndpointConfig():
+return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript);case GalleryEndpointConfig():
+return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig():
+return reader();case AutocompleteEndpointConfig():
+return autocomplete(_that.splitChar,_that.timeout);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript)?  list,TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult? Function()?  reader,TResult? Function( String splitChar,  int timeout)?  autocomplete,}) {final _that = this;
+switch (_that) {
+case ListEndpointConfig() when list != null:
+return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript);case GalleryEndpointConfig() when gallery != null:
+return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig() when reader != null:
+return reader();case AutocompleteEndpointConfig() when autocomplete != null:
+return autocomplete(_that.splitChar,_that.timeout);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class ListEndpointConfig extends EndpointConfig {
+  const ListEndpointConfig({required this.pagination, @JsonKey(includeIfNull: false) this.item, @JsonKey(includeIfNull: false) this.autocomplete,  List<EndpointSubpage> subpages = const <EndpointSubpage>[],  List<EndpointFilter> filters = const <EndpointFilter>[], this.filterScript = const SelectorScript.output(),  String? $type}): _subpages = subpages,_filters = filters,$type = $type ?? 'list',super._();
+  factory ListEndpointConfig.fromJson(Map<String, dynamic> json) => _$ListEndpointConfigFromJson(json);
+
+ final  PaginationRule pagination;
+@JsonKey(includeIfNull: false) final  String? item;
+@JsonKey(includeIfNull: false) final  String? autocomplete;
+ final  List<EndpointSubpage> _subpages;
+@JsonKey() List<EndpointSubpage> get subpages {
+  if (_subpages is EqualUnmodifiableListView) return _subpages;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_subpages);
+}
+
+ final  List<EndpointFilter> _filters;
+@JsonKey() List<EndpointFilter> get filters {
+  if (_filters is EqualUnmodifiableListView) return _filters;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_filters);
+}
+
+@JsonKey() final  SelectorScript filterScript;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ListEndpointConfigCopyWith<ListEndpointConfig> get copyWith => _$ListEndpointConfigCopyWithImpl<ListEndpointConfig>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ListEndpointConfigToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ListEndpointConfig&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.item, item) || other.item == item)&&(identical(other.autocomplete, autocomplete) || other.autocomplete == autocomplete)&&const DeepCollectionEquality().equals(other.subpages, _subpages)&&const DeepCollectionEquality().equals(other.filters, _filters)&&(identical(other.filterScript, filterScript) || other.filterScript == filterScript));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,pagination,item,autocomplete,const DeepCollectionEquality().hash(_subpages),const DeepCollectionEquality().hash(_filters),filterScript);
+}
+
+@override
+String toString() {
+    return 'EndpointConfig.list(pagination: $pagination, item: $item, autocomplete: $autocomplete, subpages: $subpages, filters: $filters, filterScript: $filterScript)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ListEndpointConfigCopyWith<$Res> implements $EndpointConfigCopyWith<$Res> {
+  factory $ListEndpointConfigCopyWith(ListEndpointConfig value, $Res Function(ListEndpointConfig) _then) = _$ListEndpointConfigCopyWithImpl;
+@useResult
+$Res call({
+ PaginationRule pagination,@JsonKey(includeIfNull: false) String? item,@JsonKey(includeIfNull: false) String? autocomplete, List<EndpointSubpage> subpages, List<EndpointFilter> filters, SelectorScript filterScript
+});
+
+
+$PaginationRuleCopyWith<$Res> get pagination;$SelectorScriptCopyWith<$Res> get filterScript;
+
+}
+/// @nodoc
+class _$ListEndpointConfigCopyWithImpl<$Res>
+    implements $ListEndpointConfigCopyWith<$Res> {
+  _$ListEndpointConfigCopyWithImpl(this._self, this._then);
+
+  final ListEndpointConfig _self;
+  final $Res Function(ListEndpointConfig) _then;
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? pagination = null,Object? item = freezed,Object? autocomplete = freezed,Object? subpages = null,Object? filters = null,Object? filterScript = null,}) {
+  return _then(ListEndpointConfig(
+pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
+as PaginationRule,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
+as String?,autocomplete: freezed == autocomplete ? _self.autocomplete : autocomplete // ignore: cast_nullable_to_non_nullable
+as String?,subpages: null == subpages ? _self._subpages : subpages // ignore: cast_nullable_to_non_nullable
+as List<EndpointSubpage>,filters: null == filters ? _self._filters : filters // ignore: cast_nullable_to_non_nullable
+as List<EndpointFilter>,filterScript: null == filterScript ? _self.filterScript : filterScript // ignore: cast_nullable_to_non_nullable
+as SelectorScript,
+  ));
+}
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
 $PaginationRuleCopyWith<$Res> get pagination {
   
   return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
     return _then(_self.copyWith(pagination: value));
   });
-}/// Create a copy of EndpointRule
+}/// Create a copy of EndpointConfig
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$EndpointLinksCopyWith<$Res> get links {
+$SelectorScriptCopyWith<$Res> get filterScript {
   
-  return $EndpointLinksCopyWith<$Res>(_self.links, (value) {
-    return _then(_self.copyWith(links: value));
-  });
-}/// Create a copy of EndpointRule
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$EndpointPresentationCopyWith<$Res> get presentation {
-  
-  return $EndpointPresentationCopyWith<$Res>(_self.presentation, (value) {
-    return _then(_self.copyWith(presentation: value));
+  return $SelectorScriptCopyWith<$Res>(_self.filterScript, (value) {
+    return _then(_self.copyWith(filterScript: value));
   });
 }
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class GalleryEndpointConfig extends EndpointConfig {
+  const GalleryEndpointConfig({required this.pagination, @JsonKey(includeIfNull: false) this.reader,  String? $type}): $type = $type ?? 'gallery',super._();
+  factory GalleryEndpointConfig.fromJson(Map<String, dynamic> json) => _$GalleryEndpointConfigFromJson(json);
+
+ final  PaginationRule pagination;
+@JsonKey(includeIfNull: false) final  String? reader;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$GalleryEndpointConfigCopyWith<GalleryEndpointConfig> get copyWith => _$GalleryEndpointConfigCopyWithImpl<GalleryEndpointConfig>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$GalleryEndpointConfigToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryEndpointConfig&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.reader, reader) || other.reader == reader));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,pagination,reader);
+}
+
+@override
+String toString() {
+    return 'EndpointConfig.gallery(pagination: $pagination, reader: $reader)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $GalleryEndpointConfigCopyWith<$Res> implements $EndpointConfigCopyWith<$Res> {
+  factory $GalleryEndpointConfigCopyWith(GalleryEndpointConfig value, $Res Function(GalleryEndpointConfig) _then) = _$GalleryEndpointConfigCopyWithImpl;
+@useResult
+$Res call({
+ PaginationRule pagination,@JsonKey(includeIfNull: false) String? reader
+});
+
+
+$PaginationRuleCopyWith<$Res> get pagination;
+
+}
+/// @nodoc
+class _$GalleryEndpointConfigCopyWithImpl<$Res>
+    implements $GalleryEndpointConfigCopyWith<$Res> {
+  _$GalleryEndpointConfigCopyWithImpl(this._self, this._then);
+
+  final GalleryEndpointConfig _self;
+  final $Res Function(GalleryEndpointConfig) _then;
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? pagination = null,Object? reader = freezed,}) {
+  return _then(GalleryEndpointConfig(
+pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
+as PaginationRule,reader: freezed == reader ? _self.reader : reader // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PaginationRuleCopyWith<$Res> get pagination {
+  
+  return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
+    return _then(_self.copyWith(pagination: value));
+  });
+}
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class ReaderEndpointConfig extends EndpointConfig {
+  const ReaderEndpointConfig({ String? $type}): $type = $type ?? 'reader',super._();
+  factory ReaderEndpointConfig.fromJson(Map<String, dynamic> json) => _$ReaderEndpointConfigFromJson(json);
+
+
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ReaderEndpointConfigToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReaderEndpointConfig);
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'EndpointConfig.reader()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+@JsonSerializable()
+
+class AutocompleteEndpointConfig extends EndpointConfig {
+  const AutocompleteEndpointConfig({this.splitChar = ' ', this.timeout = 2000,  String? $type}): $type = $type ?? 'autocomplete',super._();
+  factory AutocompleteEndpointConfig.fromJson(Map<String, dynamic> json) => _$AutocompleteEndpointConfigFromJson(json);
+
+@JsonKey() final  String splitChar;
+@JsonKey() final  int timeout;
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AutocompleteEndpointConfigCopyWith<AutocompleteEndpointConfig> get copyWith => _$AutocompleteEndpointConfigCopyWithImpl<AutocompleteEndpointConfig>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AutocompleteEndpointConfigToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutocompleteEndpointConfig&&(identical(other.splitChar, splitChar) || other.splitChar == splitChar)&&(identical(other.timeout, timeout) || other.timeout == timeout));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,splitChar,timeout);
+}
+
+@override
+String toString() {
+    return 'EndpointConfig.autocomplete(splitChar: $splitChar, timeout: $timeout)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AutocompleteEndpointConfigCopyWith<$Res> implements $EndpointConfigCopyWith<$Res> {
+  factory $AutocompleteEndpointConfigCopyWith(AutocompleteEndpointConfig value, $Res Function(AutocompleteEndpointConfig) _then) = _$AutocompleteEndpointConfigCopyWithImpl;
+@useResult
+$Res call({
+ String splitChar, int timeout
+});
+
+
+
+
+}
+/// @nodoc
+class _$AutocompleteEndpointConfigCopyWithImpl<$Res>
+    implements $AutocompleteEndpointConfigCopyWith<$Res> {
+  _$AutocompleteEndpointConfigCopyWithImpl(this._self, this._then);
+
+  final AutocompleteEndpointConfig _self;
+  final $Res Function(AutocompleteEndpointConfig) _then;
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? splitChar = null,Object? timeout = null,}) {
+  return _then(AutocompleteEndpointConfig(
+splitChar: null == splitChar ? _self.splitChar : splitChar // ignore: cast_nullable_to_non_nullable
+as String,timeout: null == timeout ? _self.timeout : timeout // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+
 }
 
 
@@ -3342,582 +3820,6 @@ as String,key: null == key ? _self.key : key // ignore: cast_nullable_to_non_nul
 as String,type: null == type ? _self.type : type // ignore: cast_nullable_to_non_nullable
 as EndpointFilterType,defaultValue: null == defaultValue ? _self.defaultValue : defaultValue // ignore: cast_nullable_to_non_nullable
 as String,
-  ));
-}
-
-
-}
-
-
-/// @nodoc
-mixin _$EndpointPresentation {
-
- List<EndpointSubpage> get subpages; List<EndpointFilter> get filters; SelectorScript get filterScript; String get autocompleteSplitChar; int get autocompleteTimeout;
-/// Create a copy of EndpointPresentation
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$EndpointPresentationCopyWith<EndpointPresentation> get copyWith => _$EndpointPresentationCopyWithImpl<EndpointPresentation>(this as EndpointPresentation, _$identity);
-
-  /// Serializes this EndpointPresentation to a JSON map.
-  Map<String, dynamic> toJson();
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as EndpointPresentation;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointPresentation&&const DeepCollectionEquality().equals(other.subpages, _this.subpages)&&const DeepCollectionEquality().equals(other.filters, _this.filters)&&(identical(other.filterScript, _this.filterScript) || other.filterScript == _this.filterScript)&&(identical(other.autocompleteSplitChar, _this.autocompleteSplitChar) || other.autocompleteSplitChar == _this.autocompleteSplitChar)&&(identical(other.autocompleteTimeout, _this.autocompleteTimeout) || other.autocompleteTimeout == _this.autocompleteTimeout));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-  final _this = this as EndpointPresentation;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.subpages),const DeepCollectionEquality().hash(_this.filters),_this.filterScript,_this.autocompleteSplitChar,_this.autocompleteTimeout);
-}
-
-@override
-String toString() {
-  final _this = this as EndpointPresentation;
-  return 'EndpointPresentation(subpages: ${_this.subpages}, filters: ${_this.filters}, filterScript: ${_this.filterScript}, autocompleteSplitChar: ${_this.autocompleteSplitChar}, autocompleteTimeout: ${_this.autocompleteTimeout})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $EndpointPresentationCopyWith<$Res>  {
-  factory $EndpointPresentationCopyWith(EndpointPresentation value, $Res Function(EndpointPresentation) _then) = _$EndpointPresentationCopyWithImpl;
-@useResult
-$Res call({
- List<EndpointSubpage> subpages, List<EndpointFilter> filters, SelectorScript filterScript, String autocompleteSplitChar, int autocompleteTimeout
-});
-
-
-$SelectorScriptCopyWith<$Res> get filterScript;
-
-}
-/// @nodoc
-class _$EndpointPresentationCopyWithImpl<$Res>
-    implements $EndpointPresentationCopyWith<$Res> {
-  _$EndpointPresentationCopyWithImpl(this._self, this._then);
-
-  final EndpointPresentation _self;
-  final $Res Function(EndpointPresentation) _then;
-
-/// Create a copy of EndpointPresentation
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? subpages = null,Object? filters = null,Object? filterScript = null,Object? autocompleteSplitChar = null,Object? autocompleteTimeout = null,}) {
-  return _then(EndpointPresentation(
-subpages: null == subpages ? _self.subpages : subpages // ignore: cast_nullable_to_non_nullable
-as List<EndpointSubpage>,filters: null == filters ? _self.filters : filters // ignore: cast_nullable_to_non_nullable
-as List<EndpointFilter>,filterScript: null == filterScript ? _self.filterScript : filterScript // ignore: cast_nullable_to_non_nullable
-as SelectorScript,autocompleteSplitChar: null == autocompleteSplitChar ? _self.autocompleteSplitChar : autocompleteSplitChar // ignore: cast_nullable_to_non_nullable
-as String,autocompleteTimeout: null == autocompleteTimeout ? _self.autocompleteTimeout : autocompleteTimeout // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-/// Create a copy of EndpointPresentation
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$SelectorScriptCopyWith<$Res> get filterScript {
-  
-  return $SelectorScriptCopyWith<$Res>(_self.filterScript, (value) {
-    return _then(_self.copyWith(filterScript: value));
-  });
-}
-}
-
-
-/// Adds pattern-matching-related methods to [EndpointPresentation].
-extension EndpointPresentationPatterns on EndpointPresentation {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _EndpointPresentation value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _EndpointPresentation() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _EndpointPresentation value)  $default,){
-final _that = this;
-switch (_that) {
-case _EndpointPresentation():
-return $default(_that);}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _EndpointPresentation value)?  $default,){
-final _that = this;
-switch (_that) {
-case _EndpointPresentation() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  String autocompleteSplitChar,  int autocompleteTimeout)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _EndpointPresentation() when $default != null:
-return $default(_that.subpages,_that.filters,_that.filterScript,_that.autocompleteSplitChar,_that.autocompleteTimeout);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  String autocompleteSplitChar,  int autocompleteTimeout)  $default,) {final _that = this;
-switch (_that) {
-case _EndpointPresentation():
-return $default(_that.subpages,_that.filters,_that.filterScript,_that.autocompleteSplitChar,_that.autocompleteTimeout);}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  String autocompleteSplitChar,  int autocompleteTimeout)?  $default,) {final _that = this;
-switch (_that) {
-case _EndpointPresentation() when $default != null:
-return $default(_that.subpages,_that.filters,_that.filterScript,_that.autocompleteSplitChar,_that.autocompleteTimeout);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-
-@JsonSerializable(explicitToJson: true)
-class _EndpointPresentation implements EndpointPresentation {
-  const _EndpointPresentation({ List<EndpointSubpage> subpages = const <EndpointSubpage>[],  List<EndpointFilter> filters = const <EndpointFilter>[], this.filterScript = const SelectorScript.output(), this.autocompleteSplitChar = ' ', this.autocompleteTimeout = 2000}): _subpages = subpages,_filters = filters;
-  factory _EndpointPresentation.fromJson(Map<String, dynamic> json) => _$EndpointPresentationFromJson(json);
-
- final  List<EndpointSubpage> _subpages;
-@override@JsonKey() List<EndpointSubpage> get subpages {
-  if (_subpages is EqualUnmodifiableListView) return _subpages;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_subpages);
-}
-
- final  List<EndpointFilter> _filters;
-@override@JsonKey() List<EndpointFilter> get filters {
-  if (_filters is EqualUnmodifiableListView) return _filters;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_filters);
-}
-
-@override@JsonKey() final  SelectorScript filterScript;
-@override@JsonKey() final  String autocompleteSplitChar;
-@override@JsonKey() final  int autocompleteTimeout;
-
-/// Create a copy of EndpointPresentation
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$EndpointPresentationCopyWith<_EndpointPresentation> get copyWith => __$EndpointPresentationCopyWithImpl<_EndpointPresentation>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$EndpointPresentationToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointPresentation&&const DeepCollectionEquality().equals(other.subpages, _subpages)&&const DeepCollectionEquality().equals(other.filters, _filters)&&(identical(other.filterScript, filterScript) || other.filterScript == filterScript)&&(identical(other.autocompleteSplitChar, autocompleteSplitChar) || other.autocompleteSplitChar == autocompleteSplitChar)&&(identical(other.autocompleteTimeout, autocompleteTimeout) || other.autocompleteTimeout == autocompleteTimeout));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_subpages),const DeepCollectionEquality().hash(_filters),filterScript,autocompleteSplitChar,autocompleteTimeout);
-}
-
-@override
-String toString() {
-    return 'EndpointPresentation(subpages: $subpages, filters: $filters, filterScript: $filterScript, autocompleteSplitChar: $autocompleteSplitChar, autocompleteTimeout: $autocompleteTimeout)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$EndpointPresentationCopyWith<$Res> implements $EndpointPresentationCopyWith<$Res> {
-  factory _$EndpointPresentationCopyWith(_EndpointPresentation value, $Res Function(_EndpointPresentation) _then) = __$EndpointPresentationCopyWithImpl;
-@override @useResult
-$Res call({
- List<EndpointSubpage> subpages, List<EndpointFilter> filters, SelectorScript filterScript, String autocompleteSplitChar, int autocompleteTimeout
-});
-
-
-@override $SelectorScriptCopyWith<$Res> get filterScript;
-
-}
-/// @nodoc
-class __$EndpointPresentationCopyWithImpl<$Res>
-    implements _$EndpointPresentationCopyWith<$Res> {
-  __$EndpointPresentationCopyWithImpl(this._self, this._then);
-
-  final _EndpointPresentation _self;
-  final $Res Function(_EndpointPresentation) _then;
-
-/// Create a copy of EndpointPresentation
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? subpages = null,Object? filters = null,Object? filterScript = null,Object? autocompleteSplitChar = null,Object? autocompleteTimeout = null,}) {
-  return _then(_EndpointPresentation(
-subpages: null == subpages ? _self._subpages : subpages // ignore: cast_nullable_to_non_nullable
-as List<EndpointSubpage>,filters: null == filters ? _self._filters : filters // ignore: cast_nullable_to_non_nullable
-as List<EndpointFilter>,filterScript: null == filterScript ? _self.filterScript : filterScript // ignore: cast_nullable_to_non_nullable
-as SelectorScript,autocompleteSplitChar: null == autocompleteSplitChar ? _self.autocompleteSplitChar : autocompleteSplitChar // ignore: cast_nullable_to_non_nullable
-as String,autocompleteTimeout: null == autocompleteTimeout ? _self.autocompleteTimeout : autocompleteTimeout // ignore: cast_nullable_to_non_nullable
-as int,
-  ));
-}
-
-/// Create a copy of EndpointPresentation
-/// with the given fields replaced by the non-null parameter values.
-@override
-@pragma('vm:prefer-inline')
-$SelectorScriptCopyWith<$Res> get filterScript {
-  
-  return $SelectorScriptCopyWith<$Res>(_self.filterScript, (value) {
-    return _then(_self.copyWith(filterScript: value));
-  });
-}
-}
-
-
-/// @nodoc
-mixin _$EndpointLinks {
-
-@JsonKey(includeIfNull: false) String? get item;@JsonKey(includeIfNull: false) String? get autocomplete;@JsonKey(includeIfNull: false) String? get reader;
-/// Create a copy of EndpointLinks
-/// with the given fields replaced by the non-null parameter values.
-@JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-$EndpointLinksCopyWith<EndpointLinks> get copyWith => _$EndpointLinksCopyWithImpl<EndpointLinks>(this as EndpointLinks, _$identity);
-
-  /// Serializes this EndpointLinks to a JSON map.
-  Map<String, dynamic> toJson();
-
-
-@override
-bool operator ==(Object other) {
-  final _this = this as EndpointLinks;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointLinks&&(identical(other.item, _this.item) || other.item == _this.item)&&(identical(other.autocomplete, _this.autocomplete) || other.autocomplete == _this.autocomplete)&&(identical(other.reader, _this.reader) || other.reader == _this.reader));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-  final _this = this as EndpointLinks;
-  return Object.hash(runtimeType,_this.item,_this.autocomplete,_this.reader);
-}
-
-@override
-String toString() {
-  final _this = this as EndpointLinks;
-  return 'EndpointLinks(item: ${_this.item}, autocomplete: ${_this.autocomplete}, reader: ${_this.reader})';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class $EndpointLinksCopyWith<$Res>  {
-  factory $EndpointLinksCopyWith(EndpointLinks value, $Res Function(EndpointLinks) _then) = _$EndpointLinksCopyWithImpl;
-@useResult
-$Res call({
-@JsonKey(includeIfNull: false) String? item,@JsonKey(includeIfNull: false) String? autocomplete,@JsonKey(includeIfNull: false) String? reader
-});
-
-
-
-
-}
-/// @nodoc
-class _$EndpointLinksCopyWithImpl<$Res>
-    implements $EndpointLinksCopyWith<$Res> {
-  _$EndpointLinksCopyWithImpl(this._self, this._then);
-
-  final EndpointLinks _self;
-  final $Res Function(EndpointLinks) _then;
-
-/// Create a copy of EndpointLinks
-/// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? item = freezed,Object? autocomplete = freezed,Object? reader = freezed,}) {
-  return _then(EndpointLinks(
-item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
-as String?,autocomplete: freezed == autocomplete ? _self.autocomplete : autocomplete // ignore: cast_nullable_to_non_nullable
-as String?,reader: freezed == reader ? _self.reader : reader // ignore: cast_nullable_to_non_nullable
-as String?,
-  ));
-}
-
-}
-
-
-/// Adds pattern-matching-related methods to [EndpointLinks].
-extension EndpointLinksPatterns on EndpointLinks {
-/// A variant of `map` that fallback to returning `orElse`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _EndpointLinks value)?  $default,{required TResult orElse(),}){
-final _that = this;
-switch (_that) {
-case _EndpointLinks() when $default != null:
-return $default(_that);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// Callbacks receives the raw object, upcasted.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case final Subclass2 value:
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _EndpointLinks value)  $default,){
-final _that = this;
-switch (_that) {
-case _EndpointLinks():
-return $default(_that);}
-}
-/// A variant of `map` that fallback to returning `null`.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case final Subclass value:
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _EndpointLinks value)?  $default,){
-final _that = this;
-switch (_that) {
-case _EndpointLinks() when $default != null:
-return $default(_that);case _:
-  return null;
-
-}
-}
-/// A variant of `when` that fallback to an `orElse` callback.
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return orElse();
-/// }
-/// ```
-
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete, @JsonKey(includeIfNull: false)  String? reader)?  $default,{required TResult orElse(),}) {final _that = this;
-switch (_that) {
-case _EndpointLinks() when $default != null:
-return $default(_that.item,_that.autocomplete,_that.reader);case _:
-  return orElse();
-
-}
-}
-/// A `switch`-like method, using callbacks.
-///
-/// As opposed to `map`, this offers destructuring.
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case Subclass2(:final field2):
-///     return ...;
-/// }
-/// ```
-
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete, @JsonKey(includeIfNull: false)  String? reader)  $default,) {final _that = this;
-switch (_that) {
-case _EndpointLinks():
-return $default(_that.item,_that.autocomplete,_that.reader);}
-}
-/// A variant of `when` that fallback to returning `null`
-///
-/// It is equivalent to doing:
-/// ```dart
-/// switch (sealedClass) {
-///   case Subclass(:final field):
-///     return ...;
-///   case _:
-///     return null;
-/// }
-/// ```
-
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete, @JsonKey(includeIfNull: false)  String? reader)?  $default,) {final _that = this;
-switch (_that) {
-case _EndpointLinks() when $default != null:
-return $default(_that.item,_that.autocomplete,_that.reader);case _:
-  return null;
-
-}
-}
-
-}
-
-/// @nodoc
-@JsonSerializable()
-
-class _EndpointLinks extends EndpointLinks {
-  const _EndpointLinks({@JsonKey(includeIfNull: false) this.item, @JsonKey(includeIfNull: false) this.autocomplete, @JsonKey(includeIfNull: false) this.reader}): super._();
-  factory _EndpointLinks.fromJson(Map<String, dynamic> json) => _$EndpointLinksFromJson(json);
-
-@override@JsonKey(includeIfNull: false) final  String? item;
-@override@JsonKey(includeIfNull: false) final  String? autocomplete;
-@override@JsonKey(includeIfNull: false) final  String? reader;
-
-/// Create a copy of EndpointLinks
-/// with the given fields replaced by the non-null parameter values.
-@override @JsonKey(includeFromJson: false, includeToJson: false)
-@pragma('vm:prefer-inline')
-_$EndpointLinksCopyWith<_EndpointLinks> get copyWith => __$EndpointLinksCopyWithImpl<_EndpointLinks>(this, _$identity);
-
-@override
-Map<String, dynamic> toJson() {
-  return _$EndpointLinksToJson(this, );
-}
-
-@override
-bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointLinks&&(identical(other.item, item) || other.item == item)&&(identical(other.autocomplete, autocomplete) || other.autocomplete == autocomplete)&&(identical(other.reader, reader) || other.reader == reader));
-}
-
-@JsonKey(includeFromJson: false, includeToJson: false)
-@override
-int get hashCode {
-    return Object.hash(runtimeType,item,autocomplete,reader);
-}
-
-@override
-String toString() {
-    return 'EndpointLinks(item: $item, autocomplete: $autocomplete, reader: $reader)';
-}
-
-
-}
-
-/// @nodoc
-abstract mixin class _$EndpointLinksCopyWith<$Res> implements $EndpointLinksCopyWith<$Res> {
-  factory _$EndpointLinksCopyWith(_EndpointLinks value, $Res Function(_EndpointLinks) _then) = __$EndpointLinksCopyWithImpl;
-@override @useResult
-$Res call({
-@JsonKey(includeIfNull: false) String? item,@JsonKey(includeIfNull: false) String? autocomplete,@JsonKey(includeIfNull: false) String? reader
-});
-
-
-
-
-}
-/// @nodoc
-class __$EndpointLinksCopyWithImpl<$Res>
-    implements _$EndpointLinksCopyWith<$Res> {
-  __$EndpointLinksCopyWithImpl(this._self, this._then);
-
-  final _EndpointLinks _self;
-  final $Res Function(_EndpointLinks) _then;
-
-/// Create a copy of EndpointLinks
-/// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? item = freezed,Object? autocomplete = freezed,Object? reader = freezed,}) {
-  return _then(_EndpointLinks(
-item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
-as String?,autocomplete: freezed == autocomplete ? _self.autocomplete : autocomplete // ignore: cast_nullable_to_non_nullable
-as String?,reader: freezed == reader ? _self.reader : reader // ignore: cast_nullable_to_non_nullable
-as String?,
   ));
 }
 

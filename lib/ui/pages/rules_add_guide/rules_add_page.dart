@@ -116,7 +116,7 @@ class _RulesEditPageState extends State<RulesEditPage> {
               borderRadius: BorderRadius.circular(6),
             ),
             child: const Text(
-              '原规则不是当前 schema v2 格式。此处是一份新的空白规则，保存后将覆盖原记录。',
+              '原规则不是当前 schema v3 格式。此处是一份新的空白规则，保存后将覆盖原记录。',
               style: TextStyle(fontSize: 13),
             ),
           ),
@@ -176,9 +176,8 @@ class _RulesEditPageState extends State<RulesEditPage> {
       final definition = const SiteCompiler()
           .compile(editor.definition)
           .definition;
-      final serialized = const JsonEncoder.withIndent(
-        '  ',
-      ).convert(definition.toJson());
+      final serialized = const JsonEncoder.withIndent('  ')
+          .convert(definition.toJson());
 
       setState(() => saving = true);
       final dbService = context.read<DbService>();

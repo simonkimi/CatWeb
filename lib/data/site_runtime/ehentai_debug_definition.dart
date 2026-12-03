@@ -269,7 +269,6 @@ $setResult(raw);
   endpoints: [
     EndpointRule(
       id: 'eh-autocomplete',
-      kind: EndpointKind.autocomplete,
       name: '搜索补全',
       visible: false,
       request: RequestRule(
@@ -281,24 +280,18 @@ $setResult(raw);
         }),
       ),
       parserId: 'eh-autocomplete-parser',
-      pagination: PaginationRule.none(),
-      presentation: EndpointPresentation(
-        autocompleteSplitChar: ' ',
-        autocompleteTimeout: 2000,
-      ),
+      config: EndpointConfig.autocomplete(splitChar: ' ', timeout: 2000),
     ),
     EndpointRule(
       id: 'eh-reader',
-      kind: EndpointKind.reader,
       name: '图片显示器',
       visible: false,
       request: RequestRule(method: RequestMethod.get, url: r'/s/${idCode!}'),
       parserId: 'eh-reader-parser',
-      pagination: PaginationRule.none(),
+      config: EndpointConfig.reader(),
     ),
     EndpointRule(
       id: 'eh-gallery',
-      kind: EndpointKind.gallery,
       name: '画廊',
       visible: false,
       request: RequestRule(
@@ -307,18 +300,19 @@ $setResult(raw);
         query: {'p': r'${page!}'},
       ),
       parserId: 'eh-gallery-parser',
-      pagination: PaginationRule.pageNumber(
-        variable: 'page',
-        initial: 0,
-        step: 1,
-        pageSize: 40,
-        endCondition: PageEndCondition.emptyItems,
+      config: EndpointConfig.gallery(
+        pagination: PaginationRule.pageNumber(
+          variable: 'page',
+          initial: 0,
+          step: 1,
+          pageSize: 40,
+          endCondition: PageEndCondition.emptyItems,
+        ),
+        reader: 'eh-reader',
       ),
-      links: EndpointLinks(reader: 'eh-reader'),
     ),
     EndpointRule(
       id: 'eh-home',
-      kind: EndpointKind.list,
       name: '主页',
       icon: 'home',
       request: RequestRule(
@@ -327,9 +321,10 @@ $setResult(raw);
         query: {'f_search': r'${search}'},
       ),
       parserId: 'eh-list-parser',
-      pagination: _ehNextPage,
-      links: EndpointLinks(item: 'eh-gallery', autocomplete: 'eh-autocomplete'),
-      presentation: EndpointPresentation(
+      config: EndpointConfig.list(
+        pagination: _ehNextPage,
+        item: 'eh-gallery',
+        autocomplete: 'eh-autocomplete',
         filters: _ehHomeFilters,
         filterScript: SelectorScript.javaScript(
           source: r'var a=JSON.parse($arg),r=0,i=0,o=["misc","doujinshi","manga","artistcg","gamecg","imageset","cosplay","asianporn","nonh","western"];for(var s in o)r+=a["b_"+o[s]]?0:1<<i,i+=1;var e=["advsearch=1"];for(var s in 0!=r&&e.push("f_cats="+r),a)-1!=s.indexOf("f")&&a[s]&&e.push(s+"=on");$setResult(e.join("&"))',
@@ -338,27 +333,22 @@ $setResult(raw);
     ),
     EndpointRule(
       id: 'eh-popular',
-      kind: EndpointKind.list,
       name: '热门',
       icon: 'flame',
       request: RequestRule(method: RequestMethod.get, url: '/popular'),
       parserId: 'eh-list-parser',
-      pagination: _ehNextPage,
-      links: EndpointLinks(item: 'eh-gallery'),
+      config: EndpointConfig.list(pagination: _ehNextPage, item: 'eh-gallery'),
     ),
     EndpointRule(
       id: 'eh-watched',
-      kind: EndpointKind.list,
       name: '关注',
       icon: 'eye',
       request: RequestRule(method: RequestMethod.get, url: '/watched'),
       parserId: 'eh-list-parser',
-      pagination: _ehNextPage,
-      links: EndpointLinks(item: 'eh-gallery'),
+      config: EndpointConfig.list(pagination: _ehNextPage, item: 'eh-gallery'),
     ),
     EndpointRule(
       id: 'eh-favorites',
-      kind: EndpointKind.list,
       name: '收藏',
       icon: 'heart',
       request: RequestRule(
@@ -367,9 +357,11 @@ $setResult(raw);
         query: {'favcat': r'${favcat?}'},
       ),
       parserId: 'eh-favorites-list-parser',
-      pagination: _ehNextPage,
-      links: EndpointLinks(item: 'eh-gallery'),
-      presentation: EndpointPresentation(subpages: _ehFavoriteSubpages),
+      config: EndpointConfig.list(
+        pagination: _ehNextPage,
+        item: 'eh-gallery',
+        subpages: _ehFavoriteSubpages,
+      ),
     ),
   ],
 );

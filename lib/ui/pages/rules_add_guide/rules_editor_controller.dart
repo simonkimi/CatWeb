@@ -102,16 +102,7 @@ class RulesEditorController extends ChangeNotifier {
 
     if (previousId != null && previousId != endpoint.id) {
       for (var i = 0; i < endpoints.length; i++) {
-        final links = endpoints[i].links;
-        endpoints[i] = endpoints[i].copyWith(
-          links: links.copyWith(
-            item: links.item == previousId ? endpoint.id : links.item,
-            autocomplete: links.autocomplete == previousId
-                ? endpoint.id
-                : links.autocomplete,
-            reader: links.reader == previousId ? endpoint.id : links.reader,
-          ),
-        );
+        endpoints[i] = endpoints[i].retarget(previousId, endpoint.id);
       }
     }
 
@@ -122,18 +113,7 @@ class RulesEditorController extends ChangeNotifier {
   void removeEndpoint(EndpointRule endpoint) {
     final endpoints = definition.endpoints
         .where((item) => item.id != endpoint.id)
-        .map((item) {
-          final links = item.links;
-          return item.copyWith(
-            links: links.copyWith(
-              item: links.item == endpoint.id ? null : links.item,
-              autocomplete: links.autocomplete == endpoint.id
-                  ? null
-                  : links.autocomplete,
-              reader: links.reader == endpoint.id ? null : links.reader,
-            ),
-          );
-        })
+        .map((item) => item.retarget(endpoint.id, null))
         .toList();
     definition = definition.copyWith(endpoints: endpoints);
     notifyListeners();

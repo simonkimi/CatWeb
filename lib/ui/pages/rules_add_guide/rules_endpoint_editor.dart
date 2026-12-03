@@ -84,21 +84,27 @@ class RulesEndpointList extends StatelessWidget {
       return;
     }
     final id = '${kind.name}-${DateTime.now().microsecondsSinceEpoch}';
+    const pageNumber = PaginationRule.pageNumber(
+      variable: 'page',
+      initial: 0,
+      step: 1,
+      pageSize: 20,
+      endCondition: PageEndCondition.emptyItems,
+    );
+    final config = switch (kind) {
+      EndpointKind.list => const EndpointConfig.list(pagination: pageNumber),
+      EndpointKind.gallery => const EndpointConfig.gallery(
+        pagination: pageNumber,
+      ),
+      EndpointKind.reader => const EndpointConfig.reader(),
+      EndpointKind.autocomplete => const EndpointConfig.autocomplete(),
+    };
     final endpoint = EndpointRule(
       id: id,
-      kind: kind,
       name: name,
       request: const RequestRule(method: RequestMethod.get, url: '/'),
       parserId: parser.id,
-      pagination: kind == EndpointKind.list || kind == EndpointKind.gallery
-          ? const PaginationRule.pageNumber(
-              variable: 'page',
-              initial: 0,
-              step: 1,
-              pageSize: 20,
-              endCondition: PageEndCondition.emptyItems,
-            )
-          : const PaginationRule.none(),
+      config: config,
     );
     await _openEditor(context, endpoint);
   }
@@ -190,7 +196,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late _PaginationType paginationType;
   late PageEndCondition endCondition;
   late ContinuationTarget continuationTarget;
-  late EndpointPresentation presentation;
+  late List<EndpointSubpage> subpages;
+  late List<EndpointFilter> filters;
+  late SelectorScript filterScript;
   String? itemLink;
   String? autocompleteLink;
   String? readerLink;
@@ -204,12 +212,16 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     nameController = TextEditingController(text: endpoint?.name ?? '');
     urlController = TextEditingController(text: request?.url ?? '');
     kind = endpoint?.kind ?? EndpointKind.list;
+    subpages = const [];
+    filters = const [];
+    filterScript = const SelectorScript.output();
     icon = endpoint?.icon ?? '';
     visible = endpoint?.visible ?? true;
     method = request?.method ?? RequestMethod.get;
     parserId =
         endpoint?.parserId ??
-        (widget.parsers.isEmpty ? '' : widget.parsers.first.id);
+        widget.parsers.where((parser) => parser.kind == kind).firstOrNull?.id ??
+        '';
     cachePolicy = endpoint?.cachePolicy ?? EndpointCachePolicy.networkFirst;
     idempotent = request?.idempotent ?? false;
     query = Map.of(request?.query ?? const {});
@@ -237,7 +249,27 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         bodyTextController = TextEditingController();
     }
 
-    final pagination = endpoint?.pagination ?? const PaginationRule.none();
+    var autocompleteSplit = ' ';
+    var autocompleteTimeout = 2000;
+    final PaginationRule pagination;
+    switch (endpoint?.config) {
+      case ListEndpointConfig config:
+        itemLink = config.item;
+        autocompleteLink = config.autocomplete;
+        subpages = [...config.subpages];
+        filters = [...config.filters];
+        filterScript = config.filterScript;
+        pagination = config.pagination;
+      case GalleryEndpointConfig config:
+        readerLink = config.reader;
+        pagination = config.pagination;
+      case AutocompleteEndpointConfig config:
+        autocompleteSplit = config.splitChar;
+        autocompleteTimeout = config.timeout;
+        pagination = const PaginationRule.none();
+      case ReaderEndpointConfig() || null:
+        pagination = const PaginationRule.none();
+    }
     switch (pagination) {
       case NoPaginationRule():
         paginationType = _PaginationType.none;
@@ -283,15 +315,11 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         responseFieldController = TextEditingController(text: responseField);
     }
 
-    itemLink = endpoint?.links.item;
-    autocompleteLink = endpoint?.links.autocomplete;
-    readerLink = endpoint?.links.reader;
-    presentation = endpoint?.presentation ?? const EndpointPresentation();
     autocompleteSplitController = TextEditingController(
-      text: presentation.autocompleteSplitChar,
+      text: autocompleteSplit,
     );
     autocompleteTimeoutController = TextEditingController(
-      text: '${presentation.autocompleteTimeout}',
+      text: '$autocompleteTimeout',
     );
   }
 
@@ -299,7 +327,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
-        middle: const Text('页面'),
+        middle: Text(_kindLabel(kind)),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           minimumSize: Size.zero,
@@ -322,16 +350,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
               const RuleSectionTitle('基本信息'),
               RuleTextField(label: '页面 ID', controller: idController),
               RuleTextField(label: '显示名称', controller: nameController),
-              RuleSelectField(
-                label: '页面类型',
-                value: _kindLabel(kind),
-                onPressed: () => _selectEnum(
-                  values: EndpointKind.values,
-                  selected: kind,
-                  label: _kindLabel,
-                  onSelected: (value) => kind = value,
-                ),
-              ),
               RuleSelectField(
                 label: '图标',
                 value: icon.isEmpty ? '默认图标' : icon,
@@ -408,77 +426,96 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   controller: bodyTextController,
                   maxLines: 4,
                 ),
-              const RuleSectionTitle('分页'),
-              RuleSelectField(
-                label: '分页方式',
-                value: _paginationLabel(paginationType),
-                onPressed: () => _selectEnum(
-                  values: _PaginationType.values,
-                  selected: paginationType,
-                  label: _paginationLabel,
-                  onSelected: (value) => paginationType = value,
-                ),
-              ),
-              if (paginationType == _PaginationType.pageNumber) ...[
-                RuleTextField(
-                  label: '页码变量',
-                  controller: pageVariableController,
-                ),
-                RuleTextField(
-                  label: '初始页码',
-                  controller: pageInitialController,
-                  keyboardType: TextInputType.number,
-                ),
-                RuleTextField(
-                  label: '递增步长',
-                  controller: pageStepController,
-                  keyboardType: TextInputType.number,
-                ),
-                RuleTextField(
-                  label: '每页数量',
-                  controller: pageSizeController,
-                  keyboardType: TextInputType.number,
-                ),
+              if (kind == EndpointKind.list ||
+                  kind == EndpointKind.gallery) ...[
+                const RuleSectionTitle('分页'),
                 RuleSelectField(
-                  label: '结束条件',
-                  value: _endConditionLabel(endCondition),
+                  label: '分页方式',
+                  value: _paginationLabel(paginationType),
                   onPressed: () => _selectEnum(
-                    values: PageEndCondition.values,
-                    selected: endCondition,
-                    label: _endConditionLabel,
-                    onSelected: (value) => endCondition = value,
+                    values: _PaginationType.values,
+                    selected: paginationType,
+                    label: _paginationLabel,
+                    onSelected: (value) => paginationType = value,
                   ),
                 ),
-              ],
-              if (paginationType == _PaginationType.continuation) ...[
-                RuleSelectField(
-                  label: '续页值用途',
-                  value: _continuationTargetLabel(continuationTarget),
-                  onPressed: () => _selectEnum(
-                    values: ContinuationTarget.values,
-                    selected: continuationTarget,
-                    label: _continuationTargetLabel,
-                    onSelected: (value) => continuationTarget = value,
-                  ),
-                ),
-                if (continuationTarget == ContinuationTarget.variable)
+                if (paginationType == _PaginationType.pageNumber) ...[
                   RuleTextField(
-                    label: '续页变量',
-                    controller: continuationVariableController,
+                    label: '页码变量',
+                    controller: pageVariableController,
                   ),
-                RuleTextField(
-                  label: '响应字段',
-                  controller: responseFieldController,
+                  RuleTextField(
+                    label: '初始页码',
+                    controller: pageInitialController,
+                    keyboardType: TextInputType.number,
+                  ),
+                  RuleTextField(
+                    label: '递增步长',
+                    controller: pageStepController,
+                    keyboardType: TextInputType.number,
+                  ),
+                  RuleTextField(
+                    label: '每页数量',
+                    controller: pageSizeController,
+                    keyboardType: TextInputType.number,
+                  ),
+                  RuleSelectField(
+                    label: '结束条件',
+                    value: _endConditionLabel(endCondition),
+                    onPressed: () => _selectEnum(
+                      values: PageEndCondition.values,
+                      selected: endCondition,
+                      label: _endConditionLabel,
+                      onSelected: (value) => endCondition = value,
+                    ),
+                  ),
+                ],
+                if (paginationType == _PaginationType.continuation) ...[
+                  RuleSelectField(
+                    label: '续页值用途',
+                    value: _continuationTargetLabel(continuationTarget),
+                    onPressed: () => _selectEnum(
+                      values: ContinuationTarget.values,
+                      selected: continuationTarget,
+                      label: _continuationTargetLabel,
+                      onSelected: (value) => continuationTarget = value,
+                    ),
+                  ),
+                  if (continuationTarget == ContinuationTarget.variable)
+                    RuleTextField(
+                      label: '续页变量',
+                      controller: continuationVariableController,
+                    ),
+                  RuleTextField(
+                    label: '响应字段',
+                    controller: responseFieldController,
+                  ),
+                ],
+              ],
+              if (kind == EndpointKind.list) ...[
+                const RuleSectionTitle('页面关联'),
+                _linkField(
+                  '条目详情页',
+                  itemLink,
+                  EndpointKind.gallery,
+                  (value) => itemLink = value,
+                ),
+                _linkField(
+                  '自动补全页',
+                  autocompleteLink,
+                  EndpointKind.autocomplete,
+                  (value) => autocompleteLink = value,
                 ),
               ],
-              const RuleSectionTitle('页面关联'),
-              _linkField('条目详情页', itemLink, (value) => itemLink = value),
-              _linkField(
-                '自动补全页',
-                autocompleteLink,
-                (value) => autocompleteLink = value,
-              ),
-              _linkField('阅读器页', readerLink, (value) => readerLink = value),
+              if (kind == EndpointKind.gallery) ...[
+                const RuleSectionTitle('页面关联'),
+                _linkField(
+                  '阅读器页',
+                  readerLink,
+                  EndpointKind.reader,
+                  (value) => readerLink = value,
+                ),
+              ],
             ],
           ),
           if (kind == EndpointKind.list) _buildSubpages(),
@@ -493,7 +530,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       children: [
-        for (final entry in presentation.subpages.asMap().entries)
+        for (final entry in subpages.asMap().entries)
           CupertinoCardTile(
             title: Text(entry.value.name),
             subtitle: Text(
@@ -530,15 +567,14 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           children: [
             SettingTile(
               title: '脚本',
-              trailingText:
-                  presentation.filterScript is JavaScriptSelectorScript
+              trailingText: filterScript is JavaScriptSelectorScript
                   ? '已配置'
                   : '未配置',
               onTap: _editFilterScript,
             ),
           ],
         ),
-        for (final entry in presentation.filters.asMap().entries)
+        for (final entry in filters.asMap().entries)
           CupertinoCardTile(
             title: Text(entry.value.name),
             subtitle: Text(
@@ -584,16 +620,15 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     );
     if (value == null) return;
     setState(() {
-      final items = [...presentation.subpages];
+      final items = [...subpages];
       index == null ? items.add(value) : items[index] = value;
-      presentation = presentation.copyWith(subpages: items);
+      subpages = items;
     });
   }
 
   void _removeSubpage(int index) {
     setState(() {
-      final items = [...presentation.subpages]..removeAt(index);
-      presentation = presentation.copyWith(subpages: items);
+      subpages = [...subpages]..removeAt(index);
     });
   }
 
@@ -604,21 +639,20 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     );
     if (value == null) return;
     setState(() {
-      final items = [...presentation.filters];
+      final items = [...filters];
       index == null ? items.add(value) : items[index] = value;
-      presentation = presentation.copyWith(filters: items);
+      filters = items;
     });
   }
 
   void _removeFilter(int index) {
     setState(() {
-      final items = [...presentation.filters]..removeAt(index);
-      presentation = presentation.copyWith(filters: items);
+      filters = [...filters]..removeAt(index);
     });
   }
 
   Future<void> _editFilterScript() async {
-    final source = switch (presentation.filterScript) {
+    final source = switch (filterScript) {
       JavaScriptSelectorScript(:final source) => source,
       _ => '',
     };
@@ -627,9 +661,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       CupertinoPageRoute(builder: (_) => JavaScriptEditor(script: notifier)),
     );
     setState(() {
-      presentation = presentation.copyWith(
-        filterScript: SelectorScript.javaScript(source: notifier.value),
-      );
+      filterScript = SelectorScript.javaScript(source: notifier.value);
     });
     notifier.dispose();
   }
@@ -637,12 +669,13 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   RuleSelectField _linkField(
     String label,
     String? value,
+    EndpointKind targetKind,
     ValueChanged<String?> onSelected,
   ) {
     return RuleSelectField(
       label: label,
       value: value ?? '无',
-      onPressed: () => _selectLink(value, onSelected),
+      onPressed: () => _selectLink(value, targetKind, onSelected),
     );
   }
 
@@ -652,15 +685,18 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   }
 
   Future<void> _selectParser() async {
-    if (widget.parsers.isEmpty) {
-      await _showError('请先添加解析器');
+    final parsers = widget.parsers
+        .where((parser) => parser.kind == kind)
+        .toList();
+    if (parsers.isEmpty) {
+      await _showError('请先添加对应类型的解析器');
       return;
     }
     final selected = await showCupertinoSelectDialog<String>(
       context: context,
       selectedValue: parserId,
       cancelText: '取消',
-      items: widget.parsers.map(
+      items: parsers.map(
         (parser) => SelectTileItem(title: parser.id, value: parser.id),
       ),
     );
@@ -669,6 +705,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
 
   Future<void> _selectLink(
     String? selectedValue,
+    EndpointKind targetKind,
     ValueChanged<String?> onSelected,
   ) async {
     final selected = await showCupertinoSelectDialog<String>(
@@ -678,7 +715,11 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       items: [
         const SelectTileItem(title: '无', value: ''),
         ...widget.endpoints
-            .where((endpoint) => endpoint.id != widget.endpoint?.id)
+            .where(
+              (endpoint) =>
+                  endpoint.id != widget.endpoint?.id &&
+                  endpoint.kind == targetKind,
+            )
             .map(
               (endpoint) => SelectTileItem(
                 title: '${endpoint.name} (${endpoint.id})',
@@ -726,28 +767,49 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       return;
     }
 
-    final pagination = _buildPagination();
-    if (pagination == null) return;
     final body = switch (bodyType) {
       _BodyType.none => const RequestBodyRule.none(),
       _BodyType.form => RequestBodyRule.form(bodyFields),
       _BodyType.text => RequestBodyRule.text(bodyTextController.text),
       _BodyType.json => RequestBodyRule.json(bodyFields),
     };
-    final autocompleteTimeout = int.tryParse(
-      autocompleteTimeoutController.text,
-    );
-    if (autocompleteTimeout == null) {
-      await _showError('开始搜索时间必须是数字');
-      return;
+    final EndpointConfig config;
+    switch (kind) {
+      case EndpointKind.list:
+        final pagination = _buildPagination();
+        if (pagination == null) return;
+        config = EndpointConfig.list(
+          pagination: pagination,
+          item: itemLink,
+          autocomplete: autocompleteLink,
+          subpages: subpages,
+          filters: filters,
+          filterScript: filterScript,
+        );
+      case EndpointKind.gallery:
+        final pagination = _buildPagination();
+        if (pagination == null) return;
+        config = EndpointConfig.gallery(
+          pagination: pagination,
+          reader: readerLink,
+        );
+      case EndpointKind.reader:
+        config = const EndpointConfig.reader();
+      case EndpointKind.autocomplete:
+        final autocompleteTimeout = int.tryParse(
+          autocompleteTimeoutController.text,
+        );
+        if (autocompleteTimeout == null) {
+          await _showError('开始搜索时间必须是数字');
+          return;
+        }
+        config = EndpointConfig.autocomplete(
+          splitChar: autocompleteSplitController.text,
+          timeout: autocompleteTimeout,
+        );
     }
-    presentation = presentation.copyWith(
-      autocompleteSplitChar: autocompleteSplitController.text,
-      autocompleteTimeout: autocompleteTimeout,
-    );
     final endpoint = EndpointRule(
       id: id,
-      kind: kind,
       name: name,
       icon: icon,
       visible: visible,
@@ -760,14 +822,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         idempotent: idempotent,
       ),
       parserId: parserId,
-      pagination: pagination,
       cachePolicy: cachePolicy,
-      links: EndpointLinks(
-        item: itemLink,
-        autocomplete: autocompleteLink,
-        reader: readerLink,
-      ),
-      presentation: presentation,
+      config: config,
     );
     if (mounted) Navigator.of(context).pop(endpoint);
   }

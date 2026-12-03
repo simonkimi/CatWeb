@@ -81,7 +81,7 @@ as SelectorRule,
 @override
 @pragma('vm:prefer-inline')
 $SelectorRuleCopyWith<$Res> get selector {
-
+  
   return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
     return _then(_self.copyWith(selector: value));
   });
@@ -218,7 +218,7 @@ return $default(_that.id,_that.persistent,_that.selector);case _:
 
 class _ExtraSelectorRule implements ExtraSelectorRule {
   const _ExtraSelectorRule({required this.id, required this.persistent, required this.selector});
-
+  
 
 @override final  String id;
 @override final  bool persistent;
@@ -287,7 +287,7 @@ as SelectorRule,
 @override
 @pragma('vm:prefer-inline')
 $SelectorRuleCopyWith<$Res> get selector {
-
+  
   return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
     return _then(_self.copyWith(selector: value));
   });
@@ -490,7 +490,7 @@ return $default(_that.selectors,_that.extras);case _:
 
 class _ParserConfig implements ParserConfig {
   const _ParserConfig({required  Map<String, SelectorRule> selectors, required  List<ExtraSelectorRule> extras}): _selectors = selectors,_extras = extras;
-
+  
 
  final  Map<String, SelectorRule> _selectors;
 @override Map<String, SelectorRule> get selectors {
@@ -641,7 +641,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get script {
-
+  
   return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
     return _then(_self.copyWith(script: value));
   });
@@ -778,7 +778,7 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 
 class _SelectorRule implements SelectorRule {
   const _SelectorRule({required this.selector, required this.queryType, required this.function, required this.parameter, required this.regex, required this.replace, required this.script, required this.defaultValue});
-
+  
 
 @override final  String selector;
 @override final  SelectorQueryType queryType;
@@ -857,7 +857,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get script {
-
+  
   return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
     return _then(_self.copyWith(script: value));
   });

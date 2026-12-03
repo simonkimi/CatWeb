@@ -70,8 +70,13 @@ class SubListNotifier extends ChangeNotifier
 
   List<String> get subpageLabels => _subpageLabels;
 
+  List<EndpointSubpage> get _subpages => switch (endpoint.config) {
+    ListEndpointConfig(:final subpages) => subpages,
+    _ => const [],
+  };
+
   Future<void> selectSubpage(int index) async {
-    final pages = endpoint.presentation.subpages;
+    final pages = _subpages;
     if (pages.isEmpty) return;
     final next = index.clamp(0, pages.length - 1);
     if (next == _subpageIndex) return;
@@ -104,10 +109,7 @@ class SubListNotifier extends ChangeNotifier
   }
 
   List<String> _labelsFor(Map<String, Object?> variables) {
-    return [
-      for (final page in endpoint.presentation.subpages)
-        _resolveLabel(page.name, variables),
-    ];
+    return [for (final page in _subpages) _resolveLabel(page.name, variables)];
   }
 
   String _resolveLabel(String name, Map<String, Object?> variables) {
@@ -128,7 +130,7 @@ class SubListNotifier extends ChangeNotifier
 
   void _updateInputs() {
     _source.updateInputs({
-      ...subpageRequestVariables(endpoint.presentation.subpages, _subpageIndex),
+      ...subpageRequestVariables(_subpages, _subpageIndex),
       ...currentFilter,
       'search': searchKeywords,
     });
