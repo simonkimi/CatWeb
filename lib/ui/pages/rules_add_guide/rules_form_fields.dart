@@ -49,6 +49,7 @@ class RuleTextField extends StatelessWidget {
     this.placeholder,
     this.keyboardType,
     this.maxLines = 1,
+    this.autofocus = false,
     this.onChanged,
   });
 
@@ -57,6 +58,7 @@ class RuleTextField extends StatelessWidget {
   final String? placeholder;
   final TextInputType? keyboardType;
   final int maxLines;
+  final bool autofocus;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -73,6 +75,7 @@ class RuleTextField extends StatelessWidget {
             placeholder: placeholder,
             keyboardType: keyboardType,
             maxLines: maxLines,
+            autofocus: autofocus,
             onChanged: onChanged,
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 10),
           ),

@@ -14,6 +14,13 @@ import 'package:provider/provider.dart';
 
 enum _EndpointAction { edit, delete }
 
+class _NewEndpoint {
+  const _NewEndpoint({required this.name, required this.kind});
+
+  final String name;
+  final EndpointKind kind;
+}
+
 class RulesEndpointList extends StatelessWidget {
   const RulesEndpointList({super.key});
 
@@ -60,22 +67,16 @@ class RulesEndpointList extends StatelessWidget {
   }
 
   Future<void> _createEndpoint(BuildContext context) async {
-    final name = await showCupertinoInputDialog(context, title: '名称');
-    if (name == null || !context.mounted) return;
-    final kind = await showCupertinoSelectDialog<EndpointKind>(
+    final created = await showCupertinoDialog<_NewEndpoint>(
       context: context,
-      title: '选择模板',
-      cancelText: '取消',
-      items: EndpointKind.values.map(
-        (value) => SelectTileItem(title: _kindLabel(value), value: value),
-      ),
+      builder: (_) => const _NewEndpointDialog(),
     );
-    if (kind == null || !context.mounted) return;
+    if (created == null || !context.mounted) return;
     final editor = context.read<RulesEditorController>();
     final parser = editor.definition.parsers
-        .where((parser) => parser.kind == kind)
+        .where((parser) => parser.kind == created.kind)
         .firstOrNull;
-    final id = '${kind.name}-${DateTime.now().microsecondsSinceEpoch}';
+    final id = '${created.kind.name}-${DateTime.now().microsecondsSinceEpoch}';
     const pageNumber = PaginationRule.pageNumber(
       variable: 'page',
       initial: 0,
@@ -83,7 +84,7 @@ class RulesEndpointList extends StatelessWidget {
       pageSize: 20,
       endCondition: PageEndCondition.emptyItems,
     );
-    final config = switch (kind) {
+    final config = switch (created.kind) {
       EndpointKind.list => const EndpointConfig.list(pagination: pageNumber),
       EndpointKind.gallery => const EndpointConfig.gallery(
         pagination: pageNumber,
@@ -93,7 +94,7 @@ class RulesEndpointList extends StatelessWidget {
     };
     final endpoint = EndpointRule(
       id: id,
-      name: name,
+      name: created.name,
       source: parser == null
           ? const EndpointSource.script(source: '')
           : EndpointSource.fetch(
@@ -358,16 +359,18 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
               const RuleSectionTitle('基本信息'),
               RuleTextField(label: '页面 ID', controller: idController),
               RuleTextField(label: '显示名称', controller: nameController),
-              RuleSelectField(
-                label: '图标',
-                value: icon.isEmpty ? '默认图标' : icon,
-                onPressed: _selectIcon,
-              ),
-              RuleSwitchField(
-                label: '在导航中显示',
-                value: visible,
-                onChanged: (value) => setState(() => visible = value),
-              ),
+              if (_showsInNavigation) ...[
+                RuleSelectField(
+                  label: '图标',
+                  value: icon.isEmpty ? '默认图标' : icon,
+                  onPressed: _selectIcon,
+                ),
+                RuleSwitchField(
+                  label: '在导航中显示',
+                  value: visible,
+                  onChanged: (value) => setState(() => visible = value),
+                ),
+              ],
               RuleSelectField(
                 label: '数据来源',
                 value: usesScript ? '脚本' : '网络请求',
@@ -858,8 +861,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     final endpoint = EndpointRule(
       id: id,
       name: name,
-      icon: icon,
-      visible: visible,
+      icon: _showsInNavigation ? icon : '',
+      visible: _showsInNavigation && visible,
       source: usesScript
           ? EndpointSource.script(source: pageScript)
           : EndpointSource.fetch(
@@ -909,6 +912,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     }
   }
 
+  bool get _showsInNavigation => kind == EndpointKind.list;
+
   Future<void> _showError(String message) => showCupertinoConfirmDialog(
     context: context,
     title: '无法保存',
@@ -933,6 +938,96 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     ]) {
       controller.dispose();
     }
+    super.dispose();
+  }
+}
+
+class _NewEndpointDialog extends StatefulWidget {
+  const _NewEndpointDialog();
+
+  @override
+  State<_NewEndpointDialog> createState() => _NewEndpointDialogState();
+}
+
+class _NewEndpointDialogState extends State<_NewEndpointDialog> {
+  final TextEditingController name = TextEditingController();
+  EndpointKind kind = EndpointKind.list;
+  bool nameMissing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoAlertDialog(
+      title: const Text('添加页面'),
+      content: Column(
+        children: [
+          const SizedBox(height: 12),
+          RuleTextField(
+            label: '名称',
+            controller: name,
+            autofocus: true,
+            onChanged: (_) {
+              if (nameMissing) setState(() => nameMissing = false);
+            },
+          ),
+          if (nameMissing)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '请填写名称',
+                  style: TextStyle(
+                    color: CupertinoColors.systemRed,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ),
+          RuleSelectField(
+            label: '类型',
+            value: _kindLabel(kind),
+            onPressed: _selectKind,
+          ),
+        ],
+      ),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        CupertinoDialogAction(
+          onPressed: () {
+            final trimmed = name.text.trim();
+            if (trimmed.isEmpty) {
+              setState(() => nameMissing = true);
+              return;
+            }
+            Navigator.of(
+              context,
+            ).pop(_NewEndpoint(name: trimmed, kind: kind));
+          },
+          child: const Text('确定'),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _selectKind() async {
+    final value = await showCupertinoSelectDialog<EndpointKind>(
+      context: context,
+      title: '类型',
+      selectedValue: kind,
+      cancelText: '取消',
+      items: EndpointKind.values.map(
+        (value) => SelectTileItem(title: _kindLabel(value), value: value),
+      ),
+    );
+    if (value != null) setState(() => kind = value);
+  }
+
+  @override
+  void dispose() {
+    name.dispose();
     super.dispose();
   }
 }
