@@ -73,6 +73,7 @@ dependencies:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
   file_picker: ^13.4.1
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

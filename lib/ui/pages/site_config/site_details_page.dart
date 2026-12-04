@@ -25,6 +25,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SiteDetailsPage extends StatefulWidget {
   const SiteDetailsPage({super.key, required this.site});
@@ -94,17 +95,40 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
         CupertinoListSection.insetGrouped(
           hasLeading: false,
           header: const SettingGroupTitle('规则'),
+          footer: _descriptionFooter(blueprint?.meta.description),
           children: [
             if (blueprint case final definition?) ...[
-              CupertinoListTile(
-                title: Text(definition.meta.name),
-                subtitle: Text(definition.meta.baseUrl),
-              ),
+              _valueTile(I.of(context).name, definition.meta.name),
+              _valueTile(I.of(context).base_url, definition.meta.baseUrl),
+              if (definition.meta.version.trim().isNotEmpty)
+                _valueTile('版本', definition.meta.version),
+              if (definition.meta.author.trim().isNotEmpty)
+                _valueTile('作者', definition.meta.author),
             ] else
               const CupertinoListTile(
                 title: Text('无效规则，仅支持 schemaVersion 4'),
                 subtitle: Text('schemaVersion 3 会在加载时迁移'),
               ),
+          ],
+        ),
+        CupertinoListSection.insetGrouped(
+          hasLeading: false,
+          children: [
+            if (blueprint case final definition?) ...[
+              if (definition.meta.supportUrl.trim().isNotEmpty)
+                CupertinoListTile(
+                  title: const Text('打开反馈网站'),
+                  trailing: Icon(
+                    CupertinoIcons.arrow_up_right_square,
+                    size: 18,
+                    color: CupertinoColors.systemGrey2.resolveFrom(context),
+                  ),
+                  onTap: () => _openSupportSite(definition.meta.supportUrl),
+                ),
+              if (definition.update.downloadURL.trim().isNotEmpty ||
+                  definition.update.updateURL.trim().isNotEmpty)
+                CupertinoListTile(title: const Text('检查更新'), onTap: () {}),
+            ],
             CupertinoListTile(
               title: const Text('编辑规则'),
               trailing: const CupertinoListTileChevron(),
@@ -121,7 +145,11 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
                       )
                     : null,
               ),
-              trailing: const Icon(CupertinoIcons.share, size: 20),
+              trailing: Icon(
+                CupertinoIcons.share,
+                size: 18,
+                color: CupertinoColors.systemGrey2.resolveFrom(context),
+              ),
               onTap: blueprint == null
                   ? null
                   : () => _shareBlueprint(blueprint),
@@ -176,6 +204,40 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
         ),
       ],
     );
+  }
+
+  Widget _valueTile(String label, String value) {
+    return CupertinoListTile(
+      title: Text(label),
+      additionalInfo: Text(
+        value.trim(),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+    );
+  }
+
+  Widget? _descriptionFooter(String? description) {
+    final text = description?.trim() ?? '';
+    if (text.isEmpty) return null;
+    return Text(
+      text,
+      style: TextStyle(
+        color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        fontSize: 13,
+        fontWeight: FontWeight.normal,
+      ),
+    );
+  }
+
+  Future<void> _openSupportSite(String raw) async {
+    final uri = Uri.tryParse(raw.trim());
+    if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https')) {
+      BotToast.showText(text: '反馈地址无效');
+      return;
+    }
+    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!opened && mounted) BotToast.showText(text: '无法打开反馈网站');
   }
 
   Future<void> _shareBlueprint(SiteDefinition blueprint) async {
