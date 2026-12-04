@@ -38,9 +38,18 @@ const commonRule = ParserRule(
         selector: '.ir',
         function: SelectorFunctionType.attribute,
         parameter: 'style',
-        regex: r'background-position:-?(\d+)px -?(\d+)px',
-        replace: r'5-${1}/16-(${2}-1)/40',
-        script: SelectorScript.javaScript(source: r'$setResult(eval($arg))'),
+        script: SelectorScript.javaScript(
+          source: r'''
+const m = $arg.match(/background-position:-?(\d+)px -?(\d+)px/);
+if (!m) {
+  $setResult('');
+} else {
+  const x = Number(m[1]);
+  const y = Number(m[2]);
+  $setResult(5 - x / 16 - (y - 1) / 40);
+}
+''',
+        ),
       ),
       ParserSelectorKey.uploadTime: SelectorRule(
         selector: '.gl2c>div:nth-child(3),.glnew,.gl3e>div:nth-child(2)',
