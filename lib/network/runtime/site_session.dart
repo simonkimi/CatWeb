@@ -53,7 +53,7 @@ final class SiteSession {
     );
     _executor = _SessionExecutor(delegate: delegate, lifetime: _lifetime);
     images = ImageRepository(
-      siteId: definition.id,
+      siteId: definition.meta.id,
       dio: imageDio,
       cacheOptions: imageCacheOptions,
       maxConcurrency: imageConcurrency,

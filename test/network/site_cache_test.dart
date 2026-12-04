@@ -56,9 +56,11 @@ void main() {
   SiteSession openSite(String uuid) {
     final definition = SiteDefinition(
       schemaVersion: SiteDefinition.currentSchemaVersion,
-      id: 'same-rule-id',
-      name: 'Same site definition',
-      baseUrl: 'http://127.0.0.1:${server.port}',
+      meta: SiteMeta(
+        id: 'same-rule-id',
+        name: 'Same site definition',
+        baseUrl: 'http://127.0.0.1:${server.port}',
+      ),
       parsers: const [ParserRule(id: 'text', kind: EndpointKind.reader)],
       endpoints: const [
         EndpointRule(

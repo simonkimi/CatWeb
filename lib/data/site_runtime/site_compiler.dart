@@ -22,7 +22,7 @@ final class CompiledSite {
     required Map<String, ParserRule> parsers,
   }) : endpoints = Map<String, EndpointRule>.unmodifiable(endpoints),
        parsers = Map<String, ParserRule>.unmodifiable(parsers),
-       baseUri = Uri.parse(definition.baseUrl);
+       baseUri = Uri.parse(definition.meta.baseUrl);
 
   final SiteDefinition definition;
   final Uri baseUri;
@@ -72,9 +72,10 @@ final class SiteCompiler {
         'expected ${SiteDefinition.currentSchemaVersion}',
       );
     }
-    if (definition.id.trim().isEmpty) errors.add('Site id is required');
-    if (definition.name.trim().isEmpty) errors.add('Site name is required');
-    final baseUri = Uri.tryParse(definition.baseUrl);
+    final meta = definition.meta;
+    if (meta.id.trim().isEmpty) errors.add('Site id is required');
+    if (meta.name.trim().isEmpty) errors.add('Site name is required');
+    final baseUri = Uri.tryParse(meta.baseUrl);
     if (baseUri == null ||
         !baseUri.hasScheme ||
         (baseUri.scheme != 'http' && baseUri.scheme != 'https')) {
@@ -223,15 +224,31 @@ final class SiteCompiler {
     }
   }
 
+  static const _metaKeys = [
+    'id',
+    'name',
+    'namespace',
+    'baseUrl',
+    'version',
+    'description',
+    'author',
+    'supportUrl',
+  ];
+
   JsonMap _migrate(JsonMap json) {
     final schemaVersion = json['schemaVersion'];
-    if (schemaVersion == SiteDefinition.currentSchemaVersion) return json;
-    if (schemaVersion != 3) {
-      throw SiteCompileException([
-        'Unsupported schemaVersion $schemaVersion; '
-            'expected ${SiteDefinition.currentSchemaVersion}',
-      ]);
-    }
+    final current = schemaVersion == SiteDefinition.currentSchemaVersion
+        ? json
+        : schemaVersion == 3
+        ? _migrateV3(json)
+        : throw SiteCompileException([
+            'Unsupported schemaVersion $schemaVersion; '
+                'expected ${SiteDefinition.currentSchemaVersion}',
+          ]);
+    return _nestUpdate(_nestMeta(current));
+  }
+
+  JsonMap _migrateV3(JsonMap json) {
     final endpoints = json['endpoints'];
     return {
       ...json,
@@ -240,6 +257,69 @@ final class SiteCompiler {
           ? [for (final endpoint in endpoints) _migrateV3Endpoint(endpoint)]
           : endpoints,
     };
+  }
+
+  /// 把曾经写在顶层的身份字段收进 `meta`。`meta` 里已有的值优先。
+  JsonMap _nestMeta(JsonMap json) {
+    final existing = json['meta'];
+    final meta = existing is Map
+        ? existing.map((key, value) => MapEntry(key.toString(), value))
+        : <String, Object?>{};
+    final lifted = <String, Object?>{
+      for (final key in _metaKeys)
+        if (!meta.containsKey(key) && json.containsKey(key)) key: json[key],
+    };
+    if (lifted.isEmpty && existing is Map) return json;
+    return {
+      for (final entry in json.entries)
+        if (!_metaKeys.contains(entry.key)) entry.key: entry.value,
+      'meta': {...lifted, ...meta},
+    };
+  }
+
+  /// 把旧的 `updateUrl` 收进 `update.updateURL`，并从 `meta` 里去掉。
+  JsonMap _nestUpdate(JsonMap json) {
+    final update = _asStringKeyMap(json['update']);
+    final meta = _asStringKeyMap(json['meta']);
+    final updateURL =
+        update?['updateURL'] ??
+        update?['updateUrl'] ??
+        meta?['updateUrl'] ??
+        json['updateUrl'];
+    final downloadURL =
+        update?['downloadURL'] ??
+        update?['downloadUrl'] ??
+        json['downloadURL'] ??
+        json['downloadUrl'];
+    final hasLegacy =
+        (meta?.containsKey('updateUrl') ?? false) ||
+        (update?.containsKey('updateUrl') ?? false) ||
+        (update?.containsKey('downloadUrl') ?? false) ||
+        json.containsKey('updateUrl') ||
+        json.containsKey('downloadURL') ||
+        json.containsKey('downloadUrl') ||
+        (update == null && (updateURL != null || downloadURL != null));
+    if (!hasLegacy) return json;
+    return {
+      for (final entry in json.entries)
+        if (entry.key != 'updateUrl' &&
+            entry.key != 'downloadURL' &&
+            entry.key != 'downloadUrl' &&
+            entry.key != 'meta' &&
+            entry.key != 'update')
+          entry.key: entry.value,
+      if (meta != null)
+        'meta': {
+          for (final entry in meta.entries)
+            if (entry.key != 'updateUrl') entry.key: entry.value,
+        },
+      'update': {'downloadURL': ?downloadURL, 'updateURL': ?updateURL},
+    };
+  }
+
+  JsonMap? _asStringKeyMap(Object? value) {
+    if (value is! Map) return null;
+    return value.map((key, item) => MapEntry(key.toString(), item));
   }
 
   Object? _migrateV3Endpoint(Object? endpoint) {

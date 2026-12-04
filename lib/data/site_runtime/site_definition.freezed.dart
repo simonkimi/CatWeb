@@ -14,9 +14,561 @@ part of 'site_definition.dart';
 T _$identity<T>(T value) => value;
 
 /// @nodoc
+mixin _$SiteMeta {
+
+ String get id; String get name; String get namespace; String get baseUrl; String get version; String get description; String get author; String get supportUrl;
+/// Create a copy of SiteMeta
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SiteMetaCopyWith<SiteMeta> get copyWith => _$SiteMetaCopyWithImpl<SiteMeta>(this as SiteMeta, _$identity);
+
+  /// Serializes this SiteMeta to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SiteMeta;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteMeta&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.namespace, _this.namespace) || other.namespace == _this.namespace)&&(identical(other.baseUrl, _this.baseUrl) || other.baseUrl == _this.baseUrl)&&(identical(other.version, _this.version) || other.version == _this.version)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.supportUrl, _this.supportUrl) || other.supportUrl == _this.supportUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SiteMeta;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.namespace,_this.baseUrl,_this.version,_this.description,_this.author,_this.supportUrl);
+}
+
+@override
+String toString() {
+  final _this = this as SiteMeta;
+  return 'SiteMeta(id: ${_this.id}, name: ${_this.name}, namespace: ${_this.namespace}, baseUrl: ${_this.baseUrl}, version: ${_this.version}, description: ${_this.description}, author: ${_this.author}, supportUrl: ${_this.supportUrl})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SiteMetaCopyWith<$Res>  {
+  factory $SiteMetaCopyWith(SiteMeta value, $Res Function(SiteMeta) _then) = _$SiteMetaCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String namespace, String baseUrl, String version, String description, String author, String supportUrl
+});
+
+
+
+
+}
+/// @nodoc
+class _$SiteMetaCopyWithImpl<$Res>
+    implements $SiteMetaCopyWith<$Res> {
+  _$SiteMetaCopyWithImpl(this._self, this._then);
+
+  final SiteMeta _self;
+  final $Res Function(SiteMeta) _then;
+
+/// Create a copy of SiteMeta
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? namespace = null,Object? baseUrl = null,Object? version = null,Object? description = null,Object? author = null,Object? supportUrl = null,}) {
+  return _then(SiteMeta(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,namespace: null == namespace ? _self.namespace : namespace // ignore: cast_nullable_to_non_nullable
+as String,baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
+as String,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,author: null == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
+as String,supportUrl: null == supportUrl ? _self.supportUrl : supportUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SiteMeta].
+extension SiteMetaPatterns on SiteMeta {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SiteMeta value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SiteMeta() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SiteMeta value)  $default,){
+final _that = this;
+switch (_that) {
+case _SiteMeta():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SiteMeta value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SiteMeta() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String namespace,  String baseUrl,  String version,  String description,  String author,  String supportUrl)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SiteMeta() when $default != null:
+return $default(_that.id,_that.name,_that.namespace,_that.baseUrl,_that.version,_that.description,_that.author,_that.supportUrl);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String namespace,  String baseUrl,  String version,  String description,  String author,  String supportUrl)  $default,) {final _that = this;
+switch (_that) {
+case _SiteMeta():
+return $default(_that.id,_that.name,_that.namespace,_that.baseUrl,_that.version,_that.description,_that.author,_that.supportUrl);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String namespace,  String baseUrl,  String version,  String description,  String author,  String supportUrl)?  $default,) {final _that = this;
+switch (_that) {
+case _SiteMeta() when $default != null:
+return $default(_that.id,_that.name,_that.namespace,_that.baseUrl,_that.version,_that.description,_that.author,_that.supportUrl);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _SiteMeta implements SiteMeta {
+  const _SiteMeta({this.id = '', this.name = '', this.namespace = '', this.baseUrl = '', this.version = '', this.description = '', this.author = '', this.supportUrl = ''});
+  factory _SiteMeta.fromJson(Map<String, dynamic> json) => _$SiteMetaFromJson(json);
+
+@override@JsonKey() final  String id;
+@override@JsonKey() final  String name;
+@override@JsonKey() final  String namespace;
+@override@JsonKey() final  String baseUrl;
+@override@JsonKey() final  String version;
+@override@JsonKey() final  String description;
+@override@JsonKey() final  String author;
+@override@JsonKey() final  String supportUrl;
+
+/// Create a copy of SiteMeta
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SiteMetaCopyWith<_SiteMeta> get copyWith => __$SiteMetaCopyWithImpl<_SiteMeta>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SiteMetaToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteMeta&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.namespace, namespace) || other.namespace == namespace)&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.version, version) || other.version == version)&&(identical(other.description, description) || other.description == description)&&(identical(other.author, author) || other.author == author)&&(identical(other.supportUrl, supportUrl) || other.supportUrl == supportUrl));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,namespace,baseUrl,version,description,author,supportUrl);
+}
+
+@override
+String toString() {
+    return 'SiteMeta(id: $id, name: $name, namespace: $namespace, baseUrl: $baseUrl, version: $version, description: $description, author: $author, supportUrl: $supportUrl)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SiteMetaCopyWith<$Res> implements $SiteMetaCopyWith<$Res> {
+  factory _$SiteMetaCopyWith(_SiteMeta value, $Res Function(_SiteMeta) _then) = __$SiteMetaCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String namespace, String baseUrl, String version, String description, String author, String supportUrl
+});
+
+
+
+
+}
+/// @nodoc
+class __$SiteMetaCopyWithImpl<$Res>
+    implements _$SiteMetaCopyWith<$Res> {
+  __$SiteMetaCopyWithImpl(this._self, this._then);
+
+  final _SiteMeta _self;
+  final $Res Function(_SiteMeta) _then;
+
+/// Create a copy of SiteMeta
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? namespace = null,Object? baseUrl = null,Object? version = null,Object? description = null,Object? author = null,Object? supportUrl = null,}) {
+  return _then(_SiteMeta(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,namespace: null == namespace ? _self.namespace : namespace // ignore: cast_nullable_to_non_nullable
+as String,baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
+as String,version: null == version ? _self.version : version // ignore: cast_nullable_to_non_nullable
+as String,description: null == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
+as String,author: null == author ? _self.author : author // ignore: cast_nullable_to_non_nullable
+as String,supportUrl: null == supportUrl ? _self.supportUrl : supportUrl // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SiteUpdate {
+
+ String get downloadURL; String get updateURL;
+/// Create a copy of SiteUpdate
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SiteUpdateCopyWith<SiteUpdate> get copyWith => _$SiteUpdateCopyWithImpl<SiteUpdate>(this as SiteUpdate, _$identity);
+
+  /// Serializes this SiteUpdate to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SiteUpdate;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteUpdate&&(identical(other.downloadURL, _this.downloadURL) || other.downloadURL == _this.downloadURL)&&(identical(other.updateURL, _this.updateURL) || other.updateURL == _this.updateURL));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SiteUpdate;
+  return Object.hash(runtimeType,_this.downloadURL,_this.updateURL);
+}
+
+@override
+String toString() {
+  final _this = this as SiteUpdate;
+  return 'SiteUpdate(downloadURL: ${_this.downloadURL}, updateURL: ${_this.updateURL})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SiteUpdateCopyWith<$Res>  {
+  factory $SiteUpdateCopyWith(SiteUpdate value, $Res Function(SiteUpdate) _then) = _$SiteUpdateCopyWithImpl;
+@useResult
+$Res call({
+ String downloadURL, String updateURL
+});
+
+
+
+
+}
+/// @nodoc
+class _$SiteUpdateCopyWithImpl<$Res>
+    implements $SiteUpdateCopyWith<$Res> {
+  _$SiteUpdateCopyWithImpl(this._self, this._then);
+
+  final SiteUpdate _self;
+  final $Res Function(SiteUpdate) _then;
+
+/// Create a copy of SiteUpdate
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? downloadURL = null,Object? updateURL = null,}) {
+  return _then(SiteUpdate(
+downloadURL: null == downloadURL ? _self.downloadURL : downloadURL // ignore: cast_nullable_to_non_nullable
+as String,updateURL: null == updateURL ? _self.updateURL : updateURL // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SiteUpdate].
+extension SiteUpdatePatterns on SiteUpdate {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SiteUpdate value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SiteUpdate() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SiteUpdate value)  $default,){
+final _that = this;
+switch (_that) {
+case _SiteUpdate():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SiteUpdate value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SiteUpdate() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String downloadURL,  String updateURL)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SiteUpdate() when $default != null:
+return $default(_that.downloadURL,_that.updateURL);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String downloadURL,  String updateURL)  $default,) {final _that = this;
+switch (_that) {
+case _SiteUpdate():
+return $default(_that.downloadURL,_that.updateURL);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String downloadURL,  String updateURL)?  $default,) {final _that = this;
+switch (_that) {
+case _SiteUpdate() when $default != null:
+return $default(_that.downloadURL,_that.updateURL);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _SiteUpdate implements SiteUpdate {
+  const _SiteUpdate({this.downloadURL = '', this.updateURL = ''});
+  factory _SiteUpdate.fromJson(Map<String, dynamic> json) => _$SiteUpdateFromJson(json);
+
+@override@JsonKey() final  String downloadURL;
+@override@JsonKey() final  String updateURL;
+
+/// Create a copy of SiteUpdate
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SiteUpdateCopyWith<_SiteUpdate> get copyWith => __$SiteUpdateCopyWithImpl<_SiteUpdate>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SiteUpdateToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteUpdate&&(identical(other.downloadURL, downloadURL) || other.downloadURL == downloadURL)&&(identical(other.updateURL, updateURL) || other.updateURL == updateURL));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,downloadURL,updateURL);
+}
+
+@override
+String toString() {
+    return 'SiteUpdate(downloadURL: $downloadURL, updateURL: $updateURL)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SiteUpdateCopyWith<$Res> implements $SiteUpdateCopyWith<$Res> {
+  factory _$SiteUpdateCopyWith(_SiteUpdate value, $Res Function(_SiteUpdate) _then) = __$SiteUpdateCopyWithImpl;
+@override @useResult
+$Res call({
+ String downloadURL, String updateURL
+});
+
+
+
+
+}
+/// @nodoc
+class __$SiteUpdateCopyWithImpl<$Res>
+    implements _$SiteUpdateCopyWith<$Res> {
+  __$SiteUpdateCopyWithImpl(this._self, this._then);
+
+  final _SiteUpdate _self;
+  final $Res Function(_SiteUpdate) _then;
+
+/// Create a copy of SiteUpdate
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? downloadURL = null,Object? updateURL = null,}) {
+  return _then(_SiteUpdate(
+downloadURL: null == downloadURL ? _self.downloadURL : downloadURL // ignore: cast_nullable_to_non_nullable
+as String,updateURL: null == updateURL ? _self.updateURL : updateURL // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SiteDefinition {
 
- int get schemaVersion; String get id; String get name; String get baseUrl; SiteOptions get options; List<ParserRule> get parsers; List<EndpointRule> get endpoints;
+ int get schemaVersion; SiteMeta get meta; SiteUpdate get update; SiteOptions get options; List<ParserRule> get parsers; List<EndpointRule> get endpoints;
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +582,20 @@ $SiteDefinitionCopyWith<SiteDefinition> get copyWith => _$SiteDefinitionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SiteDefinition;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteDefinition&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.baseUrl, _this.baseUrl) || other.baseUrl == _this.baseUrl)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.parsers, _this.parsers)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteDefinition&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.update, _this.update) || other.update == _this.update)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.parsers, _this.parsers)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteDefinition;
-  return Object.hash(runtimeType,_this.schemaVersion,_this.id,_this.name,_this.baseUrl,_this.options,const DeepCollectionEquality().hash(_this.parsers),const DeepCollectionEquality().hash(_this.endpoints));
+  return Object.hash(runtimeType,_this.schemaVersion,_this.meta,_this.update,_this.options,const DeepCollectionEquality().hash(_this.parsers),const DeepCollectionEquality().hash(_this.endpoints));
 }
 
 @override
 String toString() {
   final _this = this as SiteDefinition;
-  return 'SiteDefinition(schemaVersion: ${_this.schemaVersion}, id: ${_this.id}, name: ${_this.name}, baseUrl: ${_this.baseUrl}, options: ${_this.options}, parsers: ${_this.parsers}, endpoints: ${_this.endpoints})';
+  return 'SiteDefinition(schemaVersion: ${_this.schemaVersion}, meta: ${_this.meta}, update: ${_this.update}, options: ${_this.options}, parsers: ${_this.parsers}, endpoints: ${_this.endpoints})';
 }
 
 
@@ -54,11 +606,11 @@ abstract mixin class $SiteDefinitionCopyWith<$Res>  {
   factory $SiteDefinitionCopyWith(SiteDefinition value, $Res Function(SiteDefinition) _then) = _$SiteDefinitionCopyWithImpl;
 @useResult
 $Res call({
- int schemaVersion, String id, String name, String baseUrl, SiteOptions options, List<ParserRule> parsers, List<EndpointRule> endpoints
+ int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ParserRule> parsers, List<EndpointRule> endpoints
 });
 
 
-$SiteOptionsCopyWith<$Res> get options;
+$SiteMetaCopyWith<$Res> get meta;$SiteUpdateCopyWith<$Res> get update;$SiteOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -71,19 +623,36 @@ class _$SiteDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? id = null,Object? name = null,Object? baseUrl = null,Object? options = null,Object? parsers = null,Object? endpoints = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? parsers = null,Object? endpoints = null,}) {
   return _then(SiteDefinition(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
-as int,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
-as String,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as int,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
+as SiteMeta,update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
+as SiteUpdate,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as SiteOptions,parsers: null == parsers ? _self.parsers : parsers // ignore: cast_nullable_to_non_nullable
 as List<ParserRule>,endpoints: null == endpoints ? _self.endpoints : endpoints // ignore: cast_nullable_to_non_nullable
 as List<EndpointRule>,
   ));
 }
 /// Create a copy of SiteDefinition
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SiteMetaCopyWith<$Res> get meta {
+  
+  return $SiteMetaCopyWith<$Res>(_self.meta, (value) {
+    return _then(_self.copyWith(meta: value));
+  });
+}/// Create a copy of SiteDefinition
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SiteUpdateCopyWith<$Res> get update {
+  
+  return $SiteUpdateCopyWith<$Res>(_self.update, (value) {
+    return _then(_self.copyWith(update: value));
+  });
+}/// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -171,10 +740,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int schemaVersion,  String id,  String name,  String baseUrl,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteDefinition() when $default != null:
-return $default(_that.schemaVersion,_that.id,_that.name,_that.baseUrl,_that.options,_that.parsers,_that.endpoints);case _:
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.parsers,_that.endpoints);case _:
   return orElse();
 
 }
@@ -192,10 +761,10 @@ return $default(_that.schemaVersion,_that.id,_that.name,_that.baseUrl,_that.opti
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int schemaVersion,  String id,  String name,  String baseUrl,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)  $default,) {final _that = this;
 switch (_that) {
 case _SiteDefinition():
-return $default(_that.schemaVersion,_that.id,_that.name,_that.baseUrl,_that.options,_that.parsers,_that.endpoints);}
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.parsers,_that.endpoints);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -209,10 +778,10 @@ return $default(_that.schemaVersion,_that.id,_that.name,_that.baseUrl,_that.opti
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int schemaVersion,  String id,  String name,  String baseUrl,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteDefinition() when $default != null:
-return $default(_that.schemaVersion,_that.id,_that.name,_that.baseUrl,_that.options,_that.parsers,_that.endpoints);case _:
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.parsers,_that.endpoints);case _:
   return null;
 
 }
@@ -224,13 +793,12 @@ return $default(_that.schemaVersion,_that.id,_that.name,_that.baseUrl,_that.opti
 
 @JsonSerializable(explicitToJson: true)
 class _SiteDefinition extends SiteDefinition {
-  const _SiteDefinition({this.schemaVersion = 0, this.id = '', this.name = '', this.baseUrl = '', this.options = const SiteOptions(),  List<ParserRule> parsers = const <ParserRule>[],  List<EndpointRule> endpoints = const <EndpointRule>[]}): _parsers = parsers,_endpoints = endpoints,super._();
+  const _SiteDefinition({this.schemaVersion = 0, this.meta = const SiteMeta(), this.update = const SiteUpdate(), this.options = const SiteOptions(),  List<ParserRule> parsers = const <ParserRule>[],  List<EndpointRule> endpoints = const <EndpointRule>[]}): _parsers = parsers,_endpoints = endpoints,super._();
   factory _SiteDefinition.fromJson(Map<String, dynamic> json) => _$SiteDefinitionFromJson(json);
 
 @override@JsonKey() final  int schemaVersion;
-@override@JsonKey() final  String id;
-@override@JsonKey() final  String name;
-@override@JsonKey() final  String baseUrl;
+@override@JsonKey() final  SiteMeta meta;
+@override@JsonKey() final  SiteUpdate update;
 @override@JsonKey() final  SiteOptions options;
  final  List<ParserRule> _parsers;
 @override@JsonKey() List<ParserRule> get parsers {
@@ -260,18 +828,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteDefinition&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.baseUrl, baseUrl) || other.baseUrl == baseUrl)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.parsers, _parsers)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteDefinition&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.update, update) || other.update == update)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.parsers, _parsers)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,schemaVersion,id,name,baseUrl,options,const DeepCollectionEquality().hash(_parsers),const DeepCollectionEquality().hash(_endpoints));
+    return Object.hash(runtimeType,schemaVersion,meta,update,options,const DeepCollectionEquality().hash(_parsers),const DeepCollectionEquality().hash(_endpoints));
 }
 
 @override
 String toString() {
-    return 'SiteDefinition(schemaVersion: $schemaVersion, id: $id, name: $name, baseUrl: $baseUrl, options: $options, parsers: $parsers, endpoints: $endpoints)';
+    return 'SiteDefinition(schemaVersion: $schemaVersion, meta: $meta, update: $update, options: $options, parsers: $parsers, endpoints: $endpoints)';
 }
 
 
@@ -282,11 +850,11 @@ abstract mixin class _$SiteDefinitionCopyWith<$Res> implements $SiteDefinitionCo
   factory _$SiteDefinitionCopyWith(_SiteDefinition value, $Res Function(_SiteDefinition) _then) = __$SiteDefinitionCopyWithImpl;
 @override @useResult
 $Res call({
- int schemaVersion, String id, String name, String baseUrl, SiteOptions options, List<ParserRule> parsers, List<EndpointRule> endpoints
+ int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ParserRule> parsers, List<EndpointRule> endpoints
 });
 
 
-@override $SiteOptionsCopyWith<$Res> get options;
+@override $SiteMetaCopyWith<$Res> get meta;@override $SiteUpdateCopyWith<$Res> get update;@override $SiteOptionsCopyWith<$Res> get options;
 
 }
 /// @nodoc
@@ -299,13 +867,12 @@ class __$SiteDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? schemaVersion = null,Object? id = null,Object? name = null,Object? baseUrl = null,Object? options = null,Object? parsers = null,Object? endpoints = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? parsers = null,Object? endpoints = null,}) {
   return _then(_SiteDefinition(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
-as int,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
-as String,baseUrl: null == baseUrl ? _self.baseUrl : baseUrl // ignore: cast_nullable_to_non_nullable
-as String,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
+as int,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
+as SiteMeta,update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
+as SiteUpdate,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as SiteOptions,parsers: null == parsers ? _self._parsers : parsers // ignore: cast_nullable_to_non_nullable
 as List<ParserRule>,endpoints: null == endpoints ? _self._endpoints : endpoints // ignore: cast_nullable_to_non_nullable
 as List<EndpointRule>,
@@ -313,6 +880,24 @@ as List<EndpointRule>,
 }
 
 /// Create a copy of SiteDefinition
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SiteMetaCopyWith<$Res> get meta {
+  
+  return $SiteMetaCopyWith<$Res>(_self.meta, (value) {
+    return _then(_self.copyWith(meta: value));
+  });
+}/// Create a copy of SiteDefinition
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SiteUpdateCopyWith<$Res> get update {
+  
+  return $SiteUpdateCopyWith<$Res>(_self.update, (value) {
+    return _then(_self.copyWith(update: value));
+  });
+}/// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
@@ -600,7 +1185,7 @@ as String,
 /// @nodoc
 mixin _$SiteOptions {
 
- String get flags; String get loginUrl; String get loginCookiePattern; String get loginCookieDescription; List<DomainValueRule> get headers; List<DomainValueRule> get cookies;
+ String get flags; List<DomainValueRule> get headers; List<DomainValueRule> get cookies;
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -614,20 +1199,20 @@ $SiteOptionsCopyWith<SiteOptions> get copyWith => _$SiteOptionsCopyWithImpl<Site
 @override
 bool operator ==(Object other) {
   final _this = this as SiteOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.flags, _this.flags) || other.flags == _this.flags)&&(identical(other.loginUrl, _this.loginUrl) || other.loginUrl == _this.loginUrl)&&(identical(other.loginCookiePattern, _this.loginCookiePattern) || other.loginCookiePattern == _this.loginCookiePattern)&&(identical(other.loginCookieDescription, _this.loginCookieDescription) || other.loginCookieDescription == _this.loginCookieDescription)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.flags, _this.flags) || other.flags == _this.flags)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteOptions;
-  return Object.hash(runtimeType,_this.flags,_this.loginUrl,_this.loginCookiePattern,_this.loginCookieDescription,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.cookies));
+  return Object.hash(runtimeType,_this.flags,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.cookies));
 }
 
 @override
 String toString() {
   final _this = this as SiteOptions;
-  return 'SiteOptions(flags: ${_this.flags}, loginUrl: ${_this.loginUrl}, loginCookiePattern: ${_this.loginCookiePattern}, loginCookieDescription: ${_this.loginCookieDescription}, headers: ${_this.headers}, cookies: ${_this.cookies})';
+  return 'SiteOptions(flags: ${_this.flags}, headers: ${_this.headers}, cookies: ${_this.cookies})';
 }
 
 
@@ -638,7 +1223,7 @@ abstract mixin class $SiteOptionsCopyWith<$Res>  {
   factory $SiteOptionsCopyWith(SiteOptions value, $Res Function(SiteOptions) _then) = _$SiteOptionsCopyWithImpl;
 @useResult
 $Res call({
- String flags, String loginUrl, String loginCookiePattern, String loginCookieDescription, List<DomainValueRule> headers, List<DomainValueRule> cookies
+ String flags, List<DomainValueRule> headers, List<DomainValueRule> cookies
 });
 
 
@@ -655,12 +1240,9 @@ class _$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? flags = null,Object? loginUrl = null,Object? loginCookiePattern = null,Object? loginCookieDescription = null,Object? headers = null,Object? cookies = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? flags = null,Object? headers = null,Object? cookies = null,}) {
   return _then(SiteOptions(
 flags: null == flags ? _self.flags : flags // ignore: cast_nullable_to_non_nullable
-as String,loginUrl: null == loginUrl ? _self.loginUrl : loginUrl // ignore: cast_nullable_to_non_nullable
-as String,loginCookiePattern: null == loginCookiePattern ? _self.loginCookiePattern : loginCookiePattern // ignore: cast_nullable_to_non_nullable
-as String,loginCookieDescription: null == loginCookieDescription ? _self.loginCookieDescription : loginCookieDescription // ignore: cast_nullable_to_non_nullable
 as String,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,
@@ -745,10 +1327,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String flags,  String loginUrl,  String loginCookiePattern,  String loginCookieDescription,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.flags,_that.loginUrl,_that.loginCookiePattern,_that.loginCookieDescription,_that.headers,_that.cookies);case _:
+return $default(_that.flags,_that.headers,_that.cookies);case _:
   return orElse();
 
 }
@@ -766,10 +1348,10 @@ return $default(_that.flags,_that.loginUrl,_that.loginCookiePattern,_that.loginC
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String flags,  String loginUrl,  String loginCookiePattern,  String loginCookieDescription,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions():
-return $default(_that.flags,_that.loginUrl,_that.loginCookiePattern,_that.loginCookieDescription,_that.headers,_that.cookies);}
+return $default(_that.flags,_that.headers,_that.cookies);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -783,10 +1365,10 @@ return $default(_that.flags,_that.loginUrl,_that.loginCookiePattern,_that.loginC
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String flags,  String loginUrl,  String loginCookiePattern,  String loginCookieDescription,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.flags,_that.loginUrl,_that.loginCookiePattern,_that.loginCookieDescription,_that.headers,_that.cookies);case _:
+return $default(_that.flags,_that.headers,_that.cookies);case _:
   return null;
 
 }
@@ -798,13 +1380,10 @@ return $default(_that.flags,_that.loginUrl,_that.loginCookiePattern,_that.loginC
 
 @JsonSerializable(explicitToJson: true)
 class _SiteOptions implements SiteOptions {
-  const _SiteOptions({this.flags = '', this.loginUrl = '', this.loginCookiePattern = '', this.loginCookieDescription = '',  List<DomainValueRule> headers = const <DomainValueRule>[],  List<DomainValueRule> cookies = const <DomainValueRule>[]}): _headers = headers,_cookies = cookies;
+  const _SiteOptions({this.flags = '',  List<DomainValueRule> headers = const <DomainValueRule>[],  List<DomainValueRule> cookies = const <DomainValueRule>[]}): _headers = headers,_cookies = cookies;
   factory _SiteOptions.fromJson(Map<String, dynamic> json) => _$SiteOptionsFromJson(json);
 
 @override@JsonKey() final  String flags;
-@override@JsonKey() final  String loginUrl;
-@override@JsonKey() final  String loginCookiePattern;
-@override@JsonKey() final  String loginCookieDescription;
  final  List<DomainValueRule> _headers;
 @override@JsonKey() List<DomainValueRule> get headers {
   if (_headers is EqualUnmodifiableListView) return _headers;
@@ -833,18 +1412,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.flags, flags) || other.flags == flags)&&(identical(other.loginUrl, loginUrl) || other.loginUrl == loginUrl)&&(identical(other.loginCookiePattern, loginCookiePattern) || other.loginCookiePattern == loginCookiePattern)&&(identical(other.loginCookieDescription, loginCookieDescription) || other.loginCookieDescription == loginCookieDescription)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.cookies, _cookies));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.flags, flags) || other.flags == flags)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.cookies, _cookies));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,flags,loginUrl,loginCookiePattern,loginCookieDescription,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_cookies));
+    return Object.hash(runtimeType,flags,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_cookies));
 }
 
 @override
 String toString() {
-    return 'SiteOptions(flags: $flags, loginUrl: $loginUrl, loginCookiePattern: $loginCookiePattern, loginCookieDescription: $loginCookieDescription, headers: $headers, cookies: $cookies)';
+    return 'SiteOptions(flags: $flags, headers: $headers, cookies: $cookies)';
 }
 
 
@@ -855,7 +1434,7 @@ abstract mixin class _$SiteOptionsCopyWith<$Res> implements $SiteOptionsCopyWith
   factory _$SiteOptionsCopyWith(_SiteOptions value, $Res Function(_SiteOptions) _then) = __$SiteOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- String flags, String loginUrl, String loginCookiePattern, String loginCookieDescription, List<DomainValueRule> headers, List<DomainValueRule> cookies
+ String flags, List<DomainValueRule> headers, List<DomainValueRule> cookies
 });
 
 
@@ -872,12 +1451,9 @@ class __$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? flags = null,Object? loginUrl = null,Object? loginCookiePattern = null,Object? loginCookieDescription = null,Object? headers = null,Object? cookies = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? flags = null,Object? headers = null,Object? cookies = null,}) {
   return _then(_SiteOptions(
 flags: null == flags ? _self.flags : flags // ignore: cast_nullable_to_non_nullable
-as String,loginUrl: null == loginUrl ? _self.loginUrl : loginUrl // ignore: cast_nullable_to_non_nullable
-as String,loginCookiePattern: null == loginCookiePattern ? _self.loginCookiePattern : loginCookiePattern // ignore: cast_nullable_to_non_nullable
-as String,loginCookieDescription: null == loginCookieDescription ? _self.loginCookieDescription : loginCookieDescription // ignore: cast_nullable_to_non_nullable
 as String,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,

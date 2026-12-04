@@ -22,6 +22,38 @@ enum EndpointCachePolicy { networkFirst, cacheFirst, noCache }
 /// continuation 值在下一次请求中的注入位置。
 enum ContinuationTarget { url, variable }
 
+/// 站点身份与发布信息。
+@freezed
+sealed class SiteMeta with _$SiteMeta {
+  @JsonSerializable(explicitToJson: true)
+  const factory SiteMeta({
+    @Default('') String id,
+    @Default('') String name,
+    @Default('') String namespace,
+    @Default('') String baseUrl,
+    @Default('') String version,
+    @Default('') String description,
+    @Default('') String author,
+    @Default('') String supportUrl,
+  }) = _SiteMeta;
+
+  factory SiteMeta.fromJson(Map<String, dynamic> json) =>
+      _$SiteMetaFromJson(json);
+}
+
+/// 规则更新地址。
+@freezed
+sealed class SiteUpdate with _$SiteUpdate {
+  @JsonSerializable(explicitToJson: true)
+  const factory SiteUpdate({
+    @Default('') String downloadURL,
+    @Default('') String updateURL,
+  }) = _SiteUpdate;
+
+  factory SiteUpdate.fromJson(Map<String, dynamic> json) =>
+      _$SiteUpdateFromJson(json);
+}
+
 /// schema v4 站点的声明式定义。
 ///
 /// 定义本身不执行网络或解析操作，必须先通过 `SiteCompiler` 校验。
@@ -32,9 +64,8 @@ sealed class SiteDefinition with _$SiteDefinition {
   @JsonSerializable(explicitToJson: true)
   const factory SiteDefinition({
     @Default(0) int schemaVersion,
-    @Default('') String id,
-    @Default('') String name,
-    @Default('') String baseUrl,
+    @Default(SiteMeta()) SiteMeta meta,
+    @Default(SiteUpdate()) SiteUpdate update,
     @Default(SiteOptions()) SiteOptions options,
     @Default(<ParserRule>[]) List<ParserRule> parsers,
     @Default(<EndpointRule>[]) List<EndpointRule> endpoints,
@@ -130,9 +161,6 @@ sealed class SiteOptions with _$SiteOptions {
   @JsonSerializable(explicitToJson: true)
   const factory SiteOptions({
     @Default('') String flags,
-    @Default('') String loginUrl,
-    @Default('') String loginCookiePattern,
-    @Default('') String loginCookieDescription,
     @Default(<DomainValueRule>[]) List<DomainValueRule> headers,
     @Default(<DomainValueRule>[]) List<DomainValueRule> cookies,
   }) = _SiteOptions;

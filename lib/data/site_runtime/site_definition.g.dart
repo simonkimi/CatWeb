@@ -6,12 +6,48 @@ part of 'site_definition.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
+_SiteMeta _$SiteMetaFromJson(Map<String, dynamic> json) => _SiteMeta(
+  id: json['id'] as String? ?? '',
+  name: json['name'] as String? ?? '',
+  namespace: json['namespace'] as String? ?? '',
+  baseUrl: json['baseUrl'] as String? ?? '',
+  version: json['version'] as String? ?? '',
+  description: json['description'] as String? ?? '',
+  author: json['author'] as String? ?? '',
+  supportUrl: json['supportUrl'] as String? ?? '',
+);
+
+Map<String, dynamic> _$SiteMetaToJson(_SiteMeta instance) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'namespace': instance.namespace,
+  'baseUrl': instance.baseUrl,
+  'version': instance.version,
+  'description': instance.description,
+  'author': instance.author,
+  'supportUrl': instance.supportUrl,
+};
+
+_SiteUpdate _$SiteUpdateFromJson(Map<String, dynamic> json) => _SiteUpdate(
+  downloadURL: json['downloadURL'] as String? ?? '',
+  updateURL: json['updateURL'] as String? ?? '',
+);
+
+Map<String, dynamic> _$SiteUpdateToJson(_SiteUpdate instance) =>
+    <String, dynamic>{
+      'downloadURL': instance.downloadURL,
+      'updateURL': instance.updateURL,
+    };
+
 _SiteDefinition _$SiteDefinitionFromJson(Map<String, dynamic> json) =>
     _SiteDefinition(
       schemaVersion: (json['schemaVersion'] as num?)?.toInt() ?? 0,
-      id: json['id'] as String? ?? '',
-      name: json['name'] as String? ?? '',
-      baseUrl: json['baseUrl'] as String? ?? '',
+      meta: json['meta'] == null
+          ? const SiteMeta()
+          : SiteMeta.fromJson(json['meta'] as Map<String, dynamic>),
+      update: json['update'] == null
+          ? const SiteUpdate()
+          : SiteUpdate.fromJson(json['update'] as Map<String, dynamic>),
       options: json['options'] == null
           ? const SiteOptions()
           : SiteOptions.fromJson(json['options'] as Map<String, dynamic>),
@@ -30,9 +66,8 @@ _SiteDefinition _$SiteDefinitionFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$SiteDefinitionToJson(_SiteDefinition instance) =>
     <String, dynamic>{
       'schemaVersion': instance.schemaVersion,
-      'id': instance.id,
-      'name': instance.name,
-      'baseUrl': instance.baseUrl,
+      'meta': instance.meta.toJson(),
+      'update': instance.update.toJson(),
       'options': instance.options.toJson(),
       'parsers': instance.parsers.map((e) => e.toJson()).toList(),
       'endpoints': instance.endpoints.map((e) => e.toJson()).toList(),
@@ -64,9 +99,6 @@ const _$DomainMatchModeEnumMap = {
 
 _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
   flags: json['flags'] as String? ?? '',
-  loginUrl: json['loginUrl'] as String? ?? '',
-  loginCookiePattern: json['loginCookiePattern'] as String? ?? '',
-  loginCookieDescription: json['loginCookieDescription'] as String? ?? '',
   headers:
       (json['headers'] as List<dynamic>?)
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
@@ -82,9 +114,6 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
 Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
     <String, dynamic>{
       'flags': instance.flags,
-      'loginUrl': instance.loginUrl,
-      'loginCookiePattern': instance.loginCookiePattern,
-      'loginCookieDescription': instance.loginCookieDescription,
       'headers': instance.headers.map((e) => e.toJson()).toList(),
       'cookies': instance.cookies.map((e) => e.toJson()).toList(),
     };

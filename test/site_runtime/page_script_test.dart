@@ -30,6 +30,9 @@ void main() {
     });
 
     expect(compiled.definition.schemaVersion, 4);
+    expect(compiled.definition.meta.id, 'site');
+    expect(compiled.definition.meta.baseUrl, 'https://example.com');
+    expect(compiled.definition.toJson().containsKey('id'), isFalse);
     final source = compiled.endpoint('home').source;
     expect(source, isA<FetchEndpointSource>());
     final fetch = source as FetchEndpointSource;
@@ -44,9 +47,11 @@ void main() {
       () => const SiteCompiler().compile(
         SiteDefinition(
           schemaVersion: SiteDefinition.currentSchemaVersion,
-          id: 'site',
-          name: 'Site',
-          baseUrl: 'https://example.com',
+          meta: const SiteMeta(
+            id: 'site',
+            name: 'Site',
+            baseUrl: 'https://example.com',
+          ),
           endpoints: [
             EndpointRule(
               id: 'home',

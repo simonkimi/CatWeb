@@ -10,7 +10,6 @@ import 'package:catweb/ui/pages/rules_add_guide/rules_endpoint_editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_parser_editor.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
-import 'package:catweb/ui/widgets/cupertino_divider.dart';
 import 'package:catweb/ui/widgets/cupertino_input.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/context_helper.dart';
@@ -30,28 +29,35 @@ class _RulesEditPageState extends State<RulesEditPage> {
   late final RulesEditorController editor;
   late final TextEditingController idController;
   late final TextEditingController nameController;
+  late final TextEditingController namespaceController;
   late final TextEditingController baseUrlController;
+  late final TextEditingController versionController;
+  late final TextEditingController descriptionController;
+  late final TextEditingController authorController;
+  late final TextEditingController supportUrlController;
+  late final TextEditingController downloadUrlController;
+  late final TextEditingController updateUrlController;
   late final TextEditingController flagsController;
-  late final TextEditingController loginUrlController;
-  late final TextEditingController loginCookiePatternController;
-  late final TextEditingController loginCookieDescriptionController;
   bool saving = false;
 
   @override
   void initState() {
     super.initState();
     editor = RulesEditorController.fromDatabase(widget.db);
-    idController = TextEditingController(text: editor.definition.id);
-    nameController = TextEditingController(text: editor.definition.name);
-    baseUrlController = TextEditingController(text: editor.definition.baseUrl);
-    final options = editor.definition.options;
-    flagsController = TextEditingController(text: options.flags);
-    loginUrlController = TextEditingController(text: options.loginUrl);
-    loginCookiePatternController = TextEditingController(
-      text: options.loginCookiePattern,
-    );
-    loginCookieDescriptionController = TextEditingController(
-      text: options.loginCookieDescription,
+    final meta = editor.definition.meta;
+    idController = TextEditingController(text: meta.id);
+    nameController = TextEditingController(text: meta.name);
+    namespaceController = TextEditingController(text: meta.namespace);
+    baseUrlController = TextEditingController(text: meta.baseUrl);
+    versionController = TextEditingController(text: meta.version);
+    descriptionController = TextEditingController(text: meta.description);
+    authorController = TextEditingController(text: meta.author);
+    final update = editor.definition.update;
+    supportUrlController = TextEditingController(text: meta.supportUrl);
+    downloadUrlController = TextEditingController(text: update.downloadURL);
+    updateUrlController = TextEditingController(text: update.updateURL);
+    flagsController = TextEditingController(
+      text: editor.definition.options.flags,
     );
   }
 
@@ -124,27 +130,35 @@ class _RulesEditPageState extends State<RulesEditPage> {
           labelText: I.of(context).name,
           controller: nameController,
         ),
+        TripleTextField(labelText: '命名空间', controller: namespaceController),
         TripleTextField(
           labelText: I.of(context).base_url,
           controller: baseUrlController,
           keyboardType: TextInputType.url,
         ),
-        TripleTextField(labelText: '标志', controller: flagsController),
-        const CupertinoDivider(height: 30),
+        TripleTextField(labelText: '版本', controller: versionController),
         TripleTextField(
-          labelText: I.of(context).login_url,
-          controller: loginUrlController,
-        ),
-        TripleTextField(
-          labelText: I.of(context).login_url_reg,
-          controller: loginCookiePatternController,
-        ),
-        TripleTextField(
-          labelText: 'Cookie 跨域说明',
-          controller: loginCookieDescriptionController,
+          labelText: I.of(context).description,
+          controller: descriptionController,
           minLine: 3,
         ),
-        const CupertinoDivider(height: 30),
+        TripleTextField(labelText: '作者', controller: authorController),
+        TripleTextField(
+          labelText: '支持URL',
+          controller: supportUrlController,
+          keyboardType: TextInputType.url,
+        ),
+        TripleTextField(
+          labelText: 'downloadURL',
+          controller: downloadUrlController,
+          keyboardType: TextInputType.url,
+        ),
+        TripleTextField(
+          labelText: 'updateURL',
+          controller: updateUrlController,
+          keyboardType: TextInputType.url,
+        ),
+        TripleTextField(labelText: '标志', controller: flagsController),
       ],
     );
   }
@@ -163,15 +177,19 @@ class _RulesEditPageState extends State<RulesEditPage> {
       editor.updateBasic(
         id: idController.text.trim(),
         name: nameController.text.trim(),
+        namespace: namespaceController.text.trim(),
         baseUrl: baseUrlController.text.trim(),
+        version: versionController.text.trim(),
+        description: descriptionController.text.trim(),
+        author: authorController.text.trim(),
+        supportUrl: supportUrlController.text.trim(),
+      );
+      editor.updateSource(
+        downloadURL: downloadUrlController.text.trim(),
+        updateURL: updateUrlController.text.trim(),
       );
       editor.updateOptions(
-        editor.definition.options.copyWith(
-          flags: flagsController.text.trim(),
-          loginUrl: loginUrlController.text.trim(),
-          loginCookiePattern: loginCookiePatternController.text.trim(),
-          loginCookieDescription: loginCookieDescriptionController.text.trim(),
-        ),
+        editor.definition.options.copyWith(flags: flagsController.text.trim()),
       );
       final definition = const SiteCompiler()
           .compile(editor.definition)
@@ -208,11 +226,15 @@ class _RulesEditPageState extends State<RulesEditPage> {
     editor.dispose();
     idController.dispose();
     nameController.dispose();
+    namespaceController.dispose();
     baseUrlController.dispose();
+    versionController.dispose();
+    descriptionController.dispose();
+    authorController.dispose();
+    supportUrlController.dispose();
+    downloadUrlController.dispose();
+    updateUrlController.dispose();
     flagsController.dispose();
-    loginUrlController.dispose();
-    loginCookiePatternController.dispose();
-    loginCookieDescriptionController.dispose();
     super.dispose();
   }
 }

@@ -37,11 +37,39 @@ class RulesEditorController extends ChangeNotifier {
   SiteDefinition definition;
   final bool replacedInvalidRule;
 
-  void updateBasic({String? id, String? name, String? baseUrl}) {
+  void updateBasic({
+    String? id,
+    String? name,
+    String? namespace,
+    String? baseUrl,
+    String? version,
+    String? description,
+    String? author,
+    String? supportUrl,
+  }) {
+    final meta = definition.meta;
     definition = definition.copyWith(
-      id: id ?? definition.id,
-      name: name ?? definition.name,
-      baseUrl: baseUrl ?? definition.baseUrl,
+      meta: meta.copyWith(
+        id: id ?? meta.id,
+        name: name ?? meta.name,
+        namespace: namespace ?? meta.namespace,
+        baseUrl: baseUrl ?? meta.baseUrl,
+        version: version ?? meta.version,
+        description: description ?? meta.description,
+        author: author ?? meta.author,
+        supportUrl: supportUrl ?? meta.supportUrl,
+      ),
+    );
+    notifyListeners();
+  }
+
+  void updateSource({String? downloadURL, String? updateURL}) {
+    final current = definition.update;
+    definition = definition.copyWith(
+      update: current.copyWith(
+        downloadURL: downloadURL ?? current.downloadURL,
+        updateURL: updateURL ?? current.updateURL,
+      ),
     );
     notifyListeners();
   }
@@ -126,8 +154,6 @@ class RulesEditorController extends ChangeNotifier {
 
   static SiteDefinition _emptyDefinition(String id) => SiteDefinition(
     schemaVersion: SiteDefinition.currentSchemaVersion,
-    id: id,
-    name: '',
-    baseUrl: '',
+    meta: SiteMeta(id: id),
   );
 }

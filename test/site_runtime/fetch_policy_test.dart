@@ -118,9 +118,11 @@ CompiledSite _site(EndpointRule endpoint) {
   return const SiteCompiler().compile(
     SiteDefinition(
       schemaVersion: SiteDefinition.currentSchemaVersion,
-      id: 'site',
-      name: 'Site',
-      baseUrl: 'https://abc.e-hentai.org',
+      meta: const SiteMeta(
+        id: 'site',
+        name: 'Site',
+        baseUrl: 'https://abc.e-hentai.org',
+      ),
       parsers: [ParserRule(id: 'page', kind: EndpointKind.reader)],
       endpoints: [endpoint],
     ),

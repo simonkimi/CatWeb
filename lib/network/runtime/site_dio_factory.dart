@@ -59,7 +59,7 @@ final class SiteDioFactory {
   }) {
     final dio = Dio(
       BaseOptions(
-        baseUrl: definition.baseUrl,
+        baseUrl: definition.meta.baseUrl,
         connectTimeout: const Duration(seconds: 60),
         receiveTimeout: const Duration(minutes: 5),
         sendTimeout: const Duration(seconds: 60),

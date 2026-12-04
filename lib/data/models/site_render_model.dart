@@ -52,7 +52,7 @@ final class SiteRenderConfigModel {
   late final SiteSession session;
 
   WebTableData get dbEntity => _dbEntity;
-  String get name => definition.name;
+  String get name => definition.meta.name;
   int get id => _dbEntity.id;
   ImageRepository get imageRepository => session.images;
 

@@ -68,14 +68,18 @@ const commonRule = ParserRule(
 /// 该定义直接使用当前运行时模型，不承担旧 schema 的转换职责。
 SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
   schemaVersion: SiteDefinition.currentSchemaVersion,
-  id: id,
-  name: 'E-Hentai',
-  baseUrl: 'https://e-hentai.org/',
+  meta: SiteMeta(
+    id: id,
+    name: 'E-Hentai',
+    namespace: 'https://github.com/simonkimi',
+    author: 'simonkimi',
+    baseUrl: 'https://e-hentai.org/',
+    version: '1.0.0',
+    description: 'E-Hentai 调试模板',
+    supportUrl: 'https://github.com/simonkimi/catweb/issues',
+  ),
   options: SiteOptions(
     flags: 'ignoreCertificate',
-    loginUrl: 'https://e-hentai.org/bounce_login.php',
-    loginCookiePattern: 'e-hentai.org',
-    loginCookieDescription: '因为登录无法直连，登录域名与站点域名不同',
     headers: const [],
     cookies: [
       DomainValueRule(

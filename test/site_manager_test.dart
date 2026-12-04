@@ -71,9 +71,11 @@ void main() {
 
     const blueprint = SiteDefinition(
       schemaVersion: SiteDefinition.currentSchemaVersion,
-      id: 'example',
-      name: 'Example Site',
-      baseUrl: 'https://example.test',
+      meta: SiteMeta(
+        id: 'example',
+        name: 'Example Site',
+        baseUrl: 'https://example.test',
+      ),
     );
     await tester.runAsync(
       () => db.webDao.insert(
@@ -175,13 +177,13 @@ void main() {
     final name = find.byWidgetPredicate(
       (widget) =>
           widget is CupertinoTextField &&
-          widget.controller?.text == blueprint.name,
+          widget.controller?.text == blueprint.meta.name,
     );
     await tester.enterText(name, 'Edited Site');
     await tap('保存');
     expect(find.text('Edited Site'), findsOneWidget);
     await tap('分享规则');
-    expect(jsonDecode(clipboard!)['name'], 'Edited Site');
+    expect(jsonDecode(clipboard!)['meta']['name'], 'Edited Site');
     await tester.pump(const Duration(seconds: 4));
 
     await tap('查看 Cookies');

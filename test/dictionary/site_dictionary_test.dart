@@ -253,9 +253,11 @@ void main() {
       });
       final definition = SiteDefinition(
         schemaVersion: SiteDefinition.currentSchemaVersion,
-        id: 'same-rule-id',
-        name: 'Test',
-        baseUrl: 'http://127.0.0.1:${server.port}',
+        meta: SiteMeta(
+          id: 'same-rule-id',
+          name: 'Test',
+          baseUrl: 'http://127.0.0.1:${server.port}',
+        ),
         parsers: const [
           ParserRule(id: 'html', kind: EndpointKind.list, config: _config),
         ],

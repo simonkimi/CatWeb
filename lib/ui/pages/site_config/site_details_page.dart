@@ -97,8 +97,8 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
           children: [
             if (blueprint case final definition?) ...[
               CupertinoListTile(
-                title: Text(definition.name),
-                subtitle: Text(definition.baseUrl),
+                title: Text(definition.meta.name),
+                subtitle: Text(definition.meta.baseUrl),
               ),
             ] else
               const CupertinoListTile(
@@ -170,7 +170,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
               ),
               onTap: _deleting || _dictionaryBusy
                   ? null
-                  : () => _deleteSite(site, blueprint?.name ?? '无效站点'),
+                  : () => _deleteSite(site, blueprint?.meta.name ?? '无效站点'),
             ),
           ],
         ),
