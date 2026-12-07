@@ -7,7 +7,7 @@ project(runner LANGUAGES CXX)
 set(BINARY_NAME "catweb")
 # The unique GTK application identifier for this application. See:
 # https://wiki.gnome.org/HowDoI/ChooseApplicationID
-set(APPLICATION_ID "com.example.catweb")
+set(APPLICATION_ID "ink.z31.catweb")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -93,6 +93,21 @@ set(INSTALL_BUNDLE_LIB_DIR "${CMAKE_INSTALL_PREFIX}/lib")
 
 install(TARGETS ${BINARY_NAME} RUNTIME DESTINATION "${CMAKE_INSTALL_PREFIX}"
   COMPONENT Runtime)
+
+install(CODE "
+  file(WRITE \"${CMAKE_INSTALL_PREFIX}/ink.z31.catweb.desktop\"
+\"[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Catweb
+Comment=Catweb
+Exec=${CMAKE_INSTALL_PREFIX}/catweb %u
+Terminal=false
+Categories=Network;
+MimeType=x-scheme-handler/catweb;
+StartupWMClass=ink.z31.catweb
+\")
+  " COMPONENT Runtime)
 
 install(FILES "${FLUTTER_ICU_DATA_FILE}" DESTINATION "${INSTALL_BUNDLE_DATA_DIR}"
   COMPONENT Runtime)

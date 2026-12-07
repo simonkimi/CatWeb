@@ -9,6 +9,10 @@ import 'package:flutter/foundation.dart';
 class RulesEditorController extends ChangeNotifier {
   RulesEditorController._(this.definition, {required this.replacedInvalidRule});
 
+  factory RulesEditorController.fromDefinition(SiteDefinition definition) {
+    return RulesEditorController._(definition, replacedInvalidRule: false);
+  }
+
   factory RulesEditorController.fromDatabase(WebTableData? database) {
     if (database != null) {
       try {

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Catweb
+Comment=Catweb
+Exec=catweb %u
+Terminal=false
+Categories=Network;
+MimeType=x-scheme-handler/catweb;
+StartupWMClass=ink.z31.catweb

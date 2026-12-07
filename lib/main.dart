@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:ui';
 
+import 'package:app_links/app_links.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/global.dart';
@@ -10,6 +12,7 @@ import 'package:catweb/env.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
 import 'package:catweb/src/rust/frb_generated.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_import_flow.dart';
 import 'package:catweb/ui/pages/view_page/viewer_main.dart';
 import 'package:catweb/ui/theme/themes.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -106,6 +109,47 @@ class MyApp extends HookWidget {
     final brightness =
         useValueListenable(setting.themeMode).forcedBrightness ??
         platformBrightness;
+    useEffect(() {
+      final links = AppLinks();
+      var disposed = false;
+      var busy = false;
+      String? recent;
+      var recentAt = DateTime.fromMillisecondsSinceEpoch(0);
+
+      Future<void> open(Uri uri) async {
+        final key = uri.toString();
+        final now = DateTime.now();
+        if (key == recent &&
+            now.difference(recentAt) < const Duration(seconds: 2)) {
+          return;
+        }
+        if (busy) return;
+        final context = ruleImportNavigatorKey.currentContext;
+        if (context == null) return;
+        recent = key;
+        recentAt = now;
+        busy = true;
+        try {
+          await importRuleFromLink(context, key);
+        } finally {
+          busy = false;
+        }
+      }
+
+      final subscription = links.uriLinkStream.listen((uri) {
+        if (!disposed) unawaited(open(uri));
+      }, onError: (_, _) {});
+      unawaited(() async {
+        try {
+          final uri = await links.getInitialLink();
+          if (!disposed && uri != null) await open(uri);
+        } catch (_) {}
+      }());
+      return () {
+        disposed = true;
+        unawaited(subscription.cancel());
+      };
+    }, const []);
     useOnAppLifecycleStateChange((previous, current) {
       if (setting.blurWhenBackground.value) {
         final newState = current != AppLifecycleState.resumed;
@@ -125,6 +169,7 @@ class MyApp extends HookWidget {
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(platformBrightness: brightness),
         child: CupertinoApp(
+          navigatorKey: ruleImportNavigatorKey,
           title: 'CatWeb',
           debugShowCheckedModeBanner: false,
           localizationsDelegates: I.localizationsDelegates,

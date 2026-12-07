@@ -3,6 +3,7 @@ import 'package:catweb/app.dart';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/database/database.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_import_flow.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/site_config/site_details_page.dart';
 import 'package:catweb/ui/pages/setting_page/setting_page.dart';
@@ -74,9 +75,9 @@ class _SiteManagerList extends StatelessWidget {
                   onPressed: () => parentNavigator.to(const RulesEditPage()),
                   child: const Icon(CupertinoIcons.add),
                 ),
-                const CupertinoButton(
-                  onPressed: null,
-                  child: Icon(CupertinoIcons.qrcode_viewfinder),
+                CupertinoButton(
+                  onPressed: () => showRuleImportSheet(context),
+                  child: const Icon(CupertinoIcons.square_arrow_down),
                 ),
                 CupertinoButton(
                   onPressed: () => context.to(const SettingsPage()),

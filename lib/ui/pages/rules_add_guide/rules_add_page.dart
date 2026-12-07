@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_advanced_editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
@@ -17,9 +18,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 class RulesEditPage extends StatefulWidget {
-  const RulesEditPage({super.key, this.db});
+  const RulesEditPage({super.key, this.db, this.initial});
 
   final WebTableData? db;
+  final SiteDefinition? initial;
 
   @override
   State<RulesEditPage> createState() => _RulesEditPageState();
@@ -43,7 +45,10 @@ class _RulesEditPageState extends State<RulesEditPage> {
   @override
   void initState() {
     super.initState();
-    editor = RulesEditorController.fromDatabase(widget.db);
+    final initial = widget.initial;
+    editor = initial != null
+        ? RulesEditorController.fromDefinition(initial)
+        : RulesEditorController.fromDatabase(widget.db);
     final meta = editor.definition.meta;
     idController = TextEditingController(text: meta.id);
     nameController = TextEditingController(text: meta.name);
