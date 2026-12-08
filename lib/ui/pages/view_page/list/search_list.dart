@@ -119,6 +119,7 @@ class SearchPage extends StatelessWidget {
         padding: const EdgeInsets.only(left: 10, right: 10, bottom: 5),
         child: CupertinoTextField(
           controller: notifier.textController,
+          focusNode: notifier.focusNode,
           decoration: BoxDecoration(
             color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
             borderRadius: BorderRadius.circular(50),

@@ -62,6 +62,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AutoCompleteResult dco_decode_auto_complete_result(dynamic raw);
+
+  @protected
+  AutoCompleteResultItem dco_decode_auto_complete_result_item(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
@@ -121,6 +127,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageResult dco_decode_image_result(dynamic raw);
+
+  @protected
+  List<AutoCompleteResultItem> dco_decode_list_auto_complete_result_item(
+    dynamic raw,
+  );
 
   @protected
   List<CommentResult> dco_decode_list_comment_result(dynamic raw);
@@ -297,6 +308,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AutoCompleteResult sse_decode_auto_complete_result(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  AutoCompleteResultItem sse_decode_auto_complete_result_item(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
@@ -370,6 +391,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageResult sse_decode_image_result(SseDeserializer deserializer);
+
+  @protected
+  List<AutoCompleteResultItem> sse_decode_list_auto_complete_result_item(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<CommentResult> sse_decode_list_comment_result(
@@ -582,6 +608,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_auto_complete_result(
+    AutoCompleteResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_auto_complete_result_item(
+    AutoCompleteResultItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
@@ -667,6 +705,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_image_result(ImageResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_auto_complete_result_item(
+    List<AutoCompleteResultItem> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_comment_result(

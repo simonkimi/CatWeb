@@ -28,6 +28,7 @@ final class SiteDictionaryParser implements ParserEngine {
         listParser: parser.listParser,
         galleryParser: parser.galleryParser,
         readerParser: parser.readerParser,
+        autoCompleteParser: parser.autoCompleteParser,
         pageScript: parser.pageScript,
       ).parse(job, cancellation);
     });
@@ -46,6 +47,7 @@ final class SiteDictionaryParser implements ParserEngine {
         listParser: parser.listParser,
         galleryParser: parser.galleryParser,
         readerParser: parser.readerParser,
+        autoCompleteParser: parser.autoCompleteParser,
         pageScript: parser.pageScript,
       ).runPage(job, cancellation);
     });

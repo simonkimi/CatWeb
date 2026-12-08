@@ -133,3 +133,25 @@ pub struct GalleryParserResult {
     pub environment: ParserEnvironmentPatch,
     pub errors: Vec<ParseError>,
 }
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct AutoCompleteResultItem {
+    pub title: Option<String>,
+    pub subtitle: Option<String>,
+    pub complete: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct AutoCompleteResult {
+    pub items: Vec<AutoCompleteResultItem>,
+    pub is_success: Option<bool>,
+    pub fail_message: Option<StringResult>,
+    pub envs: Vec<EnvResult>,
+    #[serde(default)]
+    pub environment: ParserEnvironmentPatch,
+    pub errors: Vec<ParseError>,
+}

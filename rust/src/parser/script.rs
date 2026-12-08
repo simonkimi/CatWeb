@@ -447,11 +447,15 @@ fn record<T>(slot: &mut Duration, action: impl FnOnce() -> T) -> T {
     value
 }
 
-pub(super) struct ScriptInput<'a> {
+pub(super) struct ScriptDom {
     pub doc: Arc<Document>,
     pub root: NodeId,
     pub scope: NodeId,
     pub selected: Option<NodeId>,
+}
+
+pub(super) struct ScriptInput<'a> {
+    pub dom: Option<ScriptDom>,
     pub runtime: &'a ParserRuntimeContext,
     pub dark: bool,
     pub dictionary: Option<Dictionary>,
@@ -485,12 +489,16 @@ impl Engine {
                 dictionary: input.dictionary,
                 dark: input.dark,
             });
-            let root = node(Arc::clone(&input.doc), input.root, context);
-            let scope = node(Arc::clone(&input.doc), input.scope, context);
-            let selected = input
-                .selected
-                .map(|id| node(Arc::clone(&input.doc), id, context))
-                .unwrap_or_else(JsValue::null);
+            let (root, scope, selected) = match input.dom {
+                Some(dom) => (
+                    node(Arc::clone(&dom.doc), dom.root, context),
+                    node(Arc::clone(&dom.doc), dom.scope, context),
+                    dom.selected
+                        .map(|id| node(Arc::clone(&dom.doc), id, context))
+                        .unwrap_or_else(JsValue::null),
+                ),
+                None => (JsValue::null(), JsValue::null(), JsValue::null()),
+            };
             let vars = variables_object(context);
             let dict = ObjectInitializer::new(context)
                 .function(

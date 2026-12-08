@@ -1,0 +1,166 @@
+use serde_json::Value;
+use serde_json_path::JsonPath;
+
+use super::{
+    context::{finish_field, validate_runtime},
+    script::{Engine, JsTiming, ScriptInput},
+};
+use crate::{
+    api::dictionary::Dictionary,
+    errors::{ELEMENT_NOT_FOUND, PARSER_ERROR, ParseError},
+    models::{
+        runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar},
+        selector::{SelectorFunctionType, SelectorQueryType, SelectorRule},
+        string_result::StringResult,
+    },
+};
+
+/// JSON selection shares field transforms and script transactions with HTML.
+pub(super) struct JsonContext {
+    runtime: ParserRuntimeContext,
+    dark: bool,
+    dictionary: Option<Dictionary>,
+    engine: Engine,
+    timing: JsTiming,
+    pub errors: Vec<ParseError>,
+    pub environment: ParserEnvironmentPatch,
+}
+
+impl JsonContext {
+    pub fn new(
+        mut runtime: ParserRuntimeContext,
+        dictionary: Option<Dictionary>,
+    ) -> Result<Self, ParseError> {
+        validate_runtime(&runtime)?;
+        let dark = runtime.take_dark();
+        Ok(Self {
+            runtime,
+            dark,
+            dictionary,
+            engine: Engine::default(),
+            timing: JsTiming::default(),
+            errors: Vec::new(),
+            environment: ParserEnvironmentPatch::default(),
+        })
+    }
+
+    pub fn nodes<'a>(
+        &mut self,
+        scope: &'a Value,
+        rule: &SelectorRule,
+        path: &str,
+    ) -> Vec<&'a Value> {
+        match select(scope, rule) {
+            Ok(values) => values,
+            Err(message) => {
+                self.errors
+                    .push(ParseError::new(PARSER_ERROR, format!("{path}: {message}")));
+                Vec::new()
+            }
+        }
+    }
+
+    pub fn field(
+        &mut self,
+        scope: &Value,
+        rule: Option<&SelectorRule>,
+        path: &str,
+        keep_display: bool,
+    ) -> Option<StringResult> {
+        let rule = rule?;
+        if rule.is_placeholder() {
+            return None;
+        }
+        let values = match select(scope, rule) {
+            Ok(values) => values,
+            Err(message) => {
+                self.errors
+                    .push(ParseError::new(PARSER_ERROR, format!("{path}: {message}")));
+                return None;
+            }
+        };
+        if rule.function == SelectorFunctionType::Attribute {
+            self.errors.push(ParseError::new(
+                PARSER_ERROR,
+                format!("{path}: attributes are not supported for JSON"),
+            ));
+            return None;
+        }
+        let extracted = match values.first() {
+            Some(Value::String(value)) => value.clone(),
+            Some(value) => value.to_string(),
+            None if !rule.default_value.is_empty() => rule.default_value.clone(),
+            None => {
+                self.errors.push(ParseError::new(
+                    ELEMENT_NOT_FOUND,
+                    format!("{path}: Selector {} not found any elements", rule.selector),
+                ));
+                return None;
+            }
+        };
+        let start = self.errors.len();
+        let mut patch = ParserEnvironmentPatch::default();
+        let value = finish_field(
+            extracted,
+            rule,
+            &mut self.errors,
+            ScriptInput {
+                dom: None,
+                runtime: &self.runtime,
+                dark: self.dark,
+                dictionary: self.dictionary.clone(),
+            },
+            &mut patch,
+            &mut self.engine,
+            &mut self.timing,
+        );
+        for error in &mut self.errors[start..] {
+            error.message = format!("{path}: {}", error.message);
+        }
+        let mut value = value?;
+        self.runtime.apply(&patch);
+        self.environment.extend(patch);
+        if !keep_display {
+            value.display_value = None;
+        }
+        Some(value)
+    }
+
+    pub fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
+        if id.trim().is_empty() {
+            return;
+        }
+        if let Some(value) = value {
+            let mut patch = ParserEnvironmentPatch::default();
+            let target = if global {
+                &mut patch.global
+            } else {
+                &mut patch.local
+            };
+            target.insert(id.to_owned(), ParserScalar::String(value.clone()));
+            self.runtime.apply(&patch);
+            self.environment.extend(patch);
+        }
+    }
+}
+
+fn select<'a>(scope: &'a Value, rule: &SelectorRule) -> Result<Vec<&'a Value>, String> {
+    let selector = rule.selector.trim();
+    if rule.query_type == SelectorQueryType::This || selector.is_empty() {
+        return Ok(vec![scope]);
+    }
+    if rule.query_type != SelectorQueryType::JsonPath {
+        return Err("JSON fields require a JSONPath or self query".to_owned());
+    }
+    let normalized = if selector.starts_with('$') {
+        selector.to_owned()
+    } else if let Some(relative) = selector.strip_prefix('@') {
+        format!("${relative}")
+    } else if selector.starts_with(['[', '.']) {
+        format!("${selector}")
+    } else {
+        format!("$.{selector}")
+    };
+    let query = JsonPath::parse(&normalized).map_err(|error| error.to_string())?;
+    Ok(query.query(scope).all())
+}

@@ -11,6 +11,7 @@ crate-type = ["cdylib", "staticlib"]
 flutter_rust_bridge = "=2.13.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0"
+serde_json_path = "0.7.2"
 xmloxide = { git = "https://github.com/simonkimi/xmloxide.git", branch = "feature/html-serialize" }
 thiserror = "2.0.21"
 boa_engine = { version = "0.22.0", features = ["jsvalue-enum"] }

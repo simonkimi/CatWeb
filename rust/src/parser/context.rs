@@ -12,7 +12,7 @@ use xmloxide::{
 use crate::api::dictionary::Dictionary;
 use crate::models::string_result::StringResult;
 
-use super::script::{Engine, JsTiming, ScriptInput};
+use super::script::{Engine, JsTiming, ScriptDom, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::selector::{
@@ -57,20 +57,7 @@ impl HtmlContext {
         runtime: ParserRuntimeContext,
         dictionary: Option<Dictionary>,
     ) -> Result<Self, ParseError> {
-        for (scope, values) in [
-            ("global", &runtime.global),
-            ("local", &runtime.local),
-            ("overrides", &runtime.overrides),
-        ] {
-            for (name, value) in values {
-                if matches!(value, ParserScalar::Number(number) if !number.is_finite()) {
-                    return Err(ParseError::new(
-                        PARSER_ERROR,
-                        format!("runtime.{scope}.{name}: variables must contain finite numbers"),
-                    ));
-                }
-            }
-        }
+        validate_runtime(&runtime)?;
         let started = Instant::now();
         let html_started = Instant::now();
         let doc =
@@ -241,10 +228,12 @@ impl HtmlContext {
         let mut patch = ParserEnvironmentPatch::default();
         let value = apply_rule(
             ScriptInput {
-                doc: self.doc.clone(),
-                root: self.root,
-                scope,
-                selected: None,
+                dom: Some(ScriptDom {
+                    doc: self.doc.clone(),
+                    root: self.root,
+                    scope,
+                    selected: None,
+                }),
                 runtime: &self.runtime,
                 dark: self.dark,
                 dictionary: self.dictionary.clone(),
@@ -580,7 +569,8 @@ fn apply_rule(
         return None;
     }
 
-    let extracted = match select(&script_input.doc, script_input.scope, rule, errors) {
+    let dom = script_input.dom.as_mut().expect("HTML field has a DOM");
+    let extracted = match select(&dom.doc, dom.scope, rule, errors) {
         SelectOutcome::Failed => return None,
         SelectOutcome::Miss => {
             if !rule.default_value.is_empty() {
@@ -594,14 +584,27 @@ fn apply_rule(
             }
         }
         SelectOutcome::Hit(selected) => {
-            script_input.selected = match &selected {
+            dom.selected = match &selected {
                 SelectResult::Dom(node) => Some(*node),
                 SelectResult::Text(_, owner) => *owner,
             };
-            extract(&script_input.doc, rule, selected, errors)?
+            extract(&dom.doc, rule, selected, errors)?
         }
     };
 
+    finish_field(extracted, rule, errors, script_input, patch, engine, timing)
+}
+
+/// Common post-extraction pipeline for HTML and JSON fields.
+pub(super) fn finish_field(
+    extracted: String,
+    rule: &SelectorRule,
+    errors: &mut Vec<ParseError>,
+    script_input: ScriptInput<'_>,
+    patch: &mut ParserEnvironmentPatch,
+    engine: &mut Engine,
+    timing: &mut JsTiming,
+) -> Option<StringResult> {
     let value = regex_replace(rule, Some(extracted), errors);
     let value = transform(value, rule, errors, script_input, patch, engine, timing);
     if value.is_some() {
@@ -611,4 +614,22 @@ fn apply_rule(
         return Some(rule.default_value.clone().into());
     }
     None
+}
+
+pub(super) fn validate_runtime(runtime: &ParserRuntimeContext) -> Result<(), ParseError> {
+    for (scope, values) in [
+        ("global", &runtime.global),
+        ("local", &runtime.local),
+        ("overrides", &runtime.overrides),
+    ] {
+        for (name, value) in values {
+            if matches!(value, ParserScalar::Number(number) if !number.is_finite()) {
+                return Err(ParseError::new(
+                    PARSER_ERROR,
+                    format!("runtime.{scope}.{name}: variables must contain finite numbers"),
+                ));
+            }
+        }
+    }
+    Ok(())
 }

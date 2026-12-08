@@ -47,7 +47,7 @@ class SearchNotifier with ChangeNotifier {
   }
 
   void _onTextChanged() {
-    debounce.cancel();
+    _cancelPending('Autocomplete input changed', clearSuggestions: true);
     final text = textController.text.trim();
     if (!focusNode.hasFocus || text.isEmpty) {
       _cancelPending('Autocomplete input cleared', clearSuggestions: true);

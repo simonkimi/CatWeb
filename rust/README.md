@@ -1,4 +1,4 @@
-# HTML 列表、画廊与阅读器解析
+# 列表、画廊、阅读器与自动补全解析
 
 Rust 入口为 `parser::list_parser(&str, &ParserConfig)`，Flutter 入口为
 `lib/src/rust/api/parser.dart` 的 `parseList(html: ..., config: ...)`。
@@ -9,7 +9,10 @@ Flutter 的 `RustParserEngine` 已接入站点默认会话和列表页面，负�
 `parser::gallery_parser(&str, &ParserConfig)` / `parseGallery(html: ..., config: ...)`，
 已接入 Flutter 画廊详情、预览分页和评论。阅读器入口为
 `parser::reader_parser(&str, &ParserConfig)` / `parseReader(html: ..., config: ...)`，
-返回 `ImageReaderResult`，已接入 Flutter 阅读页加载器。自动补全仍未实现。
+返回 `ImageReaderResult`，已接入 Flutter 阅读页加载器。
+自动补全入口为 `parser::autocomplete_parser(&str, &ParserConfig)` /
+`parseAutoComplete(html: ..., config: ..., runtime: ..., dictionary: ...)`，
+已接入搜索页；`html` 参数也接受 JSON 对象或数组响应。
 
 规则、运行时快照、诊断及结果值模型统一使用 Freezed。FRB 模型通过 Rust 类型上的 `frb(dart_metadata = ("freezed"))` 标记生成
 Freezed 类型，支持 `copyWith`、集合深度比较和只读集合。重新生成时应同时
@@ -23,7 +26,7 @@ JSON、值比较和 `copyWith` 由生成代码提供；同步访问与转换方�
 预览图使用 `preview.url`、`preview.cacheKey`、`preview.width`、
 `preview.height`、`preview.x`、`preview.y`；评分键 `rating` 返回为 `star`。
 
-当前仅支持 HTML，不兼容旧 Go JSON 配置。字符串字段依次执行提取、正则和脚本，
+列表、画廊、阅读器仅支持 HTML；自动补全支持 HTML 和 JSON。不兼容旧 Go 配置结构。字符串字段依次执行提取、正则和脚本，
 之后再进行数值转换。替换表按完整值匹配，JavaScript 每次使用独立上下文，
 以 `$arg` 接收输入，并提供下文的节点与变量接口。字段错误保留在结果的 `errors`
 中，包含字段路径；缺少 `item` 属于顶层错误。Rust 返回 extras 提取结果和类型化
@@ -145,12 +148,13 @@ JS 与 extras 对同范围同名变量按执行先后覆盖；缺失提取值和
 | 列表 | nextPage、success、failure → extras → 逐个 item：title、subtitle、uploadTime、language、idCode、paper、rating、imageCount、preview、tag、badge |
 | 画廊 | title、subtitle、language、uploadTime、description、nextPage、success、failure、rating、imageCount、pageCount、countPerPage、cover、tag、badge → extras → 缩略图 → 评论 |
 | 阅读器 | uploadTime、source、rating、success、failure、score、image、largerImage、rawImage、tag、badge、评论 → extras |
+| 自动补全 | success、failure → extras → 按条目顺序执行 title、subtitle、complete |
 | 通用 HTML | 按 selector 键名升序，不按 HashMap 遍历顺序 |
 
 图片字段按 url、cacheKey、width、height、x、y 执行；标签按 text、color、category；
 评论按 username、content、time、score、avatar；缩略图先图片字段，再 target。
 
-FRB 的 `parseList`、`parseGallery`、`parseReader` 均增加可选 `runtime` 参数，
+FRB 的 `parseList`、`parseGallery`、`parseReader`、`parseAutoComplete` 均支持可选 `runtime` 参数，
 包含 `global`、`local`、`overrides` 三张 `ParserScalar` 变量表；省略时使用空快照。
 Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生结果 `environment`
 是 extras 与成功 JS 写入合并后的权威补丁；`envs` 继续仅表示 extras 提取结果。
@@ -214,3 +218,28 @@ E-Hentai 模板通过这些通用接口查询 EhTagTranslation 格式：
 示例词表和持久化测试见 `test/fixtures/dictionary`、`test/dictionary`。
 Rust 查询、字段事务测试见
 `rust/src/parser/dictionary_tests.rs`。
+
+## HTML／JSON 自动补全
+
+自动补全沿用 `item/title/subtitle/complete/success/failure` 和 extras。
+`item` 必须配置节点查询，单条记录使用 `self`；结果为 `AutoCompleteResult`，
+其中条目 title／subtitle／complete 是普通可空字符串，failMessage 为 `StringResult`。
+空集合是成功结果；集合查询错误或页面失败标志由 Flutter 拒绝，字段错误保留在诊断中。
+成功结果携带实际 itemCount、isLast=true 和环境补丁，没有分页 continuation。
+
+忽略前导空白后，以 `{` 或 `[` 开头的响应按 JSON 解析；非法 JSON 直接失败，
+其余响应按 HTML 解析。JSONPath 使用 RFC 9535 语法，兼容省略根前缀的 `tags.*`、
+`tags[*]`、`[*]`，也支持标准 `$.tags[*]`。字段路径相对当前条目，首个命中用于字段，
+全部命中用于集合。self 或空字段选择器读取当前 JSON 值；未配置字段仍返回空值。
+JSON 字符串直接传给后续转换，数字、布尔、null、对象和数组序列化为紧凑 JSON。
+因此现有 E-Hentai 模板的 `JSON.parse($arg)` 脚本无需修改。
+
+JSON 字段使用 jsonPath／self 查询，不支持 CSS、XPath 和 attribute 提取。
+正则、替换、默认值、脚本、变量事务与 HTML 共用同一处理管线。
+JSON 脚本保留 `$arg/$vars/$dict/$isDark/$setResult/$setDisplay`，
+DOM 专用 `$root/$scope/$self` 为 null；DOM 查询函数不能用于 JSON 值。
+条目显示值不保留，脚本需要翻译标题时应直接返回所需字符串。
+JSON 支持此次仅用于自动补全，没有改变站点 schema 或迁移用户保存的规则。
+
+搜索输入绑定控制器焦点；输入变化立即取消前一请求，防抖 300ms 后请求新关键词。
+取消的迟到结果不回填，选中条目使用 complete，缺失时回退 title。

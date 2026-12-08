@@ -16,6 +16,27 @@ import 'string_result.dart';
 part 'result.freezed.dart';
 
 @freezed
+sealed class AutoCompleteResult with _$AutoCompleteResult {
+  const factory AutoCompleteResult({
+    required List<AutoCompleteResultItem> items,
+    bool? isSuccess,
+    StringResult? failMessage,
+    required List<EnvResult> envs,
+    required ParserEnvironmentPatch environment,
+    required List<ParseError> errors,
+  }) = _AutoCompleteResult;
+}
+
+@freezed
+sealed class AutoCompleteResultItem with _$AutoCompleteResultItem {
+  const factory AutoCompleteResultItem({
+    String? title,
+    String? subtitle,
+    String? complete,
+  }) = _AutoCompleteResultItem;
+}
+
+@freezed
 sealed class CommentResult with _$CommentResult {
   const factory CommentResult({
     StringResult? username,

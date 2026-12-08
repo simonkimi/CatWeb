@@ -70,3 +70,16 @@ Future<PageScriptOutput> runPageScript({
   dictionary: dictionary,
   fetch: fetch,
 );
+
+/// Parse HTML or JSON autocomplete suggestions using the current selector schema.
+Future<AutoCompleteResult> parseAutoComplete({
+  required String html,
+  required ParserConfig config,
+  ParserRuntimeContext? runtime,
+  Dictionary? dictionary,
+}) => RustLib.instance.api.crateApiParserParseAutoComplete(
+  html: html,
+  config: config,
+  runtime: runtime,
+  dictionary: dictionary,
+);

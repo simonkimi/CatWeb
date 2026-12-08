@@ -37,6 +37,14 @@ typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
   native_dictionary.Dictionary? dictionary,
 });
 
+typedef NativeAutoCompleteParser =
+    Future<native_result.AutoCompleteResult> Function({
+      required String html,
+      required native.ParserConfig config,
+      native_runtime.ParserRuntimeContext? runtime,
+      native_dictionary.Dictionary? dictionary,
+    });
+
 typedef NativePageScript = Future<native_runtime.PageScriptOutput> Function({
   required String source,
   native_runtime.ParserRuntimeContext? runtime,
@@ -44,7 +52,7 @@ typedef NativePageScript = Future<native_runtime.PageScriptOutput> Function({
   native_runtime.ParserFetchContext? fetch,
 });
 
-/// 将 HTML 列表、画廊、阅读器的站点规则和页面结果适配到 Rust。
+/// 将列表、画廊、阅读器及 HTML／JSON 自动补全规则和结果适配到 Rust。
 /// 字段诊断保留在业务结果中；页面失败与主集合查询错误抛出 ParserException。
 final class RustParserEngine implements ParserEngine {
   const RustParserEngine({
@@ -52,6 +60,7 @@ final class RustParserEngine implements ParserEngine {
     this.listParser = native_parser.parseList,
     this.galleryParser = native_parser.parseGallery,
     this.readerParser = native_parser.parseReader,
+    this.autoCompleteParser = native_parser.parseAutoComplete,
     this.pageScript = native_parser.runPageScript,
   });
 
@@ -60,6 +69,7 @@ final class RustParserEngine implements ParserEngine {
   final NativeListParser listParser;
   final NativeGalleryParser galleryParser;
   final NativeReaderParser readerParser;
+  final NativeAutoCompleteParser autoCompleteParser;
   final NativePageScript pageScript;
 
   @override
@@ -70,11 +80,6 @@ final class RustParserEngine implements ParserEngine {
     cancellation.throwIfCancelled();
     if (job.endpoint.kind != job.parser.kind) {
       throw const SiteRuntimeException('Endpoint and parser kinds must match');
-    }
-    if (job.parser.kind != EndpointKind.list &&
-        job.parser.kind != EndpointKind.gallery &&
-        job.parser.kind != EndpointKind.reader) {
-      throw ParserException('尚未实现 ${job.parser.kind.name} 类型的 Rust 解析器');
     }
     if (job.endpoint.pagination case ContinuationPaginationRule(
       :final responseField,
@@ -89,6 +94,33 @@ final class RustParserEngine implements ParserEngine {
     final html = job.response.bodyText;
     final bytes = job.response.body.length;
     final label = '${job.parser.kind.name}/${job.endpoint.id}';
+    if (job.parser.kind == EndpointKind.autocomplete) {
+      final result = await _invoke(
+        () => autoCompleteParser(
+          html: html,
+          config: config,
+          runtime: runtime,
+          dictionary: dictionary,
+        ),
+        cancellation,
+        label: label,
+        bytes: bytes,
+      );
+      _validateResult(
+        job.parser.config,
+        result.isSuccess,
+        result.failMessage,
+        result.errors,
+        'item',
+        result,
+      );
+      return _payload<T>(
+        data: _autoCompleteResult(result),
+        environment: result.environment,
+        itemCount: result.items.length,
+        isLast: true,
+      );
+    }
     if (job.parser.kind == EndpointKind.reader) {
       final result = await _invoke(
         () => readerParser(
@@ -541,6 +573,33 @@ model.DetailParserResult _galleryResult(
   badges: result.badges.map(_tag).toList(growable: false),
   comments: result.comments.map(_comment).toList(growable: false),
   nextPage: result.nextPage,
+  isSuccess: result.isSuccess,
+  failMessage: result.failMessage?.toModel(),
+  envs: result.envs
+      .map(
+        (env) =>
+            model.EnvResult(id: env.id, global: env.global, value: env.value),
+      )
+      .toList(growable: false),
+  errors: result.errors
+      .map(
+        (error) => model.ParserError(code: error.code, message: error.message),
+      )
+      .toList(growable: false),
+);
+
+model.AutoCompleteResult _autoCompleteResult(
+  native_result.AutoCompleteResult result,
+) => model.AutoCompleteResult(
+  items: result.items
+      .map(
+        (item) => model.AutoCompleteResultItem(
+          title: item.title,
+          subtitle: item.subtitle,
+          complete: item.complete,
+        ),
+      )
+      .toList(growable: false),
   isSuccess: result.isSuccess,
   failMessage: result.failMessage?.toModel(),
   envs: result.envs

@@ -2,7 +2,7 @@ use crate::errors::ParseError;
 use crate::frb_generated::RustOpaque;
 use crate::models::runtime::{PageScriptOutput, ParserFetchContext, ParserRuntimeContext};
 use crate::models::{
-    result::{GalleryParserResult, ImageReaderResult, ListParserResult},
+    result::{AutoCompleteResult, GalleryParserResult, ImageReaderResult, ListParserResult},
     selector::ParserConfig,
 };
 
@@ -79,5 +79,21 @@ pub fn run_page_script(
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
         fetch.unwrap_or_default(),
+    )
+}
+
+/// Parse HTML or JSON autocomplete suggestions using the current selector schema.
+pub fn parse_auto_complete(
+    html: String,
+    config: ParserConfig,
+    runtime: Option<ParserRuntimeContext>,
+    dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
+) -> Result<AutoCompleteResult, ParseError> {
+    let _trace = trace("autocomplete");
+    crate::parser::autocomplete_parser_with_dictionary(
+        &html,
+        &config,
+        runtime.unwrap_or_default(),
+        dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
     )
 }

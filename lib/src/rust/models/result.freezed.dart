@@ -13,6 +13,603 @@ part of 'result.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$AutoCompleteResult {
+
+ List<AutoCompleteResultItem> get items; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; ParserEnvironmentPatch get environment; List<ParseError> get errors;
+/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AutoCompleteResultCopyWith<AutoCompleteResult> get copyWith => _$AutoCompleteResultCopyWithImpl<AutoCompleteResult>(this as AutoCompleteResult, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AutoCompleteResult;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&(identical(other.environment, _this.environment) || other.environment == _this.environment)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as AutoCompleteResult;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),_this.environment,const DeepCollectionEquality().hash(_this.errors));
+}
+
+@override
+String toString() {
+  final _this = this as AutoCompleteResult;
+  return 'AutoCompleteResult(items: ${_this.items}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, environment: ${_this.environment}, errors: ${_this.errors})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AutoCompleteResultCopyWith<$Res>  {
+  factory $AutoCompleteResultCopyWith(AutoCompleteResult value, $Res Function(AutoCompleteResult) _then) = _$AutoCompleteResultCopyWithImpl;
+@useResult
+$Res call({
+ List<AutoCompleteResultItem> items, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
+});
+
+
+$StringResultCopyWith<$Res>? get failMessage;$ParserEnvironmentPatchCopyWith<$Res> get environment;
+
+}
+/// @nodoc
+class _$AutoCompleteResultCopyWithImpl<$Res>
+    implements $AutoCompleteResultCopyWith<$Res> {
+  _$AutoCompleteResultCopyWithImpl(this._self, this._then);
+
+  final AutoCompleteResult _self;
+  final $Res Function(AutoCompleteResult) _then;
+
+/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
+  return _then(AutoCompleteResult(
+items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<AutoCompleteResultItem>,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
+as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
+as StringResult?,envs: null == envs ? _self.envs : envs // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
+as List<ParseError>,
+  ));
+}
+/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get failMessage {
+    if (_self.failMessage == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.failMessage!, (value) {
+    return _then(_self.copyWith(failMessage: value));
+  });
+}/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<$Res> get environment {
+
+  return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
+    return _then(_self.copyWith(environment: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [AutoCompleteResult].
+extension AutoCompleteResultPatterns on AutoCompleteResult {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AutoCompleteResult value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AutoCompleteResult() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AutoCompleteResult value)  $default,){
+final _that = this;
+switch (_that) {
+case _AutoCompleteResult():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AutoCompleteResult value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AutoCompleteResult() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<AutoCompleteResultItem> items,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AutoCompleteResult() when $default != null:
+return $default(_that.items,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<AutoCompleteResultItem> items,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)  $default,) {final _that = this;
+switch (_that) {
+case _AutoCompleteResult():
+return $default(_that.items,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<AutoCompleteResultItem> items,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors)?  $default,) {final _that = this;
+switch (_that) {
+case _AutoCompleteResult() when $default != null:
+return $default(_that.items,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _AutoCompleteResult implements AutoCompleteResult {
+  const _AutoCompleteResult({required  List<AutoCompleteResultItem> items, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _items = items,_envs = envs,_errors = errors;
+
+
+ final  List<AutoCompleteResultItem> _items;
+@override List<AutoCompleteResultItem> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_items);
+}
+
+@override final  bool? isSuccess;
+@override final  StringResult? failMessage;
+ final  List<EnvResult> _envs;
+@override List<EnvResult> get envs {
+  if (_envs is EqualUnmodifiableListView) return _envs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_envs);
+}
+
+@override final  ParserEnvironmentPatch environment;
+ final  List<ParseError> _errors;
+@override List<ParseError> get errors {
+  if (_errors is EqualUnmodifiableListView) return _errors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_errors);
+}
+
+
+/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AutoCompleteResultCopyWith<_AutoCompleteResult> get copyWith => __$AutoCompleteResultCopyWithImpl<_AutoCompleteResult>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AutoCompleteResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&(identical(other.environment, environment) || other.environment == environment)&&const DeepCollectionEquality().equals(other.errors, _errors));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),environment,const DeepCollectionEquality().hash(_errors));
+}
+
+@override
+String toString() {
+    return 'AutoCompleteResult(items: $items, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, environment: $environment, errors: $errors)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AutoCompleteResultCopyWith<$Res> implements $AutoCompleteResultCopyWith<$Res> {
+  factory _$AutoCompleteResultCopyWith(_AutoCompleteResult value, $Res Function(_AutoCompleteResult) _then) = __$AutoCompleteResultCopyWithImpl;
+@override @useResult
+$Res call({
+ List<AutoCompleteResultItem> items, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors
+});
+
+
+@override $StringResultCopyWith<$Res>? get failMessage;@override $ParserEnvironmentPatchCopyWith<$Res> get environment;
+
+}
+/// @nodoc
+class __$AutoCompleteResultCopyWithImpl<$Res>
+    implements _$AutoCompleteResultCopyWith<$Res> {
+  __$AutoCompleteResultCopyWithImpl(this._self, this._then);
+
+  final _AutoCompleteResult _self;
+  final $Res Function(_AutoCompleteResult) _then;
+
+/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,}) {
+  return _then(_AutoCompleteResult(
+items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<AutoCompleteResultItem>,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
+as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
+as StringResult?,envs: null == envs ? _self._envs : envs // ignore: cast_nullable_to_non_nullable
+as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
+as List<ParseError>,
+  ));
+}
+
+/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get failMessage {
+    if (_self.failMessage == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.failMessage!, (value) {
+    return _then(_self.copyWith(failMessage: value));
+  });
+}/// Create a copy of AutoCompleteResult
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<$Res> get environment {
+
+  return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
+    return _then(_self.copyWith(environment: value));
+  });
+}
+}
+
+/// @nodoc
+mixin _$AutoCompleteResultItem {
+
+ String? get title; String? get subtitle; String? get complete;
+/// Create a copy of AutoCompleteResultItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AutoCompleteResultItemCopyWith<AutoCompleteResultItem> get copyWith => _$AutoCompleteResultItemCopyWithImpl<AutoCompleteResultItem>(this as AutoCompleteResultItem, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AutoCompleteResultItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteResultItem&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.complete, _this.complete) || other.complete == _this.complete));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as AutoCompleteResultItem;
+  return Object.hash(runtimeType,_this.title,_this.subtitle,_this.complete);
+}
+
+@override
+String toString() {
+  final _this = this as AutoCompleteResultItem;
+  return 'AutoCompleteResultItem(title: ${_this.title}, subtitle: ${_this.subtitle}, complete: ${_this.complete})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AutoCompleteResultItemCopyWith<$Res>  {
+  factory $AutoCompleteResultItemCopyWith(AutoCompleteResultItem value, $Res Function(AutoCompleteResultItem) _then) = _$AutoCompleteResultItemCopyWithImpl;
+@useResult
+$Res call({
+ String? title, String? subtitle, String? complete
+});
+
+
+
+
+}
+/// @nodoc
+class _$AutoCompleteResultItemCopyWithImpl<$Res>
+    implements $AutoCompleteResultItemCopyWith<$Res> {
+  _$AutoCompleteResultItemCopyWithImpl(this._self, this._then);
+
+  final AutoCompleteResultItem _self;
+  final $Res Function(AutoCompleteResultItem) _then;
+
+/// Create a copy of AutoCompleteResultItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? complete = freezed,}) {
+  return _then(AutoCompleteResultItem(
+title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,complete: freezed == complete ? _self.complete : complete // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AutoCompleteResultItem].
+extension AutoCompleteResultItemPatterns on AutoCompleteResultItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AutoCompleteResultItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AutoCompleteResultItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AutoCompleteResultItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _AutoCompleteResultItem():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AutoCompleteResultItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AutoCompleteResultItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? complete)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AutoCompleteResultItem() when $default != null:
+return $default(_that.title,_that.subtitle,_that.complete);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? title,  String? subtitle,  String? complete)  $default,) {final _that = this;
+switch (_that) {
+case _AutoCompleteResultItem():
+return $default(_that.title,_that.subtitle,_that.complete);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? title,  String? subtitle,  String? complete)?  $default,) {final _that = this;
+switch (_that) {
+case _AutoCompleteResultItem() when $default != null:
+return $default(_that.title,_that.subtitle,_that.complete);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _AutoCompleteResultItem implements AutoCompleteResultItem {
+  const _AutoCompleteResultItem({this.title, this.subtitle, this.complete});
+
+
+@override final  String? title;
+@override final  String? subtitle;
+@override final  String? complete;
+
+/// Create a copy of AutoCompleteResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AutoCompleteResultItemCopyWith<_AutoCompleteResultItem> get copyWith => __$AutoCompleteResultItemCopyWithImpl<_AutoCompleteResultItem>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AutoCompleteResultItem&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.complete, complete) || other.complete == complete));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,title,subtitle,complete);
+}
+
+@override
+String toString() {
+    return 'AutoCompleteResultItem(title: $title, subtitle: $subtitle, complete: $complete)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AutoCompleteResultItemCopyWith<$Res> implements $AutoCompleteResultItemCopyWith<$Res> {
+  factory _$AutoCompleteResultItemCopyWith(_AutoCompleteResultItem value, $Res Function(_AutoCompleteResultItem) _then) = __$AutoCompleteResultItemCopyWithImpl;
+@override @useResult
+$Res call({
+ String? title, String? subtitle, String? complete
+});
+
+
+
+
+}
+/// @nodoc
+class __$AutoCompleteResultItemCopyWithImpl<$Res>
+    implements _$AutoCompleteResultItemCopyWith<$Res> {
+  __$AutoCompleteResultItemCopyWithImpl(this._self, this._then);
+
+  final _AutoCompleteResultItem _self;
+  final $Res Function(_AutoCompleteResultItem) _then;
+
+/// Create a copy of AutoCompleteResultItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? complete = freezed,}) {
+  return _then(_AutoCompleteResultItem(
+title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
+as String?,complete: freezed == complete ? _self.complete : complete // ignore: cast_nullable_to_non_nullable
+as String?,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$CommentResult {
 
  StringResult? get username; StringResult? get content; StringResult? get time; StringResult? get score; ImageResult? get avatar;
