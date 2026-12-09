@@ -1,15 +1,14 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/javascript_editor/editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_inset_list.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_tile.dart';
-import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/icons.dart';
 import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 enum _EndpointAction { edit, delete }
@@ -27,24 +26,36 @@ class RulesEndpointList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final editor = context.watch<RulesEditorController>();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 28),
+    return RuleGroupedPage(
       children: [
-        for (final endpoint in editor.definition.endpoints)
-          CupertinoCardTile(
-            leading: Icon(
-              cupertinoIcons[endpoint.icon] ?? _kindIcon(endpoint.kind),
-            ),
-            title: Text(endpoint.name),
-            subtitle: Text('${_kindLabel(endpoint.kind)} · ${endpoint.id}'),
-            trailing: const Icon(Icons.more_horiz_outlined),
-            onTrailingTap: () => _showMenu(context, endpoint),
-            onTap: () => _openEditor(context, endpoint),
-          ),
-        CupertinoCardTile(
-          leading: const Icon(CupertinoIcons.add),
-          title: const Text('添加'),
-          onTap: () => _createEndpoint(context),
+        RuleInsetSection(
+          hasLeading: true,
+          addLabel: '添加',
+          onAdd: () => _createEndpoint(context),
+          children: [
+            for (final endpoint in editor.definition.endpoints)
+              RuleSwipeRow(
+                rowKey: ValueKey(endpoint.id),
+                onDelete: () => _delete(context, endpoint),
+                child: GestureDetector(
+                  onLongPress: () => _showMenu(context, endpoint),
+                  onSecondaryTap: () => _showMenu(context, endpoint),
+                  child: RuleInsetTile(
+                    leading: Icon(
+                      cupertinoIcons[endpoint.icon] ?? _kindIcon(endpoint.kind),
+                      size: 22,
+                      color: CupertinoColors.label.resolveFrom(context),
+                    ),
+                    title: Text(endpoint.name),
+                    subtitle: Text(
+                      '${_kindLabel(endpoint.kind)} · ${endpoint.id}',
+                    ),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () => _openEditor(context, endpoint),
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );
@@ -327,6 +338,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
         middle: Text(_kindLabel(kind)),
         trailing: CupertinoButton(
@@ -338,12 +350,13 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       ),
       child: CupertinoTabBarView(
         tabs: [
-          const CupertinoTab('基础'),
+          const CupertinoTab('基础', icon: CupertinoIcons.info),
           if (kind == EndpointKind.list) ...const [
-            CupertinoTab('子页面'),
-            CupertinoTab('筛选'),
+            CupertinoTab('子页面', icon: CupertinoIcons.square_stack),
+            CupertinoTab('筛选', icon: CupertinoIcons.line_horizontal_3_decrease),
           ],
-          if (kind == EndpointKind.autocomplete) const CupertinoTab('设置'),
+          if (kind == EndpointKind.autocomplete)
+            const CupertinoTab('设置', icon: CupertinoIcons.gear),
         ],
         children: [
           RuleFormPage(
@@ -536,40 +549,37 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   }
 
   Widget _buildSubpages() {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    return RuleGroupedPage(
       children: [
-        for (final entry in subpages.asMap().entries)
-          CupertinoCardTile(
-            title: Text(entry.value.name),
-            subtitle: Text(
-              entry.value.key.isEmpty
-                  ? '默认页面'
-                  : '{ ${entry.value.key}: ${entry.value.value} }',
-            ),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              onPressed: () => _removeSubpage(entry.key),
-              child: const Icon(
-                CupertinoIcons.minus_circle,
-                color: CupertinoColors.systemRed,
+        RuleInsetSection(
+          addLabel: '添加',
+          onAdd: () => _editSubpage(null, const EndpointSubpage()),
+          children: [
+            for (final entry in subpages.asMap().entries)
+              RuleSwipeRow(
+                rowKey: ValueKey('subpage-${entry.key}-${entry.value.key}'),
+                onDelete: () => _removeSubpage(entry.key),
+                child: RuleInsetTile(
+                  title: Text(
+                    entry.value.name.isEmpty ? '未命名' : entry.value.name,
+                  ),
+                  subtitle: Text(
+                    entry.value.key.isEmpty
+                        ? '默认页面'
+                        : '{ ${entry.value.key}: ${entry.value.value} }',
+                  ),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => _editSubpage(entry.key, entry.value),
+                ),
               ),
-            ),
-            onTap: () => _editSubpage(entry.key, entry.value),
-          ),
-        CupertinoCardTile(
-          title: const Text('添加'),
-          leading: const Icon(CupertinoIcons.add),
-          onTap: () => _editSubpage(null, const EndpointSubpage()),
+          ],
         ),
       ],
     );
   }
 
   Widget _buildFilters() {
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    return RuleGroupedPage(
       children: [
         CupertinoListSection.insetGrouped(
           hasLeading: false,
@@ -583,27 +593,26 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
             ),
           ],
         ),
-        for (final entry in filters.asMap().entries)
-          CupertinoCardTile(
-            title: Text(entry.value.name),
-            subtitle: Text(
-              '${entry.value.key} · ${_filterTypeLabel(entry.value.type)}',
-            ),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              onPressed: () => _removeFilter(entry.key),
-              child: const Icon(
-                CupertinoIcons.minus_circle,
-                color: CupertinoColors.systemRed,
+        RuleInsetSection(
+          addLabel: '添加',
+          onAdd: () => _editFilter(null, const EndpointFilter()),
+          children: [
+            for (final entry in filters.asMap().entries)
+              RuleSwipeRow(
+                rowKey: ValueKey('filter-${entry.key}-${entry.value.key}'),
+                onDelete: () => _removeFilter(entry.key),
+                child: RuleInsetTile(
+                  title: Text(
+                    entry.value.name.isEmpty ? '未命名' : entry.value.name,
+                  ),
+                  subtitle: Text(
+                    '${entry.value.key} · ${_filterTypeLabel(entry.value.type)}',
+                  ),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => _editFilter(entry.key, entry.value),
+                ),
               ),
-            ),
-            onTap: () => _editFilter(entry.key, entry.value),
-          ),
-        CupertinoCardTile(
-          title: const Text('添加'),
-          leading: const Icon(CupertinoIcons.add),
-          onTap: () => _editFilter(null, const EndpointFilter()),
+          ],
         ),
       ],
     );

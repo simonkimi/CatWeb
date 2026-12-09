@@ -11,7 +11,6 @@ import 'package:catweb/ui/pages/rules_add_guide/rules_endpoint_editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_parser_editor.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
-import 'package:catweb/ui/widgets/cupertino_input.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -73,6 +72,7 @@ class _RulesEditPageState extends State<RulesEditPage> {
           if (await _confirmExit() && context.mounted) context.pop();
         },
         child: CupertinoPageScaffold(
+          backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
             leading: CupertinoButton(
               padding: EdgeInsets.zero,
@@ -94,10 +94,22 @@ class _RulesEditPageState extends State<RulesEditPage> {
           ),
           child: CupertinoTabBarView(
             tabs: [
-              CupertinoTab(I.of(context).basic_setting),
-              CupertinoTab(I.of(context).page_manager),
-              CupertinoTab('解析器'),
-              const CupertinoTab('高级'),
+              CupertinoTab(
+                I.of(context).basic_setting,
+                icon: CupertinoIcons.gear,
+              ),
+              CupertinoTab(
+                I.of(context).page_manager,
+                icon: CupertinoIcons.square_grid_2x2,
+              ),
+              const CupertinoTab(
+                '解析器',
+                icon: CupertinoIcons.chevron_left_slash_chevron_right,
+              ),
+              const CupertinoTab(
+                '高级',
+                icon: CupertinoIcons.slider_horizontal_3,
+              ),
             ],
             children: [
               _buildBasicForm(),
@@ -116,46 +128,46 @@ class _RulesEditPageState extends State<RulesEditPage> {
       children: [
         if (editor.replacedInvalidRule)
           Container(
-            margin: const EdgeInsets.only(bottom: 12),
+            margin: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: CupertinoColors.systemOrange.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: const Text(
               '原规则不是当前 schema v3 格式。此处是一份新的空白规则，保存后将覆盖原记录。',
               style: TextStyle(fontSize: 13),
             ),
           ),
-        TripleTextField(
-          labelText: I.of(context).name,
-          controller: nameController,
-        ),
-        TripleTextField(labelText: '命名空间', controller: namespaceController),
-        TripleTextField(
-          labelText: I.of(context).base_url,
+        RuleSectionTitle('站点'),
+        RuleTextField(label: I.of(context).name, controller: nameController),
+        RuleTextField(label: '命名空间', controller: namespaceController),
+        RuleTextField(
+          label: I.of(context).base_url,
           controller: baseUrlController,
           keyboardType: TextInputType.url,
         ),
-        TripleTextField(labelText: '版本', controller: versionController),
-        TripleTextField(
-          labelText: I.of(context).description,
+        RuleTextField(label: '版本', controller: versionController),
+        RuleTextField(
+          label: I.of(context).description,
           controller: descriptionController,
-          minLine: 3,
+          minLines: 3,
+          maxLines: 3,
         ),
-        TripleTextField(labelText: '作者', controller: authorController),
-        TripleTextField(
-          labelText: '支持URL',
+        const RuleSectionTitle('发布'),
+        RuleTextField(label: '作者', controller: authorController),
+        RuleTextField(
+          label: '支持 URL',
           controller: supportUrlController,
           keyboardType: TextInputType.url,
         ),
-        TripleTextField(
-          labelText: 'downloadURL',
+        RuleTextField(
+          label: '下载 URL',
           controller: downloadUrlController,
           keyboardType: TextInputType.url,
         ),
-        TripleTextField(
-          labelText: 'updateURL',
+        RuleTextField(
+          label: '更新 URL',
           controller: updateUrlController,
           keyboardType: TextInputType.url,
         ),

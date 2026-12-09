@@ -7,9 +7,10 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 const kMaxSegmentedChoices = 5;
 
 class CupertinoTab {
-  const CupertinoTab(this.text);
+  const CupertinoTab(this.text, {this.icon});
 
   final String text;
+  final IconData? icon;
 }
 
 class CupertinoSegmentedTabs extends StatelessWidget {
@@ -248,10 +249,14 @@ class _CupertinoTabBarViewState extends State<CupertinoTabBarView> {
             children: [
               if (expanded)
                 SideNavigation(
-                  width: 176,
+                  width: 196,
+                  filledSelection: true,
                   destinations: [
                     for (final tab in widget.tabs)
-                      SideNavigationDestination(label: tab.text),
+                      SideNavigationDestination(
+                        label: tab.text,
+                        icon: tab.icon,
+                      ),
                   ],
                   selectedIndex: _index,
                   onDestinationSelected: _select,

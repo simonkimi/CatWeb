@@ -1,16 +1,13 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
-import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/pages/javascript_editor/editor.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_inset_list.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
-import 'package:catweb/ui/pages/setting_page/widgets/setting_tile.dart';
-import 'package:catweb/ui/widgets/cupertino_input.dart';
-import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 class RulesParserList extends StatelessWidget {
@@ -19,25 +16,34 @@ class RulesParserList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final editor = context.watch<RulesEditorController>();
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+    return RuleGroupedPage(
       children: [
-        for (final parser in editor.definition.parsers)
-          CupertinoCardTile(
-            title: Text(parser.name.isEmpty ? parser.id : parser.name),
-            subtitle: Text(_kindLabel(parser.kind)),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              onPressed: () => _showMenu(context, parser),
-              child: const Icon(Icons.more_horiz_outlined),
-            ),
-            onTap: () => _openEditor(context, parser),
-          ),
-        CupertinoCardTile(
-          title: const Text('添加'),
-          leading: const Icon(Icons.add),
-          onTap: () => _createParser(context),
+        RuleInsetSection(
+          hasLeading: true,
+          addLabel: '添加',
+          onAdd: () => _createParser(context),
+          children: [
+            for (final parser in editor.definition.parsers)
+              RuleSwipeRow(
+                rowKey: ValueKey(parser.id),
+                onDelete: () => _delete(context, parser),
+                child: GestureDetector(
+                  onLongPress: () => _showMenu(context, parser),
+                  onSecondaryTap: () => _showMenu(context, parser),
+                  child: RuleInsetTile(
+                    leading: Icon(
+                      _kindIcon(parser.kind),
+                      size: 22,
+                      color: CupertinoColors.label.resolveFrom(context),
+                    ),
+                    title: Text(parser.name.isEmpty ? parser.id : parser.name),
+                    subtitle: Text(_kindLabel(parser.kind)),
+                    trailing: const CupertinoListTileChevron(),
+                    onTap: () => _openEditor(context, parser),
+                  ),
+                ),
+              ),
+          ],
         ),
       ],
     );
@@ -97,14 +103,18 @@ class RulesParserList extends StatelessWidget {
       case _ParserAction.edit:
         await _openEditor(context, parser);
       case _ParserAction.delete:
-        final editor = context.read<RulesEditorController>();
-        if (!editor.removeParser(parser)) {
-          await showCupertinoConfirmDialog(
-            context: context,
-            content: '无法删除，仍有页面正在使用此解析器。',
-            showCancel: false,
-          );
-        }
+        await _delete(context, parser);
+    }
+  }
+
+  Future<void> _delete(BuildContext context, ParserRule parser) async {
+    final editor = context.read<RulesEditorController>();
+    if (!editor.removeParser(parser)) {
+      await showCupertinoConfirmDialog(
+        context: context,
+        content: '无法删除，仍有页面正在使用此解析器。',
+        showCancel: false,
+      );
     }
   }
 }
@@ -144,7 +154,10 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
         ),
       ),
       child: CupertinoTabBarView(
-        tabs: const [CupertinoTab('基础规则'), CupertinoTab('附加字段')],
+        tabs: const [
+          CupertinoTab('基础规则', icon: CupertinoIcons.list_bullet),
+          CupertinoTab('附加字段', icon: CupertinoIcons.plus_rectangle),
+        ],
         children: [_buildSelectorGroups(), _buildExtras()],
       ),
     );
@@ -175,28 +188,24 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
 
   Widget _buildExtras() {
     final extras = parser.config.extras;
-    return ListView(
-      padding: const EdgeInsets.symmetric(horizontal: 5),
+    return RuleGroupedPage(
       children: [
-        for (var index = 0; index < extras.length; index++)
-          CupertinoCardTile(
-            title: Text(extras[index].id),
-            subtitle: Text(extras[index].persistent ? '持久化' : '仅当前页面'),
-            trailing: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
-              onPressed: () => _deleteExtra(index),
-              child: const Icon(
-                CupertinoIcons.minus_circle,
-                color: CupertinoColors.systemRed,
+        RuleInsetSection(
+          addLabel: '添加规则',
+          onAdd: _addExtra,
+          children: [
+            for (var index = 0; index < extras.length; index++)
+              RuleSwipeRow(
+                rowKey: ValueKey('extra-$index-${extras[index].id}'),
+                onDelete: () => _deleteExtra(index),
+                child: RuleInsetTile(
+                  title: Text(extras[index].id),
+                  subtitle: Text(extras[index].persistent ? '持久化' : '仅当前页面'),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () => _editExtra(index),
+                ),
               ),
-            ),
-            onTap: () => _editExtra(index),
-          ),
-        CupertinoCardTile(
-          title: const Text('添加规则'),
-          leading: const Icon(CupertinoIcons.add),
-          onTap: _addExtra,
+          ],
         ),
       ],
     );
@@ -264,8 +273,23 @@ class _SelectorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SettingTile(
-      title: title,
+    final summary = _selectorSummary(selector);
+    return CupertinoListTile.notched(
+      title: Text(title),
+      additionalInfo: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 180),
+        child: Text(
+          summary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: selector.isEmpty
+                ? CupertinoColors.tertiaryLabel.resolveFrom(context)
+                : CupertinoColors.secondaryLabel.resolveFrom(context),
+          ),
+        ),
+      ),
+      trailing: const CupertinoListTileChevron(),
       onTap: () async {
         final result = await showCupertinoModalSheet<SelectorRule>(
           context: context,
@@ -277,19 +301,15 @@ class _SelectorTile extends StatelessWidget {
         );
         if (result != null) onChanged(result);
       },
-      trailing: selector.isEmpty
-          ? const Icon(
-              CupertinoIcons.add,
-              size: 18,
-              color: CupertinoColors.inactiveGray,
-            )
-          : Icon(
-              Icons.edit,
-              size: 18,
-              color: CupertinoColors.activeGreen.resolveFrom(context),
-            ),
     );
   }
+}
+
+String _selectorSummary(SelectorRule selector) {
+  if (selector.isEmpty) return '未设置';
+  if (selector.selector.isNotEmpty) return selector.selector;
+  if (selector.defaultValue.isNotEmpty) return selector.defaultValue;
+  return '已设置';
 }
 
 class _SelectorEditorPage extends StatefulWidget {
@@ -370,53 +390,44 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
           ),
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: ListView(
-          children: [
-            _stackedField('选择器', selectorController),
-            _stackedPicker('类型', _queryTypeLabel(queryType), _selectQueryType),
-            if (!widget.onlySelector) ...[
-              _stackedPicker('函数', _functionLabel(function), _selectFunction),
-              if (function == SelectorFunctionType.attribute)
-                _stackedField('参数', parameterController),
-              _stackedField('正则', regexController),
-              _stackedField('替换', replaceController),
-              _stackedField('默认值', defaultController),
-              _stackedPicker(
-                '脚本',
-                _scriptTypeLabel(scriptType),
-                _selectScriptType,
-              ),
-            ],
-            if (!widget.onlySelector && scriptType == _ScriptType.javaScript)
-              _stackedPicker(
-                '编辑脚本',
-                scriptController.text.isEmpty ? '未配置' : '已配置',
-                _openJavaScriptEditor,
-              ),
-            if (!widget.onlySelector && scriptType == _ScriptType.replace)
-              _ReplacementEditor(
-                initialValue: replacementValues,
-                onChanged: (value) => replacementValues = value,
-              ),
+      child: RuleFormPage(
+        children: [
+          RuleTextField(label: '选择器', controller: selectorController),
+          RuleSelectField(
+            label: '类型',
+            value: _queryTypeLabel(queryType),
+            onPressed: _selectQueryType,
+          ),
+          if (!widget.onlySelector) ...[
+            RuleSelectField(
+              label: '函数',
+              value: _functionLabel(function),
+              onPressed: _selectFunction,
+            ),
+            if (function == SelectorFunctionType.attribute)
+              RuleTextField(label: '参数', controller: parameterController),
+            RuleTextField(label: '正则', controller: regexController),
+            RuleTextField(label: '替换', controller: replaceController),
+            RuleTextField(label: '默认值', controller: defaultController),
+            RuleSelectField(
+              label: '脚本',
+              value: _scriptTypeLabel(scriptType),
+              onPressed: _selectScriptType,
+            ),
           ],
-        ),
+          if (!widget.onlySelector && scriptType == _ScriptType.javaScript)
+            RuleSelectField(
+              label: '编辑脚本',
+              value: scriptController.text.isEmpty ? '未配置' : '已配置',
+              onPressed: _openJavaScriptEditor,
+            ),
+          if (!widget.onlySelector && scriptType == _ScriptType.replace)
+            _ReplacementEditor(
+              initialValue: replacementValues,
+              onChanged: (value) => replacementValues = value,
+            ),
+        ],
       ),
-    );
-  }
-
-  Widget _stackedField(String label, TextEditingController controller) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: TripleTextField(labelText: label, controller: controller),
-    );
-  }
-
-  Widget _stackedPicker(String label, String value, VoidCallback onTap) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: TripleSelectField(labelText: label, value: value, onTap: onTap),
     );
   }
 
@@ -519,34 +530,37 @@ class _ReplacementEditorState extends State<_ReplacementEditor> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Text(
-              '替换表',
-              style: TextStyle(
-                color: FixColor.title.resolveFrom(context),
-                fontSize: 13,
+    final accent = CupertinoTheme.of(context).primaryColor;
+    return CupertinoListSection.insetGrouped(
+      hasLeading: false,
+      header: Text(
+        '替换表',
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w400,
+          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        ),
+      ),
+      children: [
+        for (final entry in values.entries)
+          CupertinoListTile(
+            title: Text(entry.key),
+            additionalInfo: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 160),
+              child: Text(
+                entry.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
+            trailing: const CupertinoListTileChevron(),
+            onTap: () => _edit(entry.key, entry.value),
           ),
-          for (final entry in values.entries)
-            TripleSelectField(
-              labelText: entry.key,
-              value: entry.value,
-              onTap: () => _edit(entry.key, entry.value),
-            ),
-          CupertinoButton(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            onPressed: _add,
-            child: const Text('添加'),
-          ),
-        ],
-      ),
+        CupertinoListTile(
+          title: Text('添加', style: TextStyle(color: accent)),
+          onTap: _add,
+        ),
+      ],
     );
   }
 
@@ -831,6 +845,13 @@ String _kindLabel(EndpointKind kind) => switch (kind) {
   EndpointKind.gallery => '详情页',
   EndpointKind.reader => '图片页',
   EndpointKind.autocomplete => '补全页',
+};
+
+IconData _kindIcon(EndpointKind kind) => switch (kind) {
+  EndpointKind.list => CupertinoIcons.list_bullet,
+  EndpointKind.gallery => CupertinoIcons.photo,
+  EndpointKind.reader => CupertinoIcons.book,
+  EndpointKind.autocomplete => CupertinoIcons.search,
 };
 
 String _queryTypeLabel(SelectorQueryType type) => switch (type) {

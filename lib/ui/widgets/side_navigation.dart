@@ -41,6 +41,7 @@ class SideNavigation extends StatelessWidget {
     this.extended = true,
     this.onExtendedChanged,
     this.width,
+    this.filledSelection = false,
     super.key,
   });
 
@@ -51,6 +52,7 @@ class SideNavigation extends StatelessWidget {
   final bool extended;
   final ValueChanged<bool>? onExtendedChanged;
   final double? width;
+  final bool filledSelection;
 
   @override
   Widget build(BuildContext context) {
@@ -104,6 +106,7 @@ class SideNavigation extends StatelessWidget {
                     icon: destinations[i].icon,
                     selected: i == selectedIndex,
                     extended: extended || destinations[i].icon == null,
+                    filledSelection: filledSelection,
                     onTap: () => onDestinationSelected(i),
                   ),
               ],
@@ -207,12 +210,14 @@ class _SideNavigationTile extends StatefulWidget {
     required this.extended,
     required this.onTap,
     this.icon,
+    this.filledSelection = false,
   });
 
   final String label;
   final IconData? icon;
   final bool selected;
   final bool extended;
+  final bool filledSelection;
   final VoidCallback onTap;
 
   @override
@@ -225,10 +230,15 @@ class _SideNavigationTileState extends State<_SideNavigationTile> {
   @override
   Widget build(BuildContext context) {
     final primary = CupertinoTheme.of(context).primaryColor;
-    final color = widget.selected
+    final filled = widget.selected && widget.filledSelection;
+    final color = filled
+        ? CupertinoColors.white
+        : widget.selected
         ? primary
         : CupertinoColors.label.resolveFrom(context);
-    final background = widget.selected
+    final background = filled
+        ? primary
+        : widget.selected
         ? primary.withValues(alpha: 0.16)
         : _hovered
         ? CupertinoColors.systemFill.resolveFrom(context)
