@@ -76,7 +76,7 @@ dependencies:
   url_launcher: ^6.3.3
   mobile_scanner: ^7.5.0
   app_links: ^7.2.2
-
+  public_suffix: 3.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -98,3 +98,4 @@ flutter:
     - .env
     - assets/images/
     - assets/svgs/
+    - assets/public_suffix_list.dat
