@@ -61,6 +61,12 @@ class SiteSettings {
   bool cookieProtection(SettingService settings) =>
       protectCookie ?? settings.protectCookie.value;
 
+  /// 导入规则时使用的站点设置。禁用安全模式只作为默认值，之后可以再打开。
+  static String forImportedRule({required bool disableSafeMode}) {
+    if (!disableSafeMode) return '{}';
+    return const SiteSettings(protectCookie: false).encode();
+  }
+
   @override
   bool operator ==(Object other) =>
       other is SiteSettings &&

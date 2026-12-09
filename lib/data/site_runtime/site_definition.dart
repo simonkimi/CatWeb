@@ -164,6 +164,9 @@ sealed class SiteOptions with _$SiteOptions {
   @JsonSerializable(explicitToJson: true)
   const factory SiteOptions({
     @Default(false) bool ignoreCertificate,
+
+    /// 导入规则时把站点安全模式默认关掉。导入后仍可在网站设置里打开。
+    @Default(false) bool disableSafeMode,
     @Default(SiteCacheMode.standard) SiteCacheMode cacheMode,
 
     /// [cacheMode] 为 [SiteCacheMode.days] 时的保留天数。

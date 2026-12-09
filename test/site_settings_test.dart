@@ -53,6 +53,17 @@ void main() {
       const SiteSettings(protectCookie: false).cookieProtection(settings),
       isFalse,
     );
+    expect(SiteSettings.forImportedRule(disableSafeMode: false), '{}');
+    settings.protectCookie.value = true;
+    expect(
+      SiteSettings.forImportedRule(disableSafeMode: true),
+      '{"protectCookie":false}',
+    );
+    expect(
+      SiteSettings.parse(SiteSettings.forImportedRule(disableSafeMode: true))
+          .cookieProtection(settings),
+      isFalse,
+    );
   });
 
   testWidgets('DarkWidget masks only when the resolved setting is on', (

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+tasks:
+  default:
+    desc: List available tasks
+    cmds:
+      - task --list
+    silent: true
+
+  build_runner:
+    desc: Run dart build_runner
+    cmds:
+      - dart run build_runner build
+
+  i18n:
+    desc: Generate Flutter l10n
+    cmds:
+      - flutter gen-l10n
+
+  export_ehentai_rule:
+    desc: Export ehentai site rule JSON
+    cmds:
+      - dart run tool/export_ehentai_rule.dart

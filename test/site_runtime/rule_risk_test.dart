@@ -45,41 +45,83 @@ void main() {
     expect(sameRegistrableDomain('e-hentai.org', '1.2.3.4'), isFalse);
   });
 
-  test('empty whitelist is low and a foreign host is medium', () {
-    expect(assessRuleRisk(_definition()), RuleRisk.low);
+  test('empty whitelist is low and a foreign host names both sides', () {
+    expect(assessRuleRisk(_definition()).level, RuleRisk.low);
     expect(
       assessRuleRisk(
         _definition(domains: const ['https://api.e-hentai.org/api.php']),
-      ),
+      ).level,
       RuleRisk.low,
     );
-    expect(
-      assessRuleRisk(
-        _definition(domains: const ['api.e-hentai.org', 'evil.com']),
-      ),
-      RuleRisk.medium,
+    final mismatched = assessRuleRisk(
+      _definition(domains: const ['api.e-hentai.org', 'evil.example.com']),
     );
-    expect(RuleRisk.high.label, '高风险');
+    expect(mismatched.level, RuleRisk.medium);
+    expect(mismatched.reasons.map((reason) => reason.message), [
+      '白名单 evil.example.com 与主域名 e-hentai.org 不匹配',
+    ]);
   });
 
-  testWidgets('import preview shows the risk', (tester) async {
+  test('certificate is medium and disabling safe mode is high', () {
+    final certificate = assessRuleRisk(_definition(ignoreCertificate: true));
+    expect(certificate.level, RuleRisk.medium);
+    expect(certificate.reasons.single.message, '已开启忽略证书错误');
+
+    final disabled = assessRuleRisk(
+      _definition(
+        ignoreCertificate: true,
+        disableSafeMode: true,
+        domains: const ['cdn.example.net'],
+      ),
+    );
+    expect(disabled.level, RuleRisk.high);
+    expect(disabled.reasons.map((reason) => reason.message), [
+      '已开启禁用安全模式，导入后默认关闭安全模式',
+      '已开启忽略证书错误',
+      '白名单 cdn.example.net 与主域名 e-hentai.org 不匹配',
+    ]);
+  });
+
+  testWidgets('import preview shows each risk reason', (tester) async {
     await tester.pumpWidget(_preview(_definition()));
     await tester.pump();
     expect(find.text('低风险'), findsOneWidget);
 
     await tester.pumpWidget(
-      _preview(_definition(domains: const ['cdn.example.net'])),
+      _preview(
+        _definition(
+          ignoreCertificate: true,
+          domains: const ['cdn.example.net'],
+        ),
+      ),
     );
     await tester.pump();
     expect(find.text('中风险'), findsOneWidget);
-    expect(find.text('白名单域名与站点地址不在同一注册域'), findsOneWidget);
+    expect(find.text('已开启忽略证书错误'), findsOneWidget);
+    expect(
+      find.text('白名单 cdn.example.net 与主域名 e-hentai.org 不匹配'),
+      findsOneWidget,
+    );
+
+    await tester.pumpWidget(_preview(_definition(disableSafeMode: true)));
+    await tester.pump();
+    expect(find.text('高风险'), findsOneWidget);
+    expect(find.text('已开启禁用安全模式，导入后默认关闭安全模式'), findsOneWidget);
   });
 }
 
-SiteDefinition _definition({List<String> domains = const []}) {
+SiteDefinition _definition({
+  List<String> domains = const [],
+  bool ignoreCertificate = false,
+  bool disableSafeMode = false,
+}) {
   return SiteDefinition(
     meta: const SiteMeta(baseUrl: 'https://e-hentai.org/'),
-    options: SiteOptions(activeDomains: domains),
+    options: SiteOptions(
+      activeDomains: domains,
+      ignoreCertificate: ignoreCertificate,
+      disableSafeMode: disableSafeMode,
+    ),
   );
 }
 

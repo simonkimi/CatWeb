@@ -36,6 +36,15 @@ class RulesAdvancedEditor extends StatelessWidget {
                 ),
               ),
               CupertinoListTile(
+                title: const Text('禁用安全模式'),
+                trailing: CupertinoSwitch(
+                  value: options.disableSafeMode,
+                  onChanged: (value) => editor.updateOptions(
+                    editor.definition.options.copyWith(disableSafeMode: value),
+                  ),
+                ),
+              ),
+              CupertinoListTile(
                 title: const Text('缓存'),
                 additionalInfo: Text(_cacheLabel(options)),
                 trailing: const CupertinoListTileChevron(),

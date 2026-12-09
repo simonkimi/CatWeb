@@ -31,21 +31,67 @@ Future<void> _readBundledPublicSuffixList() async {
   }
 }
 
-/// 没有白名单时为低风险。白名单里只要有主机和站点地址不是同一注册域，就是中风险。
-/// 高风险留给以后的规则。
-RuleRisk assessRuleRisk(SiteDefinition definition) {
-  if (definition.options.activeDomains.isEmpty) return RuleRisk.low;
+class RuleRiskReason {
+  const RuleRiskReason(this.level, this.message);
+
+  final RuleRisk level;
+  final String message;
+}
+
+class RuleRiskReport {
+  const RuleRiskReport(this.reasons);
+
+  final List<RuleRiskReason> reasons;
+
+  RuleRisk get level {
+    var highest = RuleRisk.low;
+    for (final reason in reasons) {
+      if (reason.level.index > highest.index) highest = reason.level;
+    }
+    return highest;
+  }
+}
+
+/// 汇总规则风险。禁用安全模式为高风险，忽略证书和跨注册域白名单为中风险。
+RuleRiskReport assessRuleRisk(SiteDefinition definition) {
+  final options = definition.options;
+  final reasons = <RuleRiskReason>[
+    if (options.disableSafeMode)
+      const RuleRiskReason(RuleRisk.high, '已开启禁用安全模式，导入后默认关闭安全模式'),
+    if (options.ignoreCertificate)
+      const RuleRiskReason(RuleRisk.medium, '已开启忽略证书错误'),
+    ..._domainReasons(definition),
+  ];
+  return RuleRiskReport(reasons);
+}
+
+List<RuleRiskReason> _domainReasons(SiteDefinition definition) {
+  final domains = definition.options.activeDomains;
+  if (domains.isEmpty) return const [];
   final base = normalizeActiveDomain(
     Uri.tryParse(definition.meta.baseUrl)?.host ?? '',
   );
-  if (base == null) return RuleRisk.medium;
-  for (final extra in definition.options.activeDomains) {
+  if (base == null) {
+    return const [RuleRiskReason(RuleRisk.medium, '站点地址无法识别，无法核对白名单')];
+  }
+  final reasons = <RuleRiskReason>[];
+  for (final extra in domains) {
+    final shown = extra.trim();
     final host = normalizeActiveDomain(extra);
-    if (host == null || !sameRegistrableDomain(base, host)) {
-      return RuleRisk.medium;
+    if (host == null) {
+      reasons.add(
+        RuleRiskReason(
+          RuleRisk.medium,
+          shown.isEmpty ? '白名单为空，无法识别' : '白名单 $shown 无法识别',
+        ),
+      );
+      continue;
+    }
+    if (!sameRegistrableDomain(base, host)) {
+      reasons.add(RuleRiskReason(RuleRisk.medium, '白名单 $host 与主域名 $base 不匹配'));
     }
   }
-  return RuleRisk.low;
+  return reasons;
 }
 
 /// 与原先的域名判断相同：注册域相同，或两边都没有注册域时主机名相同。IP 只做精确比较。

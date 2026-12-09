@@ -99,6 +99,7 @@ const _$DomainMatchModeEnumMap = {
 
 _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
   ignoreCertificate: json['ignoreCertificate'] as bool? ?? false,
+  disableSafeMode: json['disableSafeMode'] as bool? ?? false,
   cacheMode:
       $enumDecodeNullable(_$SiteCacheModeEnumMap, json['cacheMode']) ??
       SiteCacheMode.standard,
@@ -123,6 +124,7 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
 Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
     <String, dynamic>{
       'ignoreCertificate': instance.ignoreCertificate,
+      'disableSafeMode': instance.disableSafeMode,
       'cacheMode': _$SiteCacheModeEnumMap[instance.cacheMode]!,
       'cacheDays': instance.cacheDays,
       'headers': instance.headers.map((e) => e.toJson()).toList(),
