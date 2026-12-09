@@ -1,9 +1,12 @@
+import 'dart:io';
+
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/network/interceptor/encode_transform.dart';
 import 'package:catweb/network/interceptor/http_dump_interceptor.dart';
 import 'package:catweb/network/interceptor/site_option_rules_interceptor.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
+import 'package:dio/io.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:dio_http_formatter/dio_http_formatter.dart';
@@ -65,6 +68,15 @@ final class SiteDioFactory {
         sendTimeout: const Duration(seconds: 60),
       ),
     );
+    if (definition.options.ignoreCertificate) {
+      dio.httpClientAdapter = IOHttpClientAdapter(
+        createHttpClient: () {
+          final client = HttpClient();
+          client.badCertificateCallback = (_, _, _) => true;
+          return client;
+        },
+      );
+    }
     dio.transformer = EncodeTransformer();
     dio.interceptors.add(SiteOptionRulesInterceptor(definition.options));
     dio.interceptors.add(CookieManager(cookieJar));

@@ -82,7 +82,11 @@ final class SiteCompiler {
         (baseUri.scheme != 'http' && baseUri.scheme != 'https')) {
       errors.add('baseUrl must be an absolute HTTP(S) URL');
     }
-    for (final domain in definition.options.activeDomains) {
+    final options = definition.options;
+    if (options.cacheMode == SiteCacheMode.days && options.cacheDays < 1) {
+      errors.add('cacheDays must be a positive integer when cacheMode is days');
+    }
+    for (final domain in options.activeDomains) {
       if (normalizeActiveDomain(domain) == null) {
         errors.add(
           'activeDomains entry must be a host or HTTP(S) URL: $domain',

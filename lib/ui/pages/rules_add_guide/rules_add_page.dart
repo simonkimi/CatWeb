@@ -39,7 +39,6 @@ class _RulesEditPageState extends State<RulesEditPage> {
   late final TextEditingController supportUrlController;
   late final TextEditingController downloadUrlController;
   late final TextEditingController updateUrlController;
-  late final TextEditingController flagsController;
   bool saving = false;
 
   @override
@@ -61,9 +60,6 @@ class _RulesEditPageState extends State<RulesEditPage> {
     supportUrlController = TextEditingController(text: meta.supportUrl);
     downloadUrlController = TextEditingController(text: update.downloadURL);
     updateUrlController = TextEditingController(text: update.updateURL);
-    flagsController = TextEditingController(
-      text: editor.definition.options.flags,
-    );
   }
 
   @override
@@ -163,7 +159,6 @@ class _RulesEditPageState extends State<RulesEditPage> {
           controller: updateUrlController,
           keyboardType: TextInputType.url,
         ),
-        TripleTextField(labelText: '标志', controller: flagsController),
       ],
     );
   }
@@ -192,9 +187,6 @@ class _RulesEditPageState extends State<RulesEditPage> {
       editor.updateSource(
         downloadURL: downloadUrlController.text.trim(),
         updateURL: updateUrlController.text.trim(),
-      );
-      editor.updateOptions(
-        editor.definition.options.copyWith(flags: flagsController.text.trim()),
       );
       final definition = const SiteCompiler()
           .compile(editor.definition)
@@ -239,7 +231,6 @@ class _RulesEditPageState extends State<RulesEditPage> {
     supportUrlController.dispose();
     downloadUrlController.dispose();
     updateUrlController.dispose();
-    flagsController.dispose();
     super.dispose();
   }
 }

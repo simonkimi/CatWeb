@@ -38,19 +38,24 @@ final class SiteRuntimeFactory {
     bool safeMode = false,
   }) {
     final cache = cacheForSite(entity.uuid);
+    final documentCacheOptions = applySiteCacheFlag(
+      cache.documentOptions,
+      definition.options,
+    );
+    final imageCacheOptions = applySiteCacheFlag(
+      cache.imageOptions,
+      definition.options,
+    );
     final configuredConcurrency =
         SiteSettings.parse(entity.settings).concurrencyCount ??
         imageConcurrency();
     final storage = CookieJarStorage(entity.uuid, cookieJarDao);
-    final cookieJar = PersistCookieJar(
-      ignoreExpires: false,
-      storage: storage,
-    );
+    final cookieJar = PersistCookieJar(ignoreExpires: false, storage: storage);
     final clients = const SiteDioFactory().create(
       definition: definition,
       cookieJar: cookieJar,
-      documentCacheOptions: cache.documentOptions,
-      imageCacheOptions: cache.imageOptions,
+      documentCacheOptions: documentCacheOptions,
+      imageCacheOptions: imageCacheOptions,
       dumpHttp: debugHttpDumpEnabled,
     );
     return SiteSession(
@@ -69,8 +74,8 @@ final class SiteRuntimeFactory {
       documentDio: clients.document,
       imageDio: clients.image,
       cookieJar: cookieJar,
-      documentCacheOptions: cache.documentOptions,
-      imageCacheOptions: cache.imageOptions,
+      documentCacheOptions: documentCacheOptions,
+      imageCacheOptions: imageCacheOptions,
       imageConcurrency: configuredConcurrency < 1 ? 1 : configuredConcurrency,
       failureMapper: const SiteRuntimeFailureMapper(),
       isDark: isDark,

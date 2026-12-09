@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:http_cache_drift_store/http_cache_drift_store.dart';
 import 'package:path/path.dart' as p;
@@ -16,6 +17,13 @@ final class SiteCacheSize {
   final int documentBytes;
 
   int get totalBytes => imageBytes + documentBytes;
+}
+
+/// 按站点缓存标志覆盖默认保留时间。`standard` 保持 [options] 不变。
+CacheOptions applySiteCacheFlag(CacheOptions options, SiteOptions site) {
+  final stale = site.cacheMaxStale;
+  if (stale == null) return options;
+  return options.copyWith(maxStale: stale);
 }
 
 /// 一个站点专用的文档内存缓存和图片磁盘缓存。

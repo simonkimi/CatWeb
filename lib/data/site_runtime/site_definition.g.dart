@@ -98,7 +98,11 @@ const _$DomainMatchModeEnumMap = {
 };
 
 _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
-  flags: json['flags'] as String? ?? '',
+  ignoreCertificate: json['ignoreCertificate'] as bool? ?? false,
+  cacheMode:
+      $enumDecodeNullable(_$SiteCacheModeEnumMap, json['cacheMode']) ??
+      SiteCacheMode.standard,
+  cacheDays: (json['cacheDays'] as num?)?.toInt() ?? 1,
   headers:
       (json['headers'] as List<dynamic>?)
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
@@ -118,11 +122,20 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
 
 Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
     <String, dynamic>{
-      'flags': instance.flags,
+      'ignoreCertificate': instance.ignoreCertificate,
+      'cacheMode': _$SiteCacheModeEnumMap[instance.cacheMode]!,
+      'cacheDays': instance.cacheDays,
       'headers': instance.headers.map((e) => e.toJson()).toList(),
       'cookies': instance.cookies.map((e) => e.toJson()).toList(),
       'activeDomains': instance.activeDomains,
     };
+
+const _$SiteCacheModeEnumMap = {
+  SiteCacheMode.standard: 'standard',
+  SiteCacheMode.temporary: 'temporary',
+  SiteCacheMode.permanent: 'permanent',
+  SiteCacheMode.days: 'days',
+};
 
 _ParserRule _$ParserRuleFromJson(Map<String, dynamic> json) => _ParserRule(
   id: json['id'] as String,

@@ -88,7 +88,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
   options: SiteOptions(
-    flags: 'ignoreCertificate',
+    ignoreCertificate: true,
     activeDomains: const ['api.e-hentai.org'],
     headers: const [],
     cookies: [

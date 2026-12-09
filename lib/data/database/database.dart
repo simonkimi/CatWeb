@@ -28,7 +28,7 @@ DynamicLibrary openOnWindows() {
 }
 
 /// 开发期换库用。改这个数字会打开一个新的 sqlite 文件。
-const databaseFileVersion = 3;
+const databaseFileVersion = 4;
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {

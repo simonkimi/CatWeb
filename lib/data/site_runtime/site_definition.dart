@@ -19,6 +19,9 @@ enum RequestMethod { get, post, put, delete }
 /// endpoint 的默认文档缓存策略。
 enum EndpointCachePolicy { networkFirst, cacheFirst, noCache }
 
+/// 站点级缓存保留时间。`standard` 沿用应用默认。
+enum SiteCacheMode { standard, temporary, permanent, days }
+
 /// continuation 值在下一次请求中的注入位置。
 enum ContinuationTarget { url, variable }
 
@@ -160,7 +163,11 @@ sealed class DomainValueRule with _$DomainValueRule {
 sealed class SiteOptions with _$SiteOptions {
   @JsonSerializable(explicitToJson: true)
   const factory SiteOptions({
-    @Default('') String flags,
+    @Default(false) bool ignoreCertificate,
+    @Default(SiteCacheMode.standard) SiteCacheMode cacheMode,
+
+    /// [cacheMode] 为 [SiteCacheMode.days] 时的保留天数。
+    @Default(1) int cacheDays,
     @Default(<DomainValueRule>[]) List<DomainValueRule> headers,
     @Default(<DomainValueRule>[]) List<DomainValueRule> cookies,
 
@@ -170,6 +177,17 @@ sealed class SiteOptions with _$SiteOptions {
 
   factory SiteOptions.fromJson(Map<String, dynamic> json) =>
       _$SiteOptionsFromJson(json);
+}
+
+extension SiteOptionFlags on SiteOptions {
+  /// 这条缓存标志要求的最长保留时间。`standard` 为 null，继续用应用默认值。
+  /// 临时缓存用 [Duration.zero]，不保留过期内容。
+  Duration? get cacheMaxStale => switch (cacheMode) {
+    SiteCacheMode.standard => null,
+    SiteCacheMode.temporary => Duration.zero,
+    SiteCacheMode.permanent => const Duration(days: 36500),
+    SiteCacheMode.days => Duration(days: cacheDays),
+  };
 }
 
 /// 一个可注入解析引擎的 parser 声明。
