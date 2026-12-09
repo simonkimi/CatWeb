@@ -221,7 +221,8 @@ final class PageScriptJob<T> {
   final String pageUrl;
   final List<ParserFetchCookie> cookies;
 
-  /// Empty when safe mode is off, so `$fetch` may use any host.
+  /// Newline-separated exact hosts. Empty when safe mode is off, so `$fetch`
+  /// may use any host.
   final String allowedDomain;
 }
 

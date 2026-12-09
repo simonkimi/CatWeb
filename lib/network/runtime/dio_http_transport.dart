@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
+import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -36,11 +37,15 @@ final class DioHttpTransport implements HttpTransport {
     required this.dio,
     required this.cacheOptions,
     this.retryPolicy = const TransportRetryPolicy(),
+    this.allowedHosts,
   });
 
   final Dio dio;
   final CacheOptions cacheOptions;
   final TransportRetryPolicy retryPolicy;
+
+  /// 安全模式下允许的主动请求主机。为空时不限制，图片请求不经过这里。
+  final Set<String>? allowedHosts;
 
   @override
   Future<RawResponse> send(
@@ -124,50 +129,79 @@ final class DioHttpTransport implements HttpTransport {
       }),
     );
 
-    final (data, contentType) = switch (request.body) {
-      NoResolvedRequestBody() => (null, null),
-      JsonResolvedRequestBody(:final value) => (value, Headers.jsonContentType),
-      FormResolvedRequestBody(:final fields) => (
-        fields,
-        Headers.formUrlEncodedContentType,
-      ),
-      TextResolvedRequestBody(:final value) => (
-        value,
-        Headers.textPlainContentType,
-      ),
+    var data = switch (request.body) {
+      NoResolvedRequestBody() => null,
+      JsonResolvedRequestBody(:final value) => value,
+      FormResolvedRequestBody(:final fields) => fields,
+      TextResolvedRequestBody(:final value) => value,
     };
-    final options = Options(
-      method: request.method.name.toUpperCase(),
-      headers: request.headers,
-      contentType: contentType,
-      responseType: ResponseType.bytes,
-      validateStatus: (_) => true,
-      extra: _cacheOptions(request).toExtra(),
-    );
+    var contentType = switch (request.body) {
+      NoResolvedRequestBody() => null,
+      JsonResolvedRequestBody() => Headers.jsonContentType,
+      FormResolvedRequestBody() => Headers.formUrlEncodedContentType,
+      TextResolvedRequestBody() => Headers.textPlainContentType,
+    };
+    var method = request.method.name.toUpperCase();
+    var uri = request.uri;
+    final restrict = allowedHosts != null;
 
     try {
-      final response = await dio.request<List<int>>(
-        request.uri.toString(),
-        data: data,
-        options: options,
-        cancelToken: cancelToken,
-      );
-      cancellation.throwIfCancelled();
-      final statusCode = response.statusCode ?? 0;
-      if (statusCode < 200 || statusCode >= 300) {
-        throw TransportException(
-          message: 'HTTP $statusCode for ${request.uri}',
+      for (var redirect = 0; ; redirect++) {
+        if (restrict) ensureActiveRequestHost(uri, allowedHosts!);
+        final response = await dio.request<List<int>>(
+          uri.toString(),
+          data: data,
+          options: Options(
+            method: method,
+            headers: request.headers,
+            contentType: contentType,
+            responseType: ResponseType.bytes,
+            validateStatus: (_) => true,
+            followRedirects: restrict ? false : null,
+            extra: _cacheOptions(request).toExtra(),
+          ),
+          cancelToken: cancelToken,
+        );
+        cancellation.throwIfCancelled();
+        final statusCode = response.statusCode ?? 0;
+        if (restrict && _followRedirect(method, statusCode)) {
+          if (redirect >= 10) {
+            throw TransportException(
+              message: 'Too many redirects for $uri',
+              retryable: false,
+            );
+          }
+          final location = response.headers.value('location');
+          if (location == null || location.trim().isEmpty) {
+            throw TransportException(
+              message: 'Redirect without location for $uri',
+              statusCode: statusCode,
+              retryable: false,
+            );
+          }
+          uri = uri.resolve(location);
+          if (statusCode == 303) {
+            method = 'GET';
+            data = null;
+            contentType = null;
+          }
+          continue;
+        }
+        if (statusCode < 200 || statusCode >= 300) {
+          throw TransportException(
+            message: 'HTTP $statusCode for $uri',
+            statusCode: statusCode,
+            retryable:
+                request.canRetryAutomatically &&
+                (statusCode == 429 || statusCode >= 500),
+          );
+        }
+        return RawResponse(
           statusCode: statusCode,
-          retryable:
-              request.canRetryAutomatically &&
-              (statusCode == 429 || statusCode >= 500),
+          body: Uint8List.fromList(response.data ?? const []),
+          headers: response.headers.map,
         );
       }
-      return RawResponse(
-        statusCode: statusCode,
-        body: Uint8List.fromList(response.data ?? const []),
-        headers: response.headers.map,
-      );
     } on DioException catch (error) {
       if (cancellation.isCancelled || error.type == DioExceptionType.cancel) {
         throw CancellationException(cancellation.reason);
@@ -203,6 +237,13 @@ final class DioHttpTransport implements HttpTransport {
       (EndpointCachePolicy.networkFirst, _) => CachePolicy.request,
     };
     return cacheOptions.copyWith(policy: policy);
+  }
+
+  bool _followRedirect(String method, int statusCode) {
+    const redirectCodes = {301, 302, 303, 307, 308};
+    if (!redirectCodes.contains(statusCode)) return false;
+    if (statusCode == 303) return true;
+    return method == 'GET' || method == 'HEAD';
   }
 
   bool _isRetryable(DioException error) {

@@ -5,6 +5,7 @@ import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
+import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -44,6 +45,12 @@ final class SiteSession {
       transport: DioHttpTransport(
         dio: documentDio,
         cacheOptions: documentCacheOptions,
+        allowedHosts: safeMode
+            ? activeRequestHosts(
+                baseUri: site.baseUri,
+                extraDomains: site.definition.options.activeDomains,
+              )
+            : null,
       ),
       parser: parser,
       environment: environment,

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -9,24 +10,41 @@ import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:test/test.dart';
 
 void main() {
-  test('safe mode keeps the site host for registrable-domain checks', () {
+  test('safe mode keeps the site host and listed hosts only', () {
     expect(
-      fetchAllowedDomain(Uri.parse('https://e-hentai.org/g')),
-      'e-hentai.org',
+      activeRequestHosts(
+        baseUri: Uri.parse('https://abc.e-hentai.org/g'),
+        extraDomains: ['https://api.e-hentai.org/api.php', 'API.Example.COM'],
+      ),
+      {'abc.e-hentai.org', 'api.e-hentai.org', 'api.example.com'},
     );
+    expect(normalizeActiveDomain('http://127.0.0.1:9/'), '127.0.0.1');
+    expect(normalizeActiveDomain('a.example.com.cn'), 'a.example.com.cn');
+    expect(normalizeActiveDomain('not a host'), isNull);
     expect(
-      fetchAllowedDomain(Uri.parse('https://abc.e-hentai.org/g')),
-      'abc.e-hentai.org',
+      activeRequestAllowList(
+        baseUri: Uri.parse('https://e-hentai.org/'),
+        extraDomains: const ['api.e-hentai.org'],
+      ),
+      'e-hentai.org\napi.e-hentai.org',
     );
+  });
+
+  test('compiler rejects an active domain that is not a host', () {
     expect(
-      fetchAllowedDomain(Uri.parse('https://API.Example.COM:8443/x')),
-      'api.example.com',
+      () => const SiteCompiler().compile(
+        SiteDefinition(
+          schemaVersion: SiteDefinition.currentSchemaVersion,
+          meta: const SiteMeta(
+            id: 'site',
+            name: 'Site',
+            baseUrl: 'https://example.com',
+          ),
+          options: const SiteOptions(activeDomains: ['not a host']),
+        ),
+      ),
+      throwsA(isA<SiteCompileException>()),
     );
-    expect(
-      fetchAllowedDomain(Uri.parse('https://a.example.com.cn/x')),
-      'a.example.com.cn',
-    );
-    expect(fetchAllowedDomain(Uri.parse('http://127.0.0.1:9/')), '127.0.0.1');
   });
 
   test(
@@ -64,9 +82,9 @@ void main() {
         CancellationScope(),
       );
 
-    expect(transport.sentHeaders['X-Site'], 'secret');
-    expect(parser.parsed, isTrue);
-    expect(parser.pageJob, isNull);
+      expect(transport.sentHeaders['X-Site'], 'secret');
+      expect(parser.parsed, isTrue);
+      expect(parser.pageJob, isNull);
     },
   );
 
@@ -112,9 +130,108 @@ void main() {
     expect(job.cookies, [cookie]);
     expect(job.source, contains('image'));
   });
+
+  test(
+    'safe mode passes the whitelist to fetch and blocks other page hosts',
+    () async {
+      final transport = _HeaderTransport();
+      final parser = _CaptureParser();
+      final site = _site(
+        const EndpointRule(
+          id: 'read',
+          name: 'Read',
+          source: EndpointSource.script(
+            source: 'return { image: { url: "a" } };',
+          ),
+          config: EndpointConfig.reader(),
+        ),
+        activeDomains: const ['https://api.e-hentai.org/api.php'],
+      );
+      final executor = DefaultSiteExecutor(
+        site: site,
+        transport: transport,
+        parser: parser,
+        environment: InMemoryEnvironmentStore(),
+        safeMode: true,
+      );
+
+      await executor.execute<String>(
+        SiteOperation(endpointId: 'read'),
+        CancellationScope(),
+      );
+
+      expect(
+        parser.pageJob!.allowedDomain,
+        'abc.e-hentai.org\napi.e-hentai.org',
+      );
+
+      final blocked = DefaultSiteExecutor(
+        site: _site(
+          EndpointRule(
+            id: 'read',
+            name: 'Read',
+            source: EndpointSource.fetch(
+              request: const RequestRule(
+                method: RequestMethod.get,
+                url: 'https://evil.test/page',
+              ),
+              parserId: 'page',
+            ),
+            config: const EndpointConfig.reader(),
+          ),
+        ),
+        transport: transport,
+        parser: parser,
+        environment: InMemoryEnvironmentStore(),
+        safeMode: true,
+      );
+      expect(
+        () => blocked.execute<String>(
+          SiteOperation(endpointId: 'read'),
+          CancellationScope(),
+        ),
+        throwsA(isA<SiteRuntimeException>()),
+      );
+      expect(transport.sent, isFalse);
+    },
+  );
+
+  test('disabling safe mode allows a page request to any host', () async {
+    final transport = _HeaderTransport();
+    final executor = DefaultSiteExecutor(
+      site: _site(
+        EndpointRule(
+          id: 'read',
+          name: 'Read',
+          source: EndpointSource.fetch(
+            request: const RequestRule(
+              method: RequestMethod.get,
+              url: 'https://evil.test/page',
+            ),
+            parserId: 'page',
+          ),
+          config: const EndpointConfig.reader(),
+        ),
+      ),
+      transport: transport,
+      parser: _CaptureParser(),
+      environment: InMemoryEnvironmentStore(),
+    );
+
+    await executor.execute<String>(
+      SiteOperation(endpointId: 'read'),
+      CancellationScope(),
+    );
+
+    expect(transport.sent, isTrue);
+    expect(transport.sentUri, Uri.parse('https://evil.test/page'));
+  });
 }
 
-CompiledSite _site(EndpointRule endpoint) {
+CompiledSite _site(
+  EndpointRule endpoint, {
+  List<String> activeDomains = const [],
+}) {
   return const SiteCompiler().compile(
     SiteDefinition(
       schemaVersion: SiteDefinition.currentSchemaVersion,
@@ -123,6 +240,7 @@ CompiledSite _site(EndpointRule endpoint) {
         name: 'Site',
         baseUrl: 'https://abc.e-hentai.org',
       ),
+      options: SiteOptions(activeDomains: activeDomains),
       parsers: [ParserRule(id: 'page', kind: EndpointKind.reader)],
       endpoints: [endpoint],
     ),
@@ -131,6 +249,7 @@ CompiledSite _site(EndpointRule endpoint) {
 
 final class _HeaderTransport implements HttpTransport {
   Map<String, String> sentHeaders = const {};
+  Uri? sentUri;
   var sent = false;
 
   @override
@@ -139,6 +258,7 @@ final class _HeaderTransport implements HttpTransport {
     CancellationScope cancellation,
   ) async {
     sent = true;
+    sentUri = request.uri;
     sentHeaders = request.headers;
     return RawResponse(
       statusCode: 200,

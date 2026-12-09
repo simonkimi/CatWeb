@@ -89,6 +89,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
   ),
   options: SiteOptions(
     flags: 'ignoreCertificate',
+    activeDomains: const ['api.e-hentai.org'],
     headers: const [],
     cookies: [
       DomainValueRule(

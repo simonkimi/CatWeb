@@ -1,3 +1,4 @@
+import 'active_request_hosts.dart';
 import 'request_resolver.dart';
 import 'site_definition.dart';
 
@@ -80,6 +81,13 @@ final class SiteCompiler {
         !baseUri.hasScheme ||
         (baseUri.scheme != 'http' && baseUri.scheme != 'https')) {
       errors.add('baseUrl must be an absolute HTTP(S) URL');
+    }
+    for (final domain in definition.options.activeDomains) {
+      if (normalizeActiveDomain(domain) == null) {
+        errors.add(
+          'activeDomains entry must be a host or HTTP(S) URL: $domain',
+        );
+      }
     }
 
     final parsers = <String, ParserRule>{};

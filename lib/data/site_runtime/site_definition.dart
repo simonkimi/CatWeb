@@ -163,6 +163,9 @@ sealed class SiteOptions with _$SiteOptions {
     @Default('') String flags,
     @Default(<DomainValueRule>[]) List<DomainValueRule> headers,
     @Default(<DomainValueRule>[]) List<DomainValueRule> cookies,
+
+    /// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
+    @Default(<String>[]) List<String> activeDomains,
   }) = _SiteOptions;
 
   factory SiteOptions.fromJson(Map<String, dynamic> json) =>

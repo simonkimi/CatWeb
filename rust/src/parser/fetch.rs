@@ -10,7 +10,6 @@ use boa_engine::{
     Context, JsNativeError, JsResult, JsString, JsValue, js_string, object::ObjectInitializer,
     property::Attribute,
 };
-use psl::{List, Psl};
 use reqwest::{
     Method, Url,
     blocking::Client,
@@ -450,7 +449,7 @@ fn resolve_url(page_url: &str, raw_url: &str) -> Result<Url, String> {
 }
 
 pub(super) fn host_allowed(url: &Url, allowed_domain: &str) -> bool {
-    let allowed = normalize_host(allowed_domain);
+    let allowed = allowed_hosts(allowed_domain);
     if allowed.is_empty() {
         return true;
     }
@@ -458,28 +457,19 @@ pub(super) fn host_allowed(url: &Url, allowed_domain: &str) -> bool {
         return false;
     };
     let host = normalize_host(host);
-    if allowed.parse::<std::net::IpAddr>().is_ok() {
-        return host == allowed;
-    }
-    if host.parse::<std::net::IpAddr>().is_ok() {
-        return false;
-    }
-    match (registrable_domain(&host), registrable_domain(&allowed)) {
-        (Some(request), Some(site)) => request == site,
-        (None, None) => host == allowed,
-        _ => false,
-    }
+    allowed.iter().any(|item| item == &host)
+}
+
+fn allowed_hosts(allowed_domain: &str) -> Vec<String> {
+    allowed_domain
+        .split('\n')
+        .map(normalize_host)
+        .filter(|host| !host.is_empty())
+        .collect()
 }
 
 fn normalize_host(host: &str) -> String {
     host.trim().trim_end_matches('.').to_ascii_lowercase()
-}
-
-fn registrable_domain(host: &str) -> Option<&str> {
-    let domain = List.domain(host.as_bytes())?;
-    let text = std::str::from_utf8(domain.as_bytes()).ok()?;
-    let text = text.trim_end_matches('.');
-    (!text.is_empty()).then_some(text)
 }
 
 fn grouped_headers(headers: &HeaderMap) -> Vec<(String, String)> {
@@ -731,47 +721,28 @@ mod tests {
     }
 
     #[test]
-    fn safe_domain_allows_the_site_and_its_subdomains() {
-        let allowed = "abc.e-hentai.org";
+    fn safe_domain_allows_only_listed_hosts() {
+        let allowed = "e-hentai.org\napi.e-hentai.org";
         for host in [
             "https://e-hentai.org/a",
             "https://api.e-hentai.org/api",
-            "https://ABC.E-HENTAI.ORG/",
+            "https://API.E-HENTAI.ORG/",
         ] {
             assert!(host_allowed(&url(host), allowed), "{host}");
         }
         for host in [
+            "https://forums.e-hentai.org/",
             "https://e-hentai.org.cn/",
             "https://not-e-hentai.org/",
             "https://e-hentai.org.evil.com/",
-            "https://evil-e-hentai.org/",
             "http://1.2.3.4/",
         ] {
             assert!(!host_allowed(&url(host), allowed), "{host}");
         }
-        assert!(host_allowed(
-            &url("https://api.example.com.cn/"),
-            "www.example.com.cn"
-        ));
         assert!(!host_allowed(
-            &url("https://evil.com.cn/"),
-            "www.example.com.cn"
-        ));
-        assert!(host_allowed(
             &url("https://cdn.example.co.uk/"),
             "blog.example.co.uk"
         ));
-        assert!(!host_allowed(&url("https://evil.co.uk/"), "example.co.uk"));
-        assert!(host_allowed(
-            &url("https://a.user.github.io/"),
-            "user.github.io"
-        ));
-        assert!(!host_allowed(
-            &url("https://other.github.io/"),
-            "user.github.io"
-        ));
-        assert!(host_allowed(&url("https://co.uk/"), "co.uk"));
-        assert!(!host_allowed(&url("https://evil.co.uk/"), "co.uk"));
         assert!(host_allowed(&url("http://127.0.0.1/a"), "127.0.0.1"));
         assert!(!host_allowed(&url("http://127.0.0.2/"), "127.0.0.1"));
         assert!(host_allowed(&url("https://anywhere.test/"), ""));

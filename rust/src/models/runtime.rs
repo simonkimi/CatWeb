@@ -29,9 +29,9 @@ pub struct ParserRuntimeContext {
 
 /// Cookies and the page URL available to `$fetch` for one parse.
 ///
-/// `allowed_domain` is the site host. Requests are allowed when the Public Suffix
-/// List gives both hosts the same registrable domain. An empty value does not
-/// restrict the request host.
+/// `allowed_domain` is a newline-separated list of exact hosts. A request is
+/// allowed only when its host is one of them. An empty value does not restrict
+/// the request host.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]

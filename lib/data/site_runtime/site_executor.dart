@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 
+import 'active_request_hosts.dart';
 import 'request_resolver.dart';
 import 'runtime_contracts.dart';
 import 'site_compiler.dart';
@@ -84,13 +85,12 @@ abstract interface class SiteExecutor {
 
 bool parserUsesLightTheme() => false;
 
-/// Site host used as the safe-mode anchor. Rust compares registrable domains.
-String fetchAllowedDomain(Uri baseUri) {
-  var host = baseUri.host.toLowerCase();
-  while (host.endsWith('.')) {
-    host = host.substring(0, host.length - 1);
-  }
-  return host;
+Set<String>? _safeModeHosts(CompiledSite site, bool safeMode) {
+  if (!safeMode) return null;
+  return activeRequestHosts(
+    baseUri: site.baseUri,
+    extraDomains: site.definition.options.activeDomains,
+  );
 }
 
 /// [SiteExecutor] 的标准流水线实现。
@@ -156,6 +156,10 @@ final class DefaultSiteExecutor implements SiteExecutor {
           overrideUri: page.overrideUri,
           cacheDirective: operation.cacheDirective,
         );
+        final allowedHosts = _safeModeHosts(site, safeMode);
+        if (allowedHosts != null) {
+          ensureActiveRequestHost(request.uri, allowedHosts);
+        }
         response = await transport.send(request, cancellation);
         cancellation.throwIfCancelled();
         payload = await parser.parse<T>(
@@ -179,7 +183,12 @@ final class DefaultSiteExecutor implements SiteExecutor {
             source: source,
             runtime: runtime,
             pageUrl: site.baseUri.toString(),
-            allowedDomain: safeMode ? fetchAllowedDomain(site.baseUri) : '',
+            allowedDomain: safeMode
+                ? activeRequestAllowList(
+                    baseUri: site.baseUri,
+                    extraDomains: site.definition.options.activeDomains,
+                  )
+                : '',
             cookies: [
               for (final cookie in storedCookies)
                 (

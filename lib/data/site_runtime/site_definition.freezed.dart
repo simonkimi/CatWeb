@@ -1185,7 +1185,8 @@ as String,
 /// @nodoc
 mixin _$SiteOptions {
 
- String get flags; List<DomainValueRule> get headers; List<DomainValueRule> get cookies;
+ String get flags; List<DomainValueRule> get headers; List<DomainValueRule> get cookies;/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
+ List<String> get activeDomains;
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1199,20 +1200,20 @@ $SiteOptionsCopyWith<SiteOptions> get copyWith => _$SiteOptionsCopyWithImpl<Site
 @override
 bool operator ==(Object other) {
   final _this = this as SiteOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.flags, _this.flags) || other.flags == _this.flags)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.flags, _this.flags) || other.flags == _this.flags)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteOptions;
-  return Object.hash(runtimeType,_this.flags,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.cookies));
+  return Object.hash(runtimeType,_this.flags,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
 }
 
 @override
 String toString() {
   final _this = this as SiteOptions;
-  return 'SiteOptions(flags: ${_this.flags}, headers: ${_this.headers}, cookies: ${_this.cookies})';
+  return 'SiteOptions(flags: ${_this.flags}, headers: ${_this.headers}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
 }
 
 
@@ -1223,7 +1224,7 @@ abstract mixin class $SiteOptionsCopyWith<$Res>  {
   factory $SiteOptionsCopyWith(SiteOptions value, $Res Function(SiteOptions) _then) = _$SiteOptionsCopyWithImpl;
 @useResult
 $Res call({
- String flags, List<DomainValueRule> headers, List<DomainValueRule> cookies
+ String flags, List<DomainValueRule> headers, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
@@ -1240,12 +1241,13 @@ class _$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? flags = null,Object? headers = null,Object? cookies = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? flags = null,Object? headers = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(SiteOptions(
 flags: null == flags ? _self.flags : flags // ignore: cast_nullable_to_non_nullable
 as String,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
-as List<DomainValueRule>,
+as List<DomainValueRule>,activeDomains: null == activeDomains ? _self.activeDomains : activeDomains // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -1327,10 +1329,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.flags,_that.headers,_that.cookies);case _:
+return $default(_that.flags,_that.headers,_that.cookies,_that.activeDomains);case _:
   return orElse();
 
 }
@@ -1348,10 +1350,10 @@ return $default(_that.flags,_that.headers,_that.cookies);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions():
-return $default(_that.flags,_that.headers,_that.cookies);}
+return $default(_that.flags,_that.headers,_that.cookies,_that.activeDomains);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1365,10 +1367,10 @@ return $default(_that.flags,_that.headers,_that.cookies);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String flags,  List<DomainValueRule> headers,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.flags,_that.headers,_that.cookies);case _:
+return $default(_that.flags,_that.headers,_that.cookies,_that.activeDomains);case _:
   return null;
 
 }
@@ -1380,7 +1382,7 @@ return $default(_that.flags,_that.headers,_that.cookies);case _:
 
 @JsonSerializable(explicitToJson: true)
 class _SiteOptions implements SiteOptions {
-  const _SiteOptions({this.flags = '',  List<DomainValueRule> headers = const <DomainValueRule>[],  List<DomainValueRule> cookies = const <DomainValueRule>[]}): _headers = headers,_cookies = cookies;
+  const _SiteOptions({this.flags = '',  List<DomainValueRule> headers = const <DomainValueRule>[],  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _headers = headers,_cookies = cookies,_activeDomains = activeDomains;
   factory _SiteOptions.fromJson(Map<String, dynamic> json) => _$SiteOptionsFromJson(json);
 
 @override@JsonKey() final  String flags;
@@ -1398,6 +1400,15 @@ class _SiteOptions implements SiteOptions {
   return EqualUnmodifiableListView(_cookies);
 }
 
+/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
+ final  List<String> _activeDomains;
+/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
+@override@JsonKey() List<String> get activeDomains {
+  if (_activeDomains is EqualUnmodifiableListView) return _activeDomains;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_activeDomains);
+}
+
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -1412,18 +1423,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.flags, flags) || other.flags == flags)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.cookies, _cookies));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.flags, flags) || other.flags == flags)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,flags,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_cookies));
+    return Object.hash(runtimeType,flags,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
 }
 
 @override
 String toString() {
-    return 'SiteOptions(flags: $flags, headers: $headers, cookies: $cookies)';
+    return 'SiteOptions(flags: $flags, headers: $headers, cookies: $cookies, activeDomains: $activeDomains)';
 }
 
 
@@ -1434,7 +1445,7 @@ abstract mixin class _$SiteOptionsCopyWith<$Res> implements $SiteOptionsCopyWith
   factory _$SiteOptionsCopyWith(_SiteOptions value, $Res Function(_SiteOptions) _then) = __$SiteOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- String flags, List<DomainValueRule> headers, List<DomainValueRule> cookies
+ String flags, List<DomainValueRule> headers, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
@@ -1451,12 +1462,13 @@ class __$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? flags = null,Object? headers = null,Object? cookies = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? flags = null,Object? headers = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(_SiteOptions(
 flags: null == flags ? _self.flags : flags // ignore: cast_nullable_to_non_nullable
 as String,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
-as List<DomainValueRule>,
+as List<DomainValueRule>,activeDomains: null == activeDomains ? _self._activeDomains : activeDomains // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

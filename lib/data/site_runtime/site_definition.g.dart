@@ -109,6 +109,11 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <DomainValueRule>[],
+  activeDomains:
+      (json['activeDomains'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList() ??
+      const <String>[],
 );
 
 Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
@@ -116,6 +121,7 @@ Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
       'flags': instance.flags,
       'headers': instance.headers.map((e) => e.toJson()).toList(),
       'cookies': instance.cookies.map((e) => e.toJson()).toList(),
+      'activeDomains': instance.activeDomains,
     };
 
 _ParserRule _$ParserRuleFromJson(Map<String, dynamic> json) => _ParserRule(

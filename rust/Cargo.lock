@@ -1860,21 +1860,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "psl"
-version = "2.1.270"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7433e777e7ffa2872492c7dcbab0d002c3221da7b561087e22771bafc57a4e03"
-dependencies = [
- "psl-types",
-]
-
-[[package]]
-name = "psl-types"
-version = "2.0.11"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "33cb294fe86a74cbcf50d4445b37da762029549ebeea341421c7c70370f86cac"
-
-[[package]]
 name = "quote"
 version = "1.0.47"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2038,7 +2023,6 @@ dependencies = [
  "boa_engine",
  "boa_gc",
  "flutter_rust_bridge",
- "psl",
  "regex",
  "reqwest",
  "rusqlite",
