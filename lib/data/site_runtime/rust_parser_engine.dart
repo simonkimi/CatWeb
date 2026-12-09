@@ -81,14 +81,6 @@ final class RustParserEngine implements ParserEngine {
     if (job.endpoint.kind != job.parser.kind) {
       throw const SiteRuntimeException('Endpoint and parser kinds must match');
     }
-    if (job.endpoint.pagination case ContinuationPaginationRule(
-      :final responseField,
-    )) {
-      if (responseField != 'continuation' &&
-          responseField != ParserSelectorKey.nextPage) {
-        throw SiteRuntimeException('解析器不支持分页字段：$responseField');
-      }
-    }
     final config = _config(job.parser.config);
     final runtime = _runtime(job.runtime);
     final html = job.response.bodyText;

@@ -568,7 +568,6 @@ ContinuationPaginationRule _$ContinuationPaginationRuleFromJson(
 ) => ContinuationPaginationRule(
   target: $enumDecode(_$ContinuationTargetEnumMap, json['target']),
   variable: json['variable'] as String?,
-  responseField: json['responseField'] as String? ?? 'continuation',
   $type: json['type'] as String?,
 );
 
@@ -577,7 +576,6 @@ Map<String, dynamic> _$ContinuationPaginationRuleToJson(
 ) => <String, dynamic>{
   'target': _$ContinuationTargetEnumMap[instance.target]!,
   'variable': ?instance.variable,
-  'responseField': instance.responseField,
   'type': instance.$type,
 };
 

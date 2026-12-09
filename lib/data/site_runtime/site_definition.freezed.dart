@@ -5700,13 +5700,13 @@ return continuation(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  none,TResult Function( String variable,  int initial,  int step)?  fixed,TResult Function( String variable,  int initial,  int step)?  variable,TResult Function( ContinuationTarget target, @JsonKey(includeIfNull: false)  String? variable,  String responseField)?  continuation,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  none,TResult Function( String variable,  int initial,  int step)?  fixed,TResult Function( String variable,  int initial,  int step)?  variable,TResult Function( ContinuationTarget target, @JsonKey(includeIfNull: false)  String? variable)?  continuation,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NoPaginationRule() when none != null:
 return none();case FixedPaginationRule() when fixed != null:
 return fixed(_that.variable,_that.initial,_that.step);case VariablePaginationRule() when variable != null:
 return variable(_that.variable,_that.initial,_that.step);case ContinuationPaginationRule() when continuation != null:
-return continuation(_that.target,_that.variable,_that.responseField);case _:
+return continuation(_that.target,_that.variable);case _:
   return orElse();
 
 }
@@ -5724,13 +5724,13 @@ return continuation(_that.target,_that.variable,_that.responseField);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  none,required TResult Function( String variable,  int initial,  int step)  fixed,required TResult Function( String variable,  int initial,  int step)  variable,required TResult Function( ContinuationTarget target, @JsonKey(includeIfNull: false)  String? variable,  String responseField)  continuation,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  none,required TResult Function( String variable,  int initial,  int step)  fixed,required TResult Function( String variable,  int initial,  int step)  variable,required TResult Function( ContinuationTarget target, @JsonKey(includeIfNull: false)  String? variable)  continuation,}) {final _that = this;
 switch (_that) {
 case NoPaginationRule():
 return none();case FixedPaginationRule():
 return fixed(_that.variable,_that.initial,_that.step);case VariablePaginationRule():
 return variable(_that.variable,_that.initial,_that.step);case ContinuationPaginationRule():
-return continuation(_that.target,_that.variable,_that.responseField);}
+return continuation(_that.target,_that.variable);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -5744,13 +5744,13 @@ return continuation(_that.target,_that.variable,_that.responseField);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  none,TResult? Function( String variable,  int initial,  int step)?  fixed,TResult? Function( String variable,  int initial,  int step)?  variable,TResult? Function( ContinuationTarget target, @JsonKey(includeIfNull: false)  String? variable,  String responseField)?  continuation,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  none,TResult? Function( String variable,  int initial,  int step)?  fixed,TResult? Function( String variable,  int initial,  int step)?  variable,TResult? Function( ContinuationTarget target, @JsonKey(includeIfNull: false)  String? variable)?  continuation,}) {final _that = this;
 switch (_that) {
 case NoPaginationRule() when none != null:
 return none();case FixedPaginationRule() when fixed != null:
 return fixed(_that.variable,_that.initial,_that.step);case VariablePaginationRule() when variable != null:
 return variable(_that.variable,_that.initial,_that.step);case ContinuationPaginationRule() when continuation != null:
-return continuation(_that.target,_that.variable,_that.responseField);case _:
+return continuation(_that.target,_that.variable);case _:
   return null;
 
 }
@@ -5959,12 +5959,11 @@ as int,
 @JsonSerializable()
 
 class ContinuationPaginationRule implements PaginationRule {
-  const ContinuationPaginationRule({required this.target, @JsonKey(includeIfNull: false) this.variable, this.responseField = 'continuation',  String? $type}): $type = $type ?? 'continuation';
+  const ContinuationPaginationRule({required this.target, @JsonKey(includeIfNull: false) this.variable,  String? $type}): $type = $type ?? 'continuation';
   factory ContinuationPaginationRule.fromJson(Map<String, dynamic> json) => _$ContinuationPaginationRuleFromJson(json);
 
  final  ContinuationTarget target;
 @JsonKey(includeIfNull: false) final  String? variable;
-@JsonKey() final  String responseField;
 
 @JsonKey(name: 'type')
 final String $type;
@@ -5983,18 +5982,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ContinuationPaginationRule&&(identical(other.target, target) || other.target == target)&&(identical(other.variable, variable) || other.variable == variable)&&(identical(other.responseField, responseField) || other.responseField == responseField));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ContinuationPaginationRule&&(identical(other.target, target) || other.target == target)&&(identical(other.variable, variable) || other.variable == variable));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,target,variable,responseField);
+    return Object.hash(runtimeType,target,variable);
 }
 
 @override
 String toString() {
-    return 'PaginationRule.continuation(target: $target, variable: $variable, responseField: $responseField)';
+    return 'PaginationRule.continuation(target: $target, variable: $variable)';
 }
 
 
@@ -6005,7 +6004,7 @@ abstract mixin class $ContinuationPaginationRuleCopyWith<$Res> implements $Pagin
   factory $ContinuationPaginationRuleCopyWith(ContinuationPaginationRule value, $Res Function(ContinuationPaginationRule) _then) = _$ContinuationPaginationRuleCopyWithImpl;
 @useResult
 $Res call({
- ContinuationTarget target,@JsonKey(includeIfNull: false) String? variable, String responseField
+ ContinuationTarget target,@JsonKey(includeIfNull: false) String? variable
 });
 
 
@@ -6022,12 +6021,11 @@ class _$ContinuationPaginationRuleCopyWithImpl<$Res>
 
 /// Create a copy of PaginationRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? target = null,Object? variable = freezed,Object? responseField = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? target = null,Object? variable = freezed,}) {
   return _then(ContinuationPaginationRule(
 target: null == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
 as ContinuationTarget,variable: freezed == variable ? _self.variable : variable // ignore: cast_nullable_to_non_nullable
-as String?,responseField: null == responseField ? _self.responseField : responseField // ignore: cast_nullable_to_non_nullable
-as String,
+as String?,
   ));
 }
 

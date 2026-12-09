@@ -96,7 +96,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -233,7 +233,7 @@ return $default(_that.items,_that.isSuccess,_that.failMessage,_that.envs,_that.e
 
 class _AutoCompleteResult implements AutoCompleteResult {
   const _AutoCompleteResult({required  List<AutoCompleteResultItem> items, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors}): _items = items,_envs = envs,_errors = errors;
-
+  
 
  final  List<AutoCompleteResultItem> _items;
 @override List<AutoCompleteResultItem> get items {
@@ -338,7 +338,7 @@ $StringResultCopyWith<$Res>? get failMessage {
 @override
 @pragma('vm:prefer-inline')
 $ParserEnvironmentPatchCopyWith<$Res> get environment {
-
+  
   return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
     return _then(_self.copyWith(environment: value));
   });
@@ -542,7 +542,7 @@ return $default(_that.title,_that.subtitle,_that.complete);case _:
 
 class _AutoCompleteResultItem implements AutoCompleteResultItem {
   const _AutoCompleteResultItem({this.title, this.subtitle, this.complete});
-
+  
 
 @override final  String? title;
 @override final  String? subtitle;

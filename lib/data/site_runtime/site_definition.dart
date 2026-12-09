@@ -477,7 +477,6 @@ sealed class PaginationRule with _$PaginationRule {
   const factory PaginationRule.continuation({
     required ContinuationTarget target,
     @JsonKey(includeIfNull: false) String? variable,
-    @Default('continuation') String responseField,
   }) = ContinuationPaginationRule;
 
   factory PaginationRule.fromJson(Map<String, dynamic> json) =>

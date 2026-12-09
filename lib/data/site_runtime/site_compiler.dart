@@ -192,11 +192,7 @@ final class SiteCompiler {
         if (step <= 0) {
           errors.add('Endpoint ${endpoint.id} page step must be positive');
         }
-      case ContinuationPaginationRule(
-        :final target,
-        :final variable,
-        :final responseField,
-      ):
+      case ContinuationPaginationRule(:final target, :final variable):
         if (endpoint.source is ScriptEndpointSource &&
             target == ContinuationTarget.url) {
           errors.add(
@@ -207,11 +203,6 @@ final class SiteCompiler {
             (variable == null || variable.trim().isEmpty)) {
           errors.add(
             'Endpoint ${endpoint.id} continuation variable is required',
-          );
-        }
-        if (responseField.trim().isEmpty) {
-          errors.add(
-            'Endpoint ${endpoint.id} continuation responseField is required',
           );
         }
     }

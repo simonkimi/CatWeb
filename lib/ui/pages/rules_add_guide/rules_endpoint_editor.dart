@@ -183,7 +183,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController pageInitialController;
   late final TextEditingController pageStepController;
   late final TextEditingController continuationVariableController;
-  late final TextEditingController responseFieldController;
   late final TextEditingController autocompleteTimeoutController;
 
   late EndpointKind kind;
@@ -297,7 +296,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         pageStepController = TextEditingController(text: '1');
         continuationTarget = ContinuationTarget.url;
         continuationVariableController = TextEditingController();
-        responseFieldController = TextEditingController(text: 'continuation');
       case FixedPaginationRule(:final variable, :final initial, :final step):
         paginationType = _PaginationType.fixed;
         pageVariableController = TextEditingController(text: variable);
@@ -305,7 +303,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         pageStepController = TextEditingController(text: '$step');
         continuationTarget = ContinuationTarget.url;
         continuationVariableController = TextEditingController();
-        responseFieldController = TextEditingController(text: 'continuation');
       case VariablePaginationRule(:final variable, :final initial, :final step):
         paginationType = _PaginationType.variable;
         pageVariableController = TextEditingController(text: variable);
@@ -313,12 +310,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         pageStepController = TextEditingController(text: '$step');
         continuationTarget = ContinuationTarget.url;
         continuationVariableController = TextEditingController();
-        responseFieldController = TextEditingController(text: 'continuation');
-      case ContinuationPaginationRule(
-        :final target,
-        :final variable,
-        :final responseField,
-      ):
+      case ContinuationPaginationRule(:final target, :final variable):
         paginationType = _PaginationType.continuation;
         pageVariableController = TextEditingController(text: 'page');
         pageInitialController = TextEditingController(text: '0');
@@ -327,7 +319,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         continuationVariableController = TextEditingController(
           text: variable ?? '',
         );
-        responseFieldController = TextEditingController(text: responseField);
     }
 
     autocompleteTimeoutController = TextEditingController(
@@ -508,10 +499,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                       label: '续页变量',
                       controller: continuationVariableController,
                     ),
-                  RuleTextField(
-                    label: '响应字段',
-                    controller: responseFieldController,
-                  ),
                 ],
               ],
               if (kind == EndpointKind.list) ...[
@@ -898,7 +885,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           variable: continuationTarget == ContinuationTarget.variable
               ? continuationVariableController.text.trim()
               : null,
-          responseField: responseFieldController.text.trim(),
         );
     }
   }
@@ -923,7 +909,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       pageInitialController,
       pageStepController,
       continuationVariableController,
-      responseFieldController,
       autocompleteTimeoutController,
     ]) {
       controller.dispose();

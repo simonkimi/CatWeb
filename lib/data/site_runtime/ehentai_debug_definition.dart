@@ -497,10 +497,7 @@ $setResult($arg.trim());
   ),
 );
 
-const _ehNextPage = PaginationRule.continuation(
-  target: ContinuationTarget.url,
-  responseField: ParserSelectorKey.nextPage,
-);
+const _ehNextPage = PaginationRule.continuation(target: ContinuationTarget.url);
 
 const _ehHomeFilters = [
   EndpointFilter(
