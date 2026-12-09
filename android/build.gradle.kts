@@ -1,5 +1,18 @@
 allprojects {
+    // Flutter plugins can resolve their own buildscript dependencies.
+    buildscript {
+        repositories {
+            maven("https://maven.aliyun.com/repository/google")
+            maven("https://maven.aliyun.com/repository/central")
+            google()
+            mavenCentral()
+        }
+    }
+
     repositories {
+        // Repository order matters: use mirrors before the upstream fallback.
+        maven("https://maven.aliyun.com/repository/google")
+        maven("https://maven.aliyun.com/repository/central")
         google()
         mavenCentral()
     }
