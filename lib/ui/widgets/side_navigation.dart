@@ -37,6 +37,7 @@ class SideNavigation extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.title,
     this.footer = const [],
     this.extended = true,
     this.onExtendedChanged,
@@ -48,6 +49,9 @@ class SideNavigation extends StatelessWidget {
   final List<SideNavigationDestination> destinations;
   final int selectedIndex;
   final ValueChanged<int> onDestinationSelected;
+
+  /// Shown beside the collapse button while the rail is expanded.
+  final String? title;
   final List<SideNavigationAction> footer;
   final bool extended;
   final ValueChanged<bool>? onExtendedChanged;
@@ -60,6 +64,7 @@ class SideNavigation extends StatelessWidget {
     final horizontal = extended ? 8.0 : 4.0;
     final onExtendedChanged = this.onExtendedChanged;
     final topInset = MediaQuery.paddingOf(context).top;
+    final siteName = title?.trim() ?? '';
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
@@ -78,17 +83,45 @@ class SideNavigation extends StatelessWidget {
           if (onExtendedChanged != null)
             Padding(
               padding: EdgeInsets.fromLTRB(
-                horizontal,
+                extended ? 20 : horizontal,
                 8 + topInset,
                 horizontal,
                 4,
               ),
-              child: Align(
-                alignment: extended ? Alignment.centerRight : Alignment.center,
-                child: _SidebarExtendButton(
-                  extended: extended,
-                  onPressed: () => onExtendedChanged(!extended),
-                ),
+              child: SizedBox(
+                height: 32,
+                child: extended
+                    ? Row(
+                        children: [
+                          if (siteName.isNotEmpty)
+                            Expanded(
+                              child: Text(
+                                siteName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: CupertinoColors.label.resolveFrom(
+                                    context,
+                                  ),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            )
+                          else
+                            const Spacer(),
+                          _SidebarExtendButton(
+                            extended: true,
+                            onPressed: () => onExtendedChanged(!extended),
+                          ),
+                        ],
+                      )
+                    : Center(
+                        child: _SidebarExtendButton(
+                          extended: false,
+                          onPressed: () => onExtendedChanged(!extended),
+                        ),
+                      ),
               ),
             ),
           Expanded(

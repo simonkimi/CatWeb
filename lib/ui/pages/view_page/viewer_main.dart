@@ -156,6 +156,7 @@ class _SiteNavigationShellState extends State<_SiteNavigationShell> {
             child: Row(
               children: [
                 SideNavigation(
+                  title: widget.website.name,
                   extended: _sidebarExtended,
                   onExtendedChanged: (extended) {
                     setState(() => _sidebarExtended = extended);

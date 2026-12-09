@@ -28,9 +28,17 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class SiteDetailsPage extends StatefulWidget {
-  const SiteDetailsPage({super.key, required this.site});
+  const SiteDetailsPage({
+    super.key,
+    required this.site,
+    required this.parentNavigator,
+  });
 
   final WebTableData site;
+
+  /// Navigator that presented the site manager sheet. Rule editing closes that
+  /// sheet and continues on this navigator so the editor is fullscreen.
+  final NavigatorState parentNavigator;
 
   @override
   State<SiteDetailsPage> createState() => _SiteDetailsPageState();
@@ -132,7 +140,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
             CupertinoListTile(
               title: const Text('编辑规则'),
               trailing: const CupertinoListTileChevron(),
-              onTap: () => context.to(RulesEditPage(db: site)),
+              onTap: () => _editRules(site),
             ),
             CupertinoListTile(
               title: Text(
@@ -204,6 +212,12 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
         ),
       ],
     );
+  }
+
+  void _editRules(WebTableData site) {
+    final navigator = widget.parentNavigator;
+    navigator.pop();
+    navigator.to(RulesEditPage(db: site));
   }
 
   Widget _valueTile(String label, String value) {

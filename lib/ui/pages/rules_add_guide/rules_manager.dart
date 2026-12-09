@@ -102,7 +102,9 @@ class _SiteManagerList extends StatelessWidget {
           blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 4；旧版本 3 会在加载时迁移',
         ),
         trailing: const Icon(Icons.more_horiz, semanticLabel: '站点详情'),
-        onTrailingTap: () => context.to(SiteDetailsPage(site: db)),
+        onTrailingTap: () => context.to(
+          SiteDetailsPage(site: db, parentNavigator: parentNavigator),
+        ),
         onTap: () async {
           await siteService.setNewSite(siteService.id == db.id ? null : db);
           final failure = siteService.loadFailureNotifier.value;

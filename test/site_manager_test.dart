@@ -131,7 +131,7 @@ void main() {
     }
 
     await tap('打开站点管理');
-    final sheetRoute = rootRoutes.routes.last;
+    var sheetRoute = rootRoutes.routes.last;
     expect(sheetRoute, isA<CupertinoModalSheetRoute<void>>());
 
     await tester.tap(find.byIcon(CupertinoIcons.settings));
@@ -173,7 +173,10 @@ void main() {
     await settle();
 
     await tap('编辑规则');
-    expect(rootRoutes.routes.last, same(sheetRoute));
+    expect(find.text('规则编辑'), findsOneWidget);
+    expect(find.text('站点管理'), findsNothing);
+    expect(rootRoutes.routes.last, isNot(same(sheetRoute)));
+    expect(rootRoutes.routes.last, isA<CupertinoPageRoute<void>>());
     final name = find.byWidgetPredicate(
       (widget) =>
           widget is CupertinoTextField &&
@@ -181,6 +184,14 @@ void main() {
     );
     await tester.enterText(name, 'Edited Site');
     await tap('保存');
+    expect(find.text('打开站点管理'), findsOneWidget);
+    expect(rootRoutes.routes, hasLength(1));
+
+    await tap('打开站点管理');
+    sheetRoute = rootRoutes.routes.last;
+    expect(sheetRoute, isA<CupertinoModalSheetRoute<void>>());
+    await tester.tap(more);
+    await settle();
     expect(find.text('Edited Site'), findsOneWidget);
     await tap('分享规则');
     expect(jsonDecode(clipboard!)['meta']['name'], 'Edited Site');

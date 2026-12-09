@@ -1,5 +1,4 @@
 import 'package:catweb/i18n.dart';
-import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_manager.dart';
 import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
@@ -8,6 +7,13 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 class EmptyFragment extends StatelessWidget {
   const EmptyFragment({super.key});
 
+  void _openSiteManager(BuildContext context) {
+    showCupertinoModalSheet(
+      context: context,
+      builder: (context) => const SiteManager(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return CupertinoPageScaffold(
@@ -15,12 +21,7 @@ class EmptyFragment extends StatelessWidget {
       navigationBar: CupertinoNavigationBar(
         middle: const Text('CatWeb'),
         leading: CupertinoButton(
-          onPressed: () {
-            showCupertinoModalSheet(
-              context: context,
-              builder: (context) => const SiteManager(),
-            );
-          },
+          onPressed: () => _openSiteManager(context),
           padding: EdgeInsets.zero,
           minimumSize: Size(0, 0),
           child: const Icon(CupertinoIcons.layers_alt),
@@ -35,27 +36,19 @@ class EmptyFragment extends StatelessWidget {
       children: [
         Center(
           child: CupertinoButton(
-            onPressed: () {
-              Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (context) {
-                    return const RulesEditPage();
-                  },
-                ),
-              );
-            },
+            onPressed: () => _openSiteManager(context),
             color: FixColor.groupedColor,
-            child: Row(
+            child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  CupertinoIcons.add,
+                Icon(
+                  CupertinoIcons.layers_alt,
                   color: CupertinoColors.activeBlue,
                 ),
-                const SizedBox(width: 5),
+                SizedBox(width: 5),
                 Text(
-                  I.of(context).add_site,
-                  style: const TextStyle(
+                  '站点管理',
+                  style: TextStyle(
                     color: CupertinoColors.activeBlue,
                     fontWeight: FontWeight.bold,
                     fontSize: 15,
