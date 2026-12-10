@@ -65,10 +65,6 @@ class ViewerMain extends HookWidget {
     if (website.displayPage.isEmpty) {
       return const EmptyFragment();
     }
-    if (website.displayPage.length <= 1) {
-      return ViewerPage(endpoint: website.displayPage.first, website: website);
-    }
-
     return _SiteNavigationShell(website: website);
   }
 }
@@ -131,6 +127,7 @@ class _SiteNavigationShellState extends State<_SiteNavigationShell> {
       builder: (context, constraints) {
         final wide = constraints.maxWidth >= WindowSize.medium;
         if (!wide) {
+          if (pages.length <= 1) return _pageAt(0);
           return CupertinoTabScaffold(
             controller: _controller,
             resizeToAvoidBottomInset: true,
