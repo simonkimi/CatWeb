@@ -138,14 +138,18 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
         ]),
         builder: (context, _) {
           final direction = siteSettings.value.direction(settingService);
-          return ListView.builder(
-            controller: _scrollController,
-            scrollDirection: Axis.horizontal,
-            reverse: direction == ReaderDirection.rtl,
-            itemExtent: ImagePreviewSlider.itemExtent,
-            itemCount: info.itemCount,
-            itemBuilder: (context, index) =>
-                _PreviewThumb(index: index, reader: _reader),
+          return ScrollConfiguration(
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(scrollbars: false),
+            child: ListView.builder(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              reverse: direction == ReaderDirection.rtl,
+              itemExtent: ImagePreviewSlider.itemExtent,
+              itemCount: info.itemCount,
+              itemBuilder: (context, index) =>
+                  _PreviewThumb(index: index, reader: _reader),
+            ),
           );
         },
       ),

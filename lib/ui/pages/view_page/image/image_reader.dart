@@ -319,13 +319,10 @@ class _ImageReaderSlider extends StatelessWidget {
         child: Container(
           color: FixColor.navigationBarBackground.darkColor,
           child: const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 5),
+            padding: EdgeInsets.fromLTRB(5, 8, 5, 0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
-                ImagePreviewSlider(),
-                SizedBox(height: 50, child: CupertinoImageSlider()),
-              ],
+              children: [ImagePreviewSlider(), CupertinoImageSlider()],
             ),
           ),
         ),
