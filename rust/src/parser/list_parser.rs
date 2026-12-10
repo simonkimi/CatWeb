@@ -68,6 +68,11 @@ fn parse<C: DocumentContext>(
     result.items = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("items[{index}]");
         let mut item = ListParserResultItem {
+            parent_data: context.fragment(
+                node,
+                config.selectors.get("parentData"),
+                &format!("{prefix}.parentData"),
+            ),
             title: context.display_string(
                 node,
                 config.selectors.get("title"),

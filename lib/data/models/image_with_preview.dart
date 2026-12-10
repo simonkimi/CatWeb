@@ -1,4 +1,6 @@
 import 'package:catweb/data/models/ffi/result/base.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart'
+    show DocumentFragment;
 
 /// 列表、图库和阅读器之间共享的不可变预览项契约。
 ///
@@ -6,4 +8,5 @@ import 'package:catweb/data/models/ffi/result/base.dart';
 abstract interface class ImageWithPreviewModel {
   ImageResult? get previewImage;
   String? get idCode;
+  DocumentFragment? get parentData;
 }

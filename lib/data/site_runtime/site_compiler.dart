@@ -132,6 +132,20 @@ final class SiteCompiler {
       };
       for (final entry in rules.entries) {
         if (entry.value.isEmpty) continue;
+        if ({
+              ParserSelectorKey.parentData,
+              ParserSelectorKey.thumbnailParentData,
+            }.contains(entry.key) &&
+            (entry.value.function != SelectorFunctionType.text ||
+                entry.value.parameter.isNotEmpty ||
+                entry.value.regex.isNotEmpty ||
+                entry.value.replace.isNotEmpty ||
+                entry.value.defaultValue.isNotEmpty ||
+                entry.value.script is! OutputSelectorScript)) {
+          errors.add(
+            'Parser ${parser.id} ${entry.key}: parent data only accepts a node query',
+          );
+        }
         if (!config.allowedQueries.contains(entry.value.queryType)) {
           errors.add(
             'Parser ${parser.id} ${entry.key}: ${entry.value.queryType.name} is not supported for ${config.format.name}',
@@ -172,10 +186,21 @@ final class SiteCompiler {
               'different kinds',
             );
           }
+        case ParentEndpointSource(:final parserId):
+          final parser = parsers[parserId];
+          if (parser == null || parser.kind != endpoint.kind) {
+            errors.add('Endpoint ${endpoint.id} requires a matching parser');
+          }
         case ScriptEndpointSource(:final source):
           if (source.trim().isEmpty) {
             errors.add('Endpoint ${endpoint.id} has an empty script');
           }
+      }
+      if (endpoint.source is ParentEndpointSource &&
+          endpoint.pagination is! NoPaginationRule) {
+        errors.add(
+          'Endpoint ${endpoint.id} parent source requires no pagination',
+        );
       }
       _validatePagination(endpoint, errors);
     }

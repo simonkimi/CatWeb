@@ -32,8 +32,9 @@ final class RequestResolver {
   }) {
     final source = switch (endpoint.source) {
       FetchEndpointSource source => source,
-      ScriptEndpointSource() => throw const SiteRuntimeException(
-        'Script endpoints do not resolve HTTP requests',
+      ScriptEndpointSource() ||
+      ParentEndpointSource() => throw const SiteRuntimeException(
+        'Only fetch endpoints resolve HTTP requests',
       ),
     };
     final request = source.request;
@@ -251,8 +252,9 @@ final class _Placeholder {
 
   factory _Placeholder.fromMatch(RegExpMatch match) {
     final name = match.group(1)!;
-    if (match.group(2) != null)
+    if (match.group(2) != null) {
       return _Placeholder(name, _TemplateMode.required);
+    }
     if (match.group(4) != null) return _Placeholder(name, _TemplateMode.omit);
     final fallback = match.group(3);
     if (fallback != null) {

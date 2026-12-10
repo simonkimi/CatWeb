@@ -449,16 +449,17 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   Future<void> _openReadPage([int? startPage]) async {
     final item = notifier.itemAt(startPage ?? 0);
-    if (item?.idCode?.trim().isNotEmpty != true) {
-      BotToast.showText(text: '缩略图未配置阅读目标');
-      return;
-    }
     final readerId = switch (widget.endpoint.config) {
       GalleryEndpointConfig(:final reader) => reader,
       _ => null,
     };
     if (readerId == null) {
       BotToast.showText(text: '详情端点未配置阅读链接');
+      return;
+    }
+    if (widget.website.endpoint(readerId).source is! ParentEndpointSource &&
+        item?.idCode?.trim().isNotEmpty != true) {
+      BotToast.showText(text: '缩略图未配置阅读目标');
       return;
     }
     notifier.setStartReadIndex(startPage);

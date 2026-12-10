@@ -13,6 +13,267 @@ part of 'selector.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$DocumentFragment {
+
+ DocumentFormat get format; String get content;
+/// Create a copy of DocumentFragment
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DocumentFragmentCopyWith<DocumentFragment> get copyWith => _$DocumentFragmentCopyWithImpl<DocumentFragment>(this as DocumentFragment, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DocumentFragment;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DocumentFragment&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.content, _this.content) || other.content == _this.content));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as DocumentFragment;
+  return Object.hash(runtimeType,_this.format,_this.content);
+}
+
+@override
+String toString() {
+  final _this = this as DocumentFragment;
+  return 'DocumentFragment(format: ${_this.format}, content: ${_this.content})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DocumentFragmentCopyWith<$Res>  {
+  factory $DocumentFragmentCopyWith(DocumentFragment value, $Res Function(DocumentFragment) _then) = _$DocumentFragmentCopyWithImpl;
+@useResult
+$Res call({
+ DocumentFormat format, String content
+});
+
+
+
+
+}
+/// @nodoc
+class _$DocumentFragmentCopyWithImpl<$Res>
+    implements $DocumentFragmentCopyWith<$Res> {
+  _$DocumentFragmentCopyWithImpl(this._self, this._then);
+
+  final DocumentFragment _self;
+  final $Res Function(DocumentFragment) _then;
+
+/// Create a copy of DocumentFragment
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? content = null,}) {
+  return _then(DocumentFragment(
+format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [DocumentFragment].
+extension DocumentFragmentPatterns on DocumentFragment {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DocumentFragment value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DocumentFragment() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DocumentFragment value)  $default,){
+final _that = this;
+switch (_that) {
+case _DocumentFragment():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DocumentFragment value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DocumentFragment() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DocumentFormat format,  String content)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DocumentFragment() when $default != null:
+return $default(_that.format,_that.content);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DocumentFormat format,  String content)  $default,) {final _that = this;
+switch (_that) {
+case _DocumentFragment():
+return $default(_that.format,_that.content);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DocumentFormat format,  String content)?  $default,) {final _that = this;
+switch (_that) {
+case _DocumentFragment() when $default != null:
+return $default(_that.format,_that.content);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _DocumentFragment implements DocumentFragment {
+  const _DocumentFragment({required this.format, required this.content});
+
+
+@override final  DocumentFormat format;
+@override final  String content;
+
+/// Create a copy of DocumentFragment
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DocumentFragmentCopyWith<_DocumentFragment> get copyWith => __$DocumentFragmentCopyWithImpl<_DocumentFragment>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DocumentFragment&&(identical(other.format, format) || other.format == format)&&(identical(other.content, content) || other.content == content));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,format,content);
+}
+
+@override
+String toString() {
+    return 'DocumentFragment(format: $format, content: $content)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DocumentFragmentCopyWith<$Res> implements $DocumentFragmentCopyWith<$Res> {
+  factory _$DocumentFragmentCopyWith(_DocumentFragment value, $Res Function(_DocumentFragment) _then) = __$DocumentFragmentCopyWithImpl;
+@override @useResult
+$Res call({
+ DocumentFormat format, String content
+});
+
+
+
+
+}
+/// @nodoc
+class __$DocumentFragmentCopyWithImpl<$Res>
+    implements _$DocumentFragmentCopyWith<$Res> {
+  __$DocumentFragmentCopyWithImpl(this._self, this._then);
+
+  final _DocumentFragment _self;
+  final $Res Function(_DocumentFragment) _then;
+
+/// Create a copy of DocumentFragment
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? content = null,}) {
+  return _then(_DocumentFragment(
+format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,content: null == content ? _self.content : content // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$ExtraSelectorRule {
 
  String get id; bool get persistent; SelectorRule get selector;

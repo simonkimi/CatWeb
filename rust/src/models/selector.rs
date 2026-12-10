@@ -116,3 +116,12 @@ pub struct ParserRule {
     kind: EndpointKind,
     config: ParserConfig,
 }
+
+/// An independent serialized node; no parent document or native handle is retained.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct DocumentFragment {
+    pub format: DocumentFormat,
+    pub content: String,
+}

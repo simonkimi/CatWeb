@@ -10,7 +10,9 @@ use crate::{
     errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, PARSER_ERROR, ParseError},
     models::{
         runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar},
-        selector::{SelectorFunctionType, SelectorQueryType, SelectorRule},
+        selector::{
+            DocumentFormat, DocumentFragment, SelectorFunctionType, SelectorQueryType, SelectorRule,
+        },
         string_result::StringResult,
     },
 };
@@ -63,6 +65,26 @@ impl<'d> JsonContext<'d> {
                 self.errors
                     .push(ParseError::new(PARSER_ERROR, format!("{path}: {message}")));
                 Vec::new()
+            }
+        }
+    }
+
+    pub fn fragment(
+        &mut self,
+        scope: &Value,
+        rule: Option<&SelectorRule>,
+        path: &str,
+    ) -> Option<DocumentFragment> {
+        let rule = rule.filter(|rule| !rule.is_placeholder())?;
+        match select(scope, rule) {
+            Ok(values) => values.first().map(|value| DocumentFragment {
+                format: DocumentFormat::Json,
+                content: value.to_string(),
+            }),
+            Err(message) => {
+                self.errors
+                    .push(ParseError::new(PARSER_ERROR, format!("{path}: {message}")));
+                None
             }
         }
     }

@@ -186,12 +186,10 @@ void main() {
       );
       expect(search.uri.queryParameters['tags'], tags);
       expect(search.uri.queryParameters['pid'], '1');
-      final reader = resolver.resolve(
-        baseUri: site.baseUri,
-        endpoint: site.endpoint('safebooru-reader'),
-        variables: {'idCode': '7398826'},
+      expect(
+        site.endpoint('safebooru-reader').source,
+        isA<ParentEndpointSource>(),
       );
-      expect(reader.uri.queryParameters['id'], '7398826');
     },
   );
 }

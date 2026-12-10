@@ -13,6 +13,15 @@ part 'selector.freezed.dart';
 
 enum DocumentFormat { html, xml, json }
 
+/// An independent serialized node; no parent document or native handle is retained.
+@freezed
+sealed class DocumentFragment with _$DocumentFragment {
+  const factory DocumentFragment({
+    required DocumentFormat format,
+    required String content,
+  }) = _DocumentFragment;
+}
+
 @freezed
 sealed class ExtraSelectorRule with _$ExtraSelectorRule {
   const factory ExtraSelectorRule({

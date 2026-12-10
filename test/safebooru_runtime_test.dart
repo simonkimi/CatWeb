@@ -89,6 +89,21 @@ void main() {
       expect(first.data.items, hasLength(50));
       expect(first.data.items!.first.idCode, '100');
       expect(first.data.items!.first.previewImage!.width, 1200);
+      expect(first.data.items!.first.parentData?.format, DocumentFormat.json);
+      expect(
+        jsonDecode(first.data.items!.first.parentData!.content),
+        post(100),
+      );
+      final requestCount = transport.requests.length;
+      final reader = await runner.execute<ImageReaderResult>(
+        SiteOperation(
+          endpointId: 'safebooru-reader',
+          context: RequestContext({}, first.data.items!.first.parentData),
+        ),
+        CancellationScope(),
+      );
+      expect(reader.data.rawImage?.url, endsWith('/100.png'));
+      expect(transport.requests.length, requestCount);
       expect(first.nextCursor, const PageCursor.token('1'));
       transport.body = jsonEncode([post(50)]);
       final next = await runner.execute<ListParserResult>(
@@ -101,6 +116,16 @@ void main() {
       expect(transport.requests.last.uri.queryParameters['pid'], '1');
       expect(next.isLast, isTrue);
       expect(next.nextCursor, isNull);
+      expect(jsonDecode(next.data.items!.single.parentData!.content), post(50));
+      final nextReader = await runner.execute<ImageReaderResult>(
+        SiteOperation(
+          endpointId: 'safebooru-reader',
+          context: RequestContext({}, next.data.items!.single.parentData),
+        ),
+        CancellationScope(),
+      );
+      expect(nextReader.data.rawImage?.url, endsWith('/50.png'));
+      expect(transport.requests, hasLength(2));
     },
   );
 
@@ -198,7 +223,16 @@ void main() {
     for (final sample in [true, false]) {
       transport.body = jsonEncode([post(42, sample: sample)]);
       final result = await runner.execute<ImageReaderResult>(
-        SiteOperation(endpointId: 'safebooru-reader', inputs: {'idCode': '42'}),
+        SiteOperation(
+          endpointId: 'safebooru-reader',
+          context: RequestContext(
+            {},
+            DocumentFragment(
+              format: DocumentFormat.json,
+              content: jsonEncode(post(42, sample: sample)),
+            ),
+          ),
+        ),
         CancellationScope(),
       );
       expect(result.data.image!.width, sample ? 600 : 1200);
@@ -214,6 +248,8 @@ void main() {
       CancellationScope(),
     );
     expect(missing.data.image, isNull);
+    expect(missing.data.errors, isNotEmpty);
+    expect(transport.requests, isEmpty);
   });
 
   test(
@@ -329,7 +365,7 @@ void main() {
         final reader = await runner.execute<ImageReaderResult>(
           SiteOperation(
             endpointId: 'safebooru-reader',
-            inputs: {'idCode': item.idCode},
+            context: RequestContext({}, item.parentData),
           ),
           CancellationScope(),
         );

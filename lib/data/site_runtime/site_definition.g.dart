@@ -160,6 +160,24 @@ Map<String, dynamic> _$ParserRuleToJson(_ParserRule instance) =>
       'config': instance.config.toJson(),
     };
 
+_DocumentFragment _$DocumentFragmentFromJson(Map<String, dynamic> json) =>
+    _DocumentFragment(
+      format: $enumDecode(_$DocumentFormatEnumMap, json['format']),
+      content: json['content'] as String,
+    );
+
+Map<String, dynamic> _$DocumentFragmentToJson(_DocumentFragment instance) =>
+    <String, dynamic>{
+      'format': _$DocumentFormatEnumMap[instance.format]!,
+      'content': instance.content,
+    };
+
+const _$DocumentFormatEnumMap = {
+  DocumentFormat.html: 'html',
+  DocumentFormat.xml: 'xml',
+  DocumentFormat.json: 'json',
+};
+
 OutputSelectorScript _$OutputSelectorScriptFromJson(
   Map<String, dynamic> json,
 ) => OutputSelectorScript($type: json['type'] as String?);
@@ -281,12 +299,6 @@ Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
       'extras': instance.extras.map((e) => e.toJson()).toList(),
     };
 
-const _$DocumentFormatEnumMap = {
-  DocumentFormat.html: 'html',
-  DocumentFormat.xml: 'xml',
-  DocumentFormat.json: 'json',
-};
-
 FetchEndpointSource _$FetchEndpointSourceFromJson(Map<String, dynamic> json) =>
     FetchEndpointSource(
       request: RequestRule.fromJson(json['request'] as Map<String, dynamic>),
@@ -325,6 +337,17 @@ ScriptEndpointSource _$ScriptEndpointSourceFromJson(
 Map<String, dynamic> _$ScriptEndpointSourceToJson(
   ScriptEndpointSource instance,
 ) => <String, dynamic>{'source': instance.source, 'type': instance.$type};
+
+ParentEndpointSource _$ParentEndpointSourceFromJson(
+  Map<String, dynamic> json,
+) => ParentEndpointSource(
+  parserId: json['parserId'] as String,
+  $type: json['type'] as String?,
+);
+
+Map<String, dynamic> _$ParentEndpointSourceToJson(
+  ParentEndpointSource instance,
+) => <String, dynamic>{'parserId': instance.parserId, 'type': instance.$type};
 
 _EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
     _EndpointRule(

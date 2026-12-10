@@ -23,3 +23,8 @@ tasks:
     desc: Export ehentai site rule JSON
     cmds:
       - dart run tool/export_ehentai_rule.dart
+
+  export_safebooru_rule:
+    desc: Export safebooru site rule JSON
+    cmds:
+      - dart run tool/export_safebooru_rule.dart

@@ -575,6 +575,18 @@ impl SseDecode for crate::models::selector::DocumentFormat {
     }
 }
 
+impl SseDecode for crate::models::selector::DocumentFragment {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_format = <crate::models::selector::DocumentFormat>::sse_decode(deserializer);
+        let mut var_content = <String>::sse_decode(deserializer);
+        return crate::models::selector::DocumentFragment {
+            format: var_format,
+            content: var_content,
+        };
+    }
+}
+
 impl SseDecode for crate::models::result::EnvResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -671,10 +683,13 @@ impl SseDecode for crate::models::result::GalleryParserResult {
 impl SseDecode for crate::models::result::GalleryPreviewItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_parentData =
+            <Option<crate::models::selector::DocumentFragment>>::sse_decode(deserializer);
         let mut var_previewImage =
             <Option<crate::models::result::ImageResult>>::sse_decode(deserializer);
         let mut var_target = <Option<String>>::sse_decode(deserializer);
         return crate::models::result::GalleryPreviewItem {
+            parent_data: var_parentData,
             preview_image: var_previewImage,
             target: var_target,
         };
@@ -899,6 +914,8 @@ impl SseDecode for crate::models::result::ListParserResult {
 impl SseDecode for crate::models::result::ListParserResultItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_parentData =
+            <Option<crate::models::selector::DocumentFragment>>::sse_decode(deserializer);
         let mut var_title =
             <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         let mut var_subtitle =
@@ -917,6 +934,7 @@ impl SseDecode for crate::models::result::ListParserResultItem {
         let mut var_paper =
             <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
         return crate::models::result::ListParserResultItem {
+            parent_data: var_parentData,
             title: var_title,
             subtitle: var_subtitle,
             upload_time: var_uploadTime,
@@ -1032,6 +1050,19 @@ impl SseDecode for Option<bool> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<bool>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::models::selector::DocumentFragment> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::models::selector::DocumentFragment>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -1199,6 +1230,7 @@ impl SseDecode for crate::models::runtime::ParserFetchContext {
 impl SseDecode for crate::models::runtime::ParserRuntimeContext {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_isFragment = <bool>::sse_decode(deserializer);
         let mut var_global = <std::collections::HashMap<
             String,
             crate::models::runtime::ParserScalar,
@@ -1212,6 +1244,7 @@ impl SseDecode for crate::models::runtime::ParserRuntimeContext {
             crate::models::runtime::ParserScalar,
         >>::sse_decode(deserializer);
         return crate::models::runtime::ParserRuntimeContext {
+            is_fragment: var_isFragment,
             global: var_global,
             local: var_local,
             overrides: var_overrides,
@@ -1546,6 +1579,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::DocumentFormat>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::selector::DocumentFragment {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.format.into_into_dart().into_dart(),
+            self.content.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::selector::DocumentFragment
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::DocumentFragment>
+    for crate::models::selector::DocumentFragment
+{
+    fn into_into_dart(self) -> crate::models::selector::DocumentFragment {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::models::result::EnvResult {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1632,6 +1686,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::result::GalleryParserResul
 impl flutter_rust_bridge::IntoDart for crate::models::result::GalleryPreviewItem {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.parent_data.into_into_dart().into_dart(),
             self.preview_image.into_into_dart().into_dart(),
             self.target.into_into_dart().into_dart(),
         ]
@@ -1739,6 +1794,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::result::ListParserResult>
 impl flutter_rust_bridge::IntoDart for crate::models::result::ListParserResultItem {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.parent_data.into_into_dart().into_dart(),
             self.title.into_into_dart().into_dart(),
             self.subtitle.into_into_dart().into_dart(),
             self.upload_time.into_into_dart().into_dart(),
@@ -1896,6 +1952,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::ParserFetchContex
 impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserRuntimeContext {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.is_fragment.into_into_dart().into_dart(),
             self.global.into_into_dart().into_dart(),
             self.local.into_into_dart().into_dart(),
             self.overrides.into_into_dart().into_dart(),
@@ -2194,6 +2251,14 @@ impl SseEncode for crate::models::selector::DocumentFormat {
     }
 }
 
+impl SseEncode for crate::models::selector::DocumentFragment {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::models::selector::DocumentFormat>::sse_encode(self.format, serializer);
+        <String>::sse_encode(self.content, serializer);
+    }
+}
+
 impl SseEncode for crate::models::result::EnvResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2257,6 +2322,10 @@ impl SseEncode for crate::models::result::GalleryParserResult {
 impl SseEncode for crate::models::result::GalleryPreviewItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::models::selector::DocumentFragment>>::sse_encode(
+            self.parent_data,
+            serializer,
+        );
         <Option<crate::models::result::ImageResult>>::sse_encode(self.preview_image, serializer);
         <Option<String>>::sse_encode(self.target, serializer);
     }
@@ -2415,6 +2484,10 @@ impl SseEncode for crate::models::result::ListParserResult {
 impl SseEncode for crate::models::result::ListParserResultItem {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::models::selector::DocumentFragment>>::sse_encode(
+            self.parent_data,
+            serializer,
+        );
         <Option<crate::models::string_result::StringResult>>::sse_encode(self.title, serializer);
         <Option<crate::models::string_result::StringResult>>::sse_encode(self.subtitle, serializer);
         <Option<crate::models::string_result::StringResult>>::sse_encode(
@@ -2518,6 +2591,16 @@ impl SseEncode for Option<bool> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <bool>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::models::selector::DocumentFragment> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::models::selector::DocumentFragment>::sse_encode(value, serializer);
         }
     }
 }
@@ -2637,6 +2720,7 @@ impl SseEncode for crate::models::runtime::ParserFetchContext {
 impl SseEncode for crate::models::runtime::ParserRuntimeContext {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_fragment, serializer);
         <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
             self.global,
             serializer,

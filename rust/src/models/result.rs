@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use super::runtime::ParserEnvironmentPatch;
+use super::selector::DocumentFragment;
 use super::string_result::StringResult;
 use crate::errors::ParseError;
 
@@ -38,6 +39,7 @@ pub struct EnvResult {
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ListParserResultItem {
+    pub parent_data: Option<DocumentFragment>,
     pub title: Option<StringResult>,
     pub subtitle: Option<StringResult>,
     pub upload_time: Option<StringResult>,
@@ -81,6 +83,7 @@ pub struct CommentResult {
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct GalleryPreviewItem {
+    pub parent_data: Option<DocumentFragment>,
     pub preview_image: Option<ImageResult>,
     pub target: Option<String>,
 }

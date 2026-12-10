@@ -1,6 +1,8 @@
 export 'package:catweb/data/models/string_result.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart'
+    show DocumentFragment, $DocumentFragmentCopyWith;
 import 'package:flutter/foundation.dart';
 
 part 'result.freezed.dart';
@@ -10,8 +12,11 @@ part 'result.g.dart';
 @freezed
 sealed class DetailPreviewItem with _$DetailPreviewItem {
   @JsonSerializable(explicitToJson: true)
-  const factory DetailPreviewItem({ImageResult? previewImage, String? target}) =
-      _PreviewItem;
+  const factory DetailPreviewItem({
+    ImageResult? previewImage,
+    String? target,
+    DocumentFragment? parentData,
+  }) = _PreviewItem;
 
   factory DetailPreviewItem.fromJson(Map<String, dynamic> json) =>
       _$DetailPreviewItemFromJson(json);
@@ -102,6 +107,7 @@ sealed class ImageReaderResult with _$ImageReaderResult {
 sealed class ListParserResultItem with _$ListParserResultItem {
   @JsonSerializable(explicitToJson: true)
   const factory ListParserResultItem({
+    DocumentFragment? parentData,
     StringResult? title,
     StringResult? subtitle,
     StringResult? uploadTime,

@@ -112,9 +112,10 @@ Object? _coerce(Object? value, Set<String> stringResults) {
     case Map values:
       return {
         for (final entry in values.entries)
-          entry.key.toString():
-              entry.value is String &&
-                  stringResults.contains(entry.key.toString())
+          entry.key.toString(): entry.key.toString() == 'parentData'
+              ? entry.value
+              : entry.value is String &&
+                    stringResults.contains(entry.key.toString())
               ? {'rawValue': entry.value}
               : _coerce(entry.value, stringResults),
       };

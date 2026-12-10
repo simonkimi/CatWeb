@@ -146,6 +146,7 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
             request.query.values.any(
               (value) => value is String && value.contains('{search}'),
             ),
+      ParentEndpointSource() => false,
       ScriptEndpointSource(:final source) =>
         source.contains('{search}') ||
             RegExp(r"""\$vars\s*\.\s*get\s*\(\s*['"]search['"]""")

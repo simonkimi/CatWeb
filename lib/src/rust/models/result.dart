@@ -12,6 +12,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 
 import 'runtime.dart';
+import 'selector.dart';
 import 'string_result.dart';
 part 'result.freezed.dart';
 
@@ -85,6 +86,7 @@ sealed class GalleryParserResult with _$GalleryParserResult {
 @freezed
 sealed class GalleryPreviewItem with _$GalleryPreviewItem {
   const factory GalleryPreviewItem({
+    DocumentFragment? parentData,
     ImageResult? previewImage,
     String? target,
   }) = _GalleryPreviewItem;
@@ -140,6 +142,7 @@ sealed class ListParserResult with _$ListParserResult {
 @freezed
 sealed class ListParserResultItem with _$ListParserResultItem {
   const factory ListParserResultItem({
+    DocumentFragment? parentData,
     StringResult? title,
     StringResult? subtitle,
     StringResult? uploadTime,

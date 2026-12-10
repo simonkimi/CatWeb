@@ -74,6 +74,11 @@ fn parse<C: DocumentContext>(
     result.previews = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("previews[{index}]");
         GalleryPreviewItem {
+            parent_data: context.fragment(
+                node,
+                config.selectors.get("thumbnail.parentData"),
+                &format!("{prefix}.parentData"),
+            ),
             preview_image: image(context, node, config, &prefix, "thumbnail"),
             target: context.string(
                 node,

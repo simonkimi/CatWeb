@@ -82,7 +82,15 @@ final class RustParserEngine implements ParserEngine {
       throw const SiteRuntimeException('Endpoint and parser kinds must match');
     }
     final config = _config(job.parser.config);
-    final runtime = _runtime(job.runtime);
+    final runtime =
+        (_runtime(job.runtime) ??
+                native_runtime.ParserRuntimeContext(
+                  isFragment: false,
+                  global: const {},
+                  local: const {},
+                  overrides: const {},
+                ))
+            .copyWith(isFragment: job.isFragment);
     final html = job.response.bodyText;
     final bytes = job.response.body.length;
     final label = '${job.parser.kind.name}/${job.endpoint.id}';
@@ -369,6 +377,7 @@ native_runtime.ParserRuntimeContext? _runtime(ParserRuntimeContext? runtime) =>
     runtime == null
     ? null
     : native_runtime.ParserRuntimeContext(
+        isFragment: false,
         global: {
           ...runtime.global.map((key, value) => MapEntry(key, _scalar(value))),
           _parserDarkKey: native_runtime.ParserScalar.boolean(runtime.dark),
@@ -456,6 +465,7 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
       items: result.items
           .map(
             (item) => model.ListParserResultItem(
+              parentData: _fragment(item.parentData),
               title: item.title?.toModel(),
               subtitle: item.subtitle?.toModel(),
               uploadTime: item.uploadTime?.toModel(),
@@ -566,6 +576,7 @@ model.DetailParserResult _galleryResult(
         (preview) => model.DetailPreviewItem(
           previewImage: _image(preview.previewImage),
           target: preview.target,
+          parentData: _fragment(preview.parentData),
         ),
       )
       .toList(growable: false),
@@ -614,3 +625,11 @@ model.AutoCompleteResult _autoCompleteResult(
       )
       .toList(growable: false),
 );
+
+DocumentFragment? _fragment(native.DocumentFragment? fragment) =>
+    fragment == null
+    ? null
+    : DocumentFragment(
+        format: DocumentFormat.values.byName(fragment.format.name),
+        content: fragment.content,
+      );

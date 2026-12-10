@@ -171,6 +171,8 @@ class RulesEndpointEditorPage extends StatefulWidget {
       _RulesEndpointEditorPageState();
 }
 
+enum _SourceType { fetch, script, parent }
+
 enum _BodyType { none, form, text, json }
 
 enum _PaginationType { none, fixed, variable, continuation }
@@ -187,7 +189,10 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController autocompleteTimeoutController;
 
   late EndpointKind kind;
-  late bool usesScript;
+  late _SourceType sourceType;
+  bool get usesScript => sourceType == _SourceType.script;
+  bool get usesParent => sourceType == _SourceType.parent;
+  bool get usesFetch => sourceType == _SourceType.fetch;
   late String pageScript;
   late String icon;
   late bool visible;
@@ -223,10 +228,13 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     kind = endpoint?.kind ?? EndpointKind.list;
     switch (endpoint?.source) {
       case ScriptEndpointSource(:final source):
-        usesScript = true;
+        sourceType = _SourceType.script;
         pageScript = source;
+      case ParentEndpointSource():
+        sourceType = _SourceType.parent;
+        pageScript = '';
       case FetchEndpointSource() || null:
-        usesScript = false;
+        sourceType = _SourceType.fetch;
         pageScript = '';
     }
     subpages = const [];
@@ -236,7 +244,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     visible = endpoint?.visible ?? true;
     method = request?.method ?? RequestMethod.get;
     parserId = switch (endpoint?.source) {
-      FetchEndpointSource(:final parserId) => parserId,
+      FetchEndpointSource(:final parserId) ||
+      ParentEndpointSource(:final parserId) => parserId,
       _ =>
         widget.parsers.where((parser) => parser.kind == kind).firstOrNull?.id ??
             '',
@@ -373,12 +382,15 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
               ],
               RuleSelectField(
                 label: '数据来源',
-                value: usesScript ? '脚本' : '网络请求',
+                value: _sourceLabel(sourceType),
                 onPressed: () => _selectEnum(
-                  values: const [false, true],
-                  selected: usesScript,
-                  label: (value) => value ? '脚本' : '网络请求',
-                  onSelected: (value) => usesScript = value,
+                  values: _SourceType.values,
+                  selected: sourceType,
+                  label: _sourceLabel,
+                  onSelected: (value) {
+                    sourceType = value;
+                    if (usesParent) paginationType = _PaginationType.none;
+                  },
                 ),
               ),
               if (usesScript)
@@ -400,7 +412,13 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   ),
                 ),
               ],
-              if (!usesScript) ...[
+              if (usesParent)
+                RuleSelectField(
+                  label: '解析器',
+                  value: parserId.isEmpty ? '未选择' : parserId,
+                  onPressed: _selectParser,
+                ),
+              if (usesFetch) ...[
                 const RuleSectionTitle('请求'),
                 RuleSelectField(
                   label: '请求方法',
@@ -475,7 +493,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   label: '分页方式',
                   value: _paginationLabel(paginationType),
                   onPressed: () => _selectEnum(
-                    values: _PaginationType.values,
+                    values: usesParent
+                        ? const [_PaginationType.none]
+                        : _PaginationType.values,
                     selected: paginationType,
                     label: _paginationLabel,
                     onSelected: (value) => paginationType = value,
@@ -779,7 +799,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       await _showError('页面 ID 和显示名称不能为空');
       return;
     }
-    if (!usesScript && urlController.text.trim().isEmpty) {
+    if (usesFetch && urlController.text.trim().isEmpty) {
       await _showError('URL 不能为空');
       return;
     }
@@ -847,7 +867,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       name: name,
       icon: _showsInNavigation ? icon : '',
       visible: _showsInNavigation && visible,
-      source: usesScript
+      source: usesParent
+          ? EndpointSource.parent(parserId: parserId)
+          : usesScript
           ? EndpointSource.script(source: pageScript)
           : EndpointSource.fetch(
               request: RequestRule(
@@ -1147,4 +1169,10 @@ String _filterTypeLabel(EndpointFilterType type) => switch (type) {
   EndpointFilterType.integer => '整数',
   EndpointFilterType.decimal => '小数',
   EndpointFilterType.text => '文本',
+};
+
+String _sourceLabel(_SourceType type) => switch (type) {
+  _SourceType.fetch => '网络请求',
+  _SourceType.script => '脚本',
+  _SourceType.parent => '父页面数据',
 };

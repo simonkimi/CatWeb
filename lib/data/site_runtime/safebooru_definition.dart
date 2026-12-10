@@ -27,6 +27,9 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
         selectors: {
           ParserSelectorKey.item: _json(r'$[*]'),
           ParserSelectorKey.idCode: _json('id'),
+          ParserSelectorKey.parentData: const SelectorRule(
+            queryType: SelectorQueryType.self,
+          ),
           ParserSelectorKey.title: _json(
             'id',
             script: const SelectorScript.javaScript(
@@ -56,23 +59,23 @@ return Array.isArray(posts) && posts.length === 50
       config: ParserConfig(
         format: DocumentFormat.json,
         selectors: {
-          ParserSelectorKey.imageUrl: _json(r'$[0].sample_url'),
+          ParserSelectorKey.imageUrl: _json(r'$.sample_url'),
           ParserSelectorKey.imageWidth: _json(
-            r'$[0]',
+            r'$',
             script: const SelectorScript.javaScript(
               source: r'const p = JSON.parse($arg); return p.sample && p.sample_width > 0 ? p.sample_width : p.width;',
             ),
           ),
           ParserSelectorKey.imageHeight: _json(
-            r'$[0]',
+            r'$',
             script: const SelectorScript.javaScript(
               source: r'const p = JSON.parse($arg); return p.sample && p.sample_height > 0 ? p.sample_height : p.height;',
             ),
           ),
-          ParserSelectorKey.rawImageUrl: _json(r'$[0].file_url'),
-          ParserSelectorKey.rawImageWidth: _json(r'$[0].width'),
-          ParserSelectorKey.rawImageHeight: _json(r'$[0].height'),
-          ParserSelectorKey.source: _json(r'$[0].source'),
+          ParserSelectorKey.rawImageUrl: _json(r'$.file_url'),
+          ParserSelectorKey.rawImageWidth: _json(r'$.width'),
+          ParserSelectorKey.rawImageHeight: _json(r'$.height'),
+          ParserSelectorKey.source: _json(r'$.source'),
         },
       ),
     ),
@@ -111,20 +114,7 @@ return Array.isArray(posts) && posts.length === 50
       id: 'safebooru-reader',
       name: '图片查看器',
       visible: false,
-      source: EndpointSource.fetch(
-        request: const RequestRule(
-          method: RequestMethod.get,
-          url: '/index.php',
-          query: {
-            'page': 'dapi',
-            's': 'post',
-            'q': 'index',
-            'json': 1,
-            'id': r'${idCode!}',
-          },
-        ),
-        parserId: 'safebooru-reader-parser',
-      ),
+      source: const EndpointSource.parent(parserId: 'safebooru-reader-parser'),
       config: const EndpointConfig.reader(),
     ),
   ],

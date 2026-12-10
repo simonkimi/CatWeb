@@ -10,6 +10,7 @@ import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/image_with_preview.dart';
 import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/safebooru_definition.dart';
 import 'package:catweb/network/runtime/site_session.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
@@ -26,6 +27,11 @@ class Item implements ImageWithPreviewModel {
   Item(this.idCode);
   @override
   final String idCode;
+  @override
+  DocumentFragment get parentData => DocumentFragment(
+    format: DocumentFormat.json,
+    content: jsonEncode({'id': idCode}),
+  );
   @override
   ImageResult? get previewImage => null;
 }

@@ -11,12 +11,16 @@ _PreviewItem _$PreviewItemFromJson(Map<String, dynamic> json) => _PreviewItem(
       ? null
       : ImageResult.fromJson(json['previewImage'] as Map<String, dynamic>),
   target: json['target'] as String?,
+  parentData: json['parentData'] == null
+      ? null
+      : DocumentFragment.fromJson(json['parentData'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$PreviewItemToJson(_PreviewItem instance) =>
     <String, dynamic>{
       'previewImage': instance.previewImage?.toJson(),
       'target': instance.target,
+      'parentData': instance.parentData?.toJson(),
     };
 
 _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
@@ -198,6 +202,9 @@ Map<String, dynamic> _$ImageReaderResultToJson(_ImageReaderResult instance) =>
 _ListParserResultItem _$ListParserResultItemFromJson(
   Map<String, dynamic> json,
 ) => _ListParserResultItem(
+  parentData: json['parentData'] == null
+      ? null
+      : DocumentFragment.fromJson(json['parentData'] as Map<String, dynamic>),
   title: json['title'] == null
       ? null
       : StringResult.fromJson(json['title'] as Map<String, dynamic>),
@@ -230,6 +237,7 @@ _ListParserResultItem _$ListParserResultItemFromJson(
 Map<String, dynamic> _$ListParserResultItemToJson(
   _ListParserResultItem instance,
 ) => <String, dynamic>{
+  'parentData': instance.parentData?.toJson(),
   'title': instance.title?.toJson(),
   'subtitle': instance.subtitle?.toJson(),
   'uploadTime': instance.uploadTime?.toJson(),

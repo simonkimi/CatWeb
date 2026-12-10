@@ -11,14 +11,18 @@ import 'site_definition.dart';
 
 /// 单个页面或路由范围内的不可变变量上下文。
 final class RequestContext {
-  RequestContext([Map<String, Object?> variables = const {}])
+  RequestContext([Map<String, Object?> variables = const {}, this.parentData])
     : variables = freezeScalarMap(variables, path: r'$.context');
 
   final Map<String, Object?> variables;
+  final DocumentFragment? parentData;
 
   /// 合并局部补丁并返回新上下文；原对象不变。
   RequestContext apply(Map<String, Object?> patch) =>
-      RequestContext({...variables, ...patch});
+      RequestContext({...variables, ...patch}, parentData);
+
+  RequestContext withParentData(DocumentFragment? data) =>
+      RequestContext(variables, data);
 }
 
 /// 解析器在成功后请求提交的环境更新。
@@ -196,8 +200,10 @@ final class ParseJob<T> {
     required this.parser,
     required this.response,
     this.runtime,
+    this.isFragment = false,
   });
 
+  final bool isFragment;
   final EndpointRule endpoint;
   final ParserRule parser;
   final RawResponse response;

@@ -225,13 +225,14 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
       throw StateError('Item $index is unavailable after loading its page');
     }
     final idCode = item.idCode;
-    if (idCode == null || idCode.isEmpty) {
+    if (endpoint.source is! ParentEndpointSource &&
+        (idCode == null || idCode.isEmpty)) {
       throw StateError('Item $index has no reader target');
     }
     final result = await session.execute<ImageReaderResult>(
       SiteOperation<ImageReaderResult>(
         endpointId: endpoint.id,
-        context: requestContext,
+        context: requestContext.withParentData(item.parentData),
         inputs: {'idCode': idCode},
         cacheDirective: _refreshIndices.remove(index)
             ? CacheDirective.refresh

@@ -7,6 +7,7 @@ use xmloxide::{
     Document, NodeId, css,
     html5::parse_html5,
     parser::parse_str as parse_xml,
+    tree::NodeKind,
     xpath::{self, XPathNode, XPathValue},
 };
 
@@ -17,7 +18,8 @@ use super::script::{Engine, JsTiming, ScriptDom, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::selector::{
-    DocumentFormat, SelectorFunctionType, SelectorQueryType, SelectorRule, SelectorScript,
+    DocumentFormat, DocumentFragment, SelectorFunctionType, SelectorQueryType, SelectorRule,
+    SelectorScript,
 };
 
 /// One parsed document per request. Nodes always retain their original XPath context.
@@ -67,6 +69,7 @@ impl HtmlContext {
         let started = Instant::now();
         let html_started = Instant::now();
         let doc = match format {
+            DocumentFormat::Html if runtime.is_fragment => parse_html_fragment(html),
             DocumentFormat::Html => parse_html5(html),
             DocumentFormat::Xml => parse_xml(html),
             DocumentFormat::Json => unreachable!("JSON uses JsonContext"),
@@ -194,6 +197,35 @@ impl HtmlContext {
             self.js.exec.as_millis(),
             other.as_millis(),
         );
+    }
+
+    pub fn fragment(
+        &mut self,
+        scope: NodeId,
+        rule: Option<&SelectorRule>,
+        path: &str,
+    ) -> Option<DocumentFragment> {
+        let rule = rule.filter(|rule| !rule.is_placeholder())?;
+        let node = self.nodes(scope, Some(rule), path).into_iter().next()?;
+        if !matches!(self.doc.node(node).kind, NodeKind::Element { .. }) {
+            self.errors.push(ParseError::new(
+                PARSER_ERROR,
+                format!("{path}: fragment must select an element"),
+            ));
+            return None;
+        }
+        let doc = subtree_document(&self.doc, node);
+        let xml = xmloxide::serial::serialize(&doc);
+        let content = xml
+            .split_once("?>\n")
+            .map(|(_, body)| body)
+            .unwrap_or(&xml)
+            .trim_end()
+            .to_string();
+        Some(DocumentFragment {
+            format: self.format,
+            content,
+        })
     }
 
     pub fn string(
@@ -350,6 +382,92 @@ impl HtmlContext {
             error.message = format!("{path}: {}", error.message);
         }
     }
+}
+
+// Canonical well-formed subtree snapshots also preserve HTML table/foreign nodes.
+fn subtree_document(source: &Document, node: NodeId) -> Document {
+    fn copy(source: &Document, node: NodeId, target: &mut Document) -> NodeId {
+        let id = target.create_node(source.node(node).kind.clone());
+        for child in source.children(node) {
+            let child = copy(source, child, target);
+            target.append_child(id, child);
+        }
+        id
+    }
+    let mut target = Document::new();
+    target.encoding = Some("UTF-8".into());
+    let root = copy(source, node, &mut target);
+    // Namespace declarations can live on ancestors outside the exported subtree.
+    let mut current = source.parent(node);
+    let mut inherited = std::collections::HashMap::new();
+    while let Some(parent) = current {
+        for attr in source.attributes(parent) {
+            if attr.name == "xmlns" || attr.prefix.as_deref() == Some("xmlns") {
+                inherited
+                    .entry((attr.prefix.clone(), attr.name.clone()))
+                    .or_insert_with(|| attr.clone());
+            }
+        }
+        current = source.parent(parent);
+    }
+    for ((prefix, name), attr) in inherited {
+        if target
+            .attributes(root)
+            .iter()
+            .any(|existing| existing.prefix == prefix && existing.name == name)
+        {
+            continue;
+        }
+        let qualified = prefix
+            .map(|prefix| format!("{prefix}:{name}"))
+            .unwrap_or(name);
+        target.set_attribute(root, &qualified, &attr.value);
+    }
+    target.append_child(target.root(), root);
+    target
+}
+
+fn parse_html_fragment(content: &str) -> Result<Document, xmloxide::error::ParseError> {
+    // Our snapshots are XML-compatible, including void tags and escaped script text.
+    if let Ok(doc) = parse_xml(content) {
+        return Ok(doc);
+    }
+    // Page scripts may provide ordinary HTML fragments instead of canonical snapshots.
+    let tag = content
+        .trim_start()
+        .strip_prefix('<')
+        .unwrap_or("")
+        .split(|c: char| !c.is_ascii_alphanumeric())
+        .next()
+        .unwrap_or("")
+        .to_ascii_lowercase();
+    let context = match tag.as_str() {
+        "tr" => "tbody",
+        "td" | "th" => "tr",
+        "tbody" | "thead" | "tfoot" | "caption" | "colgroup" => "table",
+        "col" => "colgroup",
+        "option" | "optgroup" => "select",
+        _ => "body",
+    };
+    let doc = xmloxide::html5::parse_html5_with_options(
+        content,
+        &xmloxide::html5::Html5ParseOptions {
+            scripting: false,
+            fragment_context: Some(context.into()),
+        },
+    )?;
+    let node = doc
+        .root_element()
+        .and_then(|root| {
+            doc.children(root)
+                .find(|node| matches!(doc.node(*node).kind, NodeKind::Element { .. }))
+        })
+        .ok_or_else(|| xmloxide::error::ParseError {
+            message: "HTML fragment has no root element".into(),
+            location: Default::default(),
+            diagnostics: Vec::new(),
+        })?;
+    Ok(subtree_document(&doc, node))
 }
 
 fn worker_count(len: usize) -> usize {

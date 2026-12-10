@@ -22,6 +22,8 @@ pub(crate) const PARSER_DARK_KEY: &str = "\u{1}dark";
 #[serde(default, rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserRuntimeContext {
+    /// Parse an independent subtree instead of a complete HTML document.
+    pub is_fragment: bool,
     pub global: HashMap<String, ParserScalar>,
     pub local: HashMap<String, ParserScalar>,
     pub overrides: HashMap<String, ParserScalar>,

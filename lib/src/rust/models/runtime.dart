@@ -60,6 +60,7 @@ sealed class ParserFetchContext with _$ParserFetchContext {
 @freezed
 sealed class ParserRuntimeContext with _$ParserRuntimeContext {
   const factory ParserRuntimeContext({
+    required bool isFragment,
     required Map<String, ParserScalar> global,
     required Map<String, ParserScalar> local,
     required Map<String, ParserScalar> overrides,

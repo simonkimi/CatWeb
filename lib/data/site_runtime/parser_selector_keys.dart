@@ -1,5 +1,7 @@
 /// Well-known keys for parser selector maps.
 abstract final class ParserSelectorKey {
+  static const parentData = 'parentData';
+  static const thumbnailParentData = 'thumbnail.parentData';
   static const item = 'item';
   static const id = 'id';
   static const idCode = 'idCode';

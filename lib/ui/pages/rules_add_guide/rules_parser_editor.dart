@@ -728,7 +728,14 @@ List<_SelectorSection> _sectionsFor(EndpointKind kind) => switch (kind) {
 };
 
 const _listSections = [
-  _SelectorSection('基础信息', [_SelectorField(ParserSelectorKey.item, '项目选择器')]),
+  _SelectorSection('基础信息', [
+    _SelectorField(ParserSelectorKey.item, '项目选择器'),
+    _SelectorField(
+      ParserSelectorKey.parentData,
+      '传给子页面的数据',
+      onlySelector: true,
+    ),
+  ]),
   _SelectorSection('信息设置', [
     _SelectorField(ParserSelectorKey.idCode, 'idCode'),
     _SelectorField(ParserSelectorKey.title, '标题'),
@@ -815,6 +822,11 @@ const _gallerySections = [
   _SelectorSection('缩略图', [
     _SelectorField(ParserSelectorKey.thumbnail, '缩略图选择器', onlySelector: true),
     _SelectorField(ParserSelectorKey.thumbnailTarget, '缩略图目标'),
+    _SelectorField(
+      ParserSelectorKey.thumbnailParentData,
+      '传给子页面的数据',
+      onlySelector: true,
+    ),
     _SelectorField(ParserSelectorKey.thumbnailUrl, '缩略图地址'),
     _SelectorField(ParserSelectorKey.thumbnailCacheKey, '缩略图缓存键'),
     _SelectorField(ParserSelectorKey.thumbnailWidth, '缩略图宽度'),

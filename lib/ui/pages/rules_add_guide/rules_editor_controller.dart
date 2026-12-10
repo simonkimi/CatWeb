@@ -98,10 +98,13 @@ class RulesEditorController extends ChangeNotifier {
     if (previousId != null && previousId != parser.id) {
       endpoints = endpoints.map((endpoint) {
         final source = endpoint.source;
-        if (source is! FetchEndpointSource || source.parserId != previousId) {
-          return endpoint;
-        }
-        return endpoint.copyWith(source: source.copyWith(parserId: parser.id));
+        return switch (source) {
+          FetchEndpointSource(:final parserId) when parserId == previousId =>
+            endpoint.copyWith(source: source.copyWith(parserId: parser.id)),
+          ParentEndpointSource(:final parserId) when parserId == previousId =>
+            endpoint.copyWith(source: source.copyWith(parserId: parser.id)),
+          _ => endpoint,
+        };
       }).toList();
     }
     definition = definition.copyWith(parsers: parsers, endpoints: endpoints);
@@ -111,7 +114,8 @@ class RulesEditorController extends ChangeNotifier {
   bool removeParser(ParserRule parser) {
     if (definition.endpoints.any(
       (item) => switch (item.source) {
-        FetchEndpointSource(:final parserId) => parserId == parser.id,
+        FetchEndpointSource(:final parserId) ||
+        ParentEndpointSource(:final parserId) => parserId == parser.id,
         ScriptEndpointSource() => false,
       },
     )) {

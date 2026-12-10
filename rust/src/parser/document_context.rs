@@ -2,7 +2,9 @@ use super::{context::HtmlContext, json_context::JsonContext};
 use crate::{
     errors::ParseError,
     models::{
-        runtime::ParserEnvironmentPatch, selector::SelectorRule, string_result::StringResult,
+        runtime::ParserEnvironmentPatch,
+        selector::{DocumentFragment, SelectorRule},
+        string_result::StringResult,
     },
 };
 
@@ -10,6 +12,12 @@ use crate::{
 pub(super) trait DocumentContext: Sized {
     type Node: Copy;
     fn root(&self) -> Self::Node;
+    fn fragment(
+        &mut self,
+        node: Self::Node,
+        rule: Option<&SelectorRule>,
+        path: &str,
+    ) -> Option<DocumentFragment>;
     fn nodes(
         &mut self,
         node: Self::Node,
@@ -48,6 +56,14 @@ pub(super) trait DocumentContext: Sized {
 
 impl DocumentContext for HtmlContext {
     type Node = xmloxide::NodeId;
+    fn fragment(
+        &mut self,
+        node: Self::Node,
+        rule: Option<&SelectorRule>,
+        path: &str,
+    ) -> Option<DocumentFragment> {
+        HtmlContext::fragment(self, node, rule, path)
+    }
     fn root(&self) -> Self::Node {
         self.root
     }
@@ -104,6 +120,14 @@ impl DocumentContext for HtmlContext {
 
 impl<'a> DocumentContext for JsonContext<'a> {
     type Node = &'a serde_json::Value;
+    fn fragment(
+        &mut self,
+        node: Self::Node,
+        rule: Option<&SelectorRule>,
+        path: &str,
+    ) -> Option<DocumentFragment> {
+        JsonContext::fragment(self, node, rule, path)
+    }
     fn root(&self) -> Self::Node {
         self.root
     }

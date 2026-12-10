@@ -1,6 +1,7 @@
 import 'package:catweb/data/database/cookie_jar_storage.dart';
 
 import 'dart:typed_data';
+import 'dart:convert';
 
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
@@ -168,6 +169,28 @@ final class DefaultSiteExecutor implements SiteExecutor {
             parser: parserRule,
             response: response,
             runtime: runtime,
+          ),
+          cancellation,
+        );
+      case ParentEndpointSource(:final parserId):
+        final rule = site.parser(parserId);
+        final fragment = operation.context.parentData;
+        if (fragment != null && fragment.format != rule.config.format) {
+          throw const SiteRuntimeException(
+            'Parent data format does not match parser format',
+          );
+        }
+        response = RawResponse(
+          statusCode: 200,
+          body: Uint8List.fromList(utf8.encode(fragment?.content ?? '')),
+        );
+        payload = await parser.parse<T>(
+          ParseJob<T>(
+            endpoint: endpoint,
+            parser: rule,
+            response: response,
+            runtime: runtime,
+            isFragment: true,
           ),
           cancellation,
         );

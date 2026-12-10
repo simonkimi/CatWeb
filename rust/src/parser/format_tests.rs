@@ -7,6 +7,100 @@ fn rules(format: &str, selectors: serde_json::Value) -> ParserConfig {
 }
 
 #[test]
+fn json_parent_fragments_keep_types_and_only_the_selected_value() {
+    let values = json!([{"id":42}, [1, false], "text", 7, true, null]);
+    let parsed = list_parser(
+        &json!({"secret":"outside", "items":values}).to_string(),
+        &rules(
+            "json",
+            json!({
+                "item":{"queryType":"jsonPath","selector":"$.items[*]"},
+                "parentData":{"queryType":"self"}
+            }),
+        ),
+    )
+    .unwrap();
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
+    for (item, expected) in parsed.items.iter().zip(values.as_array().unwrap()) {
+        let fragment = item.parent_data.as_ref().unwrap();
+        assert_eq!(
+            fragment.format,
+            crate::models::selector::DocumentFormat::Json
+        );
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&fragment.content).unwrap(),
+            *expected
+        );
+    }
+    assert_eq!(parsed.items.len(), 6);
+}
+
+#[test]
+fn html_parent_table_fragment_is_an_independent_document() {
+    let parsed = list_parser(
+        "<h1>private parent</h1><table><tr><td>A &amp; B</td></tr><tr><td>C</td></tr></table>",
+        &rules(
+            "html",
+            json!({
+                "item":{"queryType":"css","selector":"tr"},
+                "parentData":{"queryType":"self"}
+            }),
+        ),
+    )
+    .unwrap();
+    assert!(parsed.errors.is_empty(), "{:?}", parsed.errors);
+    assert_eq!(parsed.items.len(), 2);
+    for (item, expected) in parsed.items.iter().zip(["A & B", "C"]) {
+        let fragment = item.parent_data.as_ref().unwrap();
+        let child = gallery_parser_with_runtime(
+            &fragment.content,
+            &rules(
+                "html",
+                json!({
+                    "title":{"queryType":"xpath","selector":"/tr/td"},
+                    "subtitle":{"queryType":"xpath","selector":"//h1"}
+                }),
+            ),
+            crate::models::runtime::ParserRuntimeContext {
+                is_fragment: true,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(child.title.unwrap().raw(), expected);
+        assert!(child.subtitle.is_none());
+    }
+}
+
+#[test]
+fn xml_parent_fragments_preserve_inherited_and_shadowed_namespaces() {
+    let parsed = list_parser(
+        r#"<Posts xmlns:p="urn:outer" xmlns:q="urn:q"><Post xmlns:p="urn:inner"><p:Title>A</p:Title><q:Value>B</q:Value></Post></Posts>"#,
+        &rules("xml", json!({
+            "item":{"queryType":"xpath","selector":"/Posts/Post"},
+            "parentData":{"queryType":"self"}
+        })),
+    ).unwrap();
+    let fragment = parsed.items[0].parent_data.as_ref().unwrap();
+    let doc = xmloxide::parser::parse_str(&fragment.content).unwrap();
+    let root = doc.root_element().unwrap();
+    let namespaces: Vec<_> = doc
+        .attributes(root)
+        .iter()
+        .map(|a| a.value.as_str())
+        .collect();
+    assert!(namespaces.contains(&"urn:inner"));
+    assert!(namespaces.contains(&"urn:q"));
+    assert!(!namespaces.contains(&"urn:outer"));
+    assert_eq!(
+        doc.children(root)
+            .filter(|node| doc.node_name(*node).is_some())
+            .count(),
+        2
+    );
+}
+
+#[test]
 fn self_queries_work_for_fields_and_collections_in_every_format() {
     for (format, content) in [
         ("html", "<p>A</p>"),

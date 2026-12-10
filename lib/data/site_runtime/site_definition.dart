@@ -213,6 +213,18 @@ sealed class ParserRule with _$ParserRule {
 
 enum DocumentFormat { html, xml, json }
 
+/// Independent source data exported by one parent item.
+@freezed
+sealed class DocumentFragment with _$DocumentFragment {
+  const factory DocumentFragment({
+    required DocumentFormat format,
+    required String content,
+  }) = _DocumentFragment;
+
+  factory DocumentFragment.fromJson(Map<String, dynamic> json) =>
+      _$DocumentFragmentFromJson(json);
+}
+
 enum SelectorQueryType { self, css, xpath, jsonPath }
 
 enum SelectorFunctionType { text, attribute, raw }
@@ -348,6 +360,9 @@ sealed class EndpointSource with _$EndpointSource {
   @JsonSerializable(explicitToJson: true)
   const factory EndpointSource.script({required String source}) =
       ScriptEndpointSource;
+
+  const factory EndpointSource.parent({required String parserId}) =
+      ParentEndpointSource;
 
   factory EndpointSource.fromJson(Map<String, dynamic> json) =>
       _$EndpointSourceFromJson(json);

@@ -1,3 +1,5 @@
+import 'package:catweb/data/site_runtime/site_definition.dart'
+    show DocumentFragment;
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/image_with_preview.dart';
@@ -7,6 +9,9 @@ final class ListItemModel implements ImageWithPreviewModel {
   ListItemModel(this.previewModel);
 
   final ListParserResultItem previewModel;
+
+  @override
+  DocumentFragment? get parentData => previewModel.parentData;
 
   @override
   ImageResult? get previewImage => previewModel.previewImage;
