@@ -12,9 +12,11 @@ class ImagePreviewSlider extends StatefulWidget {
   const ImagePreviewSlider({super.key});
 
   static const barHeight = 50.0;
-  static const aspectRatio = 0.618;
   static const gap = 2.0;
-  static const itemExtent = barHeight * aspectRatio + gap;
+
+  /// 必须是整数。百万级 itemCount 乘上 32.9 这类小数后，总长度不再是 itemExtent 的整数倍，
+  /// 固定长度列表会在调试模式里断言失败。
+  static const itemExtent = 33.0;
 
   @override
   State<ImagePreviewSlider> createState() => _ImagePreviewSliderState();

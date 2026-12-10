@@ -196,6 +196,7 @@ class _ImageReaderImage extends HookWidget {
 
     return switch (readerDirectory) {
       ReaderDirection.ttb => GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {},
         onTapUp: (detail) => _onImageTap(context, detail),
         child: ScrollablePositionedList.builder(
@@ -239,6 +240,7 @@ class _ImageReaderImage extends HookWidget {
       maxScale: 5.0,
       controller: controller.photoViewController,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {},
         onTapUp: (detail) => _onImageTap(context, detail),
         child: ImageViewer(
@@ -273,6 +275,7 @@ class _ImageReaderImage extends HookWidget {
       maxScale: 5.0,
       controller: notifier.photoViewController,
       child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
         onTap: () {},
         onTapUp: (detail) => _onImageTap(context, detail),
         child: ZoomWidget(
