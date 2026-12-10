@@ -6,7 +6,6 @@ import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
 class ImagePreviewSlider extends StatefulWidget {
@@ -24,12 +23,8 @@ class ImagePreviewSlider extends StatefulWidget {
 class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
   late final ScrollController _scrollController;
   late final ReaderNotifier _reader;
-  final Set<int> _built = {};
-  final Set<int> _ready = {};
-  int _buildOrder = 0;
-  int _readyOrder = 0;
-  int? _loggedStart;
-  int? _loggedEnd;
+  int? _windowStart;
+  int? _windowEnd;
   int _loadGeneration = 0;
 
   @override
@@ -62,22 +57,9 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     );
     final delta = (target - position.pixels).abs();
     if (delta < 1) return;
-    final jump = delta > position.viewportDimension * 1.5;
-    debugPrint(
-      '[strip] reveal current=${_reader.currentPage} '
-      'forward=${_reader.isForwardDirection} '
-      'pixels=${position.pixels.toStringAsFixed(1)} '
-      'target=${target.toStringAsFixed(1)} '
-      'delta=${delta.toStringAsFixed(1)} '
-      '${jump ? 'jump' : 'animate'}',
-    );
-    if (jump) {
-      _built.clear();
-      _ready.clear();
-      _buildOrder = 0;
-      _readyOrder = 0;
-      _loggedStart = null;
-      _loggedEnd = null;
+    if (delta > position.viewportDimension * 1.5) {
+      _windowStart = null;
+      _windowEnd = null;
       position.jumpTo(target);
       return;
     }
@@ -103,17 +85,10 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
               ImagePreviewSlider.itemExtent)
           .ceil(),
     );
-    if (start == _loggedStart && end == _loggedEnd) return;
-    _loggedStart = start;
-    _loggedEnd = end;
+    if (start == _windowStart && end == _windowEnd) return;
+    _windowStart = start;
+    _windowEnd = end;
     final current = _reader.currentPage;
-    debugPrint(
-      '[strip] load current=$current '
-      'pixels=${position.pixels.toStringAsFixed(1)} '
-      'viewport=${position.viewportDimension.toStringAsFixed(1)} '
-      'range=$start..<$end '
-      'extent=${ImagePreviewSlider.itemExtent}',
-    );
     final generation = ++_loadGeneration;
     unawaited(_loadWindow(generation, start, end, current));
   }
@@ -147,22 +122,6 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     }
   }
 
-  void _noteBuilt(int index) {
-    if (!_built.add(index)) return;
-    debugPrint(
-      '[strip] build #${_buildOrder++} index=$index '
-      'offset=${index - _reader.currentPage} current=${_reader.currentPage}',
-    );
-  }
-
-  void _noteReady(int index) {
-    if (!_ready.add(index)) return;
-    debugPrint(
-      '[strip] ready #${_readyOrder++} index=$index '
-      'offset=${index - _reader.currentPage} current=${_reader.currentPage}',
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final settingService = context.read<SettingService>();
@@ -185,14 +144,8 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
             reverse: direction == ReaderDirection.rtl,
             itemExtent: ImagePreviewSlider.itemExtent,
             itemCount: info.itemCount,
-            itemBuilder: (context, index) {
-              _noteBuilt(index);
-              return _PreviewThumb(
-                index: index,
-                reader: _reader,
-                onReady: _noteReady,
-              );
-            },
+            itemBuilder: (context, index) =>
+                _PreviewThumb(index: index, reader: _reader),
           );
         },
       ),
@@ -214,15 +167,10 @@ double _stripOffset({
 }
 
 class _PreviewThumb extends StatelessWidget {
-  const _PreviewThumb({
-    required this.index,
-    required this.reader,
-    required this.onReady,
-  });
+  const _PreviewThumb({required this.index, required this.reader});
 
   final int index;
   final ReaderNotifier reader;
-  final void Function(int index) onReady;
 
   @override
   Widget build(BuildContext context) {
@@ -245,7 +193,7 @@ class _PreviewThumb extends StatelessWidget {
               child: child,
             );
           },
-          child: _PreviewBody(index: index, reader: reader, onReady: onReady),
+          child: _PreviewBody(index: index, reader: reader),
         ),
       ),
     );
@@ -253,15 +201,10 @@ class _PreviewThumb extends StatelessWidget {
 }
 
 class _PreviewBody extends StatelessWidget {
-  const _PreviewBody({
-    required this.index,
-    required this.reader,
-    required this.onReady,
-  });
+  const _PreviewBody({required this.index, required this.reader});
 
   final int index;
   final ReaderNotifier reader;
-  final void Function(int index) onReady;
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +213,6 @@ class _PreviewBody extends StatelessWidget {
       listenable: info,
       builder: (context, _) {
         final item = info.itemAt(index);
-        if (item != null) onReady(index);
         if (item == null) {
           return Center(
             child: Text(
