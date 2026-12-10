@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
@@ -5,6 +6,7 @@ import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
 class ImagePreviewSlider extends StatefulWidget {
@@ -22,6 +24,13 @@ class ImagePreviewSlider extends StatefulWidget {
 class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
   late final ScrollController _scrollController;
   late final ReaderNotifier _reader;
+  final Set<int> _built = {};
+  final Set<int> _ready = {};
+  int _buildOrder = 0;
+  int _readyOrder = 0;
+  int? _loggedStart;
+  int? _loggedEnd;
+  int _loadGeneration = 0;
 
   @override
   void initState() {
@@ -53,7 +62,22 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     );
     final delta = (target - position.pixels).abs();
     if (delta < 1) return;
-    if (delta > position.viewportDimension * 1.5) {
+    final jump = delta > position.viewportDimension * 1.5;
+    debugPrint(
+      '[strip] reveal current=${_reader.currentPage} '
+      'forward=${_reader.isForwardDirection} '
+      'pixels=${position.pixels.toStringAsFixed(1)} '
+      'target=${target.toStringAsFixed(1)} '
+      'delta=${delta.toStringAsFixed(1)} '
+      '${jump ? 'jump' : 'animate'}',
+    );
+    if (jump) {
+      _built.clear();
+      _ready.clear();
+      _buildOrder = 0;
+      _readyOrder = 0;
+      _loggedStart = null;
+      _loggedEnd = null;
       position.jumpTo(target);
       return;
     }
@@ -79,9 +103,64 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
               ImagePreviewSlider.itemExtent)
           .ceil(),
     );
-    for (var index = start; index < end; index++) {
-      info.loadIndexModel(index);
+    if (start == _loggedStart && end == _loggedEnd) return;
+    _loggedStart = start;
+    _loggedEnd = end;
+    final current = _reader.currentPage;
+    debugPrint(
+      '[strip] load current=$current '
+      'pixels=${position.pixels.toStringAsFixed(1)} '
+      'viewport=${position.viewportDimension.toStringAsFixed(1)} '
+      'range=$start..<$end '
+      'extent=${ImagePreviewSlider.itemExtent}',
+    );
+    final generation = ++_loadGeneration;
+    unawaited(_loadWindow(generation, start, end, current));
+  }
+
+  /// 当前下标先取回，再向后、再向前。同一页的后续下标会立刻返回，所以实际按页串行。
+  Future<void> _loadWindow(
+    int generation,
+    int start,
+    int end,
+    int current,
+  ) async {
+    final info = _reader.imageLoadNotifier.readerInfo;
+    for (final index in _windowOrder(start, end, current)) {
+      if (!mounted || generation != _loadGeneration) return;
+      await info.loadIndexModel(index);
     }
+  }
+
+  Iterable<int> _windowOrder(int start, int end, int current) sync* {
+    if (current >= start && current < end) {
+      for (var index = current; index < end; index++) {
+        yield index;
+      }
+      for (var index = current - 1; index >= start; index--) {
+        yield index;
+      }
+      return;
+    }
+    for (var index = start; index < end; index++) {
+      yield index;
+    }
+  }
+
+  void _noteBuilt(int index) {
+    if (!_built.add(index)) return;
+    debugPrint(
+      '[strip] build #${_buildOrder++} index=$index '
+      'offset=${index - _reader.currentPage} current=${_reader.currentPage}',
+    );
+  }
+
+  void _noteReady(int index) {
+    if (!_ready.add(index)) return;
+    debugPrint(
+      '[strip] ready #${_readyOrder++} index=$index '
+      'offset=${index - _reader.currentPage} current=${_reader.currentPage}',
+    );
   }
 
   @override
@@ -106,8 +185,14 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
             reverse: direction == ReaderDirection.rtl,
             itemExtent: ImagePreviewSlider.itemExtent,
             itemCount: info.itemCount,
-            itemBuilder: (context, index) =>
-                _PreviewThumb(index: index, reader: _reader),
+            itemBuilder: (context, index) {
+              _noteBuilt(index);
+              return _PreviewThumb(
+                index: index,
+                reader: _reader,
+                onReady: _noteReady,
+              );
+            },
           );
         },
       ),
@@ -129,10 +214,15 @@ double _stripOffset({
 }
 
 class _PreviewThumb extends StatelessWidget {
-  const _PreviewThumb({required this.index, required this.reader});
+  const _PreviewThumb({
+    required this.index,
+    required this.reader,
+    required this.onReady,
+  });
 
   final int index;
   final ReaderNotifier reader;
+  final void Function(int index) onReady;
 
   @override
   Widget build(BuildContext context) {
@@ -155,7 +245,7 @@ class _PreviewThumb extends StatelessWidget {
               child: child,
             );
           },
-          child: _PreviewBody(index: index, reader: reader),
+          child: _PreviewBody(index: index, reader: reader, onReady: onReady),
         ),
       ),
     );
@@ -163,10 +253,15 @@ class _PreviewThumb extends StatelessWidget {
 }
 
 class _PreviewBody extends StatelessWidget {
-  const _PreviewBody({required this.index, required this.reader});
+  const _PreviewBody({
+    required this.index,
+    required this.reader,
+    required this.onReady,
+  });
 
   final int index;
   final ReaderNotifier reader;
+  final void Function(int index) onReady;
 
   @override
   Widget build(BuildContext context) {
@@ -175,6 +270,7 @@ class _PreviewBody extends StatelessWidget {
       listenable: info,
       builder: (context, _) {
         final item = info.itemAt(index);
+        if (item != null) onReady(index);
         if (item == null) {
           return Center(
             child: Text(
