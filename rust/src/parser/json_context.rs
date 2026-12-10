@@ -7,7 +7,7 @@ use super::{
 };
 use crate::{
     api::dictionary::Dictionary,
-    errors::{ELEMENT_NOT_FOUND, PARSER_ERROR, ParseError},
+    errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, PARSER_ERROR, ParseError},
     models::{
         runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar},
         selector::{SelectorFunctionType, SelectorQueryType, SelectorRule},
@@ -16,7 +16,8 @@ use crate::{
 };
 
 /// JSON selection shares field transforms and script transactions with HTML.
-pub(super) struct JsonContext {
+pub(super) struct JsonContext<'d> {
+    pub root: &'d Value,
     runtime: ParserRuntimeContext,
     dark: bool,
     dictionary: Option<Dictionary>,
@@ -26,14 +27,16 @@ pub(super) struct JsonContext {
     pub environment: ParserEnvironmentPatch,
 }
 
-impl JsonContext {
+impl<'d> JsonContext<'d> {
     pub fn new(
+        root: &'d Value,
         mut runtime: ParserRuntimeContext,
         dictionary: Option<Dictionary>,
     ) -> Result<Self, ParseError> {
         validate_runtime(&runtime)?;
         let dark = runtime.take_dark();
         Ok(Self {
+            root,
             runtime,
             dark,
             dictionary,
@@ -50,6 +53,10 @@ impl JsonContext {
         rule: &SelectorRule,
         path: &str,
     ) -> Vec<&'a Value> {
+        // Empty collection queries are editor placeholders; self is explicit.
+        if rule.selector.trim().is_empty() && rule.query_type != SelectorQueryType::This {
+            return Vec::new();
+        }
         match select(scope, rule) {
             Ok(values) => values,
             Err(message) => {
@@ -66,6 +73,7 @@ impl JsonContext {
         rule: Option<&SelectorRule>,
         path: &str,
         keep_display: bool,
+        validate: impl Fn(&StringResult) -> Result<(), String>,
     ) -> Option<StringResult> {
         let rule = rule?;
         if rule.is_placeholder() {
@@ -118,8 +126,25 @@ impl JsonContext {
             error.message = format!("{path}: {}", error.message);
         }
         let mut value = value?;
-        self.runtime.apply(&patch);
-        self.environment.extend(patch);
+        match validate(&value) {
+            Ok(()) => {
+                self.runtime.apply(&patch);
+                self.environment.extend(patch);
+            }
+            Err(message) => {
+                self.errors.push(ParseError::new(
+                    CONVERTER_ERROR,
+                    format!("{path}: {message}"),
+                ));
+                if rule.default_value.is_empty() {
+                    return None;
+                }
+                value = StringResult::new(rule.default_value.clone());
+                if validate(&value).is_err() {
+                    return None;
+                }
+            }
+        }
         if !keep_display {
             value.display_value = None;
         }

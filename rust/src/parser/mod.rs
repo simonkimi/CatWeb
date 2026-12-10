@@ -1,6 +1,7 @@
 mod autocomplete_parser;
 mod components;
 mod context;
+mod document_context;
 mod fetch;
 mod gallery_parser;
 mod html_parser;
@@ -47,3 +48,6 @@ mod dictionary_tests;
 pub use autocomplete_parser::{
     autocomplete_parser, autocomplete_parser_with_dictionary, autocomplete_parser_with_runtime,
 };
+
+#[cfg(test)]
+mod json_parser_tests;

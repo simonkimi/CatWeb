@@ -208,7 +208,7 @@ E-Hentai 模板通过这些通用接口查询 EhTagTranslation 格式：
 
 示例词表见 `rust/testdata/dictionary`，列表和画廊样例见 `rust/testdata/parser`。Rust 查询、字段事务测试见 `rust/src/parser/dictionary_tests.rs`。
 
-## HTML／JSON 自动补全
+## HTML／JSON 解析与自动补全
 
 自动补全沿用 `item/title/subtitle/complete/success/failure` 和 extras。
 `item` 必须配置节点查询，单条记录使用 `self`；结果为 `AutoCompleteResult`，
@@ -220,6 +220,7 @@ E-Hentai 模板通过这些通用接口查询 EhTagTranslation 格式：
 其余响应按 HTML 解析。JSONPath 使用 RFC 9535 语法，兼容省略根前缀的 `tags.*`、
 `tags[*]`、`[*]`，也支持标准 `$.tags[*]`。字段路径相对当前条目，首个命中用于字段，
 全部命中用于集合。self 或空字段选择器读取当前 JSON 值；未配置字段仍返回空值。
+空集合选择器视为占位配置；选择当前节点作为单元素集合须显式使用 self。
 JSON 字符串直接传给后续转换，数字、布尔、null、对象和数组序列化为紧凑 JSON。
 因此现有 E-Hentai 模板的 `JSON.parse($arg)` 脚本无需修改。
 
@@ -228,7 +229,9 @@ JSON 字段使用 jsonPath／self 查询，不支持 CSS、XPath 和 attribute �
 JSON 脚本保留 `$arg/$vars/$dict/$isDark/$setResult/$setDisplay`，
 DOM 专用 `$root/$scope/$self` 为 null；DOM 查询函数不能用于 JSON 值。
 条目显示值不保留，脚本需要翻译标题时应直接返回所需字符串。
-JSON 支持此次仅用于自动补全，没有改变站点 schema 或迁移用户保存的规则。
+JSONPath 同样适用于列表、画廊详情、阅读器和通用字段解析，包括图片、标签、徽章、评论、分页和 extras。
+各级集合中的字段路径相对当前 JSON 节点；数值字段沿用 HTML 的转换、默认值和变量回滚规则。
+HTML 仍支持 CSS／XPath；HTML 文档上的 JSONPath 查询会返回字段诊断。站点 schema 和已有规则无需迁移。
 
 搜索输入绑定控制器焦点；输入变化立即取消前一请求，防抖 300ms 后请求新关键词。
 取消的迟到结果不回填，选中条目使用 complete，缺失时回退 title。

@@ -8,10 +8,10 @@ use crate::models::{
 
 use super::{
     components::{comments, extras, image, tags},
-    context::HtmlContext,
+    document_context::{DocumentContext, with_document},
 };
 
-/// Parse gallery metadata and ordered preview/comment collections from one HTML document.
+/// Parse gallery metadata and ordered preview/comment collections from one HTML or JSON document.
 pub fn gallery_parser(
     html: &str,
     config: &ParserConfig,
@@ -33,8 +33,14 @@ pub fn gallery_parser_with_dictionary(
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,
 ) -> Result<GalleryParserResult, ParseError> {
-    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
-    let root = context.root;
+    with_document!(html, runtime, dictionary, |context| parse(context, config))
+}
+
+fn parse<C: DocumentContext>(
+    mut context: C,
+    config: &ParserConfig,
+) -> Result<GalleryParserResult, ParseError> {
+    let root = context.root();
     let mut result = GalleryParserResult {
         title: context.display_string(root, config.selectors.get("title"), "title"),
         subtitle: context.display_string(root, config.selectors.get("subtitle"), "subtitle"),
@@ -75,9 +81,7 @@ pub fn gallery_parser_with_dictionary(
         }
     });
     result.comments = comments(&mut context, root, config);
-    context.log_timing();
-    result.environment = context.environment;
-    result.errors = context.errors;
+    (result.errors, result.environment) = context.finish();
     Ok(result)
 }
 

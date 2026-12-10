@@ -5,7 +5,7 @@ use crate::models::{result::ImageReaderResult, selector::ParserConfig};
 
 use super::{
     components::{comments, extras, image, tags},
-    context::HtmlContext,
+    document_context::{DocumentContext, with_document},
 };
 
 /// Extract one reader page; optional field failures remain in the result diagnostics.
@@ -27,8 +27,14 @@ pub fn reader_parser_with_dictionary(
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,
 ) -> Result<ImageReaderResult, ParseError> {
-    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
-    let root = context.root;
+    with_document!(html, runtime, dictionary, |context| parse(context, config))
+}
+
+fn parse<C: DocumentContext>(
+    mut context: C,
+    config: &ParserConfig,
+) -> Result<ImageReaderResult, ParseError> {
+    let root = context.root();
     let mut result = ImageReaderResult {
         upload_time: context.display_string(root, config.selectors.get("uploadTime"), "uploadTime"),
         source: context.display_string(root, config.selectors.get("source"), "source"),
@@ -47,9 +53,7 @@ pub fn reader_parser_with_dictionary(
     result.badges = tags(&mut context, root, config, "", "badge");
     result.comments = comments(&mut context, root, config);
     result.envs = extras(&mut context, root, config);
-    context.log_timing();
-    result.environment = context.environment;
-    result.errors = context.errors;
+    (result.errors, result.environment) = context.finish();
     Ok(result)
 }
 

@@ -1,9 +1,9 @@
-use super::{context::HtmlContext, json_context::JsonContext};
+use super::document_context::{DocumentContext, with_document};
 use crate::{
     api::dictionary::Dictionary,
     errors::{PARSER_ERROR, ParseError},
     models::{
-        result::{AutoCompleteResult, AutoCompleteResultItem, EnvResult},
+        result::{AutoCompleteResult, AutoCompleteResultItem},
         runtime::ParserRuntimeContext,
         selector::{ParserConfig, SelectorQueryType},
     },
@@ -40,87 +40,42 @@ pub fn autocomplete_parser_with_dictionary(
             "item: a node query is required; use self for a single item",
         ));
     }
-    let content = content.trim_start();
-    if content.starts_with(['{', '[']) {
-        let root = serde_json::from_str(content)
-            .map_err(|error| ParseError::new(PARSER_ERROR, format!("invalid JSON: {error}")))?;
-        let mut context = JsonContext::new(runtime, dictionary)?;
-        let mut result = AutoCompleteResult {
-            is_success: context
-                .field(&root, config.selectors.get("success"), "success", false)
-                .map(|_| true),
-            fail_message: context.field(&root, config.selectors.get("failure"), "failure", true),
-            ..Default::default()
+    with_document!(content, runtime, dictionary, |context| parse(
+        context, config
+    ))
+}
+
+fn parse<C: DocumentContext>(
+    mut context: C,
+    config: &ParserConfig,
+) -> Result<AutoCompleteResult, ParseError> {
+    let root = context.root();
+    let mut result = AutoCompleteResult {
+        is_success: context
+            .string(root, config.selectors.get("success"), "success")
+            .map(|_| true),
+        fail_message: context.display_string(root, config.selectors.get("failure"), "failure"),
+        ..Default::default()
+    };
+    result.envs = super::components::extras(&mut context, root, config);
+    let nodes = context.nodes(root, config.selectors.get("item"), "item");
+    // Suggestions run in order so successful variable writes reach the next item.
+    for (index, node) in nodes.into_iter().enumerate() {
+        let mut field = |key: &str| {
+            context.string(
+                node,
+                config.selectors.get(key),
+                &format!("items[{index}].{key}"),
+            )
         };
-        for (index, extra) in config.extras.iter().enumerate() {
-            let value = context
-                .field(
-                    &root,
-                    Some(&extra.selector),
-                    &format!("extras[{index}].{}", extra.id),
-                    false,
-                )
-                .map(|value| value.raw_value);
-            context.record_extra(&extra.id, extra.persistent, &value);
-            result.envs.push(EnvResult {
-                id: extra.id.clone(),
-                global: extra.persistent,
-                value,
-            });
-        }
-        let nodes = context.nodes(&root, item, "item");
-        for (index, node) in nodes.into_iter().enumerate() {
-            let mut field = |key: &str| {
-                context
-                    .field(
-                        node,
-                        config.selectors.get(key),
-                        &format!("items[{index}].{key}"),
-                        false,
-                    )
-                    .map(|value| value.raw_value)
-            };
-            result.items.push(AutoCompleteResultItem {
-                title: field("title"),
-                subtitle: field("subtitle"),
-                complete: field("complete"),
-            });
-        }
-        result.environment = context.environment;
-        result.errors = context.errors;
-        Ok(result)
-    } else {
-        let mut context = HtmlContext::with_dictionary(content, runtime, dictionary)?;
-        let root = context.root;
-        let mut result = AutoCompleteResult {
-            is_success: context
-                .string(root, config.selectors.get("success"), "success")
-                .map(|_| true),
-            fail_message: context.display_string(root, config.selectors.get("failure"), "failure"),
-            ..Default::default()
-        };
-        result.envs = super::components::extras(&mut context, root, config);
-        let nodes = context.nodes(root, Some(item), "item");
-        // Suggestions run in order so successful variable writes reach the next item.
-        for (index, node) in nodes.into_iter().enumerate() {
-            let mut field = |key: &str| {
-                context.string(
-                    node,
-                    config.selectors.get(key),
-                    &format!("items[{index}].{key}"),
-                )
-            };
-            result.items.push(AutoCompleteResultItem {
-                title: field("title"),
-                subtitle: field("subtitle"),
-                complete: field("complete"),
-            });
-        }
-        context.log_timing();
-        result.environment = context.environment;
-        result.errors = context.errors;
-        Ok(result)
+        result.items.push(AutoCompleteResultItem {
+            title: field("title"),
+            subtitle: field("subtitle"),
+            complete: field("complete"),
+        });
     }
+    (result.errors, result.environment) = context.finish();
+    Ok(result)
 }
 
 #[cfg(test)]

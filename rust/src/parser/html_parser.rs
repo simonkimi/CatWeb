@@ -3,11 +3,19 @@ use std::collections::HashMap;
 use crate::errors::{HtmlParseResult, ParseError};
 use crate::models::selector::ParserConfig;
 
-use super::context::HtmlContext;
+use super::document_context::{DocumentContext, with_document};
 
 pub fn html_parser(html: &str, config: &ParserConfig) -> Result<HtmlParseResult, ParseError> {
-    let mut context = HtmlContext::new(html)?;
-    let root = context.root;
+    with_document!(html, Default::default(), None, |context| parse(
+        context, config
+    ))
+}
+
+fn parse<C: DocumentContext>(
+    mut context: C,
+    config: &ParserConfig,
+) -> Result<HtmlParseResult, ParseError> {
+    let root = context.root();
     let mut values = HashMap::with_capacity(config.selectors.len());
     let mut selectors = config.selectors.iter().collect::<Vec<_>>();
     selectors.sort_by_key(|(key, _)| *key);
@@ -18,7 +26,7 @@ pub fn html_parser(html: &str, config: &ParserConfig) -> Result<HtmlParseResult,
     }
     Ok(HtmlParseResult {
         values,
-        errors: context.errors,
+        errors: context.finish().0,
     })
 }
 

@@ -1,6 +1,4 @@
-use xmloxide::NodeId;
-
-use super::context::HtmlContext;
+use super::document_context::DocumentContext;
 use crate::models::{
     result::{CommentResult, EnvResult, ImageResult, TagResult},
     selector::{ParserConfig, SelectorQueryType, SelectorRule},
@@ -14,9 +12,9 @@ fn field_path(prefix: &str, key: &str) -> String {
     }
 }
 
-pub(super) fn extras(
-    context: &mut HtmlContext,
-    root: NodeId,
+pub(super) fn extras<C: DocumentContext>(
+    context: &mut C,
+    root: C::Node,
     config: &ParserConfig,
 ) -> Vec<EnvResult> {
     config
@@ -39,9 +37,9 @@ pub(super) fn extras(
         .collect()
 }
 
-pub(super) fn image(
-    context: &mut HtmlContext,
-    node: NodeId,
+pub(super) fn image<C: DocumentContext>(
+    context: &mut C,
+    node: C::Node,
     config: &ParserConfig,
     prefix: &str,
     key: &str,
@@ -90,9 +88,9 @@ pub(super) fn image(
     })
 }
 
-pub(super) fn tags(
-    context: &mut HtmlContext,
-    node: NodeId,
+pub(super) fn tags<C: DocumentContext>(
+    context: &mut C,
+    node: C::Node,
     config: &ParserConfig,
     prefix: &str,
     key: &str,
@@ -132,9 +130,9 @@ pub(super) fn tags(
         .collect()
 }
 
-pub(super) fn comments(
-    context: &mut HtmlContext,
-    root: NodeId,
+pub(super) fn comments<C: DocumentContext>(
+    context: &mut C,
+    root: C::Node,
     config: &ParserConfig,
 ) -> Vec<CommentResult> {
     let nodes = context.nodes(root, config.selectors.get("comment"), "comment");

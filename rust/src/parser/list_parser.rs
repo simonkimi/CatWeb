@@ -8,10 +8,10 @@ use crate::models::{
 
 use super::{
     components::{extras, image, tags},
-    context::HtmlContext,
+    document_context::{DocumentContext, with_document},
 };
 
-/// Parse an HTML list using the selector keys from the current site schema.
+/// Parse an HTML or JSON list using the selector keys from the current site schema.
 pub fn list_parser(html: &str, config: &ParserConfig) -> Result<ListParserResult, ParseError> {
     list_parser_with_runtime(html, config, ParserRuntimeContext::default())
 }
@@ -41,8 +41,14 @@ pub fn list_parser_with_dictionary(
         ));
     }
 
-    let mut context = HtmlContext::with_dictionary(html, runtime, dictionary)?;
-    let root = context.root;
+    with_document!(html, runtime, dictionary, |context| parse(context, config))
+}
+
+fn parse<C: DocumentContext>(
+    mut context: C,
+    config: &ParserConfig,
+) -> Result<ListParserResult, ParseError> {
+    let root = context.root();
     let mut result = ListParserResult {
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),
         page_count: context.integer(root, config.selectors.get("pageCount"), "pageCount"),
@@ -54,7 +60,7 @@ pub fn list_parser_with_dictionary(
     };
     result.envs = extras(&mut context, root, config);
 
-    let nodes = context.nodes(root, Some(item), "item");
+    let nodes = context.nodes(root, config.selectors.get("item"), "item");
     result.items = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("items[{index}]");
         let mut item = ListParserResultItem {
@@ -105,9 +111,7 @@ pub fn list_parser_with_dictionary(
         item.badges = tags(context, node, config, &prefix, "badge");
         item
     });
-    context.log_timing();
-    result.environment = context.environment;
-    result.errors = context.errors;
+    (result.errors, result.environment) = context.finish();
     Ok(result)
 }
 
