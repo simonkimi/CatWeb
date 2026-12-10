@@ -53,7 +53,7 @@ impl<'d> JsonContext<'d> {
         rule: &SelectorRule,
         path: &str,
     ) -> Vec<&'a Value> {
-        // Empty collection queries are editor placeholders; self is explicit.
+        // Empty collection queries are editor placeholders unless self is selected.
         if rule.selector.trim().is_empty() && rule.query_type != SelectorQueryType::This {
             return Vec::new();
         }
@@ -170,12 +170,12 @@ impl<'d> JsonContext<'d> {
 }
 
 fn select<'a>(scope: &'a Value, rule: &SelectorRule) -> Result<Vec<&'a Value>, String> {
-    let selector = rule.selector.trim();
-    if rule.query_type == SelectorQueryType::This || selector.is_empty() {
+    if rule.query_type == SelectorQueryType::This {
         return Ok(vec![scope]);
     }
+    let selector = rule.selector.trim();
     if rule.query_type != SelectorQueryType::JsonPath {
-        return Err("JSON fields require a JSONPath or self query".to_owned());
+        return Err("JSON fields require a JSONPath query".to_owned());
     }
     let normalized = if selector.starts_with('$') {
         selector.to_owned()

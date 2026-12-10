@@ -5,6 +5,7 @@ const commonRule = ParserRule(
   name: '通用列表',
   kind: EndpointKind.list,
   config: ParserConfig(
+    format: DocumentFormat.html,
     selectors: {
       ParserSelectorKey.item: SelectorRule(
         selector: "//div[@class='gl1t'] | //*[starts-with(@class, 'gl2')]/..",
@@ -53,7 +54,9 @@ if (!m) {
 ''',
         ),
       ),
-      ParserSelectorKey.uploadTime: SelectorRule(selector: '[id^=posted_], .glnew'),
+      ParserSelectorKey.uploadTime: SelectorRule(
+        selector: '[id^=posted_], .glnew',
+      ),
       ParserSelectorKey.previewUrl: SelectorRule(
         selector: '.gl2c img,.glthumb img,.gl1e img,.gl3t img',
         function: SelectorFunctionType.attribute,
@@ -125,6 +128,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       name: '画廊',
       kind: EndpointKind.gallery,
       config: ParserConfig(
+        format: DocumentFormat.html,
         selectors: {
           ParserSelectorKey.title: SelectorRule(
             selector: '//h1[@id="gj"]/text() | //h1[@id="gn"]/text()',
@@ -270,6 +274,7 @@ $setResult(String(row * column));
       name: '画廊查看器',
       kind: EndpointKind.reader,
       config: ParserConfig(
+        format: DocumentFormat.html,
         selectors: {
           ParserSelectorKey.imageUrl: SelectorRule(
             selector: '#i3 img',
@@ -289,17 +294,20 @@ $setResult(String(row * column));
       name: '自动补全',
       kind: EndpointKind.autocomplete,
       config: ParserConfig(
+        format: DocumentFormat.json,
         selectors: {
           ParserSelectorKey.item: SelectorRule(
             selector: r'tags.*',
             queryType: SelectorQueryType.jsonPath,
           ),
           ParserSelectorKey.title: SelectorRule(
+            queryType: SelectorQueryType.self,
             script: SelectorScript.javaScript(
               source: r'const item=JSON.parse($arg);$setResult(item.ns+":"+item.tn)',
             ),
           ),
           ParserSelectorKey.subtitle: SelectorRule(
+            queryType: SelectorQueryType.self,
             script: SelectorScript.javaScript(
               source: r'const item=JSON.parse($arg);$setResult(item.mns+":"+item.mtn)',
             ),

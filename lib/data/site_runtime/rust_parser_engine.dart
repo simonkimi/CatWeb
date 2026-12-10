@@ -52,8 +52,8 @@ typedef NativePageScript = Future<native_runtime.PageScriptOutput> Function({
   native_runtime.ParserFetchContext? fetch,
 });
 
-/// 将列表、画廊、阅读器及 HTML／JSON 自动补全规则和结果适配到 Rust。
-/// 字段诊断保留在业务结果中；页面失败与主集合查询错误抛出 ParserException。
+/// 将列表、画廊、阅读器及 HTML／XML／JSON 自动补全规则和结果适配到 Rust。
+/// 解析失败保留诊断并返回空值；站点显式失败仍抛出 ParserException。
 final class RustParserEngine implements ParserEngine {
   const RustParserEngine({
     this.dictionary,
@@ -103,7 +103,6 @@ final class RustParserEngine implements ParserEngine {
         result.isSuccess,
         result.failMessage,
         result.errors,
-        'item',
         result,
       );
       return _payload<T>(
@@ -130,16 +129,8 @@ final class RustParserEngine implements ParserEngine {
         result.isSuccess,
         result.failMessage,
         result.errors,
-        null,
         result,
       );
-      if (![
-        result.image,
-        result.largerImage,
-        result.rawImage,
-      ].any((image) => image?.url?.trim().isNotEmpty == true)) {
-        throw ParserException('阅读页未解析到可用图片地址', result);
-      }
       return _payload<T>(
         data: _readerResult(result),
         environment: result.environment,
@@ -164,7 +155,6 @@ final class RustParserEngine implements ParserEngine {
         result.isSuccess,
         result.failMessage,
         result.errors,
-        'thumbnail',
         result,
       );
       final thumbnails = _hasNodes(
@@ -178,7 +168,12 @@ final class RustParserEngine implements ParserEngine {
         totalCount: thumbnails ? result.imageCount : null,
         countPerPage: thumbnails ? result.countPerPage : null,
         pageCount: thumbnails ? result.pageCount : null,
-        isLast: thumbnails ? null : true,
+        isLast:
+            _failedCollection(result.errors, 'thumbnail') ||
+                result.previews.isEmpty ||
+                !thumbnails
+            ? true
+            : null,
       );
     }
     final result = await _invoke(
@@ -197,7 +192,6 @@ final class RustParserEngine implements ParserEngine {
       result.isSuccess,
       result.failMessage,
       result.errors,
-      'item',
       result,
     );
     return _payload<T>(
@@ -206,6 +200,9 @@ final class RustParserEngine implements ParserEngine {
       continuation: result.nextPage,
       itemCount: result.items.length,
       pageCount: result.pageCount,
+      isLast: _failedCollection(result.errors, 'item') || result.items.isEmpty
+          ? true
+          : null,
     );
   }
 
@@ -276,7 +273,6 @@ void _validateResult(
   bool? success,
   native_value.StringResult? failure,
   List<native_error.ParseError> errors,
-  String? collection,
   Object source,
 ) {
   if (failure != null) {
@@ -286,17 +282,28 @@ void _validateResult(
       failure.toModel(),
     );
   }
+  if (errors.any(
+    (error) =>
+        error.message.startsWith('document:') ||
+        error.message.startsWith('success:'),
+  )) {
+    return;
+  }
   if (success == false ||
       (_hasRule(config.selectors[ParserSelectorKey.success]) &&
           success != true)) {
     throw ParserException('未检测到请求成功标志', source);
   }
-  for (final error in errors) {
-    if (collection != null && error.message.startsWith('$collection:')) {
-      throw ParserException(error.message, error);
-    }
-  }
 }
+
+bool _failedCollection(
+  List<native_error.ParseError> errors,
+  String collection,
+) => errors.any(
+  (error) =>
+      error.message.startsWith('document:') ||
+      error.message.startsWith('$collection:'),
+);
 
 bool _hasNodes(SelectorRule? rule) =>
     rule != null &&
@@ -392,6 +399,7 @@ Object? _scalarValue(native_runtime.ParserScalar value) => switch (value) {
 };
 
 native.ParserConfig _config(ParserConfig config) => native.ParserConfig(
+  format: native.DocumentFormat.values.byName(config.format.name),
   selectors: config.selectors.map((key, value) => MapEntry(key, _rule(value))),
   extras: config.extras
       .map(

@@ -11,7 +11,8 @@ use crate::models::{
 
 fn js(source: &str) -> SelectorRule {
     SelectorRule {
-        query_type: SelectorQueryType::This,
+        query_type: SelectorQueryType::Xpath,
+        selector: ".".into(),
         script: SelectorScript::JavaScript {
             source: source.into(),
         },
@@ -262,13 +263,13 @@ fn extras_keep_their_position_and_share_writes_with_later_fields() {
     let config: ParserConfig = serde_json::from_value(json!({
         "selectors": {
             "item": {"selector":"li"},
-            "nextPage": {"queryType":"self","script":{"type":"javaScript","source":"$vars.set('token','before'); $setResult($vars.has('extracted') + ':' + $vars.get('token'))"}},
-            "title": {"queryType":"self","script":{"type":"javaScript","source":"$setResult($vars.get('extracted') + ':' + $vars.get('token'))"}},
-            "subtitle": {"queryType":"self","script":{"type":"javaScript","source":"$vars.set('token','after'); $setResult('ok')"}}
+            "nextPage": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$vars.set('token','before'); $setResult($vars.has('extracted') + ':' + $vars.get('token'))"}},
+            "title": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($vars.get('extracted') + ':' + $vars.get('token'))"}},
+            "subtitle": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$vars.set('token','after'); $setResult('ok')"}}
         },
         "extras": [
             {"id":"token","selector":{"selector":"#token"}},
-            {"id":"extracted","selector":{"queryType":"self","script":{"type":"javaScript","source":"$setResult($vars.get('token') + ':extra')"}}}
+            {"id":"extracted","selector":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($vars.get('token') + ':extra')"}}}
         ]
     })).unwrap();
     for _ in 0..2 {
@@ -303,7 +304,7 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
         "subtitle".into(),
         js("$setResult(typeof hidden + ':' + $vars.get('value'))"),
     );
-    let gallery = gallery_parser_with_runtime("", &config, Default::default()).unwrap();
+    let gallery = gallery_parser_with_runtime("<p/>", &config, Default::default()).unwrap();
     assert_eq!(
         gallery.subtitle.as_ref().map(|value| value.raw()),
         Some("number:3")
@@ -316,7 +317,7 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
         "source".into(),
         js("$vars.set('value', 4, 'global'); $setResult('source')"),
     );
-    let reader = reader_parser_with_runtime("", &config, Default::default()).unwrap();
+    let reader = reader_parser_with_runtime("<p/>", &config, Default::default()).unwrap();
     assert_eq!(reader.environment.global["value"], ParserScalar::Integer(4));
     let mut fresh = HtmlContext::new("").unwrap();
     assert_eq!(
@@ -367,7 +368,7 @@ fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
         "a".into(),
         js("$vars.set('ordered','yes'); $setResult('first')"),
     );
-    assert_eq!(html_parser("", &config).unwrap().values["z"], "yes");
+    assert_eq!(html_parser("<p/>", &config).unwrap().values["z"], "yes");
     let mut context = HtmlContext::new("").unwrap();
     let mut rule = js("$vars.set('miss',true); $setResult('bad')");
     rule.query_type = SelectorQueryType::Css;

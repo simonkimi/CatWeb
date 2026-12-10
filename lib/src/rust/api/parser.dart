@@ -19,7 +19,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `TraceGuard`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `drop`
 
-/// Parse an HTML list. FRB runs this task off the Dart UI thread.
+/// Parse an HTML, XML or JSON list. FRB runs this task off the Dart UI thread.
 Future<ListParserResult> parseList({
   required String html,
   required ParserConfig config,
@@ -32,7 +32,7 @@ Future<ListParserResult> parseList({
   dictionary: dictionary,
 );
 
-/// Parse an HTML image reader, including all quality variants and metadata.
+/// Parse an HTML, XML or JSON image reader, including all quality variants and metadata.
 Future<ImageReaderResult> parseReader({
   required String html,
   required ParserConfig config,
@@ -45,7 +45,7 @@ Future<ImageReaderResult> parseReader({
   dictionary: dictionary,
 );
 
-/// Parse an HTML gallery, including metadata, previews and comments.
+/// Parse an HTML, XML or JSON gallery, including metadata, previews and comments.
 Future<GalleryParserResult> parseGallery({
   required String html,
   required ParserConfig config,
@@ -71,7 +71,7 @@ Future<PageScriptOutput> runPageScript({
   fetch: fetch,
 );
 
-/// Parse HTML or JSON autocomplete suggestions using the current selector schema.
+/// Parse HTML, XML or JSON autocomplete suggestions using the current selector schema.
 Future<AutoCompleteResult> parseAutoComplete({
   required String html,
   required ParserConfig config,

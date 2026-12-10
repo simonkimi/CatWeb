@@ -54,9 +54,6 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       retention: ResourceRetention.memory,
       failureMapper: const _ReaderFailureMapper(),
     );
-    scheduleMicrotask(
-      () => onIndexChanged(readerInfo.startReadIndex ?? 0, true),
-    );
   }
 
   final ReaderInfo<ImageWithPreviewModel> readerInfo;
@@ -88,13 +85,19 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     if (_disposed) return;
     readerIsForward = isForward;
     currentIndex = index;
+    final singlePage =
+        siteSettings.value.direction(settingService) == ReaderDirection.ttb ||
+        settingService.displayType.value == ReaderDisplayType.single ||
+        (settingService.displayType.value == ReaderDisplayType.doubleCover &&
+            index == 0);
+    final visibleCount = singlePage ? 1 : 2;
     if (isForward) {
       var guard = 0;
       while (!_disposed &&
           readerInfo.hasNext &&
           !readerInfo.hasFailure &&
           readerInfo.loadedCount == readerInfo.itemCount &&
-          currentIndex + preloadCount >= readerInfo.itemCount &&
+          currentIndex + visibleCount + preloadCount >= readerInfo.itemCount &&
           guard < 8) {
         guard++;
         final loaded = readerInfo.itemCount;
@@ -104,7 +107,10 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       if (_disposed) return;
     }
     final direction = isForward ? 1 : -1;
-    final requiredIndices = <int>{};
+    final requiredIndices = <int>{
+      for (var offset = 0; offset < visibleCount; offset++)
+        if (currentIndex + offset < readerInfo.itemCount) currentIndex + offset,
+    };
     for (var distance = 0; distance <= preloadCount; distance++) {
       final target = currentIndex + direction * distance;
       if (target >= 0 && target < readerInfo.itemCount) {
@@ -258,6 +264,6 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
     for (final image in candidates) {
       if (image?.url?.trim().isNotEmpty == true) return image!;
     }
-    throw StateError('Reader parser returned no usable image URL');
+    return const ImageResult();
   }
 }

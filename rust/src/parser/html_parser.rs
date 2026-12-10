@@ -6,9 +6,13 @@ use crate::models::selector::ParserConfig;
 use super::document_context::{DocumentContext, with_document};
 
 pub fn html_parser(html: &str, config: &ParserConfig) -> Result<HtmlParseResult, ParseError> {
-    with_document!(html, Default::default(), None, |context| parse(
-        context, config
-    ))
+    with_document!(
+        html,
+        config,
+        crate::models::runtime::ParserRuntimeContext::default(),
+        None,
+        |context| parse(context, config)
+    )
 }
 
 fn parse<C: DocumentContext>(
@@ -53,6 +57,7 @@ mod tests {
 
     fn config(selectors: Vec<(&str, SelectorRule)>) -> ParserConfig {
         ParserConfig {
+            format: Default::default(),
             selectors: selectors
                 .into_iter()
                 .map(|(key, value)| (key.to_string(), value))

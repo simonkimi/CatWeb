@@ -58,7 +58,7 @@ sealed class SiteUpdate with _$SiteUpdate {
       _$SiteUpdateFromJson(json);
 }
 
-/// schema v4 站点的声明式定义。
+/// schema v5 站点的声明式定义。
 ///
 /// 定义本身不执行网络或解析操作，必须先通过 `SiteCompiler` 校验。
 @freezed
@@ -76,7 +76,7 @@ sealed class SiteDefinition with _$SiteDefinition {
   }) = _SiteDefinition;
 
   /// 当前加载层唯一接受的 schema 版本。
-  static const currentSchemaVersion = 4;
+  static const currentSchemaVersion = 5;
 
   factory SiteDefinition.fromJson(Map<String, dynamic> json) =>
       _$SiteDefinitionFromJson(json);
@@ -204,12 +204,14 @@ sealed class ParserRule with _$ParserRule {
     required String id,
     @Default('') String name,
     @ParserEndpointKindJsonConverter() required EndpointKind kind,
-    @Default(ParserConfig()) ParserConfig config,
+    @Default(ParserConfig(format: DocumentFormat.html)) ParserConfig config,
   }) = _ParserRule;
 
   factory ParserRule.fromJson(Map<String, dynamic> json) =>
       _$ParserRuleFromJson(json);
 }
+
+enum DocumentFormat { html, xml, json }
 
 enum SelectorQueryType { self, css, xpath, jsonPath }
 
@@ -250,7 +252,9 @@ sealed class SelectorRule with _$SelectorRule {
       _$SelectorRuleFromJson(json);
 
   bool get isEmpty =>
+      queryType != SelectorQueryType.self &&
       selector.isEmpty &&
+      function == SelectorFunctionType.text &&
       parameter.isEmpty &&
       defaultValue.isEmpty &&
       regex.isEmpty &&
@@ -273,14 +277,60 @@ sealed class ExtraSelectorRule with _$ExtraSelectorRule {
 
 @freezed
 sealed class ParserConfig with _$ParserConfig {
+  const ParserConfig._();
+
   @JsonSerializable(explicitToJson: true)
   const factory ParserConfig({
+    required DocumentFormat format,
     @Default(<String, SelectorRule>{}) Map<String, SelectorRule> selectors,
     @Default(<ExtraSelectorRule>[]) List<ExtraSelectorRule> extras,
   }) = _ParserConfig;
 
   factory ParserConfig.fromJson(Map<String, dynamic> json) =>
       _$ParserConfigFromJson(json);
+
+  List<SelectorQueryType> get allowedQueries => switch (format) {
+    DocumentFormat.html => const [
+      SelectorQueryType.css,
+      SelectorQueryType.xpath,
+      SelectorQueryType.self,
+    ],
+    DocumentFormat.xml => const [
+      SelectorQueryType.xpath,
+      SelectorQueryType.self,
+    ],
+    DocumentFormat.json => const [
+      SelectorQueryType.jsonPath,
+      SelectorQueryType.self,
+    ],
+  };
+
+  SelectorRule get emptySelector =>
+      SelectorRule(queryType: allowedQueries.first);
+
+  ParserConfig withFormat(DocumentFormat next) {
+    final target = copyWith(format: next);
+    SelectorRule convert(SelectorRule rule) {
+      final compatible = target.allowedQueries.contains(rule.queryType);
+      return rule.copyWith(
+        selector: compatible ? rule.selector : '',
+        queryType: compatible ? rule.queryType : target.allowedQueries.first,
+        function:
+            next == DocumentFormat.json &&
+                rule.function == SelectorFunctionType.attribute
+            ? SelectorFunctionType.text
+            : rule.function,
+        parameter: next == DocumentFormat.json ? '' : rule.parameter,
+      );
+    }
+
+    return target.copyWith(
+      selectors: selectors.map((key, value) => MapEntry(key, convert(value))),
+      extras: extras
+          .map((extra) => extra.copyWith(selector: convert(extra.selector)))
+          .toList(),
+    );
+  }
 }
 
 /// 页面数据从哪来。`fetch` 发请求再解析，`script` 由页面脚本直接返回 JSON。

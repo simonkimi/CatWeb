@@ -698,6 +698,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  DocumentFormat dco_decode_document_format(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return DocumentFormat.values[raw as int];
+  }
+
+  @protected
   EnvResult dco_decode_env_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1052,11 +1058,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserConfig dco_decode_parser_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
     return ParserConfig(
-      selectors: dco_decode_Map_String_selector_rule_None(arr[0]),
-      extras: dco_decode_list_extra_selector_rule(arr[1]),
+      format: dco_decode_document_format(arr[0]),
+      selectors: dco_decode_Map_String_selector_rule_None(arr[1]),
+      extras: dco_decode_list_extra_selector_rule(arr[2]),
     );
   }
 
@@ -1437,6 +1444,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       score: var_score,
       avatar: var_avatar,
     );
+  }
+
+  @protected
+  DocumentFormat sse_decode_document_format(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return DocumentFormat.values[inner];
   }
 
   @protected
@@ -1967,9 +1981,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   ParserConfig sse_decode_parser_config(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_format = sse_decode_document_format(deserializer);
     var var_selectors = sse_decode_Map_String_selector_rule_None(deserializer);
     var var_extras = sse_decode_list_extra_selector_rule(deserializer);
-    return ParserConfig(selectors: var_selectors, extras: var_extras);
+    return ParserConfig(
+      format: var_format,
+      selectors: var_selectors,
+      extras: var_extras,
+    );
   }
 
   @protected
@@ -2357,6 +2376,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_string_result(self.time, serializer);
     sse_encode_opt_box_autoadd_string_result(self.score, serializer);
     sse_encode_opt_box_autoadd_image_result(self.avatar, serializer);
+  }
+
+  @protected
+  void sse_encode_document_format(
+    DocumentFormat self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected
@@ -2788,6 +2816,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_parser_config(ParserConfig self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_document_format(self.format, serializer);
     sse_encode_Map_String_selector_rule_None(self.selectors, serializer);
     sse_encode_list_extra_selector_rule(self.extras, serializer);
   }

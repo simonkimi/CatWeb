@@ -3,7 +3,7 @@ use crate::models::selector::ParserConfig;
 use serde_json::{Value, json};
 
 fn config(selectors: Value) -> ParserConfig {
-    serde_json::from_value(json!({"selectors": selectors})).unwrap()
+    serde_json::from_value(json!({"format":"json", "selectors": selectors})).unwrap()
 }
 
 #[test]
@@ -98,8 +98,8 @@ fn reader_json_variants_and_numeric_failure_roll_back_writes() {
         "rawImage.url":{"selector":"raw","queryType":"jsonPath"},
         "score":{"selector":"score","queryType":"jsonPath","defaultValue":"2.5","script":{
             "type":"javaScript","source":"$vars.set('bad',true);$setDisplay('bad');return 'NaN'"}},
-        "tag":{"queryType":"self"},
-        "tag.text":{"queryType":"self","script":{"type":"javaScript","source":"return String($vars.has('bad'))"}}
+        "tag":{"queryType":"jsonPath","selector":"$"},
+        "tag.text":{"queryType":"jsonPath","selector":"$","script":{"type":"javaScript","source":"return String($vars.has('bad'))"}}
     }))).unwrap();
     assert_eq!(result.score, Some(2.5));
     assert_eq!(result.image.unwrap().width, Some(1024.0));
@@ -161,14 +161,14 @@ fn generic_json_fields_share_transforms_and_local_diagnostics() {
 #[test]
 fn every_parser_rejects_malformed_json_and_preserves_empty_collections() {
     let rules = config(json!({"item":{"selector":"items[*]","queryType":"jsonPath"}}));
-    for error in [
-        list_parser(" {bad", &rules).unwrap_err(),
-        gallery_parser(" {bad", &rules).unwrap_err(),
-        reader_parser(" {bad", &rules).unwrap_err(),
-        autocomplete_parser(" {bad", &rules).unwrap_err(),
-        html_parser(" {bad", &rules).unwrap_err(),
+    for errors in [
+        list_parser(" {bad", &rules).unwrap().errors,
+        gallery_parser(" {bad", &rules).unwrap().errors,
+        reader_parser(" {bad", &rules).unwrap().errors,
+        autocomplete_parser(" {bad", &rules).unwrap().errors,
+        html_parser(" {bad", &rules).unwrap().errors,
     ] {
-        assert!(error.message.contains("invalid JSON"));
+        assert!(errors[0].message.contains("invalid JSON"));
     }
     assert!(list_parser("{}", &rules).unwrap().items.is_empty());
     assert!(gallery_parser("{}", &rules).unwrap().previews.is_empty());

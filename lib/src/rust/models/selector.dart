@@ -11,6 +11,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'selector.freezed.dart';
 
+enum DocumentFormat { html, xml, json }
+
 @freezed
 sealed class ExtraSelectorRule with _$ExtraSelectorRule {
   const factory ExtraSelectorRule({
@@ -23,6 +25,7 @@ sealed class ExtraSelectorRule with _$ExtraSelectorRule {
 @freezed
 sealed class ParserConfig with _$ParserConfig {
   const factory ParserConfig({
+    required DocumentFormat format,
     required Map<String, SelectorRule> selectors,
     required List<ExtraSelectorRule> extras,
   }) = _ParserConfig;

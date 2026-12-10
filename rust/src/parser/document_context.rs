@@ -154,23 +154,66 @@ impl<'a> DocumentContext for JsonContext<'a> {
     }
 }
 
-// Keep the document outside its context so selected nodes can be borrowed.
+/// A document failure has no payload or environment writes, but keeps diagnostics.
+pub(super) trait EmptyDocument: Default {
+    fn empty_document(error: ParseError) -> Self;
+}
+macro_rules! empty_document_impl {
+    ($($ty:ty),*) => {$(impl EmptyDocument for $ty {
+        fn empty_document(error: ParseError) -> Self {
+            Self { errors: vec![error], ..Self::default() }
+        }
+    })*};
+}
+empty_document_impl!(
+    crate::models::result::ListParserResult,
+    crate::models::result::GalleryParserResult,
+    crate::models::result::ImageReaderResult,
+    crate::models::result::AutoCompleteResult,
+    crate::errors::HtmlParseResult
+);
+pub(super) fn empty_document<T: EmptyDocument>(message: String) -> T {
+    T::empty_document(ParseError::new(
+        crate::errors::PARSER_ERROR,
+        format!("document: {message}"),
+    ))
+}
+
+// The document lives outside the context so selected JSON nodes can be borrowed.
 macro_rules! with_document {
-    ($content:expr, $runtime:expr, $dictionary:expr, |$context:ident| $body:expr) => {{
-        let content = $content.trim_start();
-        if content.starts_with(['{', '[']) {
-            let root = serde_json::from_str(content).map_err(|error| {
-                crate::errors::ParseError::new(
-                    crate::errors::PARSER_ERROR,
-                    format!("invalid JSON: {error}"),
-                )
-            })?;
-            let $context = super::json_context::JsonContext::new(&root, $runtime, $dictionary)?;
-            $body
-        } else {
-            let $context =
-                super::context::HtmlContext::with_dictionary(content, $runtime, $dictionary)?;
-            $body
+    ($content:expr, $config:expr, $runtime:expr, $dictionary:expr, |$context:ident| $body:expr) => {{
+        let content = $content;
+        super::context::validate_runtime(&$runtime)?;
+        if content.trim().is_empty() {
+            return Ok(super::document_context::empty_document("empty body".into()));
+        }
+        match $config.format {
+            crate::models::selector::DocumentFormat::Json => {
+                let root = match serde_json::from_str(content) {
+                    Ok(root) => root,
+                    Err(error) => {
+                        return Ok(super::document_context::empty_document(format!(
+                            "invalid JSON: {error}"
+                        )));
+                    }
+                };
+                let $context = super::json_context::JsonContext::new(&root, $runtime, $dictionary)?;
+                $body
+            }
+            format => {
+                let $context = match super::context::HtmlContext::with_dictionary(
+                    format,
+                    content,
+                    $runtime,
+                    $dictionary,
+                ) {
+                    Ok(context) => context,
+                    Err(error) => {
+                        return Ok(super::document_context::empty_document(error.message));
+                    }
+                };
+                $body
+            }
         }
     }};
 }

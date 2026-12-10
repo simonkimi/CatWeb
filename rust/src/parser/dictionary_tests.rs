@@ -32,7 +32,8 @@ fn fixture() -> (tempfile::TempDir, Dictionary) {
 }
 fn rule(source: &str) -> SelectorRule {
     SelectorRule {
-        query_type: SelectorQueryType::This,
+        query_type: SelectorQueryType::Xpath,
+        selector: ".".into(),
         script: SelectorScript::JavaScript {
             source: source.into(),
         },
@@ -94,8 +95,13 @@ fn empty_values_are_stored_while_blank_keys_are_skipped() {
             .unwrap()
             .is_empty()
     );
-    let mut ctx =
-        HtmlContext::with_dictionary("raw", Default::default(), Some(dictionary)).unwrap();
+    let mut ctx = HtmlContext::with_dictionary(
+        crate::models::selector::DocumentFormat::Html,
+        "raw",
+        Default::default(),
+        Some(dictionary),
+    )
+    .unwrap();
     assert_eq!(
         eval(
             &mut ctx,
@@ -272,8 +278,13 @@ fn script_search_defaults_limits_and_duplicate_union() {
         .map(|n| (format!("key{n:02}"), json!(format!("key{n:02}"))))
         .collect::<serde_json::Map<_, _>>();
     let (_dir, dictionary) = dictionary(json!({"version":1,"custom":rows}));
-    let mut ctx =
-        HtmlContext::with_dictionary("raw", Default::default(), Some(dictionary)).unwrap();
+    let mut ctx = HtmlContext::with_dictionary(
+        crate::models::selector::DocumentFormat::Html,
+        "raw",
+        Default::default(),
+        Some(dictionary),
+    )
+    .unwrap();
     for (options, expected) in [
         ("", 20),
         (", {}", 20),
@@ -322,8 +333,13 @@ fn missing_dictionary_always_returns_empty_and_loaded_dictionary_validates_argum
         "0"
     );
     let (_dir, dictionary) = fixture();
-    let mut ctx =
-        HtmlContext::with_dictionary("raw", Default::default(), Some(dictionary)).unwrap();
+    let mut ctx = HtmlContext::with_dictionary(
+        crate::models::selector::DocumentFormat::Html,
+        "raw",
+        Default::default(),
+        Some(dictionary),
+    )
+    .unwrap();
     for source in [
         "$dict.search('absent','x')",
         "$dict.search('rows;DROP','x')",
@@ -349,8 +365,13 @@ fn missing_dictionary_always_returns_empty_and_loaded_dictionary_validates_argum
 #[test]
 fn display_values_keep_raw_clear_and_last_write_wins() {
     let (_dir, dictionary) = fixture();
-    let mut ctx =
-        HtmlContext::with_dictionary("raw", Default::default(), Some(dictionary)).unwrap();
+    let mut ctx = HtmlContext::with_dictionary(
+        crate::models::selector::DocumentFormat::Html,
+        "raw",
+        Default::default(),
+        Some(dictionary),
+    )
+    .unwrap();
     for (source, display) in [
         ("$setDisplay('manual')", "manual"),
         (
@@ -401,13 +422,13 @@ fn display_and_variable_writes_roll_back_on_all_failure_stages() {
 #[test]
 fn visible_fields_keep_display_and_machine_fields_discard_it() {
     let config: ParserConfig = serde_json::from_value(json!({"selectors":{
-        "item":{"queryType":"self"},
-        "title":{"queryType":"self","script":{"type":"javaScript","source":"$setDisplay('Title')"}},
-        "idCode":{"queryType":"self","script":{"type":"javaScript","source":"$setDisplay('wrong'); $setResult('/target')"}},
-        "image.url":{"queryType":"self","script":{"type":"javaScript","source":"$setDisplay('wrong'); $setResult('/image')"}},
-        "rating":{"queryType":"self","script":{"type":"javaScript","source":"$setDisplay('Rating'); $setResult('4.5')"}},
-        "comment":{"queryType":"self"},
-        "comment.content":{"queryType":"self","script":{"type":"javaScript","source":"$setDisplay('Comment')"}}
+        "item":{"queryType":"xpath","selector":"."},
+        "title":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Title')"}},
+        "idCode":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('wrong'); $setResult('/target')"}},
+        "image.url":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('wrong'); $setResult('/image')"}},
+        "rating":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Rating'); $setResult('4.5')"}},
+        "comment":{"queryType":"xpath","selector":"."},
+        "comment.content":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Comment')"}}
     }})).unwrap();
     let list = list_parser_with_dictionary("raw", &config, Default::default(), None).unwrap();
     assert_eq!(list.items[0].title.as_ref().unwrap().display(), "Title");

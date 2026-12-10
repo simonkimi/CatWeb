@@ -1,3 +1,4 @@
+use crate::models::selector::SelectorQueryType;
 use serde_json::{Value, json};
 
 use super::*;
@@ -45,8 +46,8 @@ fn item_query_is_required_and_self_allows_one_item() {
     let result = parse(
         "<p>one</p>",
         json!({
-            "item": {"queryType": "self"},
-            "title": {"queryType": "self"},
+            "item": {"queryType": "xpath", "selector": "."},
+            "title": {"queryType": "xpath", "selector": "."},
             "tag": {}, "badge": {}, "preview.url": {}
         }),
     );
@@ -226,7 +227,7 @@ fn nested_tags_and_badges_use_their_own_node_context() {
             "item": {"selector": "li"},
             "tag": {"selector": ".//b", "queryType": "xpath"},
             "tag.text": {"selector": ".//span/text()", "queryType": "xpath"},
-            "tag.color": {"queryType": "self", "function": "attribute", "parameter": "data-color"},
+            "tag.color": {"queryType": "xpath", "selector": ".", "function": "attribute", "parameter": "data-color"},
             "tag.category": {"selector": "@data-category", "queryType": "xpath"},
             "badge": {"selector": "i"},
             "badge.text": {"function": "attribute", "parameter": "title"}
@@ -280,7 +281,7 @@ fn nested_tags_and_badges_use_their_own_node_context() {
 fn metadata_and_extras_are_read_from_the_page_root() {
     let config: ParserConfig = serde_json::from_value(json!({
         "selectors": {
-            "item": {"selector": "li"}, "title": {"queryType": "self"},
+            "item": {"selector": "li"}, "title": {"queryType": "xpath", "selector": "."},
             "nextPage": {"selector": "a", "function": "attribute", "parameter": "href"},
             "success": {"selector": "#success"}, "failure": {"selector": "#failure"}
         },
@@ -415,8 +416,8 @@ fn replacement_tables_match_the_entire_value_and_misses_use_defaults() {
         "<li>english</li><li>english text</li><li>unknown</li>",
         json!({
             "item": {"selector": "li"},
-            "language": {"queryType": "self", "script": {"type": "replace", "values": {"english": "EN"}}},
-            "title": {"queryType": "self", "script": {"type": "replace", "values": {"english": "EN"}}, "defaultValue": "fallback"}
+            "language": {"queryType": "xpath", "selector": ".", "script": {"type": "replace", "values": {"english": "EN"}}},
+            "title": {"queryType": "xpath", "selector": ".", "script": {"type": "replace", "values": {"english": "EN"}}, "defaultValue": "fallback"}
         }),
     );
     assert_eq!(
@@ -441,9 +442,9 @@ fn replacement_tables_match_the_entire_value_and_misses_use_defaults() {
 fn javascript_globals_persist_within_an_item_and_reset_between_parses() {
     let config = config(json!({
         "item": {"selector": "li"},
-        "title": {"queryType": "self", "script": {"type": "javaScript", "source": "globalThis.count = (globalThis.count || 0) + 1; $setResult($arg + ':' + count)"}},
-        "subtitle": {"queryType": "self", "script": {"type": "javaScript", "source": "$setResult(typeof count)"}},
-        "language": {"queryType": "self", "script": {"type": "javaScript", "source": "throw 'fail'"}, "defaultValue": "fallback"}
+        "title": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "globalThis.count = (globalThis.count || 0) + 1; $setResult($arg + ':' + count)"}},
+        "subtitle": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "$setResult(typeof count)"}},
+        "language": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "throw 'fail'"}, "defaultValue": "fallback"}
     }));
     for _ in 0..2 {
         let result = list_parser("<li>A</li><li>B</li>", &config).unwrap();

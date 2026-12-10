@@ -5,7 +5,7 @@ use crate::{
     models::{
         result::{AutoCompleteResult, AutoCompleteResultItem},
         runtime::ParserRuntimeContext,
-        selector::{ParserConfig, SelectorQueryType},
+        selector::ParserConfig,
     },
 };
 
@@ -34,13 +34,15 @@ pub fn autocomplete_parser_with_dictionary(
         .selectors
         .get("item")
         .ok_or_else(|| ParseError::new(PARSER_ERROR, "item: a node query is required"))?;
-    if item.selector.trim().is_empty() && item.query_type != SelectorQueryType::This {
+    if item.selector.trim().is_empty()
+        && item.query_type != crate::models::selector::SelectorQueryType::This
+    {
         return Err(ParseError::new(
             PARSER_ERROR,
-            "item: a node query is required; use self for a single item",
+            "item: a node query is required; use self, XPath . or JSONPath $ for a single item",
         ));
     }
-    with_document!(content, runtime, dictionary, |context| parse(
+    with_document!(content, config, runtime, dictionary, |context| parse(
         context, config
     ))
 }

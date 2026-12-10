@@ -242,7 +242,11 @@ class SubListNotifier extends ChangeNotifier
   bool get hasFailure => pageSnapshot.failure != null;
 
   @override
-  int? get startReadIndex => null;
+  int? get startReadIndex => _startReadIndex;
+
+  int? _startReadIndex;
+
+  void setStartReadIndex(int index) => _startReadIndex = index;
 
   @override
   ImageRepository get previewRepository => website.imageRepository;

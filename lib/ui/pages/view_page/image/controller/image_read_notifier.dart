@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
@@ -16,8 +17,16 @@ class ReaderNotifier extends ChangeNotifier {
     required this.settingService,
     required this.siteSettings,
   }) {
+    final requested = imageLoadNotifier.readerInfo.startReadIndex ?? 0;
+    final count = imageLoadNotifier.readerInfo.itemCount;
+    currentPage = count > 0 ? requested.clamp(0, count - 1) : 0;
+    currentPage = _getRealIndex(_getDisplayIndex(currentPage));
+    pageController = PageController(initialPage: _getDisplayIndex(currentPage));
     listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
     imageLoadNotifier.readerInfo.addListener(notifyListeners);
+    scheduleMicrotask(
+      () => imageLoadNotifier.onIndexChanged(currentPage, true),
+    );
   }
 
   int currentPage = 0;
@@ -25,7 +34,7 @@ class ReaderNotifier extends ChangeNotifier {
   final ItemScrollController listController = ItemScrollController();
   final ItemPositionsListener listPositionsListener =
       ItemPositionsListener.create();
-  final PageController pageController = PageController();
+  late final PageController pageController;
   final SettingService settingService;
   final ValueListenable<SiteSettings> siteSettings;
   final PhotoViewController photoViewController = PhotoViewController();
@@ -75,14 +84,14 @@ class ReaderNotifier extends ChangeNotifier {
     final displayIndex = _getDisplayIndex(currentPage);
 
     if (displayIndex < displayPageCount - 1) {
-      jumpToPage(displayIndex + 1);
+      jumpToPage(_getRealIndex(displayIndex + 1));
     }
   }
 
   void toPreviousPage() {
     final displayIndex = _getDisplayIndex(currentPage);
     if (displayIndex - 1 >= 0) {
-      jumpToPage(displayIndex - 1);
+      jumpToPage(_getRealIndex(displayIndex - 1));
     }
   }
 
@@ -120,9 +129,9 @@ class ReaderNotifier extends ChangeNotifier {
     }
     switch (displayType) {
       case ReaderDisplayType.double:
-        return (index / 2).ceil();
+        return index ~/ 2;
       case ReaderDisplayType.doubleCover:
-        return ((index + 1) / 2).floor();
+        return (index + 1) ~/ 2;
       case ReaderDisplayType.single:
         return index;
     }
@@ -134,9 +143,9 @@ class ReaderNotifier extends ChangeNotifier {
     }
     switch (displayType) {
       case ReaderDisplayType.double:
-        return 1 + ((imageLoadNotifier.readerInfo.itemCount - 1) / 2).ceil();
-      case ReaderDisplayType.doubleCover:
         return (imageLoadNotifier.readerInfo.itemCount / 2).ceil();
+      case ReaderDisplayType.doubleCover:
+        return 1 + (imageLoadNotifier.readerInfo.itemCount / 2).floor();
       case ReaderDisplayType.single:
         return imageLoadNotifier.readerInfo.itemCount;
     }

@@ -148,7 +148,7 @@ _ParserRule _$ParserRuleFromJson(Map<String, dynamic> json) => _ParserRule(
     json['kind'] as String,
   ),
   config: json['config'] == null
-      ? const ParserConfig()
+      ? const ParserConfig(format: DocumentFormat.html)
       : ParserConfig.fromJson(json['config'] as Map<String, dynamic>),
 );
 
@@ -258,6 +258,7 @@ Map<String, dynamic> _$ExtraSelectorRuleToJson(_ExtraSelectorRule instance) =>
 
 _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
     _ParserConfig(
+      format: $enumDecode(_$DocumentFormatEnumMap, json['format']),
       selectors:
           (json['selectors'] as Map<String, dynamic>?)?.map(
             (k, e) =>
@@ -275,9 +276,16 @@ _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
     <String, dynamic>{
+      'format': _$DocumentFormatEnumMap[instance.format]!,
       'selectors': instance.selectors.map((k, e) => MapEntry(k, e.toJson())),
       'extras': instance.extras.map((e) => e.toJson()).toList(),
     };
+
+const _$DocumentFormatEnumMap = {
+  DocumentFormat.html: 'html',
+  DocumentFormat.xml: 'xml',
+  DocumentFormat.json: 'json',
+};
 
 FetchEndpointSource _$FetchEndpointSourceFromJson(Map<String, dynamic> json) =>
     FetchEndpointSource(

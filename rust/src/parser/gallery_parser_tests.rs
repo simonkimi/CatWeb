@@ -21,7 +21,9 @@ fn metadata_only_and_empty_configuration_are_supported() {
     assert!(result.badges.is_empty());
     assert!(result.cover_image.is_none());
     assert!(result.errors.is_empty());
-    assert_eq!(parse("", json!({})), GalleryParserResult::default());
+    let empty = parse("", json!({}));
+    assert!(empty.previews.is_empty());
+    assert!(empty.errors[0].message.starts_with("document:"));
 }
 
 #[test]
@@ -247,8 +249,8 @@ fn comment_scripts_keep_order_and_default_tag_text_is_unchanged() {
         "<article>A</article><article>B</article><i>Tag</i>",
         json!({
             "comment":{"selector":"article"},
-            "comment.content":{"queryType":"self","script":{"type":"javaScript","source":"globalThis.n=(globalThis.n||0)+1;$setResult($arg+n)"}},
-            "comment.score":{"queryType":"self","script":{"type":"replace","values":{"A":"+1","B":"-1"}}},
+            "comment.content":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"globalThis.n=(globalThis.n||0)+1;$setResult($arg+n)"}},
+            "comment.score":{"queryType":"xpath","selector":".","script":{"type":"replace","values":{"A":"+1","B":"-1"}}},
             "badge":{"selector":"i"},"badge.text":{}
         }),
     );

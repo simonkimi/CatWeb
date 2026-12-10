@@ -180,7 +180,7 @@ class SubPageListFragment extends HookWidget {
           child: ListExtendedCard(
             model: model.previewModel,
             repository: notifier.previewRepository,
-            onTap: () => _openItem(context, notifier, model),
+            onTap: () => _openItem(context, notifier, model, index ~/ 2),
           ),
         );
       }, childCount: math.max(0, notifier.pageSnapshot.loadedCount * 2 - 1)),
@@ -208,7 +208,7 @@ class SubPageListFragment extends HookWidget {
               return WaterfallCard(
                 model: model.previewModel,
                 repository: notifier.previewRepository,
-                onTap: () => _openItem(context, notifier, model),
+                onTap: () => _openItem(context, notifier, model, index),
               );
             }, childCount: notifier.pageSnapshot.loadedCount),
           );
@@ -221,6 +221,7 @@ class SubPageListFragment extends HookWidget {
     BuildContext context,
     SubListNotifier notifier,
     ListItemModel model,
+    int index,
   ) {
     final idCode = model.idCode;
     if (idCode == null || idCode.isEmpty) {
@@ -232,12 +233,15 @@ class SubPageListFragment extends HookWidget {
       _ => null,
     };
     if (targetId == null) {
-      BotToast.showText(text: '列表端点未配置详情链接');
+      BotToast.showText(text: '列表端点未配置条目打开页面');
       return;
     }
+    final target = notifier.website.endpoint(targetId);
+    if (target.kind == EndpointKind.reader) notifier.setStartReadIndex(index);
     context.to(
       ViewerPage(
-        endpoint: notifier.website.endpoint(targetId),
+        endpoint: target,
+        fromParams: target.kind == EndpointKind.reader ? notifier : null,
         website: notifier.website,
         requestContext: notifier.requestContext.apply({'idCode': idCode}),
       ),

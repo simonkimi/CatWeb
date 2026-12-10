@@ -6,6 +6,7 @@ use std::{
 use xmloxide::{
     Document, NodeId, css,
     html5::parse_html5,
+    parser::parse_str as parse_xml,
     xpath::{self, XPathNode, XPathValue},
 };
 
@@ -16,7 +17,7 @@ use super::script::{Engine, JsTiming, ScriptDom, ScriptInput};
 use crate::errors::{CONVERTER_ERROR, ELEMENT_NOT_FOUND, INTERNAL_ERROR, PARSER_ERROR, ParseError};
 use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
 use crate::models::selector::{
-    SelectorFunctionType, SelectorQueryType, SelectorRule, SelectorScript,
+    DocumentFormat, SelectorFunctionType, SelectorQueryType, SelectorRule, SelectorScript,
 };
 
 /// One parsed document per request. Nodes always retain their original XPath context.
@@ -33,26 +34,31 @@ pub(super) struct HtmlContext {
     js: JsTiming,
     engine: Engine,
     trace_label: Option<&'static str>,
+    format: DocumentFormat,
 }
 
 impl HtmlContext {
+    #[cfg(test)]
     pub fn new(html: &str) -> Result<Self, ParseError> {
         Self::with_runtime(html, ParserRuntimeContext::default())
     }
 
+    #[cfg(test)]
     pub fn with_runtime(html: &str, runtime: ParserRuntimeContext) -> Result<Self, ParseError> {
-        Self::with_dictionary(html, runtime, None)
+        Self::with_dictionary(DocumentFormat::Html, html, runtime, None)
     }
 
     pub fn with_dictionary(
+        format: DocumentFormat,
         html: &str,
         runtime: ParserRuntimeContext,
         dictionary: Option<Dictionary>,
     ) -> Result<Self, ParseError> {
-        Self::parse(html, runtime, dictionary)
+        Self::parse(format, html, runtime, dictionary)
     }
 
     fn parse(
+        format: DocumentFormat,
         html: &str,
         runtime: ParserRuntimeContext,
         dictionary: Option<Dictionary>,
@@ -60,8 +66,12 @@ impl HtmlContext {
         validate_runtime(&runtime)?;
         let started = Instant::now();
         let html_started = Instant::now();
-        let doc =
-            parse_html5(html).map_err(|err| ParseError::new(PARSER_ERROR, err.to_string()))?;
+        let doc = match format {
+            DocumentFormat::Html => parse_html5(html),
+            DocumentFormat::Xml => parse_xml(html),
+            DocumentFormat::Json => unreachable!("JSON uses JsonContext"),
+        }
+        .map_err(|err| ParseError::new(PARSER_ERROR, err.to_string()))?;
         let html_parse = html_started.elapsed();
         let root = doc
             .root_element()
@@ -81,12 +91,14 @@ impl HtmlContext {
             js: JsTiming::default(),
             engine: Engine::default(),
             trace_label: super::trace_label(),
+            format,
         })
     }
 
     fn worker(
         doc: Arc<Document>,
         root: NodeId,
+        format: DocumentFormat,
         runtime: ParserRuntimeContext,
         dark: bool,
         dictionary: Option<Dictionary>,
@@ -104,6 +116,7 @@ impl HtmlContext {
             js: JsTiming::default(),
             engine: Engine::default(),
             trace_label: None,
+            format,
         }
     }
 
@@ -123,6 +136,7 @@ impl HtmlContext {
 
         let doc = Arc::clone(&self.doc);
         let root = self.root;
+        let format = self.format;
         let runtime = self.runtime.clone();
         let dark = self.dark;
         let dictionary = self.dictionary.clone();
@@ -135,7 +149,8 @@ impl HtmlContext {
                 let runtime = runtime.clone();
                 let dictionary = dictionary.clone();
                 handles.push(scope.spawn(move || {
-                    let mut context = HtmlContext::worker(doc, root, runtime, dark, dictionary);
+                    let mut context =
+                        HtmlContext::worker(doc, root, format, runtime, dark, dictionary);
                     let values = chunk
                         .into_iter()
                         .map(|(index, node)| map(&mut context, node, index))
@@ -239,6 +254,7 @@ impl HtmlContext {
                 dictionary: self.dictionary.clone(),
             },
             rule,
+            self.format,
             &mut self.errors,
             &mut patch,
             &mut self.engine,
@@ -292,7 +308,10 @@ impl HtmlContext {
     pub fn nodes(&mut self, root: NodeId, rule: Option<&SelectorRule>, path: &str) -> Vec<NodeId> {
         let Some(rule) = rule else { return Vec::new() };
         let result = match rule.query_type {
-            SelectorQueryType::This => return vec![root],
+            SelectorQueryType::This => Ok(vec![root]),
+            SelectorQueryType::Css if self.format == DocumentFormat::Xml => {
+                Err("CSS is not supported for XML".to_string())
+            }
             SelectorQueryType::Css | SelectorQueryType::Xpath
                 if rule.selector.trim().is_empty() =>
             {
@@ -314,7 +333,7 @@ impl HtmlContext {
                 Ok(_) => Err("collection queries must return a node set".to_string()),
                 Err(err) => Err(err.to_string()),
             },
-            SelectorQueryType::JsonPath => Err("JSONPath is not supported for HTML".to_string()),
+            SelectorQueryType::JsonPath => Err("JSONPath is not supported for markup".to_string()),
         };
         match result {
             Ok(nodes) => nodes,
@@ -370,17 +389,29 @@ fn select(
     doc: &Document,
     root: NodeId,
     rule: &SelectorRule,
+    format: DocumentFormat,
     errors: &mut Vec<ParseError>,
 ) -> SelectOutcome {
-    if matches!(rule.query_type, SelectorQueryType::This)
-        || (rule.selector.trim().is_empty()
-            && !matches!(rule.query_type, SelectorQueryType::JsonPath))
-    {
+    if rule.query_type == SelectorQueryType::This {
+        return SelectOutcome::Hit(SelectResult::Dom(root));
+    }
+    if format == DocumentFormat::Xml && rule.query_type != SelectorQueryType::Xpath {
+        errors.push(ParseError::new(PARSER_ERROR, "XML fields require XPath"));
+        return SelectOutcome::Failed;
+    }
+    if rule.selector.trim().is_empty() && !matches!(rule.query_type, SelectorQueryType::JsonPath) {
         return SelectOutcome::Hit(SelectResult::Dom(root));
     }
 
     match rule.query_type {
         SelectorQueryType::This => SelectOutcome::Hit(SelectResult::Dom(root)),
+        SelectorQueryType::Css if format == DocumentFormat::Xml => {
+            errors.push(ParseError::new(
+                PARSER_ERROR,
+                "CSS is not supported for XML",
+            ));
+            SelectOutcome::Failed
+        }
         SelectorQueryType::Css => match css::select(doc, root, &rule.selector) {
             Ok(nodes) => nodes
                 .first()
@@ -560,6 +591,7 @@ fn transform(
 fn apply_rule(
     mut script_input: ScriptInput<'_>,
     rule: &SelectorRule,
+    format: DocumentFormat,
     errors: &mut Vec<ParseError>,
     patch: &mut ParserEnvironmentPatch,
     engine: &mut Engine,
@@ -570,7 +602,7 @@ fn apply_rule(
     }
 
     let dom = script_input.dom.as_mut().expect("HTML field has a DOM");
-    let extracted = match select(&dom.doc, dom.scope, rule, errors) {
+    let extracted = match select(&dom.doc, dom.scope, rule, format, errors) {
         SelectOutcome::Failed => return None,
         SelectOutcome::Miss => {
             if !rule.default_value.is_empty() {

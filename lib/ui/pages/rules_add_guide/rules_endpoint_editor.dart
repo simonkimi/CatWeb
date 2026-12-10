@@ -520,27 +520,19 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
               ],
               if (kind == EndpointKind.list) ...[
                 const RuleSectionTitle('页面关联'),
-                _linkField(
-                  '条目详情页',
-                  itemLink,
+                _linkField('条目打开页面', itemLink, {
                   EndpointKind.gallery,
-                  (value) => itemLink = value,
-                ),
-                _linkField(
-                  '自动补全页',
-                  autocompleteLink,
+                  EndpointKind.reader,
+                }, (value) => itemLink = value),
+                _linkField('自动补全页', autocompleteLink, {
                   EndpointKind.autocomplete,
-                  (value) => autocompleteLink = value,
-                ),
+                }, (value) => autocompleteLink = value),
               ],
               if (kind == EndpointKind.gallery) ...[
                 const RuleSectionTitle('页面关联'),
-                _linkField(
-                  '阅读器页',
-                  readerLink,
+                _linkField('阅读器页', readerLink, {
                   EndpointKind.reader,
-                  (value) => readerLink = value,
-                ),
+                }, (value) => readerLink = value),
               ],
             ],
           ),
@@ -699,13 +691,13 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   RuleSelectField _linkField(
     String label,
     String? value,
-    EndpointKind targetKind,
+    Set<EndpointKind> targetKinds,
     ValueChanged<String?> onSelected,
   ) {
     return RuleSelectField(
       label: label,
       value: value ?? '无',
-      onPressed: () => _selectLink(value, targetKind, onSelected),
+      onPressed: () => _selectLink(value, targetKinds, onSelected),
     );
   }
 
@@ -735,7 +727,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
 
   Future<void> _selectLink(
     String? selectedValue,
-    EndpointKind targetKind,
+    Set<EndpointKind> targetKinds,
     ValueChanged<String?> onSelected,
   ) async {
     final selected = await showCupertinoSelectDialog<String>(
@@ -748,7 +740,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
             .where(
               (endpoint) =>
                   endpoint.id != widget.endpoint?.id &&
-                  endpoint.kind == targetKind,
+                  targetKinds.contains(endpoint.kind),
             )
             .map(
               (endpoint) => SelectTileItem(

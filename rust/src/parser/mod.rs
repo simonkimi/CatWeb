@@ -51,3 +51,6 @@ pub use autocomplete_parser::{
 
 #[cfg(test)]
 mod json_parser_tests;
+
+#[cfg(test)]
+mod format_tests;

@@ -56,11 +56,8 @@ pub struct SelectorRule {
 impl SelectorRule {
     /// An editor placeholder has no extraction or transformation configured.
     pub(crate) fn is_placeholder(&self) -> bool {
-        self.selector.trim().is_empty()
-            && matches!(
-                self.query_type,
-                SelectorQueryType::Css | SelectorQueryType::Xpath
-            )
+        self.query_type != SelectorQueryType::This
+            && self.selector.trim().is_empty()
             && self.function == SelectorFunctionType::Text
             && self.parameter.is_empty()
             && self.regex.is_empty()
@@ -84,8 +81,19 @@ pub struct ExtraSelectorRule {
 #[serde(default, rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserConfig {
+    pub format: DocumentFormat,
     pub selectors: HashMap<String, SelectorRule>,
     pub extras: Vec<ExtraSelectorRule>,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub enum DocumentFormat {
+    #[default]
+    Html,
+    Xml,
+    Json,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

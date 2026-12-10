@@ -102,6 +102,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommentResult dco_decode_comment_result(dynamic raw);
 
   @protected
+  DocumentFormat dco_decode_document_format(dynamic raw);
+
+  @protected
   EnvResult dco_decode_env_result(dynamic raw);
 
   @protected
@@ -356,6 +359,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommentResult sse_decode_comment_result(SseDeserializer deserializer);
+
+  @protected
+  DocumentFormat sse_decode_document_format(SseDeserializer deserializer);
 
   @protected
   EnvResult sse_decode_env_result(SseDeserializer deserializer);
@@ -666,6 +672,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_comment_result(CommentResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_document_format(
+    DocumentFormat self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_env_result(EnvResult self, SseSerializer serializer);

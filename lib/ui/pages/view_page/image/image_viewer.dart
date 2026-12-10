@@ -37,6 +37,11 @@ class ImageViewer extends StatelessWidget {
         failure.displayMessage,
         () => loader.retry(index),
       ),
+      ResourceSuccess<ImageResult>(:final value)
+          when value.url?.trim().isNotEmpty != true =>
+        const Center(
+          child: Text('暂无图片', style: TextStyle(color: CupertinoColors.white)),
+        ),
       ResourceSuccess<ImageResult>(:final value) => ImageLoader(
         repository: loader.readerInfo.previewRepository,
         model: value,

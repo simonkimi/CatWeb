@@ -33,7 +33,9 @@ pub fn gallery_parser_with_dictionary(
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,
 ) -> Result<GalleryParserResult, ParseError> {
-    with_document!(html, runtime, dictionary, |context| parse(context, config))
+    with_document!(html, config, runtime, dictionary, |context| parse(
+        context, config
+    ))
 }
 
 fn parse<C: DocumentContext>(

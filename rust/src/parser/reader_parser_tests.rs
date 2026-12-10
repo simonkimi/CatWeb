@@ -10,7 +10,9 @@ fn parse(html: &str, selectors: Value) -> ImageReaderResult {
 
 #[test]
 fn empty_and_placeholder_images_are_absent_and_bare_keys_are_not_aliases() {
-    assert_eq!(parse("", json!({})), ImageReaderResult::default());
+    let empty = parse("", json!({}));
+    assert!(empty.image.is_none());
+    assert!(empty.errors[0].message.starts_with("document:"));
     let result = parse(
         "<a href='raw.jpg'>Raw</a>",
         json!({

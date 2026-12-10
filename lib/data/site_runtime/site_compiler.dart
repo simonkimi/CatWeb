@@ -39,18 +39,36 @@ final class CompiledSite {
       parsers[id] ?? (throw StateError('Parser not found: $id'));
 }
 
-/// schema v4 站点规则编译器。
+/// schema v5 站点规则编译器。
 ///
 /// 编译在站点启用前一次性校验 schema 版本、ID、引用、模板、请求结构和分页配置。
-/// schema v3 在解码前把平铺的 request、parserId、cachePolicy 收成 `source.fetch`。
+/// 仅接受当前 schema。
 final class SiteCompiler {
   const SiteCompiler();
 
   /// 从未经信任的 JSON object 解码并编译站点定义。
   CompiledSite compileJson(JsonMap json) {
-    final migrated = _migrate(json);
     try {
-      return compile(SiteDefinition.fromJson(migrated));
+      if (json['schemaVersion'] != SiteDefinition.currentSchemaVersion) {
+        throw SiteCompileException([
+          'Unsupported schemaVersion ${json['schemaVersion']}; expected ${SiteDefinition.currentSchemaVersion}',
+        ]);
+      }
+      final parsers = json['parsers'];
+      if (parsers is List) {
+        for (final parser in parsers) {
+          if (parser is! Map ||
+              parser['config'] is! Map ||
+              !DocumentFormat.values.any(
+                (format) => format.name == (parser['config'] as Map)['format'],
+              )) {
+            throw SiteCompileException([
+              'Parser format is required (html, xml or json)',
+            ]);
+          }
+        }
+      }
+      return compile(SiteDefinition.fromJson(json));
     } on SiteCompileException {
       rethrow;
     } on FormatException catch (error) {
@@ -105,6 +123,29 @@ final class SiteCompiler {
       }
     }
 
+    for (final parser in definition.parsers) {
+      final config = parser.config;
+      final rules = <String, SelectorRule>{
+        ...config.selectors,
+        for (var i = 0; i < config.extras.length; i++)
+          'extras[$i]': config.extras[i].selector,
+      };
+      for (final entry in rules.entries) {
+        if (entry.value.isEmpty) continue;
+        if (!config.allowedQueries.contains(entry.value.queryType)) {
+          errors.add(
+            'Parser ${parser.id} ${entry.key}: ${entry.value.queryType.name} is not supported for ${config.format.name}',
+          );
+        }
+        if (config.format == DocumentFormat.json &&
+            entry.value.function == SelectorFunctionType.attribute) {
+          errors.add(
+            'Parser ${parser.id} ${entry.key}: JSON has no attributes',
+          );
+        }
+      }
+    }
+
     final endpoints = <String, EndpointRule>{};
     for (final endpoint in definition.endpoints) {
       if (endpoint.id.trim().isEmpty) {
@@ -146,15 +187,15 @@ final class SiteCompiler {
             endpoint.id,
             endpoints,
             item,
-            EndpointKind.gallery,
-            'item link must target a gallery',
+            {EndpointKind.gallery, EndpointKind.reader},
+            'item link must target a gallery or reader',
             errors,
           );
           _requireLink(
             endpoint.id,
             endpoints,
             autocomplete,
-            EndpointKind.autocomplete,
+            {EndpointKind.autocomplete},
             'autocomplete link must target autocomplete',
             errors,
           );
@@ -163,7 +204,7 @@ final class SiteCompiler {
             endpoint.id,
             endpoints,
             reader,
-            EndpointKind.reader,
+            {EndpointKind.reader},
             'reader link must target a reader',
             errors,
           );
@@ -212,7 +253,7 @@ final class SiteCompiler {
     String endpointId,
     Map<String, EndpointRule> endpoints,
     String? target,
-    EndpointKind expected,
+    Set<EndpointKind> expected,
     String message,
     List<String> errors,
   ) {
@@ -222,126 +263,9 @@ final class SiteCompiler {
       errors.add('Endpoint $endpointId links to missing endpoint $target');
       return;
     }
-    if (linked.kind != expected) {
+    if (!expected.contains(linked.kind)) {
       errors.add('Endpoint $endpointId $message');
     }
-  }
-
-  static const _metaKeys = [
-    'id',
-    'name',
-    'namespace',
-    'baseUrl',
-    'version',
-    'description',
-    'author',
-    'supportUrl',
-  ];
-
-  JsonMap _migrate(JsonMap json) {
-    final schemaVersion = json['schemaVersion'];
-    final current = schemaVersion == SiteDefinition.currentSchemaVersion
-        ? json
-        : schemaVersion == 3
-        ? _migrateV3(json)
-        : throw SiteCompileException([
-            'Unsupported schemaVersion $schemaVersion; '
-                'expected ${SiteDefinition.currentSchemaVersion}',
-          ]);
-    return _nestUpdate(_nestMeta(current));
-  }
-
-  JsonMap _migrateV3(JsonMap json) {
-    final endpoints = json['endpoints'];
-    return {
-      ...json,
-      'schemaVersion': SiteDefinition.currentSchemaVersion,
-      'endpoints': endpoints is List
-          ? [for (final endpoint in endpoints) _migrateV3Endpoint(endpoint)]
-          : endpoints,
-    };
-  }
-
-  /// 把曾经写在顶层的身份字段收进 `meta`。`meta` 里已有的值优先。
-  JsonMap _nestMeta(JsonMap json) {
-    final existing = json['meta'];
-    final meta = existing is Map
-        ? existing.map((key, value) => MapEntry(key.toString(), value))
-        : <String, Object?>{};
-    final lifted = <String, Object?>{
-      for (final key in _metaKeys)
-        if (!meta.containsKey(key) && json.containsKey(key)) key: json[key],
-    };
-    if (lifted.isEmpty && existing is Map) return json;
-    return {
-      for (final entry in json.entries)
-        if (!_metaKeys.contains(entry.key)) entry.key: entry.value,
-      'meta': {...lifted, ...meta},
-    };
-  }
-
-  /// 把旧的 `updateUrl` 收进 `update.updateURL`，并从 `meta` 里去掉。
-  JsonMap _nestUpdate(JsonMap json) {
-    final update = _asStringKeyMap(json['update']);
-    final meta = _asStringKeyMap(json['meta']);
-    final updateURL =
-        update?['updateURL'] ??
-        update?['updateUrl'] ??
-        meta?['updateUrl'] ??
-        json['updateUrl'];
-    final downloadURL =
-        update?['downloadURL'] ??
-        update?['downloadUrl'] ??
-        json['downloadURL'] ??
-        json['downloadUrl'];
-    final hasLegacy =
-        (meta?.containsKey('updateUrl') ?? false) ||
-        (update?.containsKey('updateUrl') ?? false) ||
-        (update?.containsKey('downloadUrl') ?? false) ||
-        json.containsKey('updateUrl') ||
-        json.containsKey('downloadURL') ||
-        json.containsKey('downloadUrl') ||
-        (update == null && (updateURL != null || downloadURL != null));
-    if (!hasLegacy) return json;
-    return {
-      for (final entry in json.entries)
-        if (entry.key != 'updateUrl' &&
-            entry.key != 'downloadURL' &&
-            entry.key != 'downloadUrl' &&
-            entry.key != 'meta' &&
-            entry.key != 'update')
-          entry.key: entry.value,
-      if (meta != null)
-        'meta': {
-          for (final entry in meta.entries)
-            if (entry.key != 'updateUrl') entry.key: entry.value,
-        },
-      'update': {'downloadURL': ?downloadURL, 'updateURL': ?updateURL},
-    };
-  }
-
-  JsonMap? _asStringKeyMap(Object? value) {
-    if (value is! Map) return null;
-    return value.map((key, item) => MapEntry(key.toString(), item));
-  }
-
-  Object? _migrateV3Endpoint(Object? endpoint) {
-    if (endpoint is! Map) return endpoint;
-    final map = endpoint.map((key, value) => MapEntry(key.toString(), value));
-    if (map.containsKey('source')) return map;
-    return {
-      for (final entry in map.entries)
-        if (entry.key != 'request' &&
-            entry.key != 'parserId' &&
-            entry.key != 'cachePolicy')
-          entry.key: entry.value,
-      'source': {
-        'type': 'fetch',
-        'request': map['request'],
-        'parserId': map['parserId'],
-        if (map['cachePolicy'] != null) 'cachePolicy': map['cachePolicy'],
-      },
-    };
   }
 
   void _validateRequest(
