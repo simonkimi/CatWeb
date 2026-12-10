@@ -623,7 +623,10 @@ fn regex_replace(
 ) -> Option<String> {
     let value = input?;
     if rule.regex.is_empty() {
-        return Some(value);
+        if rule.replace.is_empty() {
+            return Some(value);
+        }
+        return Some(rule.replace.replace("${0}", &value));
     }
     let re = match Regex::new(&rule.regex) {
         Ok(re) => re,
@@ -655,7 +658,8 @@ fn regex_replace(
         let captured = caps.get(i).map(|m| m.as_str()).unwrap_or("");
         replaced = replaced.replace(&format!("${{{i}}}"), captured);
     }
-    Some(replaced)
+    // ${0} is the extracted value, including text outside the match.
+    Some(replaced.replace("${0}", &value))
 }
 
 fn transform(

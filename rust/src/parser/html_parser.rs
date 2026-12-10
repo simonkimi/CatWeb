@@ -142,6 +142,31 @@ mod tests {
     }
 
     #[test]
+    fn replace_without_regex_inserts_original_value() {
+        let mut selector = rule(".title");
+        selector.replace = "#${0}".to_string();
+        let parsed = parse_ok(r#"<div class="title">42</div>"#, vec![("title", selector)]);
+        assert_eq!(parsed.values.get("title").map(String::as_str), Some("#42"));
+        assert!(parsed.errors.is_empty());
+    }
+
+    #[test]
+    fn regex_replace_zero_is_the_original_value() {
+        let mut selector = rule(".title");
+        selector.regex = r"(\d+)".to_string();
+        selector.replace = "#${0}-${1}".to_string();
+        let parsed = parse_ok(
+            r#"<div class="title">id 42!</div>"#,
+            vec![("title", selector)],
+        );
+        assert_eq!(
+            parsed.values.get("title").map(String::as_str),
+            Some("#id 42!-42")
+        );
+        assert!(parsed.errors.is_empty());
+    }
+
+    #[test]
     fn regex_replace_keeps_unbraced_dollars_and_group_boundaries() {
         let mut selector = rule(".value");
         selector.regex = r"(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)(\d)".to_string();
