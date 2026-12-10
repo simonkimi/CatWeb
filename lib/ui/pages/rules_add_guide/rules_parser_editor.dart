@@ -393,7 +393,12 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
       ),
       child: RuleFormPage(
         children: [
-          RuleTextField(label: '选择器', controller: selectorController),
+          RuleTextField(
+            label: '选择器',
+            controller: selectorController,
+            minLines: 3,
+            maxLines: 3,
+          ),
           RuleSelectField(
             label: '类型',
             value: _queryTypeLabel(queryType),

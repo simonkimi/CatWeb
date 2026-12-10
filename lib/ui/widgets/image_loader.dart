@@ -153,18 +153,21 @@ class _ImageLoaderState extends State<ImageLoader> {
         image: MemoryImage(imgData),
         loadStateChanged: (state) {
           if (state.extendedImageLoadState != LoadState.completed) return null;
+          final cropped = model.x != null || model.y != null;
           final image = ExtendedRawImage(
             image: state.extendedImageInfo?.image,
             width: model.width,
             height: model.height,
             fit: BoxFit.fill,
-            sourceRect: Rect.fromLTWH(
-              model.x ?? 0,
-              model.y ?? 0,
-              model.width!,
-              model.height!,
-            ),
-            scale: 0.2,
+            sourceRect: cropped
+                ? Rect.fromLTWH(
+                    model.x ?? 0,
+                    model.y ?? 0,
+                    model.width!,
+                    model.height!,
+                  )
+                : null,
+            scale: cropped ? 0.2 : 1,
           );
           return AspectRatio(
             aspectRatio: model.width! / model.height!,

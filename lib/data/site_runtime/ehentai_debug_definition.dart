@@ -31,7 +31,9 @@ const commonRule = ParserRule(
       ),
       ParserSelectorKey.badge: SelectorRule(selector: '.gt, .gtl'),
       ParserSelectorKey.badgeText: _ehListBadgeText,
-      ParserSelectorKey.tag: SelectorRule(selector: '.cn, .cs'),
+      ParserSelectorKey.tag: SelectorRule(
+        selector: '.glcat .cn, .glcat .cs, .gl3e > .cn, .gl5t .cs',
+      ),
       ParserSelectorKey.tagText: _ehCategoryText,
       ParserSelectorKey.tagColor: _ehCategoryColor,
       ParserSelectorKey.rating: SelectorRule(
@@ -51,13 +53,24 @@ if (!m) {
 ''',
         ),
       ),
-      ParserSelectorKey.uploadTime: SelectorRule(
-        selector: '.gl2c>div:nth-child(3),.glnew,.gl3e>div:nth-child(2)',
-      ),
+      ParserSelectorKey.uploadTime: SelectorRule(selector: '[id^=posted_], .glnew'),
       ParserSelectorKey.previewUrl: SelectorRule(
         selector: '.gl2c img,.glthumb img,.gl1e img,.gl3t img',
         function: SelectorFunctionType.attribute,
         parameter: 'data-src,src',
+      ),
+      // 预览图 style 上的显示尺寸，列表用它提前占位。
+      ParserSelectorKey.previewWidth: SelectorRule(
+        selector: '.gl2c img,.glthumb img,.gl1e img,.gl3t img',
+        function: SelectorFunctionType.attribute,
+        parameter: 'style',
+        regex: r'width:\s*(\d+(?:\.\d+)?)',
+      ),
+      ParserSelectorKey.previewHeight: SelectorRule(
+        selector: '.gl2c img,.glthumb img,.gl1e img,.gl3t img',
+        function: SelectorFunctionType.attribute,
+        parameter: 'style',
+        regex: r'height:\s*(\d+(?:\.\d+)?)',
       ),
       ParserSelectorKey.nextPage: SelectorRule(
         selector: '#unext',

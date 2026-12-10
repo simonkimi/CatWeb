@@ -25,9 +25,22 @@ class RuleFormPage extends StatelessWidget {
 
     void flushRows() {
       if (rows.isEmpty) return;
+      final title = header;
       blocks.add(
-        CupertinoFormSection.insetGrouped(
-          header: header == null ? null : Text(header!),
+        CupertinoListSection.insetGrouped(
+          header: title == null
+              ? null
+              : DefaultTextStyle(
+                  style: TextStyle(
+                    fontSize: 13,
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                  child: Text(title),
+                ),
+          margin: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 10),
+          clipBehavior: Clip.none,
+          hasLeading: false,
+          separatorColor: _baseSeparator(context),
           children: [...rows],
         ),
       );
@@ -60,6 +73,16 @@ class RuleFormPage extends StatelessWidget {
       ),
     );
   }
+}
+
+Color _baseSeparator(BuildContext context) {
+  final separator = CupertinoColors.separator;
+  final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+  final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+  if (dark) {
+    return highContrast ? separator.darkHighContrastColor : separator.darkColor;
+  }
+  return highContrast ? separator.highContrastColor : separator.color;
 }
 
 class RuleSectionTitle extends StatelessWidget {
