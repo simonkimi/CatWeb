@@ -207,6 +207,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   String? itemLink;
   String? autocompleteLink;
   String? readerLink;
+  late ListDisplayStyle displayStyle;
 
   @override
   void initState() {
@@ -271,6 +272,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     }
 
     var autocompleteTimeout = 2000;
+    displayStyle = ListDisplayStyle.normal;
     final PaginationRule pagination;
     switch (endpoint?.config) {
       case ListEndpointConfig config:
@@ -279,6 +281,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         subpages = [...config.subpages];
         filters = [...config.filters];
         filterScript = config.filterScript;
+        displayStyle = config.displayStyle;
         pagination = config.pagination;
       case GalleryEndpointConfig config:
         readerLink = config.reader;
@@ -384,6 +387,19 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   value: pageScript.trim().isEmpty ? '未填写' : '已填写',
                   onPressed: _editPageScript,
                 ),
+              if (kind == EndpointKind.list) ...[
+                const RuleSectionTitle('展示'),
+                RuleSelectField(
+                  label: '展示风格',
+                  value: _displayStyleLabel(displayStyle),
+                  onPressed: () => _selectEnum(
+                    values: ListDisplayStyle.values,
+                    selected: displayStyle,
+                    label: _displayStyleLabel,
+                    onSelected: (value) => displayStyle = value,
+                  ),
+                ),
+              ],
               if (!usesScript) ...[
                 const RuleSectionTitle('请求'),
                 RuleSelectField(
@@ -813,6 +829,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           subpages: subpages,
           filters: filters,
           filterScript: filterScript,
+          displayStyle: displayStyle,
         );
       case EndpointKind.gallery:
         final pagination = _buildPagination();
@@ -1114,6 +1131,11 @@ String _bodyLabel(_BodyType type) => switch (type) {
   _BodyType.form => '表单',
   _BodyType.text => '文本',
   _BodyType.json => '对象',
+};
+
+String _displayStyleLabel(ListDisplayStyle style) => switch (style) {
+  ListDisplayStyle.normal => '默认',
+  ListDisplayStyle.waterfall => '瀑布流',
 };
 
 String _paginationLabel(_PaginationType type) => switch (type) {

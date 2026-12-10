@@ -338,30 +338,32 @@ Map<String, dynamic> _$EndpointRuleToJson(_EndpointRule instance) =>
       'config': instance.config.toJson(),
     };
 
-ListEndpointConfig _$ListEndpointConfigFromJson(Map<String, dynamic> json) =>
-    ListEndpointConfig(
-      pagination: PaginationRule.fromJson(
-        json['pagination'] as Map<String, dynamic>,
-      ),
-      item: json['item'] as String?,
-      autocomplete: json['autocomplete'] as String?,
-      subpages:
-          (json['subpages'] as List<dynamic>?)
-              ?.map((e) => EndpointSubpage.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const <EndpointSubpage>[],
-      filters:
-          (json['filters'] as List<dynamic>?)
-              ?.map((e) => EndpointFilter.fromJson(e as Map<String, dynamic>))
-              .toList() ??
-          const <EndpointFilter>[],
-      filterScript: json['filterScript'] == null
-          ? const SelectorScript.output()
-          : SelectorScript.fromJson(
-              json['filterScript'] as Map<String, dynamic>,
-            ),
-      $type: json['type'] as String?,
-    );
+ListEndpointConfig _$ListEndpointConfigFromJson(
+  Map<String, dynamic> json,
+) => ListEndpointConfig(
+  pagination: PaginationRule.fromJson(
+    json['pagination'] as Map<String, dynamic>,
+  ),
+  item: json['item'] as String?,
+  autocomplete: json['autocomplete'] as String?,
+  subpages:
+      (json['subpages'] as List<dynamic>?)
+          ?.map((e) => EndpointSubpage.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <EndpointSubpage>[],
+  filters:
+      (json['filters'] as List<dynamic>?)
+          ?.map((e) => EndpointFilter.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <EndpointFilter>[],
+  filterScript: json['filterScript'] == null
+      ? const SelectorScript.output()
+      : SelectorScript.fromJson(json['filterScript'] as Map<String, dynamic>),
+  displayStyle:
+      $enumDecodeNullable(_$ListDisplayStyleEnumMap, json['displayStyle']) ??
+      ListDisplayStyle.normal,
+  $type: json['type'] as String?,
+);
 
 Map<String, dynamic> _$ListEndpointConfigToJson(ListEndpointConfig instance) =>
     <String, dynamic>{
@@ -371,8 +373,14 @@ Map<String, dynamic> _$ListEndpointConfigToJson(ListEndpointConfig instance) =>
       'subpages': instance.subpages.map((e) => e.toJson()).toList(),
       'filters': instance.filters.map((e) => e.toJson()).toList(),
       'filterScript': instance.filterScript.toJson(),
+      'displayStyle': _$ListDisplayStyleEnumMap[instance.displayStyle]!,
       'type': instance.$type,
     };
+
+const _$ListDisplayStyleEnumMap = {
+  ListDisplayStyle.normal: 'normal',
+  ListDisplayStyle.waterfall: 'waterfall',
+};
 
 GalleryEndpointConfig _$GalleryEndpointConfigFromJson(
   Map<String, dynamic> json,

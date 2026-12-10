@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:typed_data';
-import 'dart:ui';
 
 import 'package:catweb/data/loading/resource_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
-import 'package:catweb/env.dart';
 import 'package:catweb/ui/widgets/dark_image.dart';
 import 'package:catweb/utils/debug.dart';
 import 'package:dio/dio.dart';
@@ -182,7 +180,7 @@ class _ImageLoaderState extends State<ImageLoader> {
       child = Center(child: innerImageBuilder(context, Image.memory(imgData)));
     }
 
-    final displayed = DarkWidget(child: _withDebugImageBlur(child));
+    final displayed = DarkWidget(child: child);
     return widget.enableHero
         ? Hero(
             tag: widget.model.cacheKey ?? widget.model.url!,
@@ -190,21 +188,6 @@ class _ImageLoaderState extends State<ImageLoader> {
           )
         : displayed;
   }
-}
-
-const _debugImageBlurSigma = 60.0;
-
-Widget _withDebugImageBlur(Widget child) {
-  if (!debugBlurImageEnabled) return child;
-  return ClipRect(
-    child: ImageFiltered(
-      imageFilter: ImageFilter.blur(
-        sigmaX: _debugImageBlurSigma,
-        sigmaY: _debugImageBlurSigma,
-      ),
-      child: child,
-    ),
-  );
 }
 
 Widget _defaultWidgetBuilder(BuildContext context, Widget widget) => widget;

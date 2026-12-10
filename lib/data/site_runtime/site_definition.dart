@@ -368,6 +368,7 @@ sealed class EndpointConfig with _$EndpointConfig {
     @Default(<EndpointSubpage>[]) List<EndpointSubpage> subpages,
     @Default(<EndpointFilter>[]) List<EndpointFilter> filters,
     @Default(SelectorScript.output()) SelectorScript filterScript,
+    @Default(ListDisplayStyle.normal) ListDisplayStyle displayStyle,
   }) = ListEndpointConfig;
 
   @JsonSerializable(explicitToJson: true)
@@ -386,6 +387,9 @@ sealed class EndpointConfig with _$EndpointConfig {
 }
 
 enum EndpointFilterType { boolean, integer, decimal, text }
+
+/// 列表页的展示方式。缺省为纵向卡片。
+enum ListDisplayStyle { normal, waterfall }
 
 @freezed
 sealed class EndpointSubpage with _$EndpointSubpage {

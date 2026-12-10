@@ -1,6 +1,8 @@
+import 'dart:ui';
+
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
-
+import 'package:catweb/env.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -53,14 +55,30 @@ class _ImageDarkMask extends StatelessWidget {
         siteSettings,
       ]),
       builder: (context, child) {
+        final displayed = _blurPreview(child!);
         final enabled = siteSettings.value.imageMask(settings);
-        if (!enabled || !context.isDarkMode) return child!;
+        if (!enabled || !context.isDarkMode) return displayed;
         return ColorFiltered(
           colorFilter: const ColorFilter.mode(Colors.black26, BlendMode.dstOut),
-          child: child,
+          child: displayed,
         );
       },
       child: child,
     );
   }
+}
+
+const _previewBlurSigma = 60.0;
+
+Widget _blurPreview(Widget child) {
+  if (!debugBlurImageEnabled) return child;
+  return ClipRect(
+    child: ImageFiltered(
+      imageFilter: ImageFilter.blur(
+        sigmaX: _previewBlurSigma,
+        sigmaY: _previewBlurSigma,
+      ),
+      child: child,
+    ),
+  );
 }

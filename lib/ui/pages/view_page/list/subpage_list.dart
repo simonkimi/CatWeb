@@ -12,12 +12,14 @@ import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:catweb/ui/widgets/cupertino_divider.dart';
 import 'package:catweb/ui/widgets/list_extended_card.dart';
 import 'package:catweb/ui/widgets/load_more_footer.dart';
+import 'package:catweb/ui/widgets/waterfall_card.dart';
 import 'package:catweb/ui/widgets/simple_sliver.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
+import 'package:waterfall_flow/waterfall_flow.dart';
 
 class SubPageListFragment extends HookWidget {
   const SubPageListFragment({
@@ -160,6 +162,13 @@ class SubPageListFragment extends HookWidget {
 
   Widget _buildSliverList(BuildContext context) {
     final SubListNotifier notifier = context.read();
+    final style = switch (notifier.endpoint.config) {
+      ListEndpointConfig(:final displayStyle) => displayStyle,
+      _ => ListDisplayStyle.normal,
+    };
+    if (style == ListDisplayStyle.waterfall) {
+      return _buildWaterfall(notifier);
+    }
     return SliverList(
       delegate: SliverChildBuilderDelegate((context, index) {
         if (index.isOdd) {
@@ -171,33 +180,67 @@ class SubPageListFragment extends HookWidget {
           child: ListExtendedCard(
             model: model.previewModel,
             repository: notifier.previewRepository,
-            onTap: () {
-              final idCode = model.idCode;
-              if (idCode == null || idCode.isEmpty) {
-                BotToast.showText(text: '跳转目标为空');
-                return;
-              }
-              final targetId = switch (notifier.endpoint.config) {
-                ListEndpointConfig(:final item) => item,
-                _ => null,
-              };
-              if (targetId == null) {
-                BotToast.showText(text: '列表端点未配置详情链接');
-                return;
-              }
-              context.to(
-                ViewerPage(
-                  endpoint: notifier.website.endpoint(targetId),
-                  website: notifier.website,
-                  requestContext: notifier.requestContext.apply({
-                    'idCode': idCode,
-                  }),
-                ),
-              );
-            },
+            onTap: () => _openItem(context, notifier, model),
           ),
         );
       }, childCount: math.max(0, notifier.pageSnapshot.loadedCount * 2 - 1)),
+    );
+  }
+
+  Widget _buildWaterfall(SubListNotifier notifier) {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          const spacing = 8.0;
+          final maxExtent = math.min(
+            180.0,
+            math.max(1.0, (constraints.crossAxisExtent - spacing) / 2),
+          );
+          return SliverWaterfallFlow(
+            gridDelegate: SliverWaterfallFlowDelegateWithMaxCrossAxisExtent(
+              maxCrossAxisExtent: maxExtent,
+              mainAxisSpacing: spacing,
+              crossAxisSpacing: spacing,
+            ),
+            delegate: SliverChildBuilderDelegate((context, index) {
+              final ListItemModel model = notifier.loadedItems.elementAt(index);
+              return WaterfallCard(
+                model: model.previewModel,
+                repository: notifier.previewRepository,
+                onTap: () => _openItem(context, notifier, model),
+              );
+            }, childCount: notifier.pageSnapshot.loadedCount),
+          );
+        },
+      ),
+    );
+  }
+
+  void _openItem(
+    BuildContext context,
+    SubListNotifier notifier,
+    ListItemModel model,
+  ) {
+    final idCode = model.idCode;
+    if (idCode == null || idCode.isEmpty) {
+      BotToast.showText(text: '跳转目标为空');
+      return;
+    }
+    final targetId = switch (notifier.endpoint.config) {
+      ListEndpointConfig(:final item) => item,
+      _ => null,
+    };
+    if (targetId == null) {
+      BotToast.showText(text: '列表端点未配置详情链接');
+      return;
+    }
+    context.to(
+      ViewerPage(
+        endpoint: notifier.website.endpoint(targetId),
+        website: notifier.website,
+        requestContext: notifier.requestContext.apply({'idCode': idCode}),
+      ),
     );
   }
 }

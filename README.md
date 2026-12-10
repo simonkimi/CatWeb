@@ -33,7 +33,7 @@ flutter build linux
 
 ## TODO
 - [ ] 竖向阅读功能
-- [ ] 瀑布流布局
+- [x] 瀑布流布局
 - [ ] Favicon显示
 - [ ] 登录/记录Cookie功能
 - [ ] 自定义任务功能, 用于实现网页高级控制
