@@ -70,14 +70,7 @@ cargo fmt --manifest-path rust/Cargo.toml -- --check
 flutter_rust_bridge_codegen generate --no-build-runner --no-auto-upgrade-dependency --stop-on-error
 dart run build_runner build
 cargo fmt --manifest-path rust/Cargo.toml
-
-# 包含真实动态库调用；测试自动执行 cargo build --locked
-flutter test test/dictionary
-flutter test test/site_runtime test/ui/gallery_test.dart
-flutter test test/ui/rules_edit_page_test.dart test/ui/rules_editor_controller_test.dart
 ```
-
-站点词典导入和持久化测试见 `test/dictionary/site_dictionary_test.dart`。
 
 ## 字段 JavaScript 接口
 
@@ -160,8 +153,6 @@ Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生
 是 extras 与成功 JS 写入合并后的权威补丁；`envs` 继续仅表示 extras 提取结果。
 `ParserConfig`、`SelectorScript` 的规则 JSON 格式不变。本次没有整页 JS 模式或编辑器改动。
 
-真实桥接、持久化和回滚测试见 `test/parser/rust_script_runtime_test.dart`。
-
 ## SQLite 词典与字段显示值
 
 词典 JSON 必须包含数字 `version: 1`，其余顶层对象各自导入一张 SQLite 表。
@@ -215,9 +206,7 @@ E-Hentai 模板通过这些通用接口查询 EhTagTranslation 格式：
 通过 `$setDisplay` 设置显示值，原文和分类分组键保持不变。无词典或未命中时显示原文。
 这些站点规则位于 `lib/data/site_runtime/ehentai_debug_definition.dart`，引擎不解释词头。
 
-示例词表和持久化测试见 `test/fixtures/dictionary`、`test/dictionary`。
-Rust 查询、字段事务测试见
-`rust/src/parser/dictionary_tests.rs`。
+示例词表见 `rust/testdata/dictionary`，列表和画廊样例见 `rust/testdata/parser`。Rust 查询、字段事务测试见 `rust/src/parser/dictionary_tests.rs`。
 
 ## HTML／JSON 自动补全
 
