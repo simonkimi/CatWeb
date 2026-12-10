@@ -1,4 +1,4 @@
-import 'dart:math';
+import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
@@ -10,191 +10,188 @@ import 'package:provider/provider.dart';
 class ImagePreviewSlider extends StatefulWidget {
   const ImagePreviewSlider({super.key});
 
+  static const barHeight = 50.0;
+  static const aspectRatio = 0.618;
+  static const gap = 2.0;
+  static const itemExtent = barHeight * aspectRatio + gap;
+
   @override
   State<ImagePreviewSlider> createState() => _ImagePreviewSliderState();
 }
 
 class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
-  late final GlobalKey listGlobalKey;
-  late final ScrollController scrollController;
-  late final ReaderNotifier readerController;
+  late final ScrollController _scrollController;
+  late final ReaderNotifier _reader;
 
   @override
   void initState() {
     super.initState();
-    listGlobalKey = GlobalKey();
-    scrollController = ScrollController();
-    readerController = context.read<ReaderNotifier>();
-    _onScroll();
-    readerController.addListener(_onReaderChanged);
-  }
-
-  void _onReaderChanged() {
-    const aniDuration = Duration(milliseconds: 300);
-
-    if (!scrollController.hasClients) return;
-    final RenderBox? box =
-        listGlobalKey.currentContext?.findRenderObject() as RenderBox?;
-    final boxSize = box?.size;
-    if (boxSize == null) return;
-    if (readerController.isForwardDirection) {
-      final offset =
-          (readerController.currentPage - 1) * (boxSize.height * 0.618 + 2);
-
-      if ((offset - scrollController.offset).abs() > boxSize.width * 1.5) {
-        scrollController.jumpTo(offset);
-      }
-
-      if (offset > scrollController.position.maxScrollExtent) {
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent,
-          duration: aniDuration,
-          curve: Curves.ease,
-        );
-        return;
-      }
-
-      scrollController.animateTo(
-        offset,
-        duration: aniDuration,
-        curve: Curves.ease,
-      );
-    } else {
-      final offset =
-          (readerController.currentPage + 2) * (boxSize.height * 0.618 + 2) -
-          boxSize.width;
-
-      if ((offset - scrollController.offset).abs() > boxSize.width * 1.5) {
-        scrollController.jumpTo(offset);
-      }
-
-      if (offset < 0) {
-        scrollController.animateTo(
-          0,
-          duration: aniDuration,
-          curve: Curves.ease,
-        );
-        return;
-      }
-
-      scrollController.animateTo(
-        offset,
-        duration: aniDuration,
-        curve: Curves.ease,
-      );
-    }
-  }
-
-  void _onScroll() {
-    final ReaderNotifier controller = context.read();
-    scrollController.addListener(() {
-      final box =
-          listGlobalKey.currentContext?.findRenderObject() as RenderBox?;
-      final boxSize = box?.size;
-      if (boxSize != null) {
-        final offset = scrollController.offset;
-        final end = min(
-          controller.imageLoadNotifier.readerInfo.itemCount,
-          ((offset + boxSize.width) / (boxSize.height * 0.618 + 2)).ceil(),
-        );
-        final start = (offset / (boxSize.height * 0.618 + 2)).floor();
-
-        for (var i = max(start, 0); i < end; i++) {
-          controller.imageLoadNotifier.readerInfo.loadIndexModel(i);
-        }
-      }
+    _scrollController = ScrollController()..addListener(_loadVisible);
+    _reader = context.read<ReaderNotifier>()..addListener(_revealCurrent);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _revealCurrent();
     });
   }
 
   @override
+  void dispose() {
+    _reader.removeListener(_revealCurrent);
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _revealCurrent() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (!position.hasContentDimensions) return;
+    final target = _stripOffset(
+      index: _reader.currentPage,
+      forward: _reader.isForwardDirection,
+      viewport: position.viewportDimension,
+      minExtent: position.minScrollExtent,
+      maxExtent: position.maxScrollExtent,
+    );
+    final delta = (target - position.pixels).abs();
+    if (delta < 1) return;
+    if (delta > position.viewportDimension * 1.5) {
+      position.jumpTo(target);
+      return;
+    }
+    position.animateTo(
+      target,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.ease,
+    );
+  }
+
+  void _loadVisible() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (!position.hasContentDimensions) return;
+    final info = _reader.imageLoadNotifier.readerInfo;
+    final start = math.max(
+      0,
+      (position.pixels / ImagePreviewSlider.itemExtent).floor(),
+    );
+    final end = math.min(
+      info.itemCount,
+      ((position.pixels + position.viewportDimension) /
+              ImagePreviewSlider.itemExtent)
+          .ceil(),
+    );
+    for (var index = start; index < end; index++) {
+      info.loadIndexModel(index);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final ReaderNotifier controller = context.read();
     final settingService = context.read<SettingService>();
     final siteSettings = context.read<SiteService>().siteSettings;
+    final info = _reader.imageLoadNotifier.readerInfo;
 
     return SizedBox(
-      height: 50,
+      height: ImagePreviewSlider.barHeight,
       child: ListenableBuilder(
         listenable: Listenable.merge([
           settingService.readerDirectory,
           siteSettings,
-          controller.imageLoadNotifier.readerInfo,
+          info,
         ]),
         builder: (context, _) {
-          final directory = siteSettings.value.direction(settingService);
+          final direction = siteSettings.value.direction(settingService);
           return ListView.builder(
-            reverse: directory == ReaderDirection.rtl,
-            key: listGlobalKey,
-            controller: scrollController,
+            controller: _scrollController,
             scrollDirection: Axis.horizontal,
-            itemCount: controller.imageLoadNotifier.readerInfo.itemCount,
-            itemBuilder: (context, index) {
-              return GestureDetector(
-                onTap: () => controller.jumpToPage(index),
-                child: Padding(
-                  key: ValueKey(index),
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                  child: Selector<ReaderNotifier, int>(
-                    selector: (c, v) => v.currentPage,
-                    builder: (context, currentPage, child) {
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(3),
-                          border: currentPage == index
-                              ? Border.all(
-                                  color: CupertinoColors.white,
-                                  width: 1,
-                                )
-                              : null,
-                        ),
-                        child: AspectRatio(
-                          aspectRatio: 0.618,
-                          child: AnimatedBuilder(
-                            animation: controller.imageLoadNotifier.readerInfo,
-                            builder: (context, child) {
-                              final item = controller
-                                  .imageLoadNotifier
-                                  .readerInfo
-                                  .itemAt(index);
-                              if (item == null) {
-                                return Center(
-                                  child: Text(
-                                    '${index + 1}',
-                                    style: const TextStyle(
-                                      color: CupertinoColors.white,
-                                      fontSize: 12,
-                                    ),
-                                  ),
-                                );
-                              }
-                              return PreviewImage(
-                                repository: controller
-                                    .imageLoadNotifier
-                                    .readerInfo
-                                    .previewRepository,
-                                model: item.previewImage,
-                                enableHero: false,
-                              );
-                            },
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              );
-            },
+            reverse: direction == ReaderDirection.rtl,
+            itemExtent: ImagePreviewSlider.itemExtent,
+            itemCount: info.itemCount,
+            itemBuilder: (context, index) =>
+                _PreviewThumb(index: index, reader: _reader),
           );
         },
       ),
     );
   }
+}
+
+double _stripOffset({
+  required int index,
+  required bool forward,
+  required double viewport,
+  required double minExtent,
+  required double maxExtent,
+}) {
+  if (maxExtent < minExtent) return minExtent;
+  final extent = ImagePreviewSlider.itemExtent;
+  final raw = forward ? (index - 1) * extent : (index + 2) * extent - viewport;
+  return raw.clamp(minExtent, maxExtent);
+}
+
+class _PreviewThumb extends StatelessWidget {
+  const _PreviewThumb({required this.index, required this.reader});
+
+  final int index;
+  final ReaderNotifier reader;
 
   @override
-  void dispose() {
-    readerController.removeListener(_onReaderChanged);
-    scrollController.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => reader.jumpToPage(index),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: ImagePreviewSlider.gap / 2,
+        ),
+        child: Selector<ReaderNotifier, bool>(
+          selector: (_, notifier) => notifier.currentPage == index,
+          builder: (context, selected, child) {
+            return DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(3),
+                border: selected
+                    ? Border.all(color: CupertinoColors.white)
+                    : null,
+              ),
+              child: child,
+            );
+          },
+          child: _PreviewBody(index: index, reader: reader),
+        ),
+      ),
+    );
+  }
+}
+
+class _PreviewBody extends StatelessWidget {
+  const _PreviewBody({required this.index, required this.reader});
+
+  final int index;
+  final ReaderNotifier reader;
+
+  @override
+  Widget build(BuildContext context) {
+    final info = reader.imageLoadNotifier.readerInfo;
+    return ListenableBuilder(
+      listenable: info,
+      builder: (context, _) {
+        final item = info.itemAt(index);
+        if (item == null) {
+          return Center(
+            child: Text(
+              '${index + 1}',
+              style: const TextStyle(
+                color: CupertinoColors.white,
+                fontSize: 12,
+              ),
+            ),
+          );
+        }
+        return PreviewImage(
+          repository: info.previewRepository,
+          model: item.previewImage,
+          enableHero: false,
+        );
+      },
+    );
   }
 }
