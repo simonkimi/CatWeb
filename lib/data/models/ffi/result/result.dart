@@ -132,6 +132,8 @@ sealed class ListParserResult with _$ListParserResult {
     List<ListParserResultItem>? items,
     String? nextPage,
     int? pageCount,
+    int? totalCount,
+    int? countPerPage,
     bool? isSuccess,
     StringResult? failMessage,
     required List<EnvResult> envs,

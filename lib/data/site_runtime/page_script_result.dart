@@ -70,6 +70,8 @@ PageScriptData decodePageScript(EndpointKind kind, String jsonText) {
         data: result,
         continuation: result.nextPage,
         itemCount: result.items?.length ?? 0,
+        totalCount: result.totalCount,
+        countPerPage: result.countPerPage,
         pageCount: result.pageCount,
       );
     case EndpointKind.gallery:

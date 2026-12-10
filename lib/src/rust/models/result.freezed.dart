@@ -2904,7 +2904,7 @@ as double?,
 /// @nodoc
 mixin _$ListParserResult {
 
- List<ListParserResultItem> get items; String? get nextPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; ParserEnvironmentPatch get environment; List<ParseError> get errors; int? get pageCount;
+ List<ListParserResultItem> get items; String? get nextPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; ParserEnvironmentPatch get environment; List<ParseError> get errors; int? get pageCount; int? get totalCount; int? get countPerPage;
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2916,20 +2916,20 @@ $ListParserResultCopyWith<ListParserResult> get copyWith => _$ListParserResultCo
 @override
 bool operator ==(Object other) {
   final _this = this as ListParserResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListParserResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&(identical(other.environment, _this.environment) || other.environment == _this.environment)&&const DeepCollectionEquality().equals(other.errors, _this.errors)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListParserResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&(identical(other.environment, _this.environment) || other.environment == _this.environment)&&const DeepCollectionEquality().equals(other.errors, _this.errors)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.countPerPage, _this.countPerPage) || other.countPerPage == _this.countPerPage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ListParserResult;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),_this.environment,const DeepCollectionEquality().hash(_this.errors),_this.pageCount);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),_this.environment,const DeepCollectionEquality().hash(_this.errors),_this.pageCount,_this.totalCount,_this.countPerPage);
 }
 
 @override
 String toString() {
   final _this = this as ListParserResult;
-  return 'ListParserResult(items: ${_this.items}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, environment: ${_this.environment}, errors: ${_this.errors}, pageCount: ${_this.pageCount})';
+  return 'ListParserResult(items: ${_this.items}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, environment: ${_this.environment}, errors: ${_this.errors}, pageCount: ${_this.pageCount}, totalCount: ${_this.totalCount}, countPerPage: ${_this.countPerPage})';
 }
 
 
@@ -2940,7 +2940,7 @@ abstract mixin class $ListParserResultCopyWith<$Res>  {
   factory $ListParserResultCopyWith(ListParserResult value, $Res Function(ListParserResult) _then) = _$ListParserResultCopyWithImpl;
 @useResult
 $Res call({
- List<ListParserResultItem> items, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors, int? pageCount
+ List<ListParserResultItem> items, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors, int? pageCount, int? totalCount, int? countPerPage
 });
 
 
@@ -2957,7 +2957,7 @@ class _$ListParserResultCopyWithImpl<$Res>
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,Object? pageCount = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,Object? pageCount = freezed,Object? totalCount = freezed,Object? countPerPage = freezed,}) {
   return _then(ListParserResult(
 items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ListParserResultItem>,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
@@ -2967,6 +2967,8 @@ as StringResult?,envs: null == envs ? _self.envs : envs // ignore: cast_nullable
 as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
 as ParserEnvironmentPatch,errors: null == errors ? _self.errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
+as int?,totalCount: freezed == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
+as int?,countPerPage: freezed == countPerPage ? _self.countPerPage : countPerPage // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }
@@ -3070,10 +3072,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors,  int? pageCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors,  int? pageCount,  int? totalCount,  int? countPerPage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ListParserResult() when $default != null:
-return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors,_that.pageCount);case _:
+return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors,_that.pageCount,_that.totalCount,_that.countPerPage);case _:
   return orElse();
 
 }
@@ -3091,10 +3093,10 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors,  int? pageCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors,  int? pageCount,  int? totalCount,  int? countPerPage)  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResult():
-return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors,_that.pageCount);}
+return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors,_that.pageCount,_that.totalCount,_that.countPerPage);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -3108,10 +3110,10 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors,  int? pageCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ListParserResultItem> items,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  ParserEnvironmentPatch environment,  List<ParseError> errors,  int? pageCount,  int? totalCount,  int? countPerPage)?  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResult() when $default != null:
-return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors,_that.pageCount);case _:
+return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.environment,_that.errors,_that.pageCount,_that.totalCount,_that.countPerPage);case _:
   return null;
 
 }
@@ -3123,7 +3125,7 @@ return $default(_that.items,_that.nextPage,_that.isSuccess,_that.failMessage,_th
 
 
 class _ListParserResult implements ListParserResult {
-  const _ListParserResult({required  List<ListParserResultItem> items, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors, this.pageCount}): _items = items,_envs = envs,_errors = errors;
+  const _ListParserResult({required  List<ListParserResultItem> items, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required this.environment, required  List<ParseError> errors, this.pageCount, this.totalCount, this.countPerPage}): _items = items,_envs = envs,_errors = errors;
   
 
  final  List<ListParserResultItem> _items;
@@ -3152,6 +3154,8 @@ class _ListParserResult implements ListParserResult {
 }
 
 @override final  int? pageCount;
+@override final  int? totalCount;
+@override final  int? countPerPage;
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
@@ -3163,18 +3167,18 @@ _$ListParserResultCopyWith<_ListParserResult> get copyWith => __$ListParserResul
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListParserResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&(identical(other.environment, environment) || other.environment == environment)&&const DeepCollectionEquality().equals(other.errors, _errors)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListParserResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&(identical(other.environment, environment) || other.environment == environment)&&const DeepCollectionEquality().equals(other.errors, _errors)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.countPerPage, countPerPage) || other.countPerPage == countPerPage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),environment,const DeepCollectionEquality().hash(_errors),pageCount);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),environment,const DeepCollectionEquality().hash(_errors),pageCount,totalCount,countPerPage);
 }
 
 @override
 String toString() {
-    return 'ListParserResult(items: $items, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, environment: $environment, errors: $errors, pageCount: $pageCount)';
+    return 'ListParserResult(items: $items, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, environment: $environment, errors: $errors, pageCount: $pageCount, totalCount: $totalCount, countPerPage: $countPerPage)';
 }
 
 
@@ -3185,7 +3189,7 @@ abstract mixin class _$ListParserResultCopyWith<$Res> implements $ListParserResu
   factory _$ListParserResultCopyWith(_ListParserResult value, $Res Function(_ListParserResult) _then) = __$ListParserResultCopyWithImpl;
 @override @useResult
 $Res call({
- List<ListParserResultItem> items, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors, int? pageCount
+ List<ListParserResultItem> items, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, ParserEnvironmentPatch environment, List<ParseError> errors, int? pageCount, int? totalCount, int? countPerPage
 });
 
 
@@ -3202,7 +3206,7 @@ class __$ListParserResultCopyWithImpl<$Res>
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,Object? pageCount = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = null,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? environment = null,Object? errors = null,Object? pageCount = freezed,Object? totalCount = freezed,Object? countPerPage = freezed,}) {
   return _then(_ListParserResult(
 items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<ListParserResultItem>,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
@@ -3212,6 +3216,8 @@ as StringResult?,envs: null == envs ? _self._envs : envs // ignore: cast_nullabl
 as List<EnvResult>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
 as ParserEnvironmentPatch,errors: null == errors ? _self._errors : errors // ignore: cast_nullable_to_non_nullable
 as List<ParseError>,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
+as int?,totalCount: freezed == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
+as int?,countPerPage: freezed == countPerPage ? _self.countPerPage : countPerPage // ignore: cast_nullable_to_non_nullable
 as int?,
   ));
 }

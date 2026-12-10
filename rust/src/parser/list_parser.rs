@@ -56,6 +56,8 @@ fn parse<C: DocumentContext>(
     let mut result = ListParserResult {
         next_page: context.string(root, config.selectors.get("nextPage"), "nextPage"),
         page_count: context.integer(root, config.selectors.get("pageCount"), "pageCount"),
+        total_count: context.integer(root, config.selectors.get("totalCount"), "totalCount"),
+        count_per_page: context.integer(root, config.selectors.get("countPerPage"), "countPerPage"),
         is_success: context
             .string(root, config.selectors.get("success"), "success")
             .map(|_| true),

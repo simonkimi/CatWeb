@@ -66,6 +66,8 @@ pub struct ListParserResult {
     pub environment: ParserEnvironmentPatch,
     pub errors: Vec<ParseError>,
     pub page_count: Option<i64>,
+    pub total_count: Option<i64>,
+    pub count_per_page: Option<i64>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]

@@ -207,6 +207,8 @@ final class RustParserEngine implements ParserEngine {
       environment: result.environment,
       continuation: result.nextPage,
       itemCount: result.items.length,
+      totalCount: result.totalCount,
+      countPerPage: result.countPerPage,
       pageCount: result.pageCount,
       isLast: _failedCollection(result.errors, 'item') || result.items.isEmpty
           ? true
@@ -482,6 +484,8 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
           .toList(growable: false),
       nextPage: result.nextPage,
       pageCount: result.pageCount,
+      totalCount: result.totalCount,
+      countPerPage: result.countPerPage,
       isSuccess: result.isSuccess,
       failMessage: result.failMessage?.toModel(),
       envs: result.envs

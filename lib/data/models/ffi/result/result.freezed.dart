@@ -2527,7 +2527,7 @@ $StringResultCopyWith<$Res>? get paper {
 /// @nodoc
 mixin _$ListParserResult implements DiagnosticableTreeMixin {
 
- List<ListParserResultItem>? get items; String? get nextPage; int? get pageCount; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
+ List<ListParserResultItem>? get items; String? get nextPage; int? get pageCount; int? get totalCount; int? get countPerPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2542,26 +2542,26 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   final _this = this as ListParserResult;
   properties
     ..add(DiagnosticsProperty('type', 'ListParserResult'))
-    ..add(DiagnosticsProperty('items', _this.items))..add(DiagnosticsProperty('nextPage', _this.nextPage))..add(DiagnosticsProperty('pageCount', _this.pageCount))..add(DiagnosticsProperty('isSuccess', _this.isSuccess))..add(DiagnosticsProperty('failMessage', _this.failMessage))..add(DiagnosticsProperty('envs', _this.envs))..add(DiagnosticsProperty('errors', _this.errors));
+    ..add(DiagnosticsProperty('items', _this.items))..add(DiagnosticsProperty('nextPage', _this.nextPage))..add(DiagnosticsProperty('pageCount', _this.pageCount))..add(DiagnosticsProperty('totalCount', _this.totalCount))..add(DiagnosticsProperty('countPerPage', _this.countPerPage))..add(DiagnosticsProperty('isSuccess', _this.isSuccess))..add(DiagnosticsProperty('failMessage', _this.failMessage))..add(DiagnosticsProperty('envs', _this.envs))..add(DiagnosticsProperty('errors', _this.errors));
 }
 
 @override
 bool operator ==(Object other) {
   final _this = this as ListParserResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListParserResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ListParserResult&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.totalCount, _this.totalCount) || other.totalCount == _this.totalCount)&&(identical(other.countPerPage, _this.countPerPage) || other.countPerPage == _this.countPerPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ListParserResult;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextPage,_this.pageCount,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.items),_this.nextPage,_this.pageCount,_this.totalCount,_this.countPerPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors));
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as ListParserResult;
-  return 'ListParserResult(items: ${_this.items}, nextPage: ${_this.nextPage}, pageCount: ${_this.pageCount}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
+  return 'ListParserResult(items: ${_this.items}, nextPage: ${_this.nextPage}, pageCount: ${_this.pageCount}, totalCount: ${_this.totalCount}, countPerPage: ${_this.countPerPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
 }
 
 
@@ -2572,7 +2572,7 @@ abstract mixin class $ListParserResultCopyWith<$Res>  {
   factory $ListParserResultCopyWith(ListParserResult value, $Res Function(ListParserResult) _then) = _$ListParserResultCopyWithImpl;
 @useResult
 $Res call({
- List<ListParserResultItem>? items, String? nextPage, int? pageCount, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ List<ListParserResultItem>? items, String? nextPage, int? pageCount, int? totalCount, int? countPerPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
@@ -2589,11 +2589,13 @@ class _$ListParserResultCopyWithImpl<$Res>
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? items = freezed,Object? nextPage = freezed,Object? pageCount = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? items = freezed,Object? nextPage = freezed,Object? pageCount = freezed,Object? totalCount = freezed,Object? countPerPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
   return _then(ListParserResult(
 items: freezed == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
 as List<ListParserResultItem>?,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
 as String?,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
+as int?,totalCount: freezed == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
+as int?,countPerPage: freezed == countPerPage ? _self.countPerPage : countPerPage // ignore: cast_nullable_to_non_nullable
 as int?,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as StringResult?,envs: null == envs ? _self.envs : envs // ignore: cast_nullable_to_non_nullable
@@ -2692,10 +2694,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ListParserResultItem>? items,  String? nextPage,  int? pageCount,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<ListParserResultItem>? items,  String? nextPage,  int? pageCount,  int? totalCount,  int? countPerPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ListParserResult() when $default != null:
-return $default(_that.items,_that.nextPage,_that.pageCount,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.items,_that.nextPage,_that.pageCount,_that.totalCount,_that.countPerPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
   return orElse();
 
 }
@@ -2713,10 +2715,10 @@ return $default(_that.items,_that.nextPage,_that.pageCount,_that.isSuccess,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ListParserResultItem>? items,  String? nextPage,  int? pageCount,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<ListParserResultItem>? items,  String? nextPage,  int? pageCount,  int? totalCount,  int? countPerPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResult():
-return $default(_that.items,_that.nextPage,_that.pageCount,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
+return $default(_that.items,_that.nextPage,_that.pageCount,_that.totalCount,_that.countPerPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2730,10 +2732,10 @@ return $default(_that.items,_that.nextPage,_that.pageCount,_that.isSuccess,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ListParserResultItem>? items,  String? nextPage,  int? pageCount,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<ListParserResultItem>? items,  String? nextPage,  int? pageCount,  int? totalCount,  int? countPerPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _ListParserResult() when $default != null:
-return $default(_that.items,_that.nextPage,_that.pageCount,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.items,_that.nextPage,_that.pageCount,_that.totalCount,_that.countPerPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
   return null;
 
 }
@@ -2745,7 +2747,7 @@ return $default(_that.items,_that.nextPage,_that.pageCount,_that.isSuccess,_that
 
 @JsonSerializable(explicitToJson: true)
 class _ListParserResult with DiagnosticableTreeMixin implements ListParserResult {
-  const _ListParserResult({ List<ListParserResultItem>? items, this.nextPage, this.pageCount, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParserError> errors}): _items = items,_envs = envs,_errors = errors;
+  const _ListParserResult({ List<ListParserResultItem>? items, this.nextPage, this.pageCount, this.totalCount, this.countPerPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParserError> errors}): _items = items,_envs = envs,_errors = errors;
   factory _ListParserResult.fromJson(Map<String, dynamic> json) => _$ListParserResultFromJson(json);
 
  final  List<ListParserResultItem>? _items;
@@ -2759,6 +2761,8 @@ class _ListParserResult with DiagnosticableTreeMixin implements ListParserResult
 
 @override final  String? nextPage;
 @override final  int? pageCount;
+@override final  int? totalCount;
+@override final  int? countPerPage;
 @override final  bool? isSuccess;
 @override final  StringResult? failMessage;
  final  List<EnvResult> _envs;
@@ -2790,23 +2794,23 @@ Map<String, dynamic> toJson() {
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     properties
     ..add(DiagnosticsProperty('type', 'ListParserResult'))
-    ..add(DiagnosticsProperty('items', items))..add(DiagnosticsProperty('nextPage', nextPage))..add(DiagnosticsProperty('pageCount', pageCount))..add(DiagnosticsProperty('isSuccess', isSuccess))..add(DiagnosticsProperty('failMessage', failMessage))..add(DiagnosticsProperty('envs', envs))..add(DiagnosticsProperty('errors', errors));
+    ..add(DiagnosticsProperty('items', items))..add(DiagnosticsProperty('nextPage', nextPage))..add(DiagnosticsProperty('pageCount', pageCount))..add(DiagnosticsProperty('totalCount', totalCount))..add(DiagnosticsProperty('countPerPage', countPerPage))..add(DiagnosticsProperty('isSuccess', isSuccess))..add(DiagnosticsProperty('failMessage', failMessage))..add(DiagnosticsProperty('envs', envs))..add(DiagnosticsProperty('errors', errors));
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListParserResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ListParserResult&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.totalCount, totalCount) || other.totalCount == totalCount)&&(identical(other.countPerPage, countPerPage) || other.countPerPage == countPerPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextPage,pageCount,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_items),nextPage,pageCount,totalCount,countPerPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors));
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-    return 'ListParserResult(items: $items, nextPage: $nextPage, pageCount: $pageCount, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
+    return 'ListParserResult(items: $items, nextPage: $nextPage, pageCount: $pageCount, totalCount: $totalCount, countPerPage: $countPerPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
 }
 
 
@@ -2817,7 +2821,7 @@ abstract mixin class _$ListParserResultCopyWith<$Res> implements $ListParserResu
   factory _$ListParserResultCopyWith(_ListParserResult value, $Res Function(_ListParserResult) _then) = __$ListParserResultCopyWithImpl;
 @override @useResult
 $Res call({
- List<ListParserResultItem>? items, String? nextPage, int? pageCount, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ List<ListParserResultItem>? items, String? nextPage, int? pageCount, int? totalCount, int? countPerPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
@@ -2834,11 +2838,13 @@ class __$ListParserResultCopyWithImpl<$Res>
 
 /// Create a copy of ListParserResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? items = freezed,Object? nextPage = freezed,Object? pageCount = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? items = freezed,Object? nextPage = freezed,Object? pageCount = freezed,Object? totalCount = freezed,Object? countPerPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
   return _then(_ListParserResult(
 items: freezed == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
 as List<ListParserResultItem>?,nextPage: freezed == nextPage ? _self.nextPage : nextPage // ignore: cast_nullable_to_non_nullable
 as String?,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore: cast_nullable_to_non_nullable
+as int?,totalCount: freezed == totalCount ? _self.totalCount : totalCount // ignore: cast_nullable_to_non_nullable
+as int?,countPerPage: freezed == countPerPage ? _self.countPerPage : countPerPage // ignore: cast_nullable_to_non_nullable
 as int?,isSuccess: freezed == isSuccess ? _self.isSuccess : isSuccess // ignore: cast_nullable_to_non_nullable
 as bool?,failMessage: freezed == failMessage ? _self.failMessage : failMessage // ignore: cast_nullable_to_non_nullable
 as StringResult?,envs: null == envs ? _self._envs : envs // ignore: cast_nullable_to_non_nullable

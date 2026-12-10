@@ -475,6 +475,30 @@ fn javascript_globals_persist_within_an_item_and_reset_between_parses() {
     }
 }
 
+#[test]
+fn xml_total_count_stays_on_the_document_and_item_image_count_stays_on_the_item() {
+    let config: ParserConfig = serde_json::from_value(json!({
+        "format": "xml",
+        "selectors": {
+            "item": {"queryType": "xpath", "selector": "/posts/post"},
+            "totalCount": {"queryType": "xpath", "selector": "/posts/@count"},
+            "countPerPage": {"queryType": "xpath", "selector": "50"},
+            "imageCount": {"queryType": "xpath", "selector": "./@pages"}
+        }
+    }))
+    .unwrap();
+    let result = list_parser(
+        r#"<posts count="120"><post id="1" pages="12"/><post id="2" pages="3"/></posts>"#,
+        &config,
+    )
+    .unwrap();
+    assert!(result.errors.is_empty(), "{:?}", result.errors);
+    assert_eq!(result.total_count, Some(120));
+    assert_eq!(result.count_per_page, Some(50));
+    assert_eq!(result.items[0].image_count, Some(12));
+    assert_eq!(result.items[1].image_count, Some(3));
+}
+
 fn is_positive_integer(value: &str) -> bool {
     let number: u32 = value.parse().unwrap_or(0);
     number > 0 && number.to_string() == value

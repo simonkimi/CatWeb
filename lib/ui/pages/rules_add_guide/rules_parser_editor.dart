@@ -766,6 +766,8 @@ const _listSections = [
   ]),
   _SelectorSection('索引', [
     _SelectorField(ParserSelectorKey.nextPage, '下一页地址'),
+    _SelectorField(ParserSelectorKey.totalCount, '总项目'),
+    _SelectorField(ParserSelectorKey.countPerPage, '每页数量'),
     _SelectorField(ParserSelectorKey.pageCount, '总页数'),
   ]),
   _SelectorSection('标志位', [

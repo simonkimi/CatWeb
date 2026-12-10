@@ -136,6 +136,8 @@ sealed class ListParserResult with _$ListParserResult {
     required ParserEnvironmentPatch environment,
     required List<ParseError> errors,
     int? pageCount,
+    int? totalCount,
+    int? countPerPage,
   }) = _ListParserResult;
 }
 

@@ -235,7 +235,11 @@ final class DefaultSiteExecutor implements SiteExecutor {
             : null);
     final countPerPage = operation.knownCountPerPage ?? payload.countPerPage;
     final totalCount = operation.knownTotalCount ?? payload.totalCount;
-    final pageCount = operation.knownPageCount ?? payload.pageCount;
+    final pageCount = _resolvedPageCount(
+      pageCount: operation.knownPageCount ?? payload.pageCount,
+      totalCount: totalCount,
+      countPerPage: countPerPage,
+    );
     _validatePayload(
       endpoint.pagination,
       payload,
@@ -434,6 +438,19 @@ final class DefaultSiteExecutor implements SiteExecutor {
         );
     }
   }
+}
+
+int? _resolvedPageCount({
+  required int? pageCount,
+  required int? totalCount,
+  required int? countPerPage,
+}) {
+  if (pageCount != null) return pageCount;
+  if (totalCount == null || countPerPage == null || countPerPage < 1) {
+    return null;
+  }
+  if (totalCount <= 0) return 0;
+  return (totalCount + countPerPage - 1) ~/ countPerPage;
 }
 
 final class _ResolvedPage {

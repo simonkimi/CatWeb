@@ -909,8 +909,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ListParserResult dco_decode_list_parser_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return ListParserResult(
       items: dco_decode_list_list_parser_result_item(arr[0]),
       nextPage: dco_decode_opt_String(arr[1]),
@@ -920,6 +920,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       environment: dco_decode_parser_environment_patch(arr[5]),
       errors: dco_decode_list_parse_error(arr[6]),
       pageCount: dco_decode_opt_CastedPrimitive_i_64(arr[7]),
+      totalCount: dco_decode_opt_CastedPrimitive_i_64(arr[8]),
+      countPerPage: dco_decode_opt_CastedPrimitive_i_64(arr[9]),
     );
   }
 
@@ -1791,6 +1793,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_environment = sse_decode_parser_environment_patch(deserializer);
     var var_errors = sse_decode_list_parse_error(deserializer);
     var var_pageCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_totalCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_countPerPage = sse_decode_opt_CastedPrimitive_i_64(deserializer);
     return ListParserResult(
       items: var_items,
       nextPage: var_nextPage,
@@ -1800,6 +1804,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       environment: var_environment,
       errors: var_errors,
       pageCount: var_pageCount,
+      totalCount: var_totalCount,
+      countPerPage: var_countPerPage,
     );
   }
 
@@ -2692,6 +2698,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_parser_environment_patch(self.environment, serializer);
     sse_encode_list_parse_error(self.errors, serializer);
     sse_encode_opt_CastedPrimitive_i_64(self.pageCount, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.totalCount, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.countPerPage, serializer);
   }
 
   @protected

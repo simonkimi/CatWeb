@@ -1,9 +1,19 @@
 import 'site_definition.dart';
 
-SelectorRule _json(String path, {SelectorScript? script}) => SelectorRule(
+SelectorRule _xml(String path, {String replace = ''}) => SelectorRule(
   selector: path,
-  queryType: SelectorQueryType.jsonPath,
-  script: script ?? const SelectorScript.output(),
+  queryType: SelectorQueryType.xpath,
+  replace: replace,
+);
+
+SelectorRule _dimension(String preferred, String fallback) => SelectorRule(
+  queryType: SelectorQueryType.self,
+  script: SelectorScript.javaScript(
+    source:
+        "const preferred = Number(\$self.attr('$preferred'));"
+        "const fallback = Number(\$self.attr('$fallback'));"
+        'return String(preferred > 0 ? preferred : fallback);',
+  ),
 );
 
 /// Safebooru DAPI: paginated posts open directly in the image reader.
@@ -23,32 +33,19 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
       name: '图片列表',
       kind: EndpointKind.list,
       config: ParserConfig(
-        format: DocumentFormat.json,
+        format: DocumentFormat.xml,
         selectors: {
-          ParserSelectorKey.item: _json(r'$[*]'),
-          ParserSelectorKey.idCode: _json('id'),
+          ParserSelectorKey.item: _xml('/posts/post'),
+          ParserSelectorKey.idCode: _xml('@id'),
           ParserSelectorKey.parentData: const SelectorRule(
             queryType: SelectorQueryType.self,
           ),
-          ParserSelectorKey.title: _json(
-            'id',
-            script: const SelectorScript.javaScript(
-              source: r'return "#" + $arg;',
-            ),
-          ),
-          ParserSelectorKey.previewUrl: _json('preview_url'),
-          ParserSelectorKey.previewWidth: _json('width'),
-          ParserSelectorKey.previewHeight: _json('height'),
-          ParserSelectorKey.nextPage: _json(
-            r'$',
-            script: const SelectorScript.javaScript(
-              source: r'''
-const posts = JSON.parse($arg);
-return Array.isArray(posts) && posts.length === 50
-    ? String(Number($vars.get('pid') || 0) + 1) : '';
-''',
-            ),
-          ),
+          ParserSelectorKey.title: _xml('@id', replace: r'#${0}'),
+          ParserSelectorKey.previewUrl: _xml('@preview_url'),
+          ParserSelectorKey.previewWidth: _xml('@width'),
+          ParserSelectorKey.previewHeight: _xml('@height'),
+          ParserSelectorKey.totalCount: _xml('/posts/@count'),
+          ParserSelectorKey.countPerPage: _xml('50'),
         },
       ),
     ),
@@ -57,25 +54,15 @@ return Array.isArray(posts) && posts.length === 50
       name: '图片查看器',
       kind: EndpointKind.reader,
       config: ParserConfig(
-        format: DocumentFormat.json,
+        format: DocumentFormat.xml,
         selectors: {
-          ParserSelectorKey.imageUrl: _json(r'$.sample_url'),
-          ParserSelectorKey.imageWidth: _json(
-            r'$',
-            script: const SelectorScript.javaScript(
-              source: r'const p = JSON.parse($arg); return p.sample && p.sample_width > 0 ? p.sample_width : p.width;',
-            ),
-          ),
-          ParserSelectorKey.imageHeight: _json(
-            r'$',
-            script: const SelectorScript.javaScript(
-              source: r'const p = JSON.parse($arg); return p.sample && p.sample_height > 0 ? p.sample_height : p.height;',
-            ),
-          ),
-          ParserSelectorKey.rawImageUrl: _json(r'$.file_url'),
-          ParserSelectorKey.rawImageWidth: _json(r'$.width'),
-          ParserSelectorKey.rawImageHeight: _json(r'$.height'),
-          ParserSelectorKey.source: _json(r'$.source'),
+          ParserSelectorKey.imageUrl: _xml('@sample_url'),
+          ParserSelectorKey.imageWidth: _dimension('sample_width', 'width'),
+          ParserSelectorKey.imageHeight: _dimension('sample_height', 'height'),
+          ParserSelectorKey.rawImageUrl: _xml('@file_url'),
+          ParserSelectorKey.rawImageWidth: _xml('@width'),
+          ParserSelectorKey.rawImageHeight: _xml('@height'),
+          ParserSelectorKey.source: _xml('@source'),
         },
       ),
     ),
@@ -93,7 +80,6 @@ return Array.isArray(posts) && posts.length === 50
             'page': 'dapi',
             's': 'post',
             'q': 'index',
-            'json': 1,
             'limit': 50,
             'pid': r'${pid??0}',
             'tags': r'${search?}',
@@ -103,10 +89,7 @@ return Array.isArray(posts) && posts.length === 50
       ),
       config: const EndpointConfig.list(
         displayStyle: ListDisplayStyle.waterfall,
-        pagination: PaginationRule.continuation(
-          target: ContinuationTarget.variable,
-          variable: 'pid',
-        ),
+        pagination: PaginationRule.fixed(variable: 'pid', initial: 0, step: 1),
         item: 'safebooru-reader',
       ),
     ),

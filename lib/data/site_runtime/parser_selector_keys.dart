@@ -12,6 +12,7 @@ abstract final class ParserSelectorKey {
   static const score = 'score';
   static const source = 'source';
   static const imageCount = 'imageCount';
+  static const totalCount = 'totalCount';
   static const pageCount = 'pageCount';
   static const countPerPage = 'countPerPage';
   static const language = 'language';

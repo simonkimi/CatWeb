@@ -208,7 +208,7 @@ return $default(_that.format,_that.content);case _:
 
 class _DocumentFragment implements DocumentFragment {
   const _DocumentFragment({required this.format, required this.content});
-
+  
 
 @override final  DocumentFormat format;
 @override final  String content;
