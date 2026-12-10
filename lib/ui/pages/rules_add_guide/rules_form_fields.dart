@@ -1,4 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
 class RuleGroupedForm extends InheritedWidget {
   const RuleGroupedForm({super.key, required super.child});
@@ -254,7 +255,7 @@ class RuleSwitchField extends StatelessWidget {
   }
 }
 
-class RuleKeyValueEditor extends StatefulWidget {
+class RuleKeyValueEditor extends HookWidget {
   const RuleKeyValueEditor({
     required this.label,
     required this.initialValue,
@@ -267,43 +268,35 @@ class RuleKeyValueEditor extends StatefulWidget {
   final ValueChanged<Map<String, Object?>> onChanged;
 
   @override
-  State<RuleKeyValueEditor> createState() => _RuleKeyValueEditorState();
-}
-
-class _RuleKeyValueEditorState extends State<RuleKeyValueEditor> {
-  late final List<_EntryControllers> entries;
-
-  @override
-  void initState() {
-    super.initState();
-    entries = widget.initialValue.entries
-        .map(
-          (entry) => _EntryControllers(
-            keyText: entry.key,
-            valueText: entry.value?.toString() ?? '',
-          ),
-        )
-        .toList();
-  }
-
-  void _notify() {
-    widget.onChanged({
-      for (final entry in entries)
-        if (entry.key.text.trim().isNotEmpty)
-          entry.key.text.trim(): entry.value.text,
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final initialEntries = useMemoized(
+      () => initialValue.entries
+          .map(
+            (entry) => _EntryDraft(
+              keyText: entry.key,
+              valueText: entry.value?.toString() ?? '',
+            ),
+          )
+          .toList(),
+    );
+    final entries = useState(initialEntries);
     final separator = CupertinoColors.separator.resolveFrom(context);
+
+    void notify(List<_EntryDraft> items) {
+      onChanged({
+        for (final entry in items)
+          if (entry.keyText.trim().isNotEmpty)
+            entry.keyText.trim(): entry.valueText,
+      });
+    }
+
     return RuleDeleteGroup(
       child: CupertinoListSection.insetGrouped(
         hasLeading: false,
         dividerMargin: 50,
         additionalDividerMargin: 0,
         header: Text(
-          widget.label,
+          label,
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w400,
@@ -311,38 +304,28 @@ class _RuleKeyValueEditorState extends State<RuleKeyValueEditor> {
           ),
         ),
         children: [
-          for (var index = 0; index < entries.length; index++)
+          for (final entry in entries.value)
             _KeyValueRow(
-              key: ObjectKey(entries[index]),
-              entry: entries[index],
+              key: ObjectKey(entry),
+              entry: entry,
               separator: separator,
-              onChanged: _notify,
+              onChanged: () => notify(entries.value),
               onDelete: () {
-                final removed = entries.removeAt(index);
-                setState(_notify);
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => removed.dispose(),
-                );
+                final next = [...entries.value]..remove(entry);
+                entries.value = next;
+                notify(next);
               },
             ),
           RuleAddRow(
-            onTap: () => setState(() => entries.add(_EntryControllers())),
+            onTap: () => entries.value = [...entries.value, _EntryDraft()],
           ),
         ],
       ),
     );
   }
-
-  @override
-  void dispose() {
-    for (final entry in entries) {
-      entry.dispose();
-    }
-    super.dispose();
-  }
 }
 
-class _KeyValueRow extends StatelessWidget {
+class _KeyValueRow extends HookWidget {
   const _KeyValueRow({
     super.key,
     required this.entry,
@@ -351,14 +334,23 @@ class _KeyValueRow extends StatelessWidget {
     required this.onDelete,
   });
 
-  final _EntryControllers entry;
+  final _EntryDraft entry;
   final Color separator;
   final VoidCallback onChanged;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final keyController = useTextEditingController(text: entry.keyText);
+    final valueController = useTextEditingController(text: entry.valueText);
     final hairline = 1 / MediaQuery.devicePixelRatioOf(context);
+
+    void publishText() {
+      entry.keyText = keyController.text;
+      entry.valueText = valueController.text;
+      onChanged();
+    }
+
     return RuleDeletableRow(
       id: entry,
       onDelete: onDelete,
@@ -366,9 +358,9 @@ class _KeyValueRow extends StatelessWidget {
         children: [
           Expanded(
             child: CupertinoTextField.borderless(
-              controller: entry.key,
+              controller: keyController,
               placeholder: '名称',
-              onChanged: (_) => onChanged(),
+              onChanged: (_) => publishText(),
               padding: const EdgeInsets.symmetric(vertical: 6),
             ),
           ),
@@ -382,9 +374,9 @@ class _KeyValueRow extends StatelessWidget {
           ),
           Expanded(
             child: CupertinoTextField.borderless(
-              controller: entry.value,
+              controller: valueController,
               placeholder: '值',
-              onChanged: (_) => onChanged(),
+              onChanged: (_) => publishText(),
               padding: const EdgeInsets.symmetric(vertical: 6),
             ),
           ),
@@ -394,13 +386,20 @@ class _KeyValueRow extends StatelessWidget {
   }
 }
 
-class RuleDeleteGroup extends StatefulWidget {
+class RuleDeleteGroup extends HookWidget {
   const RuleDeleteGroup({required this.child, super.key});
 
   final Widget child;
 
   @override
-  State<RuleDeleteGroup> createState() => _RuleDeleteGroupState();
+  Widget build(BuildContext context) {
+    final active = useState<Object?>(null);
+    return _RuleDeleteScope(
+      active: active.value,
+      select: (id) => active.value = id,
+      child: child,
+    );
+  }
 }
 
 class _RuleDeleteScope extends InheritedWidget {
@@ -420,19 +419,6 @@ class _RuleDeleteScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_RuleDeleteScope oldWidget) =>
       active != oldWidget.active;
-}
-
-class _RuleDeleteGroupState extends State<RuleDeleteGroup> {
-  Object? _active;
-
-  @override
-  Widget build(BuildContext context) {
-    return _RuleDeleteScope(
-      active: _active,
-      select: (id) => setState(() => _active = id),
-      child: widget.child,
-    );
-  }
 }
 
 class RuleDeletableRow extends StatefulWidget {
@@ -658,16 +644,9 @@ class RuleAddRow extends StatelessWidget {
   }
 }
 
-class _EntryControllers {
-  _EntryControllers({String keyText = '', String valueText = ''})
-    : key = TextEditingController(text: keyText),
-      value = TextEditingController(text: valueText);
+class _EntryDraft {
+  _EntryDraft({this.keyText = '', this.valueText = ''});
 
-  final TextEditingController key;
-  final TextEditingController value;
-
-  void dispose() {
-    key.dispose();
-    value.dispose();
-  }
+  String keyText;
+  String valueText;
 }

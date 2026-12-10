@@ -1,33 +1,29 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 
-class RuleScannerPage extends StatefulWidget {
+class RuleScannerPage extends HookWidget {
   const RuleScannerPage({super.key});
 
   @override
-  State<RuleScannerPage> createState() => _RuleScannerPageState();
-}
-
-class _RuleScannerPageState extends State<RuleScannerPage> {
-  var _handled = false;
-
-  void _onDetect(BarcodeCapture capture) {
-    if (_handled || !mounted) return;
-    String? raw;
-    for (final barcode in capture.barcodes) {
-      final value = barcode.rawValue?.trim();
-      if (value != null && value.isNotEmpty) {
-        raw = value;
-        break;
-      }
-    }
-    if (raw == null) return;
-    _handled = true;
-    Navigator.of(context).pop(raw);
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final handled = useRef(false);
+
+    void onDetect(BarcodeCapture capture) {
+      if (handled.value || !context.mounted) return;
+      String? raw;
+      for (final barcode in capture.barcodes) {
+        final value = barcode.rawValue?.trim();
+        if (value != null && value.isNotEmpty) {
+          raw = value;
+          break;
+        }
+      }
+      if (raw == null) return;
+      handled.value = true;
+      Navigator.of(context).pop(raw);
+    }
+
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: const Text('扫描规则'),
@@ -38,7 +34,7 @@ class _RuleScannerPageState extends State<RuleScannerPage> {
           child: const Icon(CupertinoIcons.back),
         ),
       ),
-      child: MobileScanner(onDetect: _onDetect),
+      child: MobileScanner(onDetect: onDetect),
     );
   }
 }

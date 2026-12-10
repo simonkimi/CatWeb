@@ -9,6 +9,7 @@ import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/icons.dart';
 import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
 enum _EndpointAction { edit, delete }
@@ -917,20 +918,28 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   }
 }
 
-class _NewEndpointDialog extends StatefulWidget {
+class _NewEndpointDialog extends HookWidget {
   const _NewEndpointDialog();
 
   @override
-  State<_NewEndpointDialog> createState() => _NewEndpointDialogState();
-}
-
-class _NewEndpointDialogState extends State<_NewEndpointDialog> {
-  final TextEditingController name = TextEditingController();
-  EndpointKind kind = EndpointKind.list;
-  bool nameMissing = false;
-
-  @override
   Widget build(BuildContext context) {
+    final name = useTextEditingController();
+    final kind = useState(EndpointKind.list);
+    final nameMissing = useState(false);
+
+    Future<void> selectKind() async {
+      final value = await showCupertinoSelectDialog<EndpointKind>(
+        context: context,
+        title: '类型',
+        selectedValue: kind.value,
+        cancelText: '取消',
+        items: EndpointKind.values.map(
+          (value) => SelectTileItem(title: _kindLabel(value), value: value),
+        ),
+      );
+      if (value != null && context.mounted) kind.value = value;
+    }
+
     return CupertinoAlertDialog(
       title: const Text('添加页面'),
       content: Column(
@@ -941,10 +950,10 @@ class _NewEndpointDialogState extends State<_NewEndpointDialog> {
             controller: name,
             autofocus: true,
             onChanged: (_) {
-              if (nameMissing) setState(() => nameMissing = false);
+              if (nameMissing.value) nameMissing.value = false;
             },
           ),
-          if (nameMissing)
+          if (nameMissing.value)
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Align(
@@ -960,8 +969,8 @@ class _NewEndpointDialogState extends State<_NewEndpointDialog> {
             ),
           RuleSelectField(
             label: '类型',
-            value: _kindLabel(kind),
-            onPressed: _selectKind,
+            value: _kindLabel(kind.value),
+            onPressed: selectKind,
           ),
         ],
       ),
@@ -974,59 +983,29 @@ class _NewEndpointDialogState extends State<_NewEndpointDialog> {
           onPressed: () {
             final trimmed = name.text.trim();
             if (trimmed.isEmpty) {
-              setState(() => nameMissing = true);
+              nameMissing.value = true;
               return;
             }
-            Navigator.of(context).pop(_NewEndpoint(name: trimmed, kind: kind));
+            Navigator.of(context)
+                .pop(_NewEndpoint(name: trimmed, kind: kind.value));
           },
           child: const Text('确定'),
         ),
       ],
     );
   }
-
-  Future<void> _selectKind() async {
-    final value = await showCupertinoSelectDialog<EndpointKind>(
-      context: context,
-      title: '类型',
-      selectedValue: kind,
-      cancelText: '取消',
-      items: EndpointKind.values.map(
-        (value) => SelectTileItem(title: _kindLabel(value), value: value),
-      ),
-    );
-    if (value != null) setState(() => kind = value);
-  }
-
-  @override
-  void dispose() {
-    name.dispose();
-    super.dispose();
-  }
 }
 
-class _SubpageDialog extends StatefulWidget {
+class _SubpageDialog extends HookWidget {
   const _SubpageDialog({required this.initialValue});
 
   final EndpointSubpage initialValue;
 
   @override
-  State<_SubpageDialog> createState() => _SubpageDialogState();
-}
-
-class _SubpageDialogState extends State<_SubpageDialog> {
-  late final TextEditingController name = TextEditingController(
-    text: widget.initialValue.name,
-  );
-  late final TextEditingController key = TextEditingController(
-    text: widget.initialValue.key,
-  );
-  late final TextEditingController value = TextEditingController(
-    text: widget.initialValue.value,
-  );
-
-  @override
   Widget build(BuildContext context) {
+    final name = useTextEditingController(text: initialValue.name);
+    final key = useTextEditingController(text: initialValue.key);
+    final value = useTextEditingController(text: initialValue.value);
     return CupertinoAlertDialog(
       content: Column(
         children: [
@@ -1049,39 +1028,33 @@ class _SubpageDialogState extends State<_SubpageDialog> {
       ],
     );
   }
-
-  @override
-  void dispose() {
-    name.dispose();
-    key.dispose();
-    value.dispose();
-    super.dispose();
-  }
 }
 
-class _FilterDialog extends StatefulWidget {
+class _FilterDialog extends HookWidget {
   const _FilterDialog({required this.initialValue});
 
   final EndpointFilter initialValue;
 
   @override
-  State<_FilterDialog> createState() => _FilterDialogState();
-}
-
-class _FilterDialogState extends State<_FilterDialog> {
-  late final TextEditingController name = TextEditingController(
-    text: widget.initialValue.name,
-  );
-  late final TextEditingController key = TextEditingController(
-    text: widget.initialValue.key,
-  );
-  late final TextEditingController defaultValue = TextEditingController(
-    text: widget.initialValue.defaultValue,
-  );
-  late EndpointFilterType type = widget.initialValue.type;
-
-  @override
   Widget build(BuildContext context) {
+    final name = useTextEditingController(text: initialValue.name);
+    final key = useTextEditingController(text: initialValue.key);
+    final defaultValue = useTextEditingController(
+      text: initialValue.defaultValue,
+    );
+    final type = useState(initialValue.type);
+
+    Future<void> selectType() async {
+      final value = await showCupertinoSelectDialog<EndpointFilterType>(
+        context: context,
+        selectedValue: type.value,
+        items: EndpointFilterType.values.map(
+          (type) => SelectTileItem(title: _filterTypeLabel(type), value: type),
+        ),
+      );
+      if (value != null && context.mounted) type.value = value;
+    }
+
     return CupertinoAlertDialog(
       content: Column(
         children: [
@@ -1089,8 +1062,8 @@ class _FilterDialogState extends State<_FilterDialog> {
           RuleTextField(label: 'Key', controller: key),
           RuleSelectField(
             label: '类型',
-            value: _filterTypeLabel(type),
-            onPressed: _selectType,
+            value: _filterTypeLabel(type.value),
+            onPressed: selectType,
           ),
           RuleTextField(label: '默认值', controller: defaultValue),
         ],
@@ -1105,7 +1078,7 @@ class _FilterDialogState extends State<_FilterDialog> {
             EndpointFilter(
               name: name.text,
               key: key.text,
-              type: type,
+              type: type.value,
               defaultValue: defaultValue.text,
             ),
           ),
@@ -1113,25 +1086,6 @@ class _FilterDialogState extends State<_FilterDialog> {
         ),
       ],
     );
-  }
-
-  Future<void> _selectType() async {
-    final value = await showCupertinoSelectDialog<EndpointFilterType>(
-      context: context,
-      selectedValue: type,
-      items: EndpointFilterType.values.map(
-        (type) => SelectTileItem(title: _filterTypeLabel(type), value: type),
-      ),
-    );
-    if (value != null) setState(() => type = value);
-  }
-
-  @override
-  void dispose() {
-    name.dispose();
-    key.dispose();
-    defaultValue.dispose();
-    super.dispose();
   }
 }
 

@@ -8,6 +8,7 @@ import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
 class RulesParserList extends StatelessWidget {
@@ -512,7 +513,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   }
 }
 
-class _ReplacementEditor extends StatefulWidget {
+class _ReplacementEditor extends HookWidget {
   const _ReplacementEditor({
     required this.initialValue,
     required this.onChanged,
@@ -522,15 +523,35 @@ class _ReplacementEditor extends StatefulWidget {
   final ValueChanged<Map<String, String>> onChanged;
 
   @override
-  State<_ReplacementEditor> createState() => _ReplacementEditorState();
-}
-
-class _ReplacementEditorState extends State<_ReplacementEditor> {
-  late final Map<String, String> values = Map.of(widget.initialValue);
-
-  @override
   Widget build(BuildContext context) {
+    final initialValues = useMemoized(
+      () => Map<String, String>.of(initialValue),
+    );
+    final values = useState(initialValues);
     final accent = CupertinoTheme.of(context).primaryColor;
+
+    Future<void> add() async {
+      final key = await showCupertinoInputDialog(context, title: '匹配值');
+      if (key == null || key.isEmpty || !context.mounted) return;
+      final value = await showCupertinoInputDialog(context, title: '替换值');
+      if (value == null || !context.mounted) return;
+      final next = {...values.value, key: value};
+      values.value = next;
+      onChanged(Map.of(next));
+    }
+
+    Future<void> edit(String key, String current) async {
+      final value = await showCupertinoInputDialog(
+        context,
+        title: '替换值',
+        initialValue: current,
+      );
+      if (value == null || !context.mounted) return;
+      final next = {...values.value, key: value};
+      values.value = next;
+      onChanged(Map.of(next));
+    }
+
     return CupertinoListSection.insetGrouped(
       hasLeading: false,
       header: Text(
@@ -542,7 +563,7 @@ class _ReplacementEditorState extends State<_ReplacementEditor> {
         ),
       ),
       children: [
-        for (final entry in values.entries)
+        for (final entry in values.value.entries)
           CupertinoListTile(
             title: Text(entry.key),
             additionalInfo: ConstrainedBox(
@@ -554,59 +575,33 @@ class _ReplacementEditorState extends State<_ReplacementEditor> {
               ),
             ),
             trailing: const CupertinoListTileChevron(),
-            onTap: () => _edit(entry.key, entry.value),
+            onTap: () => edit(entry.key, entry.value),
           ),
         CupertinoListTile(
           title: Text('添加', style: TextStyle(color: accent)),
-          onTap: _add,
+          onTap: add,
         ),
       ],
     );
   }
-
-  Future<void> _add() async {
-    final key = await showCupertinoInputDialog(context, title: '匹配值');
-    if (key == null || key.isEmpty || !mounted) return;
-    final value = await showCupertinoInputDialog(context, title: '替换值');
-    if (value == null) return;
-    setState(() => values[key] = value);
-    widget.onChanged(Map.of(values));
-  }
-
-  Future<void> _edit(String key, String current) async {
-    final value = await showCupertinoInputDialog(
-      context,
-      title: '替换值',
-      initialValue: current,
-    );
-    if (value == null) return;
-    setState(() => values[key] = value);
-    widget.onChanged(Map.of(values));
-  }
 }
 
-class _ExtraSelectorEditor extends StatefulWidget {
+class _ExtraSelectorEditor extends HookWidget {
   const _ExtraSelectorEditor({required this.extra});
 
   final ExtraSelectorRule extra;
 
   @override
-  State<_ExtraSelectorEditor> createState() => _ExtraSelectorEditorState();
-}
-
-class _ExtraSelectorEditorState extends State<_ExtraSelectorEditor> {
-  late ExtraSelectorRule extra = widget.extra;
-
-  @override
   Widget build(BuildContext context) {
+    final current = useState(extra);
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
-        middle: Text(extra.id),
+        middle: Text(current.value.id),
         trailing: CupertinoButton(
           padding: EdgeInsets.zero,
           minimumSize: Size.zero,
-          onPressed: () => Navigator.of(context).pop(extra),
+          onPressed: () => Navigator.of(context).pop(current.value),
           child: const Text('完成'),
         ),
       ),
@@ -619,18 +614,17 @@ class _ExtraSelectorEditorState extends State<_ExtraSelectorEditor> {
                 CupertinoListTile.notched(
                   title: const Text('持久化'),
                   trailing: CupertinoSwitch(
-                    value: extra.persistent,
-                    onChanged: (value) => setState(
-                      () => extra = extra.copyWith(persistent: value),
-                    ),
+                    value: current.value.persistent,
+                    onChanged: (value) => current.value = current.value
+                        .copyWith(persistent: value),
                   ),
                 ),
                 _SelectorTile(
                   title: '选择器',
-                  selector: extra.selector,
+                  selector: current.value.selector,
                   onlySelector: false,
                   onChanged: (value) =>
-                      setState(() => extra = extra.copyWith(selector: value)),
+                      current.value = current.value.copyWith(selector: value),
                 ),
               ],
             ),

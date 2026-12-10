@@ -2,8 +2,9 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
-class DomainValueRulesSection extends StatefulWidget {
+class DomainValueRulesSection extends HookWidget {
   const DomainValueRulesSection({
     super.key,
     this.header,
@@ -16,27 +17,51 @@ class DomainValueRulesSection extends StatefulWidget {
   final ValueChanged<List<DomainValueRule>> onChanged;
 
   @override
-  State<DomainValueRulesSection> createState() =>
-      _DomainValueRulesSectionState();
-}
-
-class _DomainValueRulesSectionState extends State<DomainValueRulesSection> {
-  late final List<_RuleDraft> drafts = [
-    for (final rule in widget.rules) _RuleDraft(rule),
-  ];
-
-  @override
   Widget build(BuildContext context) {
+    final initialDrafts = useMemoized(
+      () => rules.map((rule) => _RuleDraft(rule)).toList(),
+    );
+    final drafts = useState(initialDrafts);
     final separator = CupertinoColors.separator.resolveFrom(context);
+
+    void publish(List<_RuleDraft> items) {
+      onChanged(
+        items
+            .map(
+              (draft) => DomainValueRule(
+                mode: draft.mode,
+                pattern: draft.mode == DomainMatchMode.all ? '' : draft.pattern,
+                value: draft.value,
+              ),
+            )
+            .toList(),
+      );
+      drafts.value = [...items];
+    }
+
+    Future<void> pickMode(_RuleDraft draft) async {
+      final selected = await showCupertinoSelectDialog<DomainMatchMode>(
+        context: context,
+        selectedValue: draft.mode,
+        cancelText: '取消',
+        items: DomainMatchMode.values.map(
+          (item) => SelectTileItem(title: _modeLabel(item), value: item),
+        ),
+      );
+      if (selected == null || !context.mounted) return;
+      draft.mode = selected;
+      publish(drafts.value);
+    }
+
     return RuleDeleteGroup(
       child: CupertinoListSection.insetGrouped(
         hasLeading: false,
         dividerMargin: 50,
         additionalDividerMargin: 0,
-        header: widget.header == null
+        header: header == null
             ? null
             : Text(
-                widget.header!,
+                header!,
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w400,
@@ -44,87 +69,39 @@ class _DomainValueRulesSectionState extends State<DomainValueRulesSection> {
                 ),
               ),
         children: [
-          for (var index = 0; index < drafts.length; index++)
+          for (final draft in drafts.value)
             _RuleRow(
-              key: ObjectKey(drafts[index]),
-              draft: drafts[index],
+              key: ObjectKey(draft),
+              draft: draft,
               separator: separator,
-              onChanged: _publish,
-              onPickMode: () => _pickMode(index),
-              onDelete: () {
-                final removed = drafts.removeAt(index);
-                _publish();
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => removed.dispose(),
-                );
-              },
+              onChanged: () => publish(drafts.value),
+              onPickMode: () => pickMode(draft),
+              onDelete: () => publish([...drafts.value]..remove(draft)),
             ),
           RuleAddRow(
-            onTap: () {
-              drafts.add(
-                _RuleDraft(const DomainValueRule(mode: DomainMatchMode.all)),
-              );
-              _publish();
-            },
+            onTap: () => publish([
+              ...drafts.value,
+              _RuleDraft(const DomainValueRule(mode: DomainMatchMode.all)),
+            ]),
           ),
         ],
       ),
     );
-  }
-
-  Future<void> _pickMode(int index) async {
-    final draft = drafts[index];
-    final selected = await showCupertinoSelectDialog<DomainMatchMode>(
-      context: context,
-      selectedValue: draft.mode,
-      cancelText: '取消',
-      items: DomainMatchMode.values.map(
-        (item) => SelectTileItem(title: _modeLabel(item), value: item),
-      ),
-    );
-    if (selected == null) return;
-    draft.mode = selected;
-    _publish();
-  }
-
-  void _publish() {
-    widget.onChanged([
-      for (final draft in drafts)
-        DomainValueRule(
-          mode: draft.mode,
-          pattern: draft.mode == DomainMatchMode.all ? '' : draft.pattern.text,
-          value: draft.value.text,
-        ),
-    ]);
-    setState(() {});
-  }
-
-  @override
-  void dispose() {
-    for (final draft in drafts) {
-      draft.dispose();
-    }
-    super.dispose();
   }
 }
 
 class _RuleDraft {
   _RuleDraft(DomainValueRule rule)
     : mode = rule.mode,
-      pattern = TextEditingController(text: rule.pattern),
-      value = TextEditingController(text: rule.value);
+      pattern = rule.pattern,
+      value = rule.value;
 
   DomainMatchMode mode;
-  final TextEditingController pattern;
-  final TextEditingController value;
-
-  void dispose() {
-    pattern.dispose();
-    value.dispose();
-  }
+  String pattern;
+  String value;
 }
 
-class _RuleRow extends StatelessWidget {
+class _RuleRow extends HookWidget {
   const _RuleRow({
     super.key,
     required this.draft,
@@ -142,8 +119,17 @@ class _RuleRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final patternController = useTextEditingController(text: draft.pattern);
+    final valueController = useTextEditingController(text: draft.value);
     final hairline = 1 / MediaQuery.devicePixelRatioOf(context);
     final accent = CupertinoTheme.of(context).primaryColor;
+
+    void publishText() {
+      draft.pattern = patternController.text;
+      draft.value = valueController.text;
+      onChanged();
+    }
+
     return RuleDeletableRow(
       id: draft,
       onDelete: onDelete,
@@ -167,9 +153,9 @@ class _RuleRow extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: CupertinoTextField.borderless(
-                controller: draft.pattern,
+                controller: patternController,
                 placeholder: _patternLabel(draft.mode),
-                onChanged: (_) => onChanged(),
+                onChanged: (_) => publishText(),
                 padding: const EdgeInsets.symmetric(vertical: 6),
               ),
             ),
@@ -184,9 +170,9 @@ class _RuleRow extends StatelessWidget {
           ),
           Expanded(
             child: CupertinoTextField.borderless(
-              controller: draft.value,
+              controller: valueController,
               placeholder: '内容',
-              onChanged: (_) => onChanged(),
+              onChanged: (_) => publishText(),
               padding: const EdgeInsets.symmetric(vertical: 6),
             ),
           ),

@@ -1,8 +1,9 @@
 import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
 
-class ActiveDomainsSection extends StatefulWidget {
+class ActiveDomainsSection extends HookWidget {
   const ActiveDomainsSection({
     super.key,
     required this.domains,
@@ -15,102 +16,67 @@ class ActiveDomainsSection extends StatefulWidget {
   final ValueChanged<List<String>> onChanged;
 
   @override
-  State<ActiveDomainsSection> createState() => _ActiveDomainsSectionState();
-}
-
-class _ActiveDomainsSectionState extends State<ActiveDomainsSection> {
-  late final List<_HostDraft> drafts = [
-    for (final domain in widget.domains) _HostDraft(domain),
-  ];
-
-  String? get _baseHost =>
-      normalizeActiveDomain(Uri.tryParse(widget.baseUrl)?.host ?? '');
-
-  @override
   Widget build(BuildContext context) {
+    final initialDrafts = useMemoized(
+      () => domains.map((domain) => _HostDraft(domain)).toList(),
+    );
+    final drafts = useState(initialDrafts);
+
+    void publish(List<_HostDraft> items) {
+      final seen = <String>{};
+      final saved = <String>[];
+      final baseHost = normalizeActiveDomain(Uri.tryParse(baseUrl)?.host ?? '');
+      for (final draft in items) {
+        final raw = draft.text;
+        final host = normalizeActiveDomain(raw);
+        if (raw.trim().isEmpty) {
+          draft.error = null;
+        } else if (host == null) {
+          draft.error = '请输入域名或 http(s) 地址';
+        } else if (host == baseHost) {
+          draft.error = '站点地址已默认允许';
+        } else if (!seen.add(host)) {
+          draft.error = '该域名已在白名单中';
+        } else {
+          draft.error = null;
+          saved.add(host);
+        }
+      }
+      onChanged(saved);
+      drafts.value = [...items];
+    }
+
     return RuleDeleteGroup(
       child: CupertinoListSection.insetGrouped(
         hasLeading: false,
         dividerMargin: 50,
         additionalDividerMargin: 0,
-        footer: Text(
-          '安全模式下，页面请求和 \$fetch 只能访问站点地址以及这里的域名。'
-          '页面内容里指向外部的地址不受限制。关闭安全模式后不限制域名。',
-          style: TextStyle(
-            fontSize: 13,
-            color: CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
-        ),
         children: [
-          for (var index = 0; index < drafts.length; index++)
+          for (final draft in drafts.value)
             _HostRow(
-              key: ObjectKey(drafts[index]),
-              draft: drafts[index],
-              onChanged: _publish,
-              onDelete: () {
-                final removed = drafts.removeAt(index);
-                _publish();
-                WidgetsBinding.instance.addPostFrameCallback(
-                  (_) => removed.dispose(),
-                );
+              key: ObjectKey(draft),
+              draft: draft,
+              onChanged: (text) {
+                draft.text = text;
+                publish(drafts.value);
               },
+              onDelete: () => publish([...drafts.value]..remove(draft)),
             ),
-          RuleAddRow(
-            onTap: () {
-              drafts.add(_HostDraft(''));
-              _publish();
-            },
-          ),
+          RuleAddRow(onTap: () => publish([...drafts.value, _HostDraft('')])),
         ],
       ),
     );
   }
-
-  void _publish() {
-    final seen = <String>{};
-    final saved = <String>[];
-    final baseHost = _baseHost;
-    for (final draft in drafts) {
-      final raw = draft.controller.text;
-      final host = normalizeActiveDomain(raw);
-      if (raw.trim().isEmpty) {
-        draft.error = null;
-      } else if (host == null) {
-        draft.error = '请输入域名或 http(s) 地址';
-      } else if (host == baseHost) {
-        draft.error = '站点地址已默认允许';
-      } else if (!seen.add(host)) {
-        draft.error = '该域名已在白名单中';
-      } else {
-        draft.error = null;
-        saved.add(host);
-      }
-    }
-    widget.onChanged(saved);
-    setState(() {});
-  }
-
-  @override
-  void dispose() {
-    for (final draft in drafts) {
-      draft.dispose();
-    }
-    super.dispose();
-  }
 }
 
 class _HostDraft {
-  _HostDraft(String text)
-    : controller = TextEditingController(text: text),
-      error = null;
+  _HostDraft(this.text);
 
-  final TextEditingController controller;
+  String text;
   String? error;
-
-  void dispose() => controller.dispose();
 }
 
-class _HostRow extends StatelessWidget {
+class _HostRow extends HookWidget {
   const _HostRow({
     super.key,
     required this.draft,
@@ -119,11 +85,12 @@ class _HostRow extends StatelessWidget {
   });
 
   final _HostDraft draft;
-  final VoidCallback onChanged;
+  final ValueChanged<String> onChanged;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
+    final controller = useTextEditingController(text: draft.text);
     return RuleDeletableRow(
       id: draft,
       onDelete: onDelete,
@@ -131,10 +98,10 @@ class _HostRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CupertinoTextField.borderless(
-            controller: draft.controller,
+            controller: controller,
             placeholder: '',
             keyboardType: TextInputType.url,
-            onChanged: (_) => onChanged(),
+            onChanged: onChanged,
             padding: const EdgeInsets.symmetric(vertical: 6),
           ),
           if (draft.error case final error?)
