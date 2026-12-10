@@ -9,6 +9,7 @@ import 'package:catweb/ui/pages/view_page/list/search_list.dart';
 import 'package:catweb/ui/pages/view_page/list/subpage_list.dart';
 import 'package:catweb/ui/pages/view_page/viewer_provider.dart';
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
+import 'package:catweb/ui/widgets/site_icon.dart';
 import 'package:catweb/ui/widgets/side_navigation.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
@@ -64,8 +65,10 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
             final useMenu = subpages.length > kMaxSegmentedChoices;
             final useSegment = subpages.length > 1 && !useMenu;
             final siteManagerInSidebar = SiteManagerInSidebar.of(context);
+            final icon = viewerConfig.website.definition.options.icon;
             return CupertinoAppBar(
               canHide: hasItem,
+              titleLeading: icon.trim().isEmpty ? null : SiteIcon(source: icon),
               title: useMenu ? null : endpoint.name,
               titleWidget: useMenu
                   ? _ListSubpageMenu(title: endpoint.name)
@@ -145,9 +148,8 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
             ),
       ScriptEndpointSource(:final source) =>
         source.contains('{search}') ||
-            RegExp(
-              r"""\$vars\s*\.\s*get\s*\(\s*['"]search['"]""",
-            ).hasMatch(source),
+            RegExp(r"""\$vars\s*\.\s*get\s*\(\s*['"]search['"]""")
+                .hasMatch(source),
     };
   }
 

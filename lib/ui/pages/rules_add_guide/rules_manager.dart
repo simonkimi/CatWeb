@@ -8,6 +8,7 @@ import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/site_config/site_details_page.dart';
 import 'package:catweb/ui/pages/setting_page/setting_page.dart';
 import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
+import 'package:catweb/ui/widgets/site_icon.dart';
 import 'package:catweb/utils/widget.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
@@ -97,6 +98,9 @@ class _SiteManagerList extends StatelessWidget {
     return siteService.currentSiteNotifier.obx((site) {
       return CupertinoCardTile(
         selected: site?.id == db.id,
+        leading: blueprint != null && blueprint.options.icon.trim().isNotEmpty
+            ? Center(child: SiteIcon(source: blueprint.options.icon))
+            : null,
         title: Text(blueprint?.meta.name ?? 'Invalid site'),
         subtitle: Text(
           blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 4；旧版本 3 会在加载时迁移',

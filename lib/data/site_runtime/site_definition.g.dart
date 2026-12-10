@@ -98,6 +98,7 @@ const _$DomainMatchModeEnumMap = {
 };
 
 _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
+  icon: json['icon'] as String? ?? '',
   ignoreCertificate: json['ignoreCertificate'] as bool? ?? false,
   disableSafeMode: json['disableSafeMode'] as bool? ?? false,
   cacheMode:
@@ -123,6 +124,7 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
 
 Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
     <String, dynamic>{
+      'icon': instance.icon,
       'ignoreCertificate': instance.ignoreCertificate,
       'disableSafeMode': instance.disableSafeMode,
       'cacheMode': _$SiteCacheModeEnumMap[instance.cacheMode]!,

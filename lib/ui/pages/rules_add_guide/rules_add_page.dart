@@ -30,6 +30,7 @@ class _RulesEditPageState extends State<RulesEditPage> {
   late final RulesEditorController editor;
   late final TextEditingController idController;
   late final TextEditingController nameController;
+  late final TextEditingController iconController;
   late final TextEditingController namespaceController;
   late final TextEditingController baseUrlController;
   late final TextEditingController versionController;
@@ -50,6 +51,9 @@ class _RulesEditPageState extends State<RulesEditPage> {
     final meta = editor.definition.meta;
     idController = TextEditingController(text: meta.id);
     nameController = TextEditingController(text: meta.name);
+    iconController = TextEditingController(
+      text: editor.definition.options.icon,
+    );
     namespaceController = TextEditingController(text: meta.namespace);
     baseUrlController = TextEditingController(text: meta.baseUrl);
     versionController = TextEditingController(text: meta.version);
@@ -141,6 +145,12 @@ class _RulesEditPageState extends State<RulesEditPage> {
           ),
         RuleSectionTitle('站点'),
         RuleTextField(label: I.of(context).name, controller: nameController),
+        RuleTextField(
+          label: '图标',
+          controller: iconController,
+          placeholder: '图片 URL 或 data:image/...;base64,...',
+          keyboardType: TextInputType.url,
+        ),
         RuleTextField(label: '命名空间', controller: namespaceController),
         RuleTextField(
           label: I.of(context).base_url,
@@ -196,6 +206,9 @@ class _RulesEditPageState extends State<RulesEditPage> {
         author: authorController.text.trim(),
         supportUrl: supportUrlController.text.trim(),
       );
+      editor.updateOptions(
+        editor.definition.options.copyWith(icon: iconController.text.trim()),
+      );
       editor.updateSource(
         downloadURL: downloadUrlController.text.trim(),
         updateURL: updateUrlController.text.trim(),
@@ -235,6 +248,7 @@ class _RulesEditPageState extends State<RulesEditPage> {
     editor.dispose();
     idController.dispose();
     nameController.dispose();
+    iconController.dispose();
     namespaceController.dispose();
     baseUrlController.dispose();
     versionController.dispose();

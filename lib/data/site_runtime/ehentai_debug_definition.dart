@@ -88,6 +88,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
   options: SiteOptions(
+    icon: 'https://e-hentai.org/favicon.ico',
     ignoreCertificate: true,
     activeDomains: const ['api.e-hentai.org'],
     headers: const [],

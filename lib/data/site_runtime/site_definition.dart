@@ -32,6 +32,7 @@ sealed class SiteMeta with _$SiteMeta {
   const factory SiteMeta({
     @Default('') String id,
     @Default('') String name,
+
     @Default('') String namespace,
     @Default('') String baseUrl,
     @Default('') String version,
@@ -163,6 +164,8 @@ sealed class DomainValueRule with _$DomainValueRule {
 sealed class SiteOptions with _$SiteOptions {
   @JsonSerializable(explicitToJson: true)
   const factory SiteOptions({
+    /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
+    @Default('') String icon,
     @Default(false) bool ignoreCertificate,
 
     /// 导入规则时把站点安全模式默认关掉。导入后仍可在网站设置里打开。

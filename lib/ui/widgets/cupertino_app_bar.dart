@@ -45,6 +45,7 @@ class CupertinoAppBar extends StatefulWidget {
     this.padding = const EdgeInsets.symmetric(horizontal: 10),
     this.automaticallyImplyLeading = true,
     this.titleWidget,
+    this.titleLeading,
     this.tabBar,
     this.tabBarHeight,
     this.canHide = true,
@@ -52,6 +53,7 @@ class CupertinoAppBar extends StatefulWidget {
 
   final String? title;
   final Widget? titleWidget;
+  final Widget? titleLeading;
   final Widget? leading;
   final List<Widget>? actions;
   final Color? backgroundColor;
@@ -218,6 +220,28 @@ class _CupertinoAppBarState extends State<CupertinoAppBar>
       leading ??= const CupertinoNavigationBarBackButton();
     }
 
+    Widget? title = widget.titleWidget;
+    if (title == null && widget.title != null) {
+      title = Text(
+        widget.title!,
+        style: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: FixColor.title.resolveFrom(context),
+        ),
+      );
+    }
+    if (title != null && widget.titleLeading != null) {
+      title = Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          widget.titleLeading!,
+          const SizedBox(width: 8),
+          Flexible(child: title),
+        ],
+      );
+    }
+
     return SizedBox(
       height: kCupertinoNavigatorBar,
       child: Padding(
@@ -226,20 +250,7 @@ class _CupertinoAppBarState extends State<CupertinoAppBar>
           children: [
             if (leading != null)
               Align(alignment: Alignment.centerLeft, child: leading),
-            if (widget.titleWidget != null)
-              Align(alignment: Alignment.center, child: widget.titleWidget)
-            else if (widget.title != null)
-              Align(
-                alignment: Alignment.center,
-                child: Text(
-                  widget.title!,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: FixColor.title.resolveFrom(context),
-                  ),
-                ),
-              ),
+            if (title != null) Align(alignment: Alignment.center, child: title),
             Align(
               alignment: Alignment.centerRight,
               child: Row(
