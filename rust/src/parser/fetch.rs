@@ -18,6 +18,11 @@ use reqwest::{
 };
 use serde_json::Value;
 
+use super::{
+    header_script::{self, HeaderConfig},
+    script::Host,
+};
+
 use crate::models::runtime::{ParserCookie, ParserFetchContext};
 
 const MAX_BODY: usize = 8 * 1024 * 1024;
@@ -28,6 +33,8 @@ pub(super) struct FetchState {
     pub(super) cookies: Vec<ParserCookie>,
     page_url: String,
     allowed_domain: String,
+    pub(super) manual_headers: bool,
+    pub(super) headers: HeaderConfig,
 }
 
 impl FetchState {
@@ -36,6 +43,8 @@ impl FetchState {
             cookies: fetch.cookies.clone(),
             page_url: fetch.page_url.clone(),
             allowed_domain: fetch.allowed_domain.trim().to_ascii_lowercase(),
+            manual_headers: false,
+            headers: HeaderConfig::default(),
         }
     }
 }
@@ -58,7 +67,57 @@ pub(super) fn invoke(
     context: &mut Context,
 ) -> JsResult<JsValue> {
     let raw_url = string_arg(args, 0)?;
-    let config = parse_config(args.get(1), context)?;
+    let mut config = parse_config(args.get(1), context)?;
+    let (url, headers, manual, fetch) = {
+        let state = state.borrow();
+        let url = request_url(&state, &raw_url, &config).map_err(type_error_owned)?;
+        if !host_allowed(&url, &state.allowed_domain) {
+            return Ok(JsValue::null());
+        }
+        (
+            url,
+            state.headers.clone(),
+            state.manual_headers,
+            ParserFetchContext {
+                page_url: state.page_url.clone(),
+                allowed_domain: state.allowed_domain.clone(),
+                cookies: state.cookies.clone(),
+            },
+        )
+    };
+    // Header-internal fetches never inherit headers or invoke another Header script.
+    if manual {
+        config.with_cookies = false;
+    }
+    let mut patch = None;
+    if !manual {
+        // Preserve the page-fetch API: raw Cookie headers are ignored there;
+        // Cookie headers from site rules/scripts and manual Header fetches are explicit.
+        config
+            .headers
+            .retain(|(name, _)| !name.eq_ignore_ascii_case("cookie"));
+        config.headers.extend(
+            headers
+                .fixed(url.host_str().unwrap_or(""), context)
+                .map_err(type_error_owned)?,
+        );
+        if !headers.script.trim().is_empty() {
+            let host = context.get_data::<Host>().expect("script host installed");
+            let runtime = host.variables.borrow().runtime.clone();
+            let dictionary = host.dictionary.clone();
+            let output = header_script::run_header_script(
+                &headers.script,
+                url.as_str(),
+                runtime,
+                dictionary,
+                fetch,
+            )
+            .map_err(|e| type_error_owned(e.message))?;
+            config.headers.extend(output.headers);
+            patch = Some(output.environment);
+        }
+    }
+
     let prepared = {
         let state = state.borrow();
         prepare(&state, &raw_url, &config).map_err(type_error_owned)?
@@ -66,6 +125,23 @@ pub(super) fn invoke(
     let Some(prepared) = prepared else {
         return Ok(JsValue::null());
     };
+    if let Some(patch) = patch {
+        if let Some(commit) = &headers.commit {
+            commit(&patch).map_err(type_error_owned)?;
+        }
+        let mut variables = context
+            .get_data::<Host>()
+            .expect("script host installed")
+            .variables
+            .borrow_mut();
+        variables.runtime.apply(&patch);
+        // These writes have already been committed. Do not replay stale page writes later.
+        for key in patch.keys() {
+            variables.patch.global.remove(key);
+            variables.patch.scope.remove(key);
+            variables.patch.local.remove(key);
+        }
+    }
     let outcome = match execute(&prepared) {
         Ok(outcome) => outcome,
         Err(error) if error.contains(DENIED) => return Ok(JsValue::null()),
@@ -98,23 +174,25 @@ struct Outcome {
     final_url: Url,
 }
 
+fn request_url(state: &FetchState, raw_url: &str, config: &FetchConfig) -> Result<Url, String> {
+    let mut url = resolve_url(&state.page_url, raw_url)?;
+    if !config.params.is_empty() {
+        let mut pairs = url.query_pairs_mut();
+        for (name, value) in &config.params {
+            pairs.append_pair(name, value);
+        }
+    }
+    Ok(url)
+}
+
 fn prepare(
     state: &FetchState,
     raw_url: &str,
     config: &FetchConfig,
 ) -> Result<Option<Prepared>, String> {
-    let url = resolve_url(&state.page_url, raw_url)?;
+    let url = request_url(state, raw_url, config)?;
     if !host_allowed(&url, &state.allowed_domain) {
         return Ok(None);
-    }
-    let mut url = url;
-    if !config.params.is_empty() {
-        {
-            let mut pairs = url.query_pairs_mut();
-            for (name, value) in &config.params {
-                pairs.append_pair(name, value);
-            }
-        }
     }
     let headers = request_headers(state, &url, config)?;
     install_crypto_provider();
@@ -221,7 +299,7 @@ fn request_headers(
             .map_err(|_| format!("invalid header name: {name}"))?;
         let header_value = HeaderValue::try_from(value.as_str())
             .map_err(|_| format!("invalid header value: {name}"))?;
-        headers.append(header_name, header_value);
+        headers.insert(header_name, header_value);
     }
     if config.json_body
         && !headers
@@ -250,6 +328,17 @@ fn cookie_header(state: &FetchState, url: &Url, config: &FetchConfig) -> String 
                 continue;
             }
             pairs.insert(cookie.name.clone(), cookie.value.clone());
+        }
+    }
+    for (_, header) in config
+        .headers
+        .iter()
+        .filter(|(name, _)| name.eq_ignore_ascii_case("cookie"))
+    {
+        for part in header.split(';') {
+            if let Some((name, value)) = part.split_once('=') {
+                pairs.insert(name.trim().to_owned(), value.trim().to_owned());
+            }
         }
     }
     for (name, value) in &config.cookies {
@@ -772,6 +861,8 @@ mod tests {
             },
         ];
         let state = FetchState {
+            manual_headers: false,
+            headers: HeaderConfig::default(),
             cookies,
             page_url: String::new(),
             allowed_domain: String::new(),

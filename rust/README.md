@@ -112,6 +112,10 @@ $setResult(prefix + ' / ' + $arg.trim())
 
 ## 页面 JavaScript 接口
 
+站点 Header 脚本复用本节宿主接口，并注入 `$url`，返回增量 Header 对象。
+Header 内部 `$fetch` 只使用手动 Header/Cookie，不注入固定规则且不再次运行 Header 脚本。
+合并规则、变量即时提交及完整示例见 [动态 Header 脚本](../docs/site-runtime-v6.md#动态-header-脚本)。
+
 整页脚本通过 `runPageScript` 执行，脚本体必须 `return` 一个页面 JSON 对象。
 Boa 标准 JavaScript 内置对象（如 `Date`、`JSON`、`Math`）可直接使用；
 宿主提供的接口与字段脚本有以下区别：

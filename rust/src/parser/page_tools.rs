@@ -14,7 +14,7 @@ use crate::models::runtime::ParserCookie;
 
 use super::{page_script::PageFetch, script::type_error};
 
-/// Utilities are installed only in whole-page scripts, not field engines.
+/// Utilities are shared by whole-page and Header scripts, not field engines.
 pub(super) fn install(context: &mut Context) -> JsResult<()> {
     let crypto = ObjectInitializer::new(context)
         .function(NativeFunction::from_fn_ptr(md5), js_string!("md5"), 1)

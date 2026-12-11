@@ -158,7 +158,11 @@ final class DioHttpTransport implements HttpTransport {
             responseType: ResponseType.bytes,
             validateStatus: (_) => true,
             followRedirects: restrict ? false : null,
-            extra: _cacheOptions(request).toExtra(),
+            extra: {
+              ..._cacheOptions(request).toExtra(),
+              if (request.headerContext != null)
+                headerRequestContextKey: request.headerContext,
+            },
           ),
           cancelToken: cancelToken,
         );

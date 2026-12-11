@@ -189,6 +189,9 @@ sealed class SiteOptions with _$SiteOptions {
     /// [cacheMode] 为 [SiteCacheMode.days] 时的保留天数。
     @Default(1) int cacheDays,
     @Default(<DomainValueRule>[]) List<DomainValueRule> headers,
+
+    /// JavaScript function body returning incremental request headers.
+    @Default('') String headerScript,
     @Default(<DomainValueRule>[]) List<DomainValueRule> cookies,
 
     /// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。

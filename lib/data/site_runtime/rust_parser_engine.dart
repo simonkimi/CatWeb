@@ -54,6 +54,18 @@ typedef NativePageScript = Future<native_runtime.PageScriptOutput> Function({
   native_runtime.ParserFetchContext? fetch,
 });
 
+typedef NativeHeaderPageScript =
+    Future<native_runtime.PageScriptOutput> Function({
+      required String source,
+      native_runtime.ParserRuntimeContext? runtime,
+      native_dictionary.Dictionary? dictionary,
+      native_runtime.ParserFetchContext? fetch,
+      required String headersJson,
+      required String headerScript,
+      required Future<String> Function(native_runtime.ParserEnvironmentPatch)
+      onHeaderCommit,
+    });
+
 /// 将列表、画廊、阅读器及 HTML／XML／JSON 自动补全规则和结果适配到 Rust。
 /// 解析失败保留诊断并返回空值；站点显式失败仍抛出 ParserException。
 final class RustParserEngine implements ParserEngine {
@@ -64,6 +76,7 @@ final class RustParserEngine implements ParserEngine {
     this.readerParser = native_parser.parseReader,
     this.autoCompleteParser = native_parser.parseAutoComplete,
     this.pageScript = native_parser.runPageScript,
+    this.headerPageScript = native_parser.runPageScriptWithHeaders,
   });
 
   final native_dictionary.Dictionary? dictionary;
@@ -73,6 +86,7 @@ final class RustParserEngine implements ParserEngine {
   final NativeReaderParser readerParser;
   final NativeAutoCompleteParser autoCompleteParser;
   final NativePageScript pageScript;
+  final NativeHeaderPageScript headerPageScript;
 
   @override
   Future<ParsedPayload<T>> parse<T>(
@@ -85,7 +99,7 @@ final class RustParserEngine implements ParserEngine {
     }
     final config = _config(job.parser.config);
     final runtime =
-        (_runtime(job.runtime) ??
+        (toNativeRuntime(job.runtime) ??
                 native_runtime.ParserRuntimeContext(
                   isFragment: false,
                   dark: false,
@@ -228,12 +242,41 @@ final class RustParserEngine implements ParserEngine {
   ) async {
     cancellation.throwIfCancelled();
     final output = await _invoke(
-      () => pageScript(
-        source: job.source,
-        runtime: _runtime(job.runtime),
-        dictionary: dictionary,
-        fetch: _fetchContext(job),
-      ),
+      () =>
+          job.headerOptions.headerScript.trim().isEmpty &&
+              job.headerOptions.headers.isEmpty
+          ? pageScript(
+              source: job.source,
+              runtime: toNativeRuntime(job.runtime),
+              dictionary: dictionary,
+              fetch: _fetchContext(job),
+            )
+          : headerPageScript(
+              source: job.source,
+              runtime: toNativeRuntime(job.runtime),
+              dictionary: dictionary,
+              fetch: _fetchContext(job),
+              headersJson: jsonEncode(
+                job.headerOptions.headers.map((r) => r.toJson()).toList(),
+              ),
+              headerScript: job.headerOptions.headerScript,
+              onHeaderCommit: (nativePatch) async {
+                try {
+                  cancellation.throwIfCancelled();
+                  final patch = fromNativeEnvironment(nativePatch);
+                  if (patch.isEmpty) return '';
+                  if (job.headerContext == null) {
+                    throw const SiteRuntimeException(
+                      'Missing Header variable commit context',
+                    );
+                  }
+                  await job.headerContext!.commit(patch);
+                  return '';
+                } catch (error) {
+                  return error.toString();
+                }
+              },
+            ),
       cancellation,
       label: 'script/${job.endpoint.id}',
       bytes: job.source.length,
@@ -346,17 +389,7 @@ ParsedPayload<T> _payload<T>({
     countPerPage: countPerPage,
     pageCount: pageCount,
     isLast: isLast,
-    environment: EnvironmentPatch(
-      global: environment.global.map(
-        (key, value) => MapEntry(key, _scalarValue(value)),
-      ),
-      scope: environment.scope.map(
-        (key, value) => MapEntry(key, _scalarValue(value)),
-      ),
-      local: environment.local.map(
-        (key, value) => MapEntry(key, _scalarValue(value)),
-      ),
-    ),
+    environment: fromNativeEnvironment(environment),
   );
 }
 
@@ -382,8 +415,9 @@ native_runtime.ParserFetchContext? _fetchContext<T>(PageScriptJob<T> job) {
   );
 }
 
-native_runtime.ParserRuntimeContext? _runtime(ParserRuntimeContext? runtime) =>
-    runtime == null
+native_runtime.ParserRuntimeContext? toNativeRuntime(
+  ParserRuntimeContext? runtime,
+) => runtime == null
     ? null
     : native_runtime.ParserRuntimeContext(
         isFragment: false,
@@ -408,7 +442,7 @@ native_runtime.ParserScalar _scalar(Object? value) => switch (value) {
   _ => throw const SiteRuntimeException('解析器变量必须是 JSON 标量，数字必须有限'),
 };
 
-Object? _scalarValue(native_runtime.ParserScalar value) => switch (value) {
+Object? fromNativeScalar(native_runtime.ParserScalar value) => switch (value) {
   native_runtime.ParserScalar_Null() => null,
   native_runtime.ParserScalar_Boolean(:final field0) => field0,
   native_runtime.ParserScalar_Integer(:final field0) => field0,
@@ -654,3 +688,17 @@ DocumentFragment? _fragment(native.DocumentFragment? fragment) =>
         format: DocumentFormat.values.byName(fragment.format.name),
         content: fragment.content,
       );
+
+EnvironmentPatch fromNativeEnvironment(
+  native_runtime.ParserEnvironmentPatch environment,
+) => EnvironmentPatch(
+  global: environment.global.map(
+    (key, value) => MapEntry(key, fromNativeScalar(value)),
+  ),
+  scope: environment.scope.map(
+    (key, value) => MapEntry(key, fromNativeScalar(value)),
+  ),
+  local: environment.local.map(
+    (key, value) => MapEntry(key, fromNativeScalar(value)),
+  ),
+);

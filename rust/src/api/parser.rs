@@ -5,6 +5,7 @@ use crate::models::{
     result::{AutoCompleteResult, GalleryParserResult, ImageReaderResult, ListParserResult},
     selector::ParserConfig,
 };
+use flutter_rust_bridge::DartFnFuture;
 
 struct TraceGuard;
 
@@ -95,5 +96,51 @@ pub fn parse_auto_complete(
         &config,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
+    )
+}
+
+/// Compute incremental headers using the same host tools as page scripts.
+pub fn run_header_script(
+    source: String,
+    url: String,
+    runtime: Option<ParserRuntimeContext>,
+    dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
+    fetch: Option<ParserFetchContext>,
+) -> Result<crate::models::runtime::HeaderScriptOutput, ParseError> {
+    crate::parser::run_header_script(
+        &source,
+        &url,
+        runtime.unwrap_or_default(),
+        dictionary.as_ref().map(|d| (**d).clone()),
+        fetch.unwrap_or_default(),
+    )
+}
+
+/// Page scripts can commit successful Header writes before sending each fetch.
+pub fn run_page_script_with_headers(
+    source: String,
+    runtime: Option<ParserRuntimeContext>,
+    dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
+    fetch: Option<ParserFetchContext>,
+    headers_json: String,
+    header_script: String,
+    on_header_commit: impl Fn(crate::models::runtime::ParserEnvironmentPatch) -> DartFnFuture<String>
+    + Send
+    + Sync
+    + 'static,
+) -> Result<PageScriptOutput, ParseError> {
+    crate::parser::run_page_script_with_headers(
+        &source,
+        runtime.unwrap_or_default(),
+        dictionary.as_ref().map(|d| (**d).clone()),
+        fetch.unwrap_or_default(),
+        &headers_json,
+        &header_script,
+        std::sync::Arc::new(move |patch| {
+            let error = flutter_rust_bridge::for_generated::futures::executor::block_on(
+                on_header_commit(patch.clone()),
+            );
+            if error.is_empty() { Ok(()) } else { Err(error) }
+        }),
     )
 }

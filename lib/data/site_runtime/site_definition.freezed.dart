@@ -1188,7 +1188,8 @@ mixin _$SiteOptions {
 /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
  String get icon; bool get ignoreCertificate;/// 导入规则时把站点安全模式默认关掉。导入后仍可在网站设置里打开。
  bool get disableSafeMode; SiteCacheMode get cacheMode;/// [cacheMode] 为 [SiteCacheMode.days] 时的保留天数。
- int get cacheDays; List<DomainValueRule> get headers; List<DomainValueRule> get cookies;/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
+ int get cacheDays; List<DomainValueRule> get headers;/// JavaScript function body returning incremental request headers.
+ String get headerScript; List<DomainValueRule> get cookies;/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
  List<String> get activeDomains;
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -1203,20 +1204,20 @@ $SiteOptionsCopyWith<SiteOptions> get copyWith => _$SiteOptionsCopyWithImpl<Site
 @override
 bool operator ==(Object other) {
   final _this = this as SiteOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.ignoreCertificate, _this.ignoreCertificate) || other.ignoreCertificate == _this.ignoreCertificate)&&(identical(other.disableSafeMode, _this.disableSafeMode) || other.disableSafeMode == _this.disableSafeMode)&&(identical(other.cacheMode, _this.cacheMode) || other.cacheMode == _this.cacheMode)&&(identical(other.cacheDays, _this.cacheDays) || other.cacheDays == _this.cacheDays)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.ignoreCertificate, _this.ignoreCertificate) || other.ignoreCertificate == _this.ignoreCertificate)&&(identical(other.disableSafeMode, _this.disableSafeMode) || other.disableSafeMode == _this.disableSafeMode)&&(identical(other.cacheMode, _this.cacheMode) || other.cacheMode == _this.cacheMode)&&(identical(other.cacheDays, _this.cacheDays) || other.cacheDays == _this.cacheDays)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.headerScript, _this.headerScript) || other.headerScript == _this.headerScript)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteOptions;
-  return Object.hash(runtimeType,_this.icon,_this.ignoreCertificate,_this.disableSafeMode,_this.cacheMode,_this.cacheDays,const DeepCollectionEquality().hash(_this.headers),const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
+  return Object.hash(runtimeType,_this.icon,_this.ignoreCertificate,_this.disableSafeMode,_this.cacheMode,_this.cacheDays,const DeepCollectionEquality().hash(_this.headers),_this.headerScript,const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
 }
 
 @override
 String toString() {
   final _this = this as SiteOptions;
-  return 'SiteOptions(icon: ${_this.icon}, ignoreCertificate: ${_this.ignoreCertificate}, disableSafeMode: ${_this.disableSafeMode}, cacheMode: ${_this.cacheMode}, cacheDays: ${_this.cacheDays}, headers: ${_this.headers}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
+  return 'SiteOptions(icon: ${_this.icon}, ignoreCertificate: ${_this.ignoreCertificate}, disableSafeMode: ${_this.disableSafeMode}, cacheMode: ${_this.cacheMode}, cacheDays: ${_this.cacheDays}, headers: ${_this.headers}, headerScript: ${_this.headerScript}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
 }
 
 
@@ -1227,7 +1228,7 @@ abstract mixin class $SiteOptionsCopyWith<$Res>  {
   factory $SiteOptionsCopyWith(SiteOptions value, $Res Function(SiteOptions) _then) = _$SiteOptionsCopyWithImpl;
 @useResult
 $Res call({
- String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, List<DomainValueRule> cookies, List<String> activeDomains
+ String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, String headerScript, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
@@ -1244,7 +1245,7 @@ class _$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? cookies = null,Object? activeDomains = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? headerScript = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(SiteOptions(
 icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,ignoreCertificate: null == ignoreCertificate ? _self.ignoreCertificate : ignoreCertificate // ignore: cast_nullable_to_non_nullable
@@ -1252,7 +1253,8 @@ as bool,disableSafeMode: null == disableSafeMode ? _self.disableSafeMode : disab
 as bool,cacheMode: null == cacheMode ? _self.cacheMode : cacheMode // ignore: cast_nullable_to_non_nullable
 as SiteCacheMode,cacheDays: null == cacheDays ? _self.cacheDays : cacheDays // ignore: cast_nullable_to_non_nullable
 as int,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
-as List<DomainValueRule>,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
+as List<DomainValueRule>,headerScript: null == headerScript ? _self.headerScript : headerScript // ignore: cast_nullable_to_non_nullable
+as String,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,activeDomains: null == activeDomains ? _self.activeDomains : activeDomains // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
@@ -1336,10 +1338,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  String headerScript,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.cookies,_that.activeDomains);case _:
+return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.headerScript,_that.cookies,_that.activeDomains);case _:
   return orElse();
 
 }
@@ -1357,10 +1359,10 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  String headerScript,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions():
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.cookies,_that.activeDomains);}
+return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.headerScript,_that.cookies,_that.activeDomains);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1374,10 +1376,10 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  String headerScript,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.cookies,_that.activeDomains);case _:
+return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.headerScript,_that.cookies,_that.activeDomains);case _:
   return null;
 
 }
@@ -1389,7 +1391,7 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 
 @JsonSerializable(explicitToJson: true)
 class _SiteOptions implements SiteOptions {
-  const _SiteOptions({this.icon = '', this.ignoreCertificate = false, this.disableSafeMode = false, this.cacheMode = SiteCacheMode.standard, this.cacheDays = 1,  List<DomainValueRule> headers = const <DomainValueRule>[],  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _headers = headers,_cookies = cookies,_activeDomains = activeDomains;
+  const _SiteOptions({this.icon = '', this.ignoreCertificate = false, this.disableSafeMode = false, this.cacheMode = SiteCacheMode.standard, this.cacheDays = 1,  List<DomainValueRule> headers = const <DomainValueRule>[], this.headerScript = '',  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _headers = headers,_cookies = cookies,_activeDomains = activeDomains;
   factory _SiteOptions.fromJson(Map<String, dynamic> json) => _$SiteOptionsFromJson(json);
 
 /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
@@ -1407,6 +1409,8 @@ class _SiteOptions implements SiteOptions {
   return EqualUnmodifiableListView(_headers);
 }
 
+/// JavaScript function body returning incremental request headers.
+@override@JsonKey() final  String headerScript;
  final  List<DomainValueRule> _cookies;
 @override@JsonKey() List<DomainValueRule> get cookies {
   if (_cookies is EqualUnmodifiableListView) return _cookies;
@@ -1437,18 +1441,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.ignoreCertificate, ignoreCertificate) || other.ignoreCertificate == ignoreCertificate)&&(identical(other.disableSafeMode, disableSafeMode) || other.disableSafeMode == disableSafeMode)&&(identical(other.cacheMode, cacheMode) || other.cacheMode == cacheMode)&&(identical(other.cacheDays, cacheDays) || other.cacheDays == cacheDays)&&const DeepCollectionEquality().equals(other.headers, _headers)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.ignoreCertificate, ignoreCertificate) || other.ignoreCertificate == ignoreCertificate)&&(identical(other.disableSafeMode, disableSafeMode) || other.disableSafeMode == disableSafeMode)&&(identical(other.cacheMode, cacheMode) || other.cacheMode == cacheMode)&&(identical(other.cacheDays, cacheDays) || other.cacheDays == cacheDays)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.headerScript, headerScript) || other.headerScript == headerScript)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,icon,ignoreCertificate,disableSafeMode,cacheMode,cacheDays,const DeepCollectionEquality().hash(_headers),const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
+    return Object.hash(runtimeType,icon,ignoreCertificate,disableSafeMode,cacheMode,cacheDays,const DeepCollectionEquality().hash(_headers),headerScript,const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
 }
 
 @override
 String toString() {
-    return 'SiteOptions(icon: $icon, ignoreCertificate: $ignoreCertificate, disableSafeMode: $disableSafeMode, cacheMode: $cacheMode, cacheDays: $cacheDays, headers: $headers, cookies: $cookies, activeDomains: $activeDomains)';
+    return 'SiteOptions(icon: $icon, ignoreCertificate: $ignoreCertificate, disableSafeMode: $disableSafeMode, cacheMode: $cacheMode, cacheDays: $cacheDays, headers: $headers, headerScript: $headerScript, cookies: $cookies, activeDomains: $activeDomains)';
 }
 
 
@@ -1459,7 +1463,7 @@ abstract mixin class _$SiteOptionsCopyWith<$Res> implements $SiteOptionsCopyWith
   factory _$SiteOptionsCopyWith(_SiteOptions value, $Res Function(_SiteOptions) _then) = __$SiteOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, List<DomainValueRule> cookies, List<String> activeDomains
+ String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, String headerScript, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
@@ -1476,7 +1480,7 @@ class __$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? cookies = null,Object? activeDomains = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? headerScript = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(_SiteOptions(
 icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,ignoreCertificate: null == ignoreCertificate ? _self.ignoreCertificate : ignoreCertificate // ignore: cast_nullable_to_non_nullable
@@ -1484,7 +1488,8 @@ as bool,disableSafeMode: null == disableSafeMode ? _self.disableSafeMode : disab
 as bool,cacheMode: null == cacheMode ? _self.cacheMode : cacheMode // ignore: cast_nullable_to_non_nullable
 as SiteCacheMode,cacheDays: null == cacheDays ? _self.cacheDays : cacheDays // ignore: cast_nullable_to_non_nullable
 as int,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
-as List<DomainValueRule>,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
+as List<DomainValueRule>,headerScript: null == headerScript ? _self.headerScript : headerScript // ignore: cast_nullable_to_non_nullable
+as String,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,activeDomains: null == activeDomains ? _self._activeDomains : activeDomains // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));

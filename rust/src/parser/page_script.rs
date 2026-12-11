@@ -23,10 +23,19 @@ pub(super) struct PageFetch {
 
 pub fn run_page_script(
     source: &str,
-    mut runtime: ParserRuntimeContext,
+    runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,
     fetch: ParserFetchContext,
 ) -> Result<PageScriptOutput, ParseError> {
+    let mut context = create_context(runtime, dictionary, &fetch)?;
+    finish_page(&mut context, source)
+}
+
+pub(super) fn create_context(
+    mut runtime: ParserRuntimeContext,
+    dictionary: Option<Dictionary>,
+    fetch: &ParserFetchContext,
+) -> Result<Context, ParseError> {
     validate_runtime(&runtime)?;
     runtime.normalize();
     let dark = runtime.dark;
@@ -43,17 +52,36 @@ pub fn run_page_script(
         diagnostics: Vec::new(),
     }));
     context.insert_data(Host {
-        variables: variables.clone(),
+        variables,
         dictionary,
         dark,
     });
     context.insert_data(PageFetch {
-        state: Rc::new(RefCell::new(FetchState::new(&fetch))),
+        state: Rc::new(RefCell::new(FetchState::new(fetch))),
     });
-    let json = call(&mut context, source).map_err(script_error)?;
+    Ok(context)
+}
+
+pub(super) fn finish_page(
+    context: &mut Context,
+    source: &str,
+) -> Result<PageScriptOutput, ParseError> {
+    let value = call(context, source).map_err(script_error)?;
+    let Some(json) = value.to_json(context).map_err(script_error)? else {
+        return Err(script_error("page script must return an object"));
+    };
+    if !json.is_object() {
+        return Err(script_error("page script must return an object"));
+    }
     Ok(PageScriptOutput {
-        json,
-        environment: variables.borrow().patch.clone(),
+        json: serde_json::to_string(&json).map_err(script_error)?,
+        environment: context
+            .get_data::<Host>()
+            .expect("script host installed")
+            .variables
+            .borrow()
+            .patch
+            .clone(),
     })
 }
 
@@ -136,7 +164,7 @@ fn parse_html(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<
     Ok(node(doc, root, context))
 }
 
-fn call(context: &mut Context, source: &str) -> JsResult<String> {
+pub(super) fn call(context: &mut Context, source: &str) -> JsResult<JsValue> {
     let wrapped = format!("(function() {{\n{source}\n}})");
     let script = Script::parse(Source::from_bytes(wrapped.as_bytes()), None, context)?;
     script.codeblock(context)?;
@@ -155,14 +183,7 @@ fn call(context: &mut Context, source: &str) -> JsResult<String> {
     let global = context.global_object();
     global.set(js_string!("$var"), vars, true, context)?;
     global.set(js_string!("$dict"), dict, true, context)?;
-    let value = function.call(&JsValue::undefined(), &[], context)?;
-    let Some(json) = value.to_json(context)? else {
-        return Err(type_error("page script must return an object"));
-    };
-    if !json.is_object() {
-        return Err(type_error("page script must return an object"));
-    }
-    serde_json::to_string(&json).map_err(|error| owned_error(error.to_string()))
+    function.call(&JsValue::undefined(), &[], context)
 }
 
 fn owned_error(message: String) -> JsError {

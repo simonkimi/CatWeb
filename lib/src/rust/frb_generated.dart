@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1176653796;
+  int get rustContentHash => 220006483;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -133,11 +133,29 @@ abstract class RustLibApi extends BaseApi {
     Dictionary? dictionary,
   });
 
+  Future<HeaderScriptOutput> crateApiParserRunHeaderScript({
+    required String source,
+    required String url,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+  });
+
   Future<PageScriptOutput> crateApiParserRunPageScript({
     required String source,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
     ParserFetchContext? fetch,
+  });
+
+  Future<PageScriptOutput> crateApiParserRunPageScriptWithHeaders({
+    required String source,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+    required String headersJson,
+    required String headerScript,
+    required FutureOr<String> Function(ParserEnvironmentPatch) onHeaderCommit,
   });
 
   RustArcIncrementStrongCountFnType
@@ -484,6 +502,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Future<HeaderScriptOutput> crateApiParserRunHeaderScript({
+    required String source,
+    required String url,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(source, serializer);
+          sse_encode_String(url, serializer);
+          sse_encode_opt_box_autoadd_parser_runtime_context(
+            runtime,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+            dictionary,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_header_script_output,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiParserRunHeaderScriptConstMeta,
+        argValues: [source, url, runtime, dictionary, fetch],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiParserRunHeaderScriptConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_header_script",
+        argNames: ["source", "url", "runtime", "dictionary", "fetch"],
+      );
+
+  @override
   Future<PageScriptOutput> crateApiParserRunPageScript({
     required String source,
     ParserRuntimeContext? runtime,
@@ -507,7 +572,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -528,6 +593,111 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         argNames: ["source", "runtime", "dictionary", "fetch"],
       );
 
+  @override
+  Future<PageScriptOutput> crateApiParserRunPageScriptWithHeaders({
+    required String source,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+    required String headersJson,
+    required String headerScript,
+    required FutureOr<String> Function(ParserEnvironmentPatch) onHeaderCommit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(source, serializer);
+          sse_encode_opt_box_autoadd_parser_runtime_context(
+            runtime,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+            dictionary,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
+          sse_encode_String(headersJson, serializer);
+          sse_encode_String(headerScript, serializer);
+          sse_encode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+            onHeaderCommit,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_page_script_output,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiParserRunPageScriptWithHeadersConstMeta,
+        argValues: [
+          source,
+          runtime,
+          dictionary,
+          fetch,
+          headersJson,
+          headerScript,
+          onHeaderCommit,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiParserRunPageScriptWithHeadersConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_page_script_with_headers",
+        argNames: [
+          "source",
+          "runtime",
+          "dictionary",
+          "fetch",
+          "headersJson",
+          "headerScript",
+          "onHeaderCommit",
+        ],
+      );
+
+  Future<void> Function(int, dynamic)
+  encode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+    FutureOr<String> Function(ParserEnvironmentPatch) raw,
+  ) {
+    return (callId, rawArg0) async {
+      final arg0 = dco_decode_parser_environment_patch(rawArg0);
+
+      Box<String>? rawOutput;
+      Box<AnyhowException>? rawError;
+      try {
+        rawOutput = Box(await raw(arg0));
+      } catch (e, s) {
+        rawError = Box(AnyhowException("$e\n\n$s"));
+      }
+
+      final serializer = SseSerializer(generalizedFrbRustBinding);
+      assert((rawOutput != null) ^ (rawError != null));
+      if (rawOutput != null) {
+        serializer.buffer.putUint8(0);
+        sse_encode_String(rawOutput.value, serializer);
+      } else {
+        serializer.buffer.putUint8(1);
+        sse_encode_AnyhowException(rawError!.value, serializer);
+      }
+      final output = serializer.intoRaw();
+
+      generalizedFrbRustBinding.dartFnDeliverOutput(
+        callId: callId,
+        ptr: output.ptr,
+        rustVecLen: output.rustVecLen,
+        dataLen: output.dataLen,
+      );
+    };
+  }
+
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Dictionary => wire
       .rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary;
@@ -535,6 +705,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   RustArcDecrementStrongCountFnType
   get rust_arc_decrement_strong_count_Dictionary => wire
       .rust_arc_decrement_strong_count_RustOpaque_crateapidictionaryDictionary;
+
+  @protected
+  AnyhowException dco_decode_AnyhowException(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return AnyhowException(raw as String);
+  }
 
   @protected
   int dco_decode_CastedPrimitive_i_64(dynamic raw) {
@@ -550,6 +726,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     throw UnimplementedError(
       'Not implemented in this codec, please use the other one',
     );
+  }
+
+  @protected
+  FutureOr<String> Function(ParserEnvironmentPatch)
+  dco_decode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError('');
+  }
+
+  @protected
+  Object dco_decode_DartOpaque(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return decodeDartOpaque(raw, generalizedFrbRustBinding);
   }
 
   @protected
@@ -797,6 +988,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  HeaderScriptOutput dco_decode_header_script_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return HeaderScriptOutput(
+      headers: dco_decode_Map_String_String_None(arr[0]),
+      environment: dco_decode_parser_environment_patch(arr[1]),
+    );
+  }
+
+  @protected
   int dco_decode_i_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -847,6 +1050,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       x: dco_decode_opt_box_autoadd_f_64(arr[4]),
       y: dco_decode_opt_box_autoadd_f_64(arr[5]),
     );
+  }
+
+  @protected
+  PlatformInt64 dco_decode_isize(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeI64(raw);
   }
 
   @protected
@@ -1307,6 +1516,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_String(deserializer);
+    return AnyhowException(inner);
+  }
+
+  @protected
   int sse_decode_CastedPrimitive_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_64(deserializer);
@@ -1318,6 +1534,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_u_64(deserializer);
     return inner.toInt();
+  }
+
+  @protected
+  Object sse_decode_DartOpaque(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_isize(deserializer);
+    return decodeDartOpaque(inner, generalizedFrbRustBinding);
   }
 
   @protected
@@ -1612,6 +1835,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  HeaderScriptOutput sse_decode_header_script_output(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_headers = sse_decode_Map_String_String_None(deserializer);
+    var var_environment = sse_decode_parser_environment_patch(deserializer);
+    return HeaderScriptOutput(
+      headers: var_headers,
+      environment: var_environment,
+    );
+  }
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -1681,6 +1917,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       x: var_x,
       y: var_y,
     );
+  }
+
+  @protected
+  PlatformInt64 sse_decode_isize(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getPlatformInt64();
   }
 
   @protected
@@ -2309,6 +2551,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_AnyhowException(
+    AnyhowException self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.message, serializer);
+  }
+
+  @protected
   void sse_encode_CastedPrimitive_i_64(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(sseEncodeCastedPrimitiveI64(self), serializer);
@@ -2318,6 +2569,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_CastedPrimitive_u_64(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_64(sseEncodeCastedPrimitiveU64(self), serializer);
+  }
+
+  @protected
+  void
+  sse_encode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+    FutureOr<String> Function(ParserEnvironmentPatch) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_DartOpaque(
+      encode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+        self,
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_DartOpaque(Object self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_isize(
+      PlatformPointerUtil.ptrToPlatformInt64(
+        encodeDartOpaque(
+          self,
+          portManager.dartHandlerPort,
+          generalizedFrbRustBinding,
+        ),
+      ),
+      serializer,
+    );
   }
 
   @protected
@@ -2574,6 +2855,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_header_script_output(
+    HeaderScriptOutput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_Map_String_String_None(self.headers, serializer);
+    sse_encode_parser_environment_patch(self.environment, serializer);
+  }
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
@@ -2617,6 +2908,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_f_64(self.height, serializer);
     sse_encode_opt_box_autoadd_f_64(self.x, serializer);
     sse_encode_opt_box_autoadd_f_64(self.y, serializer);
+  }
+
+  @protected
+  void sse_encode_isize(PlatformInt64 self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putPlatformInt64(self);
   }
 
   @protected

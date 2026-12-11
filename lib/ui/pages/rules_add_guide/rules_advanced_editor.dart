@@ -1,4 +1,5 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/ui/pages/javascript_editor/editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_active_domains_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_domain_value_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
@@ -59,12 +60,8 @@ class RulesAdvancedEditor extends StatelessWidget {
                 editor,
                 title: 'Headers',
                 count: options.headers.length,
-                child: DomainValueRulesSection(
-                  rules: options.headers,
-                  onChanged: (rules) => editor.updateOptions(
-                    editor.definition.options.copyWith(headers: rules),
-                  ),
-                ),
+                emptyText: options.headerScript.trim().isEmpty ? null : '脚本已配置',
+                child: _HeaderRulesEditor(editor: editor),
               ),
               _sheetEntry(
                 context,
@@ -193,3 +190,57 @@ String _cacheLabel(SiteOptions options) => switch (options.cacheMode) {
   SiteCacheMode.permanent => '永久',
   SiteCacheMode.days => '${options.cacheDays} 天',
 };
+
+class _HeaderRulesEditor extends StatelessWidget {
+  const _HeaderRulesEditor({required this.editor});
+  final RulesEditorController editor;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: editor,
+    builder: (context, _) => Column(
+      children: [
+        CupertinoListSection.insetGrouped(
+          hasLeading: false,
+          footer: const Text(
+            r'注入 $url；支持 $var、$fetch、$crypto 等页面脚本接口。返回的 Header 与固定规则合并，同名字段以脚本为准，空结果沿用固定规则。脚本内部 $fetch 只使用手动 Header，不再次执行脚本。',
+          ),
+          children: [
+            CupertinoListTile(
+              title: const Text('脚本'),
+              additionalInfo: Text(
+                editor.definition.options.headerScript.trim().isEmpty
+                    ? '未配置'
+                    : '已配置',
+              ),
+              trailing: const CupertinoListTileChevron(),
+              onTap: () async {
+                final script = ValueNotifier(
+                  editor.definition.options.headerScript,
+                );
+                await Navigator.of(context).push<void>(
+                  CupertinoPageRoute(
+                    builder: (_) => JavaScriptEditor(script: script),
+                  ),
+                );
+                editor.updateOptions(
+                  editor.definition.options.copyWith(
+                    headerScript: script.value,
+                  ),
+                );
+                script.dispose();
+              },
+            ),
+          ],
+        ),
+        DomainValueRulesSection(
+          header: '固定规则',
+          rules: editor.definition.options.headers,
+          onChanged: (rules) => editor.updateOptions(
+            editor.definition.options.copyWith(headers: rules),
+          ),
+        ),
+      ],
+    ),
+  );
+}

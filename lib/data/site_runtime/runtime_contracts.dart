@@ -177,6 +177,7 @@ final class ResolvedRequest {
     required this.cachePolicy,
     required this.cacheDirective,
     required this.canRetryAutomatically,
+    this.headerContext,
   }) : headers = Map<String, String>.unmodifiable(headers);
 
   final RequestMethod method;
@@ -186,6 +187,7 @@ final class ResolvedRequest {
   final EndpointCachePolicy cachePolicy;
   final CacheDirective cacheDirective;
   final bool canRetryAutomatically;
+  final HeaderRequestContext? headerContext;
 }
 
 /// 与具体 HTTP 客户端无关的原始响应。
@@ -254,6 +256,42 @@ typedef ParserFetchCookie = ({
   bool expired,
 });
 
+/// Operation-local Header writes are visible to parsing without committing them twice.
+final class HeaderRequestContext {
+  HeaderRequestContext({required this.runtime, required this.onCommit});
+
+  ParserRuntimeContext runtime;
+  final Future<void> Function(EnvironmentPatch patch) onCommit;
+  EnvironmentPatch committed = EnvironmentPatch();
+
+  Future<void> commit(EnvironmentPatch patch) async {
+    await onCommit(patch);
+    Map<String, Object?> merge(
+      Map<String, Object?> old,
+      Map<String, Object?> next,
+    ) => {
+      for (final entry in old.entries)
+        if (!patch.keys.contains(entry.key)) entry.key: entry.value,
+      ...next,
+    };
+    runtime = ParserRuntimeContext(
+      global: merge(runtime.global, patch.global),
+      scope: merge(runtime.scope, patch.scope),
+      local: merge(runtime.local, patch.local),
+      overrides: runtime.overrides,
+      parent: runtime.parent,
+      dark: runtime.dark,
+    );
+    committed = EnvironmentPatch(
+      global: merge(committed.global, patch.global),
+      scope: merge(committed.scope, patch.scope),
+      local: merge(committed.local, patch.local),
+    );
+  }
+}
+
+const headerRequestContextKey = 'catweb.headerRequestContext';
+
 /// 传递给解析器的一次解析任务。
 final class ParseJob<T> {
   const ParseJob({
@@ -280,6 +318,8 @@ final class PageScriptJob<T> {
     this.pageUrl = '',
     this.cookies = const [],
     this.allowedDomain = '',
+    this.headerOptions = const SiteOptions(),
+    this.headerContext,
   });
 
   final EndpointRule endpoint;
@@ -291,6 +331,8 @@ final class PageScriptJob<T> {
   /// Newline-separated exact hosts. Empty when safe mode is off, so `$fetch`
   /// may use any host.
   final String allowedDomain;
+  final SiteOptions headerOptions;
+  final HeaderRequestContext? headerContext;
 }
 
 /// 解析器成功返回的业务数据、分页元数据和环境补丁。

@@ -156,6 +156,10 @@ final class DefaultSiteExecutor implements SiteExecutor {
       parent: operation.context.parent,
       dark: isDark(),
     );
+    final headerContext = HeaderRequestContext(
+      runtime: runtime,
+      onCommit: (patch) => variables.commit(patch, cancellation),
+    );
     final RawResponse response;
     final ParsedPayload<T> payload;
     switch (endpoint.source) {
@@ -169,6 +173,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
           parent: operation.context.parent,
           overrideUri: page.overrideUri,
           cacheDirective: operation.cacheDirective,
+          headerContext: headerContext,
         );
         final allowedHosts = _safeModeHosts(site, safeMode);
         if (allowedHosts != null) {
@@ -181,7 +186,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
             endpoint: endpoint,
             parser: parserRule,
             response: response,
-            runtime: runtime,
+            runtime: headerContext.runtime,
           ),
           cancellation,
         );
@@ -218,6 +223,8 @@ final class DefaultSiteExecutor implements SiteExecutor {
             endpoint: endpoint,
             source: source,
             runtime: runtime,
+            headerOptions: site.definition.options,
+            headerContext: headerContext,
             pageUrl: site.baseUri.toString(),
             allowedDomain: safeMode
                 ? activeRequestAllowList(
@@ -273,6 +280,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
       data: payload.data,
       context: operation.context
           .apply(operation.inputs)
+          .applyEnvironment(headerContext.committed)
           .applyEnvironment(payload.environment),
       response: response,
       nextCursor: pagination.nextCursor,

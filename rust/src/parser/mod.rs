@@ -4,6 +4,7 @@ mod context;
 mod document_context;
 mod fetch;
 mod gallery_parser;
+mod header_script;
 mod html_parser;
 mod json_context;
 mod list_parser;
@@ -61,3 +62,8 @@ mod format_tests;
 
 #[cfg(test)]
 mod variable_tests;
+
+pub use header_script::{run_header_script, run_page_script_with_headers};
+
+#[cfg(test)]
+mod header_script_tests;

@@ -13,6 +13,291 @@ part of 'runtime.dart';
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
+mixin _$HeaderScriptOutput {
+
+ Map<String, String> get headers; ParserEnvironmentPatch get environment;
+/// Create a copy of HeaderScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$HeaderScriptOutputCopyWith<HeaderScriptOutput> get copyWith => _$HeaderScriptOutputCopyWithImpl<HeaderScriptOutput>(this as HeaderScriptOutput, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as HeaderScriptOutput;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HeaderScriptOutput&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.environment, _this.environment) || other.environment == _this.environment));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as HeaderScriptOutput;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.headers),_this.environment);
+}
+
+@override
+String toString() {
+  final _this = this as HeaderScriptOutput;
+  return 'HeaderScriptOutput(headers: ${_this.headers}, environment: ${_this.environment})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $HeaderScriptOutputCopyWith<$Res>  {
+  factory $HeaderScriptOutputCopyWith(HeaderScriptOutput value, $Res Function(HeaderScriptOutput) _then) = _$HeaderScriptOutputCopyWithImpl;
+@useResult
+$Res call({
+ Map<String, String> headers, ParserEnvironmentPatch environment
+});
+
+
+$ParserEnvironmentPatchCopyWith<$Res> get environment;
+
+}
+/// @nodoc
+class _$HeaderScriptOutputCopyWithImpl<$Res>
+    implements $HeaderScriptOutputCopyWith<$Res> {
+  _$HeaderScriptOutputCopyWithImpl(this._self, this._then);
+
+  final HeaderScriptOutput _self;
+  final $Res Function(HeaderScriptOutput) _then;
+
+/// Create a copy of HeaderScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? headers = null,Object? environment = null,}) {
+  return _then(HeaderScriptOutput(
+headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,
+  ));
+}
+/// Create a copy of HeaderScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<$Res> get environment {
+
+  return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
+    return _then(_self.copyWith(environment: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [HeaderScriptOutput].
+extension HeaderScriptOutputPatterns on HeaderScriptOutput {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _HeaderScriptOutput value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _HeaderScriptOutput() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _HeaderScriptOutput value)  $default,){
+final _that = this;
+switch (_that) {
+case _HeaderScriptOutput():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _HeaderScriptOutput value)?  $default,){
+final _that = this;
+switch (_that) {
+case _HeaderScriptOutput() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, String> headers,  ParserEnvironmentPatch environment)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _HeaderScriptOutput() when $default != null:
+return $default(_that.headers,_that.environment);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, String> headers,  ParserEnvironmentPatch environment)  $default,) {final _that = this;
+switch (_that) {
+case _HeaderScriptOutput():
+return $default(_that.headers,_that.environment);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, String> headers,  ParserEnvironmentPatch environment)?  $default,) {final _that = this;
+switch (_that) {
+case _HeaderScriptOutput() when $default != null:
+return $default(_that.headers,_that.environment);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _HeaderScriptOutput implements HeaderScriptOutput {
+  const _HeaderScriptOutput({required  Map<String, String> headers, required this.environment}): _headers = headers;
+
+
+ final  Map<String, String> _headers;
+@override Map<String, String> get headers {
+  if (_headers is EqualUnmodifiableMapView) return _headers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_headers);
+}
+
+@override final  ParserEnvironmentPatch environment;
+
+/// Create a copy of HeaderScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$HeaderScriptOutputCopyWith<_HeaderScriptOutput> get copyWith => __$HeaderScriptOutputCopyWithImpl<_HeaderScriptOutput>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HeaderScriptOutput&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.environment, environment) || other.environment == environment));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_headers),environment);
+}
+
+@override
+String toString() {
+    return 'HeaderScriptOutput(headers: $headers, environment: $environment)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$HeaderScriptOutputCopyWith<$Res> implements $HeaderScriptOutputCopyWith<$Res> {
+  factory _$HeaderScriptOutputCopyWith(_HeaderScriptOutput value, $Res Function(_HeaderScriptOutput) _then) = __$HeaderScriptOutputCopyWithImpl;
+@override @useResult
+$Res call({
+ Map<String, String> headers, ParserEnvironmentPatch environment
+});
+
+
+@override $ParserEnvironmentPatchCopyWith<$Res> get environment;
+
+}
+/// @nodoc
+class __$HeaderScriptOutputCopyWithImpl<$Res>
+    implements _$HeaderScriptOutputCopyWith<$Res> {
+  __$HeaderScriptOutputCopyWithImpl(this._self, this._then);
+
+  final _HeaderScriptOutput _self;
+  final $Res Function(_HeaderScriptOutput) _then;
+
+/// Create a copy of HeaderScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? headers = null,Object? environment = null,}) {
+  return _then(_HeaderScriptOutput(
+headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,environment: null == environment ? _self.environment : environment // ignore: cast_nullable_to_non_nullable
+as ParserEnvironmentPatch,
+  ));
+}
+
+/// Create a copy of HeaderScriptOutput
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ParserEnvironmentPatchCopyWith<$Res> get environment {
+
+  return $ParserEnvironmentPatchCopyWith<$Res>(_self.environment, (value) {
+    return _then(_self.copyWith(environment: value));
+  });
+}
+}
+
+/// @nodoc
 mixin _$PageScriptOutput {
 
  String get json; ParserEnvironmentPatch get environment;

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:catweb/network/runtime/header_script_runtime.dart';
+
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:dio/dio.dart';
 
@@ -9,36 +11,77 @@ import 'package:dio/dio.dart';
 /// 合并，并写出最终的 Cookie 头。
 final class SiteOptionRulesInterceptor extends Interceptor {
   SiteOptionRulesInterceptor(SiteOptions options)
-    : _headers = _compile(options.headers, cookies: false),
+    : _script = options.headerScript,
+      runScript = SiteHeaderScriptRuntime(options: options).run,
+      _headers = _compile(options.headers, cookies: false),
       _cookies = _compile(options.cookies, cookies: true);
+
+  final String _script;
+  HeaderScriptRunner runScript;
 
   final List<_CompiledRule> _headers;
   final List<_CompiledRule> _cookies;
 
   @override
-  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final host = options.uri.host;
-    for (final rule in _headers) {
-      if (!rule.matchesHost(host)) continue;
-      options.headers[rule.name] = rule.value;
-    }
+  void onRequest(
+    RequestOptions options,
+    RequestInterceptorHandler handler,
+  ) async {
+    try {
+      final host = options.uri.host;
+      for (final rule in _headers) {
+        if (!rule.matchesHost(host)) continue;
+        _setHeader(options.headers, rule.name, rule.value);
+      }
 
-    final existing = options.headers[HttpHeaders.cookieHeader];
-    final cookies = existing is String
-        ? _parseCookieHeader(existing)
-        : <String, String>{};
-    var matched = false;
-    for (final rule in _cookies) {
-      if (!rule.matchesHost(host)) continue;
-      cookies[rule.name] = rule.value;
-      matched = true;
+      final existing = options.headers[HttpHeaders.cookieHeader];
+      final cookies = existing is String
+          ? _parseCookieHeader(existing)
+          : <String, String>{};
+      var matched = false;
+      for (final rule in _cookies) {
+        if (!rule.matchesHost(host)) continue;
+        cookies[rule.name] = rule.value;
+        matched = true;
+      }
+      if (matched) {
+        options.headers[HttpHeaders.cookieHeader] = cookies.entries
+            .map((entry) => '${entry.key}=${entry.value}')
+            .join('; ');
+      }
+      if (_script.trim().isNotEmpty) {
+        final computed = await runScript(options);
+        if (options.cancelToken?.isCancelled ?? false) {
+          handler.reject(options.cancelToken!.cancelError!);
+          return;
+        }
+        for (final entry in computed.entries) {
+          _setHeader(options.headers, entry.key, entry.value);
+        }
+      }
+      handler.next(options);
+    } catch (error, stack) {
+      handler.reject(
+        DioException(
+          requestOptions: options,
+          error: error,
+          stackTrace: stack,
+          type: options.cancelToken?.isCancelled == true
+              ? DioExceptionType.cancel
+              : DioExceptionType.badResponse,
+          message: 'Header script: $error',
+        ),
+      );
     }
-    if (matched) {
-      options.headers[HttpHeaders.cookieHeader] = cookies.entries
-          .map((entry) => '${entry.key}=${entry.value}')
-          .join('; ');
-    }
-    handler.next(options);
+  }
+
+  static void _setHeader(
+    Map<String, dynamic> headers,
+    String name,
+    String value,
+  ) {
+    headers.removeWhere((key, _) => key.toLowerCase() == name.toLowerCase());
+    headers[name] = value;
   }
 
   static List<_CompiledRule> _compile(

@@ -17,6 +17,8 @@ import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
 import 'dio_http_transport.dart';
+import 'header_script_runtime.dart';
+import '../interceptor/site_option_rules_interceptor.dart';
 
 /// 一个已启用站点的运行时会话。
 ///
@@ -37,11 +39,32 @@ final class SiteSession {
     bool Function() isDark = parserUsesLightTheme,
     Future<List<StoredFetchCookie>> Function()? readCookies,
     bool safeMode = false,
+    WithHeaderDictionary? withHeaderDictionary,
   }) : site = const SiteCompiler().compile(definition),
        documentDio = documentDio,
        imageDio = imageDio,
        cookieJar = cookieJar ?? CookieJar() {
     variables = SiteVariableStore(environment);
+    final headers = SiteHeaderScriptRuntime(
+      options: definition.options,
+      variables: variables,
+      isDark: isDark,
+      readCookies: readCookies,
+      allowedDomain: safeMode
+          ? activeRequestAllowList(
+              baseUri: site.baseUri,
+              extraDomains: definition.options.activeDomains,
+            )
+          : '',
+      withDictionary: withHeaderDictionary,
+      lifetime: _lifetime,
+    );
+    for (final dio in [documentDio, imageDio]) {
+      for (final interceptor
+          in dio.interceptors.whereType<SiteOptionRulesInterceptor>()) {
+        interceptor.runScript = headers.run;
+      }
+    }
     final delegate = DefaultSiteExecutor(
       site: site,
       transport: DioHttpTransport(
@@ -142,8 +165,8 @@ final class SiteSession {
     _disposed = true;
     _lifetime.cancel('Site session disposed');
     await _executor.drain();
-    await variables.dispose();
     await images.dispose();
+    await variables.dispose();
     documentDio.close(force: true);
     imageDio.close(force: true);
   }

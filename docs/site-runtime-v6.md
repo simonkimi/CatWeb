@@ -98,6 +98,64 @@ envs 只记录 extras 提取值及生命周期，Flutter 不会再次提交 envs
 省略过滤返回全部，显式过滤才缩小范围。`$fetch` 自动发送时继续跳过标记过期的记录，并匹配请求 URL。
 Cookie 内存更新只在本次页面脚本内共享，不作为 environment 补丁持久化；上述新工具不安装到字段脚本。
 
+## 动态 Header 脚本
+
+在规则编辑器的 **Headers → 脚本** 中配置，JSON 对应 `options.headerScript`（缺省为空字符串）。
+现有 `options.headers` 固定规则保持不变，schema 仍为 v6，无需迁移。
+
+脚本作为函数体执行，通过 `return` 返回字符串到字符串的对象。宿主提供页面脚本的全部接口：
+`$var.get/has/set`、`$dict.search`、`$isDark()`、`$parseHtml`、`$css`、`$xpath`、
+`$crypto`、`$time`、`$cookieStore` 和同步 `$fetch`，并额外提供只读字符串 `$url`。
+`$url` 是本次实际发起请求的完整绝对 URL，包含最终 query/params。`Date/JSON/Math` 等标准 JS 对象同样可用。
+没有字段脚本的 `$arg/$setResult/$setDisplay`，也不使用 `async/await`。
+
+普通页面、图片和页面脚本中的 `$fetch` 均按以下顺序合并 Header：
+请求显式配置 → 匹配域名的固定规则 → Header 脚本结果。未返回的字段保留，同名字段忽略大小写，后者覆盖前者。
+未配置脚本，或返回 `null/undefined/空白字符串/{}` 时沿用固定规则；对象内的空字符串值表示发送空值。
+结果必须是字符串值对象；数组、非空字符串、数字值、非法 Header 名称／值及脚本异常会阻止本次请求并显示错误。
+
+例如 [Pixiv 认证](https://arvinsyt.github.io/Pixiv-API/auth) 的两个 Header 应在同一次计算中使用同一时间：
+
+```javascript
+if (!$url.startsWith('https://oauth.secure.pixiv.net/') &&
+    !$url.startsWith('https://app-api.pixiv.net/')) return null;
+
+const time = $time.format($time.timestamp(), '%Y-%m-%dT%H:%M:%S%:z');
+return {
+  'X-Client-Time': time,
+  'X-Client-Hash': $crypto.md5(
+    time + '28c1fdd170a5204386cb1313c7077b34f83e4aaf4aa829ce78c231e05b0bae2c'
+  )
+};
+```
+
+`$var` 沿用现有命名空间和生命周期。页面请求与页面脚本内的 `$fetch` 可读取当前操作的变量、输入和 parent；
+图片请求读取站点 global/scope，default/parent 没有页面数据，default 写入仅限本次图片请求。
+Header 脚本与返回值校验成功后立即提交变量（即使返回空 Header 对象），后续 HTTP 或页面解析失败也保留已提交的 scope/global。
+脚本或 Header 校验失败则回滚本次写入；持久化失败则不发送请求。后续解析和返回的页面 context 可读取成功写入的局部变量。
+
+Header 脚本内部的 `$fetch` **只使用手动配置的 Header/Cookie**：不继承外层 Header、不注入站点固定 Header、
+不自动发送存储中的 Cookie，也不再次执行 Header 脚本。即使写了 `withCookies: true`，该内部请求仍不自动携带存储的 Cookie。
+需要 Cookie 时可以通过 `$cookieStore` 读取后显式传入 `headers.Cookie` 或 `cookies`。
+内部 `$fetch` 仍遵守站点安全模式和域名白名单，响应 Cookie 仅在该 Header 脚本的内存快照内更新。
+
+```javascript
+let token = $var.get('token');
+if (!token) {
+  const response = $fetch('/token', {
+    headers: {'X-Client': 'manual'},
+    responseType: 'json'
+  });
+  if (!response) throw new Error('Token request blocked by safe mode');
+  token = response.data.token;
+  $var.set('token', token, 'scope');
+}
+return {'Authorization': 'Bearer ' + token};
+```
+
+每次 Header 脚本使用独立 JS 上下文；共享状态通过 `$var` 保存。底层自动重定向不额外逐跳执行脚本；
+由传输层显式重新发起的请求按该次 URL 重新计算。请求取消或站点关闭后，不再提交仍在计算中的写入或发送外层请求。
+
 
 ## 页面与条目上下文
 
@@ -114,6 +172,10 @@ cargo test --locked --manifest-path rust/Cargo.toml --lib
 cargo clippy --locked --manifest-path rust/Cargo.toml --all-targets -- -D warnings
 flutter test --no-pub
 flutter analyze --no-pub
+
+# Linux: 真实 FRB 回调、Dio 和 Rust $fetch 集成测试（其他平台改为对应动态库）
+cargo build --locked --manifest-path rust/Cargo.toml
+flutter test --no-pub --dart-define=CATWEB_TEST_RUST_LIBRARY="$PWD/rust/target/debug/librust_lib_catweb.so"
 ```
 
 变量运行时测试位于 `test/data/site_runtime/variable_runtime_test.dart`，Rust 命名空间和结果读取测试位于 `rust/src/parser/variable_tests.rs`。解析器的其他字段、词典和格式接口见 [Rust 解析器说明](../rust/README.md)。

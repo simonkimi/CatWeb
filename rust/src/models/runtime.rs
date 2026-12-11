@@ -92,6 +92,15 @@ pub struct PageScriptOutput {
     pub environment: ParserEnvironmentPatch,
 }
 
+/// Validated dynamic headers and the variables written while computing them.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct HeaderScriptOutput {
+    pub headers: HashMap<String, String>,
+    pub environment: ParserEnvironmentPatch,
+}
+
 impl ParserScalar {
     pub(crate) fn json(&self) -> serde_json::Value {
         match self {

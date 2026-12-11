@@ -81,6 +81,12 @@ final class SiteRuntimeFactory {
       isDark: isDark,
       readCookies: storage.readAllCookies,
       safeMode: safeMode,
+      withHeaderDictionary:
+          parser is RustParserEngine && parser.dictionary != null
+          ? (action) => action(parser.dictionary)
+          : dictionaries != null
+          ? (action) => dictionaries!.withDictionary(entity.uuid, action)
+          : null,
     );
   }
 }

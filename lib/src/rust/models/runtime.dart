@@ -11,6 +11,15 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 part 'runtime.freezed.dart';
 
+/// Validated dynamic headers and the variables written while computing them.
+@freezed
+sealed class HeaderScriptOutput with _$HeaderScriptOutput {
+  const factory HeaderScriptOutput({
+    required Map<String, String> headers,
+    required ParserEnvironmentPatch environment,
+  }) = _HeaderScriptOutput;
+}
+
 /// JSON returned by a page script, plus variables the script asked to store.
 @freezed
 sealed class PageScriptOutput with _$PageScriptOutput {

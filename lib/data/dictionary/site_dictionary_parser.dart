@@ -30,6 +30,7 @@ final class SiteDictionaryParser implements ParserEngine {
         readerParser: parser.readerParser,
         autoCompleteParser: parser.autoCompleteParser,
         pageScript: parser.pageScript,
+        headerPageScript: parser.headerPageScript,
       ).parse(job, cancellation);
     });
   }
@@ -49,6 +50,7 @@ final class SiteDictionaryParser implements ParserEngine {
         readerParser: parser.readerParser,
         autoCompleteParser: parser.autoCompleteParser,
         pageScript: parser.pageScript,
+        headerPageScript: parser.headerPageScript,
       ).runPage(job, cancellation);
     });
   }

@@ -83,6 +83,7 @@ final class RequestResolver {
     Map<String, Object?> environment = const {},
     Uri? overrideUri,
     CacheDirective cacheDirective = CacheDirective.normal,
+    HeaderRequestContext? headerContext,
   }) {
     final source = switch (endpoint.source) {
       FetchEndpointSource source => source,
@@ -148,6 +149,7 @@ final class RequestResolver {
       cachePolicy: cachePolicy,
       cacheDirective: cacheDirective,
       canRetryAutomatically: request.canRetryAutomatically,
+      headerContext: headerContext,
     );
   }
 

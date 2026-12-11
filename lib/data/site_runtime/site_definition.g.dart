@@ -110,6 +110,7 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <DomainValueRule>[],
+  headerScript: json['headerScript'] as String? ?? '',
   cookies:
       (json['cookies'] as List<dynamic>?)
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
@@ -130,6 +131,7 @@ Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
       'cacheMode': _$SiteCacheModeEnumMap[instance.cacheMode]!,
       'cacheDays': instance.cacheDays,
       'headers': instance.headers.map((e) => e.toJson()).toList(),
+      'headerScript': instance.headerScript,
       'cookies': instance.cookies.map((e) => e.toJson()).toList(),
       'activeDomains': instance.activeDomains,
     };

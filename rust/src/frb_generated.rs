@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1176653796;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 220006483;
 
 // Section: executor
 
@@ -400,6 +400,55 @@ fn wire__crate__api__parser__parse_reader_impl(
         },
     )
 }
+fn wire__crate__api__parser__run_header_script_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "run_header_script",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_source = <String>::sse_decode(&mut deserializer);
+            let api_url = <String>::sse_decode(&mut deserializer);
+            let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
+                &mut deserializer,
+            );
+            let api_dictionary =
+                <Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_fetch =
+                <Option<crate::models::runtime::ParserFetchContext>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::errors::ParseError>((move || {
+                    let output_ok = crate::api::parser::run_header_script(
+                        api_source,
+                        api_url,
+                        api_runtime,
+                        api_dictionary,
+                        api_fetch,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__parser__run_page_script_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -447,12 +496,120 @@ fn wire__crate__api__parser__run_page_script_impl(
         },
     )
 }
+fn wire__crate__api__parser__run_page_script_with_headers_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "run_page_script_with_headers",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_source = <String>::sse_decode(&mut deserializer);
+            let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
+                &mut deserializer,
+            );
+            let api_dictionary =
+                <Option<RustOpaqueMoi<crate::api::dictionary::Dictionary>>>::sse_decode(
+                    &mut deserializer,
+                );
+            let api_fetch =
+                <Option<crate::models::runtime::ParserFetchContext>>::sse_decode(&mut deserializer);
+            let api_headers_json = <String>::sse_decode(&mut deserializer);
+            let api_header_script = <String>::sse_decode(&mut deserializer);
+            let api_on_header_commit =
+                decode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+                    <flutter_rust_bridge::DartOpaque>::sse_decode(&mut deserializer),
+                );
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::errors::ParseError>((move || {
+                    let output_ok = crate::api::parser::run_page_script_with_headers(
+                        api_source,
+                        api_runtime,
+                        api_dictionary,
+                        api_fetch,
+                        api_headers_json,
+                        api_header_script,
+                        api_on_header_commit,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 
 // Section: related_funcs
 
+fn decode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
+    dart_opaque: flutter_rust_bridge::DartOpaque,
+) -> impl Fn(crate::models::runtime::ParserEnvironmentPatch) -> flutter_rust_bridge::DartFnFuture<String>
+{
+    use flutter_rust_bridge::IntoDart;
+
+    async fn body(
+        dart_opaque: flutter_rust_bridge::DartOpaque,
+        arg0: crate::models::runtime::ParserEnvironmentPatch,
+    ) -> String {
+        let args = vec![arg0.into_into_dart().into_dart()];
+        let message = FLUTTER_RUST_BRIDGE_HANDLER
+            .dart_fn_invoke(dart_opaque, args)
+            .await;
+
+        let mut deserializer = flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+        let action = deserializer.cursor.read_u8().unwrap();
+        let ans = match action {
+            0 => std::result::Result::Ok(<String>::sse_decode(&mut deserializer)),
+            1 => std::result::Result::Err(
+                <flutter_rust_bridge::for_generated::anyhow::Error>::sse_decode(&mut deserializer),
+            ),
+            _ => unreachable!(),
+        };
+        deserializer.end();
+        let ans = ans.expect("Dart throws exception but Rust side assume it is not failable");
+        ans
+    }
+
+    move |arg0: crate::models::runtime::ParserEnvironmentPatch| {
+        flutter_rust_bridge::for_generated::convert_into_dart_fn_future(body(
+            dart_opaque.clone(),
+            arg0,
+        ))
+    }
+}
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(crate::api::dictionary::Dictionary);
 
 // Section: dart2rust
+
+impl SseDecode for flutter_rust_bridge::for_generated::anyhow::Error {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <String>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::anyhow::anyhow!("{}", inner);
+    }
+}
+
+impl SseDecode for flutter_rust_bridge::DartOpaque {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return unsafe { flutter_rust_bridge::for_generated::sse_decode_dart_opaque(inner) };
+    }
+}
 
 impl SseDecode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -696,6 +853,19 @@ impl SseDecode for crate::models::result::GalleryPreviewItem {
     }
 }
 
+impl SseDecode for crate::models::runtime::HeaderScriptOutput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_headers = <std::collections::HashMap<String, String>>::sse_decode(deserializer);
+        let mut var_environment =
+            <crate::models::runtime::ParserEnvironmentPatch>::sse_decode(deserializer);
+        return crate::models::runtime::HeaderScriptOutput {
+            headers: var_headers,
+            environment: var_environment,
+        };
+    }
+}
+
 impl SseDecode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -773,6 +943,13 @@ impl SseDecode for crate::models::result::ImageResult {
             x: var_x,
             y: var_y,
         };
+    }
+}
+
+impl SseDecode for isize {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i64::<NativeEndian>().unwrap() as _
     }
 }
 
@@ -1498,7 +1675,14 @@ fn pde_ffi_dispatcher_primary_impl(
         7 => wire__crate__api__parser__parse_gallery_impl(port, ptr, rust_vec_len, data_len),
         8 => wire__crate__api__parser__parse_list_impl(port, ptr, rust_vec_len, data_len),
         9 => wire__crate__api__parser__parse_reader_impl(port, ptr, rust_vec_len, data_len),
-        10 => wire__crate__api__parser__run_page_script_impl(port, ptr, rust_vec_len, data_len),
+        10 => wire__crate__api__parser__run_header_script_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__parser__run_page_script_impl(port, ptr, rust_vec_len, data_len),
+        12 => wire__crate__api__parser__run_page_script_with_headers_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         _ => unreachable!(),
     }
 }
@@ -1734,6 +1918,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::result::GalleryPreviewItem
     for crate::models::result::GalleryPreviewItem
 {
     fn into_into_dart(self) -> crate::models::result::GalleryPreviewItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::runtime::HeaderScriptOutput {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.headers.into_into_dart().into_dart(),
+            self.environment.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::runtime::HeaderScriptOutput
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::HeaderScriptOutput>
+    for crate::models::runtime::HeaderScriptOutput
+{
+    fn into_into_dart(self) -> crate::models::runtime::HeaderScriptOutput {
         self
     }
 }
@@ -2211,6 +2416,20 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::VariableLifetime>
     }
 }
 
+impl SseEncode for flutter_rust_bridge::for_generated::anyhow::Error {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(format!("{:?}", self), serializer);
+    }
+}
+
+impl SseEncode for flutter_rust_bridge::DartOpaque {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <usize>::sse_encode(self.encode(), serializer);
+    }
+}
+
 impl SseEncode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2393,6 +2612,14 @@ impl SseEncode for crate::models::result::GalleryPreviewItem {
     }
 }
 
+impl SseEncode for crate::models::runtime::HeaderScriptOutput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <std::collections::HashMap<String, String>>::sse_encode(self.headers, serializer);
+        <crate::models::runtime::ParserEnvironmentPatch>::sse_encode(self.environment, serializer);
+    }
+}
+
 impl SseEncode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2443,6 +2670,16 @@ impl SseEncode for crate::models::result::ImageResult {
         <Option<f64>>::sse_encode(self.height, serializer);
         <Option<f64>>::sse_encode(self.x, serializer);
         <Option<f64>>::sse_encode(self.y, serializer);
+    }
+}
+
+impl SseEncode for isize {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer
+            .cursor
+            .write_i64::<NativeEndian>(self as _)
+            .unwrap();
     }
 }
 

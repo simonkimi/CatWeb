@@ -83,3 +83,37 @@ Future<AutoCompleteResult> parseAutoComplete({
   runtime: runtime,
   dictionary: dictionary,
 );
+
+/// Compute incremental headers using the same host tools as page scripts.
+Future<HeaderScriptOutput> runHeaderScript({
+  required String source,
+  required String url,
+  ParserRuntimeContext? runtime,
+  Dictionary? dictionary,
+  ParserFetchContext? fetch,
+}) => RustLib.instance.api.crateApiParserRunHeaderScript(
+  source: source,
+  url: url,
+  runtime: runtime,
+  dictionary: dictionary,
+  fetch: fetch,
+);
+
+/// Page scripts can commit successful Header writes before sending each fetch.
+Future<PageScriptOutput> runPageScriptWithHeaders({
+  required String source,
+  ParserRuntimeContext? runtime,
+  Dictionary? dictionary,
+  ParserFetchContext? fetch,
+  required String headersJson,
+  required String headerScript,
+  required FutureOr<String> Function(ParserEnvironmentPatch) onHeaderCommit,
+}) => RustLib.instance.api.crateApiParserRunPageScriptWithHeaders(
+  source: source,
+  runtime: runtime,
+  dictionary: dictionary,
+  fetch: fetch,
+  headersJson: headersJson,
+  headerScript: headerScript,
+  onHeaderCommit: onHeaderCommit,
+);
