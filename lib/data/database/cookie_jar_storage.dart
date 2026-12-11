@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpException;
 
 import 'package:catweb/data/database/daos/cookie_jar_dao.dart';
 import 'package:catweb/data/database/database.dart';
@@ -19,6 +20,7 @@ typedef StoredFetchCookie = ({
   String value,
   bool hostOnly,
   bool secure,
+  bool expired,
 });
 
 class CookieJarStorage implements Storage {
@@ -29,19 +31,21 @@ class CookieJarStorage implements Storage {
 
   /// Reads persisted cookies without loading them into the request jar.
   Stream<List<SavedSiteCookie>> watchCookies() {
-    return _cookieJarDao.watchForSite(uuid).map(
-      (rows) => _cookies(rows)
-          .map(
-            (cookie) => (
-              domain: cookie.domain,
-              path: cookie.path,
-              name: cookie.name,
-              value: cookie.value,
-              hostOnly: cookie.hostOnly,
-            ),
-          )
-          .toList(growable: false),
-    );
+    return _cookieJarDao
+        .watchForSite(uuid)
+        .map(
+          (rows) => _cookies(rows)
+              .map(
+                (cookie) => (
+                  domain: cookie.domain,
+                  path: cookie.path,
+                  name: cookie.name,
+                  value: cookie.value,
+                  hostOnly: cookie.hostOnly,
+                ),
+              )
+              .toList(growable: false),
+        );
   }
 
   /// One snapshot of unexpired cookies, including the secure flag.
@@ -49,7 +53,18 @@ class CookieJarStorage implements Storage {
     return _cookies(await _cookieJarDao.listForSite(uuid));
   }
 
-  List<StoredFetchCookie> _cookies(List<CookieJarTableData> rows) {
+  /// All persisted cookies for this site, including expired cookies.
+  Future<List<StoredFetchCookie>> readAllCookies() async {
+    return _cookies(
+      await _cookieJarDao.listForSite(uuid),
+      includeExpired: true,
+    );
+  }
+
+  List<StoredFetchCookie> _cookies(
+    List<CookieJarTableData> rows, {
+    bool includeExpired = false,
+  }) {
     final cookies = <StoredFetchCookie>[];
     // PersistCookieJar stores host-only cookies by host and shared cookies
     // as a domain map. The index is metadata, not a cookie.
@@ -58,10 +73,24 @@ class CookieJarStorage implements Storage {
       final data = _decodeCookieMap(row.value);
       if (row.key == '.domains') {
         for (final entry in data.entries) {
-          cookies.addAll(_readCookies(entry.key, entry.value, hostOnly: false));
+          cookies.addAll(
+            _readCookies(
+              entry.key,
+              entry.value,
+              hostOnly: false,
+              includeExpired: includeExpired,
+            ),
+          );
         }
       } else {
-        cookies.addAll(_readCookies(row.key, data, hostOnly: true));
+        cookies.addAll(
+          _readCookies(
+            row.key,
+            data,
+            hostOnly: true,
+            includeExpired: includeExpired,
+          ),
+        );
       }
     }
     cookies.sort((a, b) {
@@ -88,6 +117,7 @@ class CookieJarStorage implements Storage {
     String domain,
     Object? paths, {
     required bool hostOnly,
+    required bool includeExpired,
   }) sync* {
     if (paths is! Map<String, Object?>) return;
     for (final path in paths.entries) {
@@ -98,7 +128,8 @@ class CookieJarStorage implements Storage {
         if (!value.contains(';_crt=')) continue;
         try {
           final saved = SerializableCookie.fromJson(value);
-          if (saved.isExpired()) continue;
+          final expired = saved.isExpired();
+          if (expired && !includeExpired) continue;
           yield (
             domain: domain,
             path: path.key,
@@ -106,9 +137,12 @@ class CookieJarStorage implements Storage {
             value: saved.cookie.value,
             hostOnly: hostOnly,
             secure: saved.cookie.secure,
+            expired: expired,
           );
         } on FormatException {
           // Continue showing the other cookies in the same row.
+        } on HttpException {
+          // Cookie.fromSetCookieValue rejects malformed cookie headers.
         }
       }
     }

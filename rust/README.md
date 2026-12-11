@@ -27,7 +27,7 @@ JSON、值比较和 `copyWith` 由生成代码提供；同步访问与转换方�
 `preview.height`、`preview.x`、`preview.y`；评分键 `rating` 返回为 `star`。
 
 列表、画廊、阅读器仅支持 HTML；自动补全支持 HTML 和 JSON。不兼容旧 Go 配置结构。字符串字段依次执行提取、正则和脚本，
-之后再进行数值转换。替换表按完整值匹配，JavaScript 每次使用独立上下文，
+之后再进行数值转换。替换表按完整值匹配，字段 JavaScript 在本次解析中复用 Boa 上下文，每段脚本以独立函数调用执行，
 以 `$arg` 接收输入，并提供下文的节点与变量接口。字段错误保留在结果的 `errors`
 中，包含字段路径；缺少 `item` 属于顶层错误。Rust 返回 extras 提取结果和类型化
 环境补丁，Flutter 执行器在页面及分页验证成功后提交环境更新。
@@ -109,6 +109,75 @@ $setResult(prefix + ' / ' + $arg.trim())
 ### 变量与数据流转
 
 命名空间、生命周期、字段事务及 Dart/Rust 环境补丁的说明见 [站点运行时 v6 文档](../docs/site-runtime-v6.md)。
+
+## 页面 JavaScript 接口
+
+整页脚本通过 `runPageScript` 执行，脚本体必须 `return` 一个页面 JSON 对象。
+Boa 标准 JavaScript 内置对象（如 `Date`、`JSON`、`Math`）可直接使用；
+宿主提供的接口与字段脚本有以下区别：
+
+- 两种脚本均有 `$css(node, selector)`、`$xpath(node, expression)`、`$var.get/has/set`、`$dict.search` 和 `$isDark()`。
+- 页面脚本另有同步 `$fetch(url, config?)`、`$parseHtml(html)`、`$crypto`、`$time` 和 `$cookieStore`。
+- `$parseHtml` 返回解析后的根节点，节点方法与字段脚本相同：`css/xpath/text/html/attr/parent/children`。
+- `$arg/$root/$scope/$self/$setResult/$setDisplay` 属于字段脚本；页面脚本通过 `return` 提交对象。
+- `$fetch` 返回 `{data, status, headers}`；被站点安全模式拦截时返回 `null`，请求错误抛出 JS 异常。
+
+### 摘要
+
+```javascript
+$crypto.md5('abc');              // 900150983cd24fb0d6963f7d28e17f72
+$crypto.sha('abc');              // 默认 SHA-256
+$crypto.sha('abc', 'sha1');
+$crypto.sha('abc', 'sha512');
+```
+
+输入须为字符串，按 UTF-8 编码计算，输出为小写十六进制字符串。
+SHA 算法名支持 `sha1/sha224/sha256/sha384/sha512`，区分大小写。
+AES 暂不提供。
+
+### 时间
+
+```javascript
+const ms = $time.timestamp();                         // Unix 毫秒整数，无 unit 参数
+const seconds = Math.floor(ms / 1000);                // 脚本自行转换为秒
+$time.format(ms);                                    // 本地时间，默认 %Y-%m-%d %H:%M:%S
+$time.format(0, '%Y-%m-%d %H:%M:%S', 'UTC');          // 1970-01-01 00:00:00
+$time.format(0, '%Y-%m-%d %H:%M:%S %:z', '+08:00');  // 1970-01-01 08:00:00 +08:00
+$time.format(123, '%S%.3f', 'UTC');                    // 00.123
+```
+
+`format(timestampMs, pattern?, timezone?)` 的时间戳必须是有限、整数、安全范围内的毫秒数，
+且须落在日期库支持的范围内。格式采用 chrono 的 strftime 语法：`%Y/%m/%d` 为年／月／日，
+`%H/%M/%S` 为时／分／秒，`%.3f` 为带小数点的毫秒，`%:z` 为时区偏移，`%%` 为字面量百分号。
+时区默认 `local`（设备本地时间），也支持 `UTC` 和 `+HH:MM/-HH:MM` 固定偏移；不接受 IANA 时区名。
+时间戳、格式或时区无效时抛出可捕获的 JS `TypeError`。
+
+### Cookie Store
+
+```javascript
+const all = $cookieStore.get();                       // 全部 Cookie，包括过期和 URL 不匹配的记录
+const alsoAll = $cookieStore.get({});
+const sessions = $cookieStore.get({name: 'session'});
+const active = $cookieStore.get({name: 'session', expired: false});
+const domain = $cookieStore.get({domain: 'EXAMPLE.COM', secure: false});
+```
+
+`get(filter?)` 总是返回数组，每条记录为
+`{name, value, domain, path, secure, hostOnly, expired}`。
+可选过滤字段为 `name/domain/path/secure/hostOnly/expired`，多个条件按 AND 组合；
+字符串为属性精确匹配，domain 忽略 ASCII 大小写，name/path 区分大小写。
+domain 不进行子域匹配，path 不进行路径前缀匹配，也不进行隐式 URL 匹配。
+布尔过滤支持 `true` 和 `false`；值为 `undefined` 的条件视为未设置。
+未知字段、`null`、错误类型或非对象过滤参数抛出 JS `TypeError`。
+
+Cookie 仅来自当前站点 UUID 对应的存储，不跨站点读取；同名但不同域／路径的记录分别保留。
+过期状态在读取持久化快照时计算；存储中已被清理删除的记录无法恢复，损坏记录跳过。
+返回对象为副本，修改数组或记录不会修改请求 Cookie。
+
+`$cookieStore` 与 `$fetch` 共用本次页面脚本的内存 Cookie 集合，`$fetch` 收到的 `Set-Cookie`
+更新立即可读，执行结束后不回写持久化存储。读取全部 Cookie 不会使请求自动携带全部 Cookie：
+`$fetch` 仍跳过标记过期的记录，并按 Domain／Path／Secure 匹配。
+例如页面脚本可使用 `$cookieStore.get({name: 'session'})[0]?.value` 手动取值。
 
 ## SQLite 词典与字段显示值
 

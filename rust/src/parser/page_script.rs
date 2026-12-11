@@ -17,8 +17,8 @@ use super::script::{
     type_error, variables_object,
 };
 
-struct PageFetch {
-    state: Rc<RefCell<FetchState>>,
+pub(super) struct PageFetch {
+    pub(super) state: Rc<RefCell<FetchState>>,
 }
 
 pub fn run_page_script(
@@ -78,6 +78,7 @@ fn validate_runtime(runtime: &ParserRuntimeContext) -> Result<(), ParseError> {
 }
 
 fn install(context: &mut Context) -> JsResult<()> {
+    super::page_tools::install(context)?;
     context.register_global_builtin_callable(
         js_string!("$css"),
         2,

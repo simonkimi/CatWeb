@@ -234,6 +234,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
                   path: cookie.path,
                   secure: cookie.secure,
                   hostOnly: cookie.hostOnly,
+                  expired: cookie.expired,
                 ),
             ],
           ),

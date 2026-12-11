@@ -25,6 +25,19 @@ fn string(context: &mut HtmlContext, rule: &SelectorRule) -> Option<String> {
 }
 
 #[test]
+fn page_tools_are_not_installed_in_field_scripts() {
+    let mut context = HtmlContext::new("<p>Text</p>").unwrap();
+    assert_eq!(
+        string(
+            &mut context,
+            &js("return [typeof $crypto, typeof $time, typeof $cookieStore].join('|');")
+        ),
+        Some("undefined|undefined|undefined".into())
+    );
+    assert!(context.errors.is_empty());
+}
+
+#[test]
 fn nodes_keep_document_scope_and_support_traversal() {
     let config: ParserConfig = serde_json::from_value(json!({"selectors": {
         "item": {"selector": "li"},

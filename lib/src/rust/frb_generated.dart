@@ -1099,8 +1099,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserCookie dco_decode_parser_cookie(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return ParserCookie(
       name: dco_decode_String(arr[0]),
       value: dco_decode_String(arr[1]),
@@ -1108,6 +1108,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       path: dco_decode_String(arr[3]),
       secure: dco_decode_bool(arr[4]),
       hostOnly: dco_decode_bool(arr[5]),
+      expired: dco_decode_bool(arr[6]),
     );
   }
 
@@ -2080,6 +2081,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_path = sse_decode_String(deserializer);
     var var_secure = sse_decode_bool(deserializer);
     var var_hostOnly = sse_decode_bool(deserializer);
+    var var_expired = sse_decode_bool(deserializer);
     return ParserCookie(
       name: var_name,
       value: var_value,
@@ -2087,6 +2089,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       path: var_path,
       secure: var_secure,
       hostOnly: var_hostOnly,
+      expired: var_expired,
     );
   }
 
@@ -2966,6 +2969,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.path, serializer);
     sse_encode_bool(self.secure, serializer);
     sse_encode_bool(self.hostOnly, serializer);
+    sse_encode_bool(self.expired, serializer);
   }
 
   @protected

@@ -294,7 +294,7 @@ $ParserEnvironmentPatchCopyWith<$Res> get environment {
 /// @nodoc
 mixin _$ParserCookie {
 
- String get name; String get value; String get domain; String get path; bool get secure; bool get hostOnly;
+ String get name; String get value; String get domain; String get path; bool get secure; bool get hostOnly; bool get expired;
 /// Create a copy of ParserCookie
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -306,20 +306,20 @@ $ParserCookieCopyWith<ParserCookie> get copyWith => _$ParserCookieCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as ParserCookie;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserCookie&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.secure, _this.secure) || other.secure == _this.secure)&&(identical(other.hostOnly, _this.hostOnly) || other.hostOnly == _this.hostOnly));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserCookie&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.domain, _this.domain) || other.domain == _this.domain)&&(identical(other.path, _this.path) || other.path == _this.path)&&(identical(other.secure, _this.secure) || other.secure == _this.secure)&&(identical(other.hostOnly, _this.hostOnly) || other.hostOnly == _this.hostOnly)&&(identical(other.expired, _this.expired) || other.expired == _this.expired));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ParserCookie;
-  return Object.hash(runtimeType,_this.name,_this.value,_this.domain,_this.path,_this.secure,_this.hostOnly);
+  return Object.hash(runtimeType,_this.name,_this.value,_this.domain,_this.path,_this.secure,_this.hostOnly,_this.expired);
 }
 
 @override
 String toString() {
   final _this = this as ParserCookie;
-  return 'ParserCookie(name: ${_this.name}, value: ${_this.value}, domain: ${_this.domain}, path: ${_this.path}, secure: ${_this.secure}, hostOnly: ${_this.hostOnly})';
+  return 'ParserCookie(name: ${_this.name}, value: ${_this.value}, domain: ${_this.domain}, path: ${_this.path}, secure: ${_this.secure}, hostOnly: ${_this.hostOnly}, expired: ${_this.expired})';
 }
 
 
@@ -330,7 +330,7 @@ abstract mixin class $ParserCookieCopyWith<$Res>  {
   factory $ParserCookieCopyWith(ParserCookie value, $Res Function(ParserCookie) _then) = _$ParserCookieCopyWithImpl;
 @useResult
 $Res call({
- String name, String value, String domain, String path, bool secure, bool hostOnly
+ String name, String value, String domain, String path, bool secure, bool hostOnly, bool expired
 });
 
 
@@ -347,7 +347,7 @@ class _$ParserCookieCopyWithImpl<$Res>
 
 /// Create a copy of ParserCookie
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? value = null,Object? domain = null,Object? path = null,Object? secure = null,Object? hostOnly = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,Object? value = null,Object? domain = null,Object? path = null,Object? secure = null,Object? hostOnly = null,Object? expired = null,}) {
   return _then(ParserCookie(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
@@ -355,6 +355,7 @@ as String,domain: null == domain ? _self.domain : domain // ignore: cast_nullabl
 as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String,secure: null == secure ? _self.secure : secure // ignore: cast_nullable_to_non_nullable
 as bool,hostOnly: null == hostOnly ? _self.hostOnly : hostOnly // ignore: cast_nullable_to_non_nullable
+as bool,expired: null == expired ? _self.expired : expired // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -437,10 +438,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly,  bool expired)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserCookie() when $default != null:
-return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly);case _:
+return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly,_that.expired);case _:
   return orElse();
 
 }
@@ -458,10 +459,10 @@ return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly,  bool expired)  $default,) {final _that = this;
 switch (_that) {
 case _ParserCookie():
-return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly);}
+return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly,_that.expired);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -475,10 +476,10 @@ return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name,  String value,  String domain,  String path,  bool secure,  bool hostOnly,  bool expired)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserCookie() when $default != null:
-return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly);case _:
+return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_that.hostOnly,_that.expired);case _:
   return null;
 
 }
@@ -490,7 +491,7 @@ return $default(_that.name,_that.value,_that.domain,_that.path,_that.secure,_tha
 
 
 class _ParserCookie implements ParserCookie {
-  const _ParserCookie({required this.name, required this.value, required this.domain, required this.path, required this.secure, required this.hostOnly});
+  const _ParserCookie({required this.name, required this.value, required this.domain, required this.path, required this.secure, required this.hostOnly, required this.expired});
   
 
 @override final  String name;
@@ -499,6 +500,7 @@ class _ParserCookie implements ParserCookie {
 @override final  String path;
 @override final  bool secure;
 @override final  bool hostOnly;
+@override final  bool expired;
 
 /// Create a copy of ParserCookie
 /// with the given fields replaced by the non-null parameter values.
@@ -510,18 +512,18 @@ _$ParserCookieCopyWith<_ParserCookie> get copyWith => __$ParserCookieCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserCookie&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.path, path) || other.path == path)&&(identical(other.secure, secure) || other.secure == secure)&&(identical(other.hostOnly, hostOnly) || other.hostOnly == hostOnly));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserCookie&&(identical(other.name, name) || other.name == name)&&(identical(other.value, value) || other.value == value)&&(identical(other.domain, domain) || other.domain == domain)&&(identical(other.path, path) || other.path == path)&&(identical(other.secure, secure) || other.secure == secure)&&(identical(other.hostOnly, hostOnly) || other.hostOnly == hostOnly)&&(identical(other.expired, expired) || other.expired == expired));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,name,value,domain,path,secure,hostOnly);
+    return Object.hash(runtimeType,name,value,domain,path,secure,hostOnly,expired);
 }
 
 @override
 String toString() {
-    return 'ParserCookie(name: $name, value: $value, domain: $domain, path: $path, secure: $secure, hostOnly: $hostOnly)';
+    return 'ParserCookie(name: $name, value: $value, domain: $domain, path: $path, secure: $secure, hostOnly: $hostOnly, expired: $expired)';
 }
 
 
@@ -532,7 +534,7 @@ abstract mixin class _$ParserCookieCopyWith<$Res> implements $ParserCookieCopyWi
   factory _$ParserCookieCopyWith(_ParserCookie value, $Res Function(_ParserCookie) _then) = __$ParserCookieCopyWithImpl;
 @override @useResult
 $Res call({
- String name, String value, String domain, String path, bool secure, bool hostOnly
+ String name, String value, String domain, String path, bool secure, bool hostOnly, bool expired
 });
 
 
@@ -549,7 +551,7 @@ class __$ParserCookieCopyWithImpl<$Res>
 
 /// Create a copy of ParserCookie
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? value = null,Object? domain = null,Object? path = null,Object? secure = null,Object? hostOnly = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,Object? value = null,Object? domain = null,Object? path = null,Object? secure = null,Object? hostOnly = null,Object? expired = null,}) {
   return _then(_ParserCookie(
 name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
@@ -557,6 +559,7 @@ as String,domain: null == domain ? _self.domain : domain // ignore: cast_nullabl
 as String,path: null == path ? _self.path : path // ignore: cast_nullable_to_non_nullable
 as String,secure: null == secure ? _self.secure : secure // ignore: cast_nullable_to_non_nullable
 as bool,hostOnly: null == hostOnly ? _self.hostOnly : hostOnly // ignore: cast_nullable_to_non_nullable
+as bool,expired: null == expired ? _self.expired : expired // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

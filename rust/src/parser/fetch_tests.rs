@@ -130,6 +130,7 @@ fn fetch_sends_cookies_headers_params_and_json() {
                 path: "/".into(),
                 secure: false,
                 host_only: true,
+                expired: false,
             }],
         },
         &source,
@@ -186,6 +187,7 @@ fn with_cookies_false_skips_saved_cookies_and_set_cookie_stays_local() {
                 path: "/".into(),
                 secure: false,
                 host_only: true,
+                expired: false,
             }],
         },
         source,
@@ -205,6 +207,49 @@ fn with_cookies_false_skips_saved_cookies_and_set_cookie_stays_local() {
     assert!(second.contains("fresh=1"), "{second}");
     assert!(second.contains("saved=yes"), "{second}");
     assert!(!second.contains("only=now"), "{second}");
+}
+
+#[test]
+fn cookie_store_reads_expired_records_without_sending_them_and_sees_fetch_updates() {
+    let server = serve(|_| text_response("ok", "Set-Cookie: fresh=new; Path=/\r\n"));
+    let value = run(
+        ParserFetchContext {
+            page_url: format!("{}/page", server.origin),
+            allowed_domain: "127.0.0.1".into(),
+            cookies: vec![ParserCookie {
+                name: "old".into(),
+                value: "expired".into(),
+                domain: "127.0.0.1".into(),
+                path: "/".into(),
+                secure: false,
+                host_only: true,
+                expired: true,
+            }],
+        },
+        r#"
+            const before = $cookieStore.get();
+            $fetch('/first');
+            const after = $cookieStore.get();
+            $fetch('/second');
+            return {before, after};
+        "#,
+    )
+    .unwrap();
+    assert_eq!(value["before"].as_array().unwrap().len(), 1);
+    assert_eq!(value["before"][0]["expired"], true);
+    assert_eq!(value["after"].as_array().unwrap().len(), 2);
+    assert_eq!(value["after"][1]["name"], "fresh");
+    assert_eq!(value["after"][1]["expired"], false);
+    for index in 0..2 {
+        let request = server
+            .requests
+            .recv_timeout(Duration::from_secs(5))
+            .unwrap();
+        assert!(!request.contains("old=expired"), "{request}");
+        if index == 1 {
+            assert!(request.contains("fresh=new"), "{request}");
+        }
+    }
 }
 
 #[test]

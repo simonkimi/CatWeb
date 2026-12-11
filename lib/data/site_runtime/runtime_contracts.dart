@@ -251,6 +251,7 @@ typedef ParserFetchCookie = ({
   String path,
   bool secure,
   bool hostOnly,
+  bool expired,
 });
 
 /// 传递给解析器的一次解析任务。

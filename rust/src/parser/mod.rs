@@ -8,6 +8,7 @@ mod html_parser;
 mod json_context;
 mod list_parser;
 mod page_script;
+mod page_tools;
 mod reader_parser;
 mod script;
 mod variables;
@@ -27,6 +28,8 @@ pub(super) fn trace_label() -> Option<&'static str> {
 }
 #[cfg(test)]
 mod fetch_tests;
+#[cfg(test)]
+mod page_tools_tests;
 #[cfg(test)]
 mod script_tests;
 

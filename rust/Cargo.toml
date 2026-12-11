@@ -16,6 +16,11 @@ xmloxide = { git = "https://github.com/simonkimi/xmloxide.git", branch = "featur
 thiserror = "2.0.21"
 boa_engine = { version = "0.22.0", features = ["jsvalue-enum"] }
 boa_gc = "0.22.0"
+md-5 = "0.10"
+sha1 = "0.10"
+sha2 = "0.10"
+hex = "0.4"
+chrono = "0.4"
 reqwest = { version = "0.13", default-features = false, features = ["blocking", "charset", "http2", "rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 regex = "1.13.2"

@@ -1188,6 +1188,7 @@ impl SseDecode for crate::models::runtime::ParserCookie {
         let mut var_path = <String>::sse_decode(deserializer);
         let mut var_secure = <bool>::sse_decode(deserializer);
         let mut var_hostOnly = <bool>::sse_decode(deserializer);
+        let mut var_expired = <bool>::sse_decode(deserializer);
         return crate::models::runtime::ParserCookie {
             name: var_name,
             value: var_value,
@@ -1195,6 +1196,7 @@ impl SseDecode for crate::models::runtime::ParserCookie {
             path: var_path,
             secure: var_secure,
             host_only: var_hostOnly,
+            expired: var_expired,
         };
     }
 }
@@ -1923,6 +1925,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserCookie {
             self.path.into_into_dart().into_dart(),
             self.secure.into_into_dart().into_dart(),
             self.host_only.into_into_dart().into_dart(),
+            self.expired.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2753,6 +2756,7 @@ impl SseEncode for crate::models::runtime::ParserCookie {
         <String>::sse_encode(self.path, serializer);
         <bool>::sse_encode(self.secure, serializer);
         <bool>::sse_encode(self.host_only, serializer);
+        <bool>::sse_encode(self.expired, serializer);
     }
 }
 

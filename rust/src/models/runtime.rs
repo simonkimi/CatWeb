@@ -43,7 +43,7 @@ pub struct ParserRuntimeContext {
     pub overrides: HashMap<String, ParserScalar>,
 }
 
-/// Cookies and the page URL available to `$fetch` for one parse.
+/// Cookies and the page URL available to `$fetch` and `$cookieStore` for one parse.
 ///
 /// `allowed_domain` is a newline-separated list of exact hosts. A request is
 /// allowed only when its host is one of them. An empty value does not restrict
@@ -68,6 +68,9 @@ pub struct ParserCookie {
     pub path: String,
     pub secure: bool,
     pub host_only: bool,
+    /// Expiration status when the site's persisted cookies were read.
+    #[serde(default)]
+    pub expired: bool,
 }
 
 /// Only successful field writes and extras are included; null means a stored null.

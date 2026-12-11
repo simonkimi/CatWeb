@@ -25,7 +25,7 @@ const MAX_TIMEOUT: Duration = Duration::from_secs(30);
 const DENIED: &str = "catweb-fetch-denied";
 
 pub(super) struct FetchState {
-    cookies: Vec<ParserCookie>,
+    pub(super) cookies: Vec<ParserCookie>,
     page_url: String,
     allowed_domain: String,
 }
@@ -263,7 +263,7 @@ fn cookie_header(state: &FetchState, url: &Url, config: &FetchConfig) -> String 
 }
 
 fn cookie_matches(cookie: &ParserCookie, host: &str, path: &str, https: bool) -> bool {
-    if cookie.secure && !https {
+    if cookie.expired || (cookie.secure && !https) {
         return false;
     }
     if !domain_matches(host, &cookie.domain, cookie.host_only) {
@@ -372,6 +372,7 @@ fn apply_set_cookie(cookies: &mut Vec<ParserCookie>, raw: &str, url: &Url) {
             path,
             secure,
             host_only,
+            expired: false,
         });
     }
 }
@@ -758,6 +759,7 @@ mod tests {
                 path: "/".into(),
                 secure: true,
                 host_only: false,
+                expired: false,
             },
             ParserCookie {
                 name: "local".into(),
@@ -766,6 +768,7 @@ mod tests {
                 path: "/account".into(),
                 secure: false,
                 host_only: true,
+                expired: false,
             },
         ];
         let state = FetchState {

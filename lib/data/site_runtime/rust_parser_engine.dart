@@ -376,6 +376,7 @@ native_runtime.ParserFetchContext? _fetchContext<T>(PageScriptJob<T> job) {
           path: cookie.path,
           secure: cookie.secure,
           hostOnly: cookie.hostOnly,
+          expired: cookie.expired,
         ),
     ],
   );

@@ -79,7 +79,7 @@ final class SiteRuntimeFactory {
       imageConcurrency: configuredConcurrency < 1 ? 1 : configuredConcurrency,
       failureMapper: const SiteRuntimeFailureMapper(),
       isDark: isDark,
-      readCookies: storage.readCookies,
+      readCookies: storage.readAllCookies,
       safeMode: safeMode,
     );
   }

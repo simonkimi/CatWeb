@@ -30,6 +30,7 @@ sealed class ParserCookie with _$ParserCookie {
     required String path,
     required bool secure,
     required bool hostOnly,
+    required bool expired,
   }) = _ParserCookie;
 }
 
@@ -43,7 +44,7 @@ sealed class ParserEnvironmentPatch with _$ParserEnvironmentPatch {
   }) = _ParserEnvironmentPatch;
 }
 
-/// Cookies and the page URL available to `$fetch` for one parse.
+/// Cookies and the page URL available to `$fetch` and `$cookieStore` for one parse.
 ///
 /// `allowed_domain` is a newline-separated list of exact hosts. A request is
 /// allowed only when its host is one of them. An empty value does not restrict
