@@ -1,3 +1,5 @@
+use super::variables::ResultValues;
+use crate::models::runtime::VariableLifetime;
 use serde_json::Value;
 use serde_json_path::JsonPath;
 
@@ -21,6 +23,7 @@ use crate::{
 pub(super) struct JsonContext<'d> {
     pub root: &'d Value,
     runtime: ParserRuntimeContext,
+    pub results: ResultValues,
     dark: bool,
     dictionary: Option<Dictionary>,
     engine: Engine,
@@ -36,10 +39,12 @@ impl<'d> JsonContext<'d> {
         dictionary: Option<Dictionary>,
     ) -> Result<Self, ParseError> {
         validate_runtime(&runtime)?;
-        let dark = runtime.take_dark();
+        runtime.normalize();
+        let dark = runtime.dark;
         Ok(Self {
             root,
             runtime,
+            results: ResultValues::default(),
             dark,
             dictionary,
             engine: Engine::default(),
@@ -98,6 +103,7 @@ impl<'d> JsonContext<'d> {
         validate: impl Fn(&StringResult) -> Result<(), String>,
     ) -> Option<StringResult> {
         let rule = rule?;
+        self.results.path = path.to_lowercase();
         if rule.is_placeholder() {
             return None;
         }
@@ -137,6 +143,7 @@ impl<'d> JsonContext<'d> {
             ScriptInput {
                 dom: None,
                 runtime: &self.runtime,
+                results: &self.results,
                 dark: self.dark,
                 dictionary: self.dictionary.clone(),
             },
@@ -170,21 +177,21 @@ impl<'d> JsonContext<'d> {
         if !keep_display {
             value.display_value = None;
         }
+        self.results.publish(path, value.raw_value.clone().into());
         Some(value)
     }
 
-    pub fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
+    pub fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
         if id.trim().is_empty() {
             return;
         }
         if let Some(value) = value {
             let mut patch = ParserEnvironmentPatch::default();
-            let target = if global {
-                &mut patch.global
-            } else {
-                &mut patch.local
-            };
-            target.insert(id.to_owned(), ParserScalar::String(value.clone()));
+            patch.write(
+                format!("extra:{}", id.to_lowercase()),
+                ParserScalar::String(value.clone()),
+                lifetime,
+            );
             self.runtime.apply(&patch);
             self.environment.extend(patch);
         }

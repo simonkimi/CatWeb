@@ -103,7 +103,7 @@ class _SiteManagerList extends StatelessWidget {
             : null,
         title: Text(blueprint?.meta.name ?? 'Invalid site'),
         subtitle: Text(
-          blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 4；旧版本 3 会在加载时迁移',
+          blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 6，请手动升级旧规则',
         ),
         trailing: const Icon(Icons.more_horiz, semanticLabel: '站点详情'),
         onTrailingTap: () => context.to(

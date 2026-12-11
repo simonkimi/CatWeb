@@ -1,3 +1,5 @@
+import 'package:catweb/data/site_runtime/request_resolver.dart';
+
 import 'dart:async';
 
 import 'package:catweb/app.dart';
@@ -134,25 +136,8 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
     };
   }
 
-  bool _supportsSearch(EndpointRule rule) {
-    final autocomplete = switch (rule.config) {
-      ListEndpointConfig(:final autocomplete) => autocomplete,
-      _ => null,
-    };
-    if (autocomplete != null) return true;
-    return switch (rule.source) {
-      FetchEndpointSource(:final request) =>
-        request.url.contains('{search}') ||
-            request.query.values.any(
-              (value) => value is String && value.contains('{search}'),
-            ),
-      ParentEndpointSource() => false,
-      ScriptEndpointSource(:final source) =>
-        source.contains('{search}') ||
-            RegExp(r"""\$vars\s*\.\s*get\s*\(\s*['"]search['"]""")
-                .hasMatch(source),
-    };
-  }
+  bool _supportsSearch(EndpointRule rule) =>
+      RequestResolver.supportsSearch(rule);
 
   EndpointRule get endpoint => pageConfig.endpoint;
   PageConfigProvider get pageConfig => context.read();

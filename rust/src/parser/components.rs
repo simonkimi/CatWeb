@@ -27,10 +27,10 @@ pub(super) fn extras<C: DocumentContext>(
                 Some(&extra.selector),
                 &format!("extras[{index}].{}", extra.id),
             );
-            context.record_extra(&extra.id, extra.persistent, &value);
+            context.record_extra(&extra.id, extra.lifetime, &value);
             EnvResult {
                 id: extra.id.clone(),
-                global: extra.persistent,
+                lifetime: extra.lifetime,
                 value,
             }
         })
@@ -54,7 +54,7 @@ pub(super) fn image<C: DocumentContext>(
     }) {
         return None;
     }
-    Some(ImageResult {
+    let result = ImageResult {
         url: context.string(
             node,
             config.selectors.get(&keys[0]),
@@ -85,7 +85,18 @@ pub(super) fn image<C: DocumentContext>(
             config.selectors.get(&keys[5]),
             &field_path(prefix, &keys[5]),
         ),
-    })
+    };
+    let result_key = match key {
+        "preview" | "thumbnail" => "previewImage",
+        "cover" => "coverImage",
+        "comment.avatar" => "avatar",
+        key => key,
+    };
+    context.publish(
+        &field_path(prefix, result_key),
+        serde_json::to_value(&result).unwrap(),
+    );
+    Some(result)
 }
 
 pub(super) fn tags<C: DocumentContext>(
@@ -107,27 +118,29 @@ pub(super) fn tags<C: DocumentContext>(
         .get(&text_key)
         .filter(|rule| !rule.is_placeholder())
         .unwrap_or(&self_text);
-    context
-        .nodes(node, config.selectors.get(key), &field_path(prefix, key))
-        .into_iter()
-        .enumerate()
-        .map(|(index, tag)| {
-            let prefix = field_path(prefix, &format!("{key}[{index}]"));
-            TagResult {
-                text: context.display_string(tag, Some(text_rule), &format!("{prefix}.text")),
-                color: context.string(
-                    tag,
-                    config.selectors.get(&color_key),
-                    &format!("{prefix}.color"),
-                ),
-                category: context.display_string(
-                    tag,
-                    config.selectors.get(&category_key),
-                    &format!("{prefix}.category"),
-                ),
-            }
-        })
-        .collect()
+    let nodes = context.nodes(node, config.selectors.get(key), &field_path(prefix, key));
+    let values = context.map_parallel(nodes, |context, tag, index| {
+        let prefix = field_path(prefix, &format!("{key}[{index}]"));
+        TagResult {
+            text: context.display_string(tag, Some(text_rule), &format!("{prefix}.text")),
+            color: context.string(
+                tag,
+                config.selectors.get(&color_key),
+                &format!("{prefix}.color"),
+            ),
+            category: context.display_string(
+                tag,
+                config.selectors.get(&category_key),
+                &format!("{prefix}.category"),
+            ),
+        }
+    });
+    let result_key = if key == "tag" { "tags" } else { "badges" };
+    context.publish(
+        &field_path(prefix, result_key),
+        serde_json::to_value(&values).unwrap(),
+    );
+    values
 }
 
 pub(super) fn comments<C: DocumentContext>(
@@ -136,7 +149,7 @@ pub(super) fn comments<C: DocumentContext>(
     config: &ParserConfig,
 ) -> Vec<CommentResult> {
     let nodes = context.nodes(root, config.selectors.get("comment"), "comment");
-    context.map_parallel(nodes, |context, node, index| {
+    let values = context.map_parallel(nodes, |context, node, index| {
         let prefix = format!("comments[{index}]");
         CommentResult {
             username: context.display_string(
@@ -161,5 +174,7 @@ pub(super) fn comments<C: DocumentContext>(
             ),
             avatar: image(context, node, config, &prefix, "comment.avatar"),
         }
-    })
+    });
+    context.publish("comments", serde_json::to_value(&values).unwrap());
+    values
 }

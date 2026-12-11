@@ -1,3 +1,4 @@
+import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart'
     show DocumentFragment;
 import 'package:catweb/data/models/ffi/result/base.dart';
@@ -6,7 +7,10 @@ import 'package:catweb/data/models/image_with_preview.dart';
 
 /// 列表解析结果的不可变业务适配项。
 final class ListItemModel implements ImageWithPreviewModel {
-  ListItemModel(this.previewModel);
+  ListItemModel(this.previewModel, [this.requestContext]);
+
+  @override
+  final RequestContext? requestContext;
 
   final ListParserResultItem previewModel;
 

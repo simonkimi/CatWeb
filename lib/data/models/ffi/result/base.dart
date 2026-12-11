@@ -1,4 +1,6 @@
 import 'package:catweb/data/models/string_result.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart'
+    show VariableLifetime;
 export 'package:catweb/data/models/string_result.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:flutter/foundation.dart';
@@ -54,8 +56,11 @@ sealed class TagResult with _$TagResult {
 @freezed
 sealed class EnvResult with _$EnvResult {
   @JsonSerializable(explicitToJson: true)
-  const factory EnvResult({String? id, bool? global, String? value}) =
-      _EnvResult;
+  const factory EnvResult({
+    String? id,
+    VariableLifetime? lifetime,
+    String? value,
+  }) = _EnvResult;
 
   factory EnvResult.fromJson(Map<String, dynamic> json) =>
       _$EnvResultFromJson(json);

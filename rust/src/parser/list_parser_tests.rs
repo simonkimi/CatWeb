@@ -27,7 +27,10 @@ fn config_defaults_match_the_current_schema() {
         crate::models::selector::SelectorFunctionType::Text
     );
     assert_eq!(rule.parameter, "");
-    assert!(!config.extras[0].persistent);
+    assert_eq!(
+        config.extras[0].lifetime,
+        crate::models::runtime::VariableLifetime::Context
+    );
     assert!(config.extras[0].selector.is_placeholder());
     assert!(serde_json::from_value::<ParserConfig>(json!({"extras": [{}]})).is_err());
 }
@@ -286,7 +289,7 @@ fn metadata_and_extras_are_read_from_the_page_root() {
             "success": {"selector": "#success"}, "failure": {"selector": "#failure"}
         },
         "extras": [
-            {"id": "token", "persistent": true, "selector": {"selector": "#token"}},
+            {"id": "token", "lifetime":"global", "selector": {"selector": "#token"}},
             {"id": "local", "selector": {"selector": "#success"}},
             {"id": "missing", "selector": {"selector": "#missing"}}
         ]
@@ -304,9 +307,15 @@ fn metadata_and_extras_are_read_from_the_page_root() {
         Some("Item")
     );
     assert_eq!(result.envs.len(), 3);
-    assert!(result.envs[0].global);
+    assert_eq!(
+        result.envs[0].lifetime,
+        crate::models::runtime::VariableLifetime::Global
+    );
     assert_eq!(result.envs[0].value.as_deref(), Some("value"));
-    assert!(!result.envs[1].global);
+    assert_eq!(
+        result.envs[1].lifetime,
+        crate::models::runtime::VariableLifetime::Context
+    );
     assert_eq!(result.envs[2].value, None);
     assert_eq!(result.errors.len(), 1);
     assert!(result.errors[0].message.starts_with("extras[2].missing:"));

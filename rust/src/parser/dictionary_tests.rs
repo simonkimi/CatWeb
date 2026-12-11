@@ -400,10 +400,10 @@ fn display_values_keep_raw_clear_and_last_write_wins() {
 fn display_and_variable_writes_roll_back_on_all_failure_stages() {
     let mut ctx = HtmlContext::new("raw").unwrap();
     for source in [
-        "$vars.set('leak',1); $setDisplay('bad'); throw 'fail'",
-        "$vars.set('leak',1); $setDisplay('bad'); $setResult({toString(){throw 'fail'}})",
-        "$vars.set('leak',1); $setDisplay('bad'); return {toString(){throw 'fail'}}",
-        "$vars.set('leak',1); $setDisplay(42)",
+        "$var.set('leak',1); $setDisplay('bad'); throw 'fail'",
+        "$var.set('leak',1); $setDisplay('bad'); $setResult({toString(){throw 'fail'}})",
+        "$var.set('leak',1); $setDisplay('bad'); return {toString(){throw 'fail'}}",
+        "$var.set('leak',1); $setDisplay(42)",
     ] {
         let mut rule = rule(source);
         rule.default_value = "fallback".into();
@@ -411,7 +411,7 @@ fn display_and_variable_writes_roll_back_on_all_failure_stages() {
         assert_eq!(value.raw(), "fallback");
         assert_eq!(value.display_value, None);
     }
-    let mut rule = rule("$vars.set('leak',1); $setDisplay('bad'); $setResult('invalid')");
+    let mut rule = rule("$var.set('leak',1); $setDisplay('bad'); $setResult('invalid')");
     rule.default_value = "7".into();
     assert_eq!(ctx.integer(ctx.root, Some(&rule), "number"), Some(7));
     assert!(ctx.environment.local.is_empty());

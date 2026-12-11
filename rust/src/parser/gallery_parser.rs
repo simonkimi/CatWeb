@@ -60,7 +60,7 @@ fn parse<C: DocumentContext>(
         fail_message: context.display_string(root, config.selectors.get("failure"), "failure"),
         ..GalleryParserResult::default()
     };
-    result.star = context.double(root, config.selectors.get("rating"), "rating");
+    result.star = context.double(root, config.selectors.get("rating"), "star");
     result.image_count = context.integer(root, config.selectors.get("imageCount"), "imageCount");
     result.page_count = context.integer(root, config.selectors.get("pageCount"), "pageCount");
     result.count_per_page =
@@ -87,6 +87,7 @@ fn parse<C: DocumentContext>(
             ),
         }
     });
+    context.publish("previews", serde_json::to_value(&result.previews).unwrap());
     result.comments = comments(&mut context, root, config);
     (result.errors, result.environment) = context.finish();
     Ok(result)

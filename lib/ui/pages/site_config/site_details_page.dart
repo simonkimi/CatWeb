@@ -114,8 +114,8 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
                 _valueTile('作者', definition.meta.author),
             ] else
               const CupertinoListTile(
-                title: Text('无效规则，仅支持 schemaVersion 4'),
-                subtitle: Text('schemaVersion 3 会在加载时迁移'),
+                title: Text('无效规则，仅支持 schemaVersion 6'),
+                subtitle: Text('请手动升级旧版本规则'),
               ),
           ],
         ),

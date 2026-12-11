@@ -1,0 +1,113 @@
+# 站点运行时 v6 数据流转
+
+本文面向站点规则作者和项目开发者，说明命名空间、变量生命周期、父子页面上下文及 Dart/Rust 之间的数据传递。
+
+## 规则配置与请求模板
+
+规则 schema 为 v6，每个 parser 的 `config.format` 必须指定 `html`、`xml` 或 `json`：
+
+- HTML：CSS、XPath。
+- XML：XPath，严格按 XML 解析，保留大小写和结构。
+- JSON：JSONPath，不支持属性提取。
+
+编辑器按格式限制选择器类型。切换格式会清空不兼容的选择器表达式；`self` 在所有格式中通用，表示当前节点或值，选中后不显示选择器输入框；也可使用 XPath `.` 或 JSONPath `$`。文档解析失败返回空结果，字段或集合选择器解析失败返回对应空值，并保留诊断信息。网络错误、无效配置及站点明确返回的失败仍作为错误处理。
+
+列表的条目链接可指向画廊或图片查看器。直接打开查看器时从点击的图片开始，沿用列表数据和分页继续浏览。
+
+请求模板支持 `${name}`（空时输出空串）、`${name!}`（缺失或 null 时报错）和 `${name??默认值}`。
+变量名和命名空间忽略大小写，前缀、默认值和变量值保留原样。当前页面的 `idCode` 合入 context，无前缀引用 `${idCode}`。列表内部条目有自己的 `idCode`，解析条目不会改写页面 ID；点击条目后，其 ID 成为子页的页面 ID。搜索词仍使用 `${search}`。请求输入的覆盖顺序为页面 context < 本次输入 < 分页变量。
+
+可选插值使用 `${prefix?name}` 或 `${?name}`。例如 `${_p?parent:part}` 在父条目的 `part=1` 时输出 `_p1`，缺失、null 或空字符串时省略；`0` 和 `false` 均保留。query/header 和 JSON/form 中的可选空值会删除整项，URL、纯文本和展示文案只移除该插值。独立插值可保留原始值类型。
+
+v6 数据有五个命名空间。无前缀读取当前条目已产生的结果、当前页已产生的结果，再回退到请求输入和 context。`${extra:token}` 读取附加规则，`${js:token}` 读取脚本变量，`${parent:meta.token}` 读取当前条目父 JSON。`${auto:token}` 按 js → extra → 无前缀 → parent 回退，跳过缺失、null 和空字符串。parent 和 auto 只读。
+
+附加规则使用 `lifetime`，可选 `default`（随 context）、`scope`（当前站点会话）、`global`（按站点持久化）。JS 使用 `$var.get('token')` 读取自己的变量，可指定 `$var.get('idCode', 'default')` 读取其他空间。`$var.set('token', value)` 只写 js 空间，已有键沿用生命周期，新键随 context；第三个参数可以显式改变生命周期。字段的返回值仍决定该字段的业务结果。
+
+列表配置 `parentData` 选择器，画廊预览配置 `thumbnail.parentData` 选择器，通常选 `self`。子页可通过 `${parent:xxx}` 引用原始 JSON 对象，或者使用 parent 数据源直接重解析 HTML/XML/JSON 片段。阅读器切图会一起切换当前页面 ID 和父片段。
+
+Safebooru 示例使用 DAPI XML 接口、瀑布流列表和图片查看器，无页面脚本。生成可导入的规则文件：
+
+```bash
+dart run tool/export_safebooru_rule.dart
+# 输出 build/safebooru.json，在规则管理中导入
+```
+
+本版数据库使用独立文件 `catweb.v5.sqlite`。不读取、迁移或删除旧版本数据库；旧站点规则、历史和 Cookie 不会自动载入。规则仅接受 v6，旧版规则需要手动升级。旧扁平变量环境不会自动归入新版命名空间。
+
+
+## JavaScript 变量与字段事务
+
+```javascript
+$var.get(name, namespace = 'js')
+$var.has(name, namespace = 'js')
+$var.set(name, value, lifetime?)
+
+const id = $var.get('idCode', 'default');
+const token = $var.get('token', 'extra');
+$var.set('token', token, 'scope');
+return $arg;
+```
+
+get/has 支持 js、extra、default、parent、auto。auto 按 js → extra → default → parent 查找，
+跳过缺失、null 和空字符串，保留 0 和 false。显式 has 以键是否存在判断，已保存 null 仍然为真；
+auto 的 has 以回退后能否找到有值结果判断。变量名及命名空间忽略大小写。
+
+set 始终写 js 空间，键名匹配 `[A-Za-z_][A-Za-z0-9_.-]*`，不能携带命名空间前缀。
+已有键省略 lifetime 时沿用原生命周期，新键使用 default。显式传入 default、scope 或 global
+才会改变生命周期。每次成功写入只保留一个目标位置，迁移到 context 或 session 时删除旧持久记录。
+不同空间的同名键独立。值支持字符串、布尔、有限数字和 null；null 是已保存的空值，删除旧位置由补丁完成。
+超过 Number.MAX_SAFE_INTEGER 的精确值应使用字符串。
+
+无前缀 default 空间读取当前条目已产出的字段，再读取当前页已产出的字段，最后回退到请求输入。
+当前字段转换前的原文通过 $arg 获得，成功产出后才对后续字段可见。文本字段读取原文，数值字段保留数值类型。
+列表条目不会改写页面 context 的 idCode，导航时所选条目的 ID 合入新页面 context。
+parent 空间通过单独的 parentJson 读取原始 JSON 属性，嵌套属性使用点号路径。它和 auto 均只读。
+
+附加规则使用 `lifetime: "default" | "scope" | "global"`，提取结果写入 extra 空间。
+脚本返回值决定当前字段或 extra 的提取值，set 产生独立的 js 写入。字段执行、返回值转换和目标类型校验
+全部成功后，写入才对后续字段可见。任一步失败均回滚该字段写入，默认值只填原文。
+字段显示值沿用 $setDisplay，地址、ID、数值和 extras 丢弃显示值。
+
+含 JS 的文档集合按文档顺序执行，同次解析的 js 变量可以跨字段和条目传递。
+每个条目的结果读取视图相互隔离，嵌套标签和评论使用当前作用域的结果。
+纯提取的 HTML/XML 集合保留并行，JSON 使用相同的条目隔离语义。
+普通 JS 全局变量沿用脚本引擎行为，跨解析调用的状态应使用 $var 和明确生命周期。
+
+## 执行顺序与桥接
+
+extras 按数组顺序执行，保留各类解析器的执行位置。
+列表在分页及成功/失败标志后、条目前执行；画廊在元数据后、缩略图前执行；
+阅读器在图片和评论后执行；自动补全在成功/失败标志后、建议项前执行。
+一个 extra 的成功结果可被后面的规则读取。
+
+FRB runtime 使用 global、scope、local 三张标量环境表，键为 js:key 或 extra:key，
+overrides 单独保存合并后的无前缀请求/context 数据，dark 为独立布尔字段。
+parentJson 单独承载父 JSON 对象。省略 runtime 使用空快照。
+返回 environment 是唯一待提交补丁，三张表里的同一键只出现一次，目标表决定生命周期。
+envs 只记录 extras 提取值及生命周期，Flutter 不会再次提交 envs。
+页面及分页验证成功后，Flutter 串行提交站点共享变量。持久化完成后发布 scope 和返回的 context，
+失败保留原状态。scope 在 SiteSession 销毁时清空，global 按站点保存。
+
+整页脚本使用相同 $var 接口，通过 return 对象提供页面数据，与 js 变量写入独立。
+字段脚本继续支持 $setResult 和 $setDisplay；整页对象仍通过页面模型解码与分页校验。
+旧 $vars 接口和旧 persistent 布尔规则需要升级到 v6。
+
+
+## 页面与条目上下文
+
+当前界面的 `idCode` 保存在页面 context 中。列表或画廊内部条目的 `idCode` 保存在各自结果中。解析条目时读取该条目已经产出的字段，回到页面请求时使用页面 context。
+
+以画廊 `G` 中的条目 `A`、`B` 为例，画廊请求和翻页使用 `G`；点击 `B` 后，阅读器的页面 ID 为 `B`；切到 `A` 时，页面 ID 和父片段一起切换。返回画廊后，其 ID 仍为 `G`。
+
+每个加载页的条目关联该页成功返回的 context。加载第二页后点击第一页的条目，导航仍从第一页的 context 派生子页。所选条目没有 ID 时，子页会显式存入 null，之后根据端点配置使用该条目的父片段或报告缺失目标。
+
+## 验证入口
+
+```bash
+cargo test --locked --manifest-path rust/Cargo.toml --lib
+cargo clippy --locked --manifest-path rust/Cargo.toml --all-targets -- -D warnings
+flutter test --no-pub
+flutter analyze --no-pub
+```
+
+变量运行时测试位于 `test/data/site_runtime/variable_runtime_test.dart`，Rust 命名空间和结果读取测试位于 `rust/src/parser/variable_tests.rs`。解析器的其他字段、词典和格式接口见 [Rust 解析器说明](../rust/README.md)。

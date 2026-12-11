@@ -31,7 +31,8 @@ class ViewerGalleryNotifier extends ChangeNotifier
           executor: website.session.executor,
           endpointId: endpoint.id,
           context: requestContext,
-          itemsOf: (payload) => GalleryPageModel(payload).items,
+          itemsOf: (payload, context) =>
+              GalleryPageModel(payload, context).items,
           onPayload: (payload) {
             firstPage ??= GalleryPageModel(payload);
             if (!_disposed) notifyListeners();

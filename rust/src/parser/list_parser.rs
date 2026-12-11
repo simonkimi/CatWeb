@@ -110,7 +110,7 @@ fn parse<C: DocumentContext>(
         item.star = context.double(
             node,
             config.selectors.get("rating"),
-            &format!("{prefix}.rating"),
+            &format!("{prefix}.star"),
         );
         item.image_count = context.integer(
             node,
@@ -122,6 +122,7 @@ fn parse<C: DocumentContext>(
         item.badges = tags(context, node, config, &prefix, "badge");
         item
     });
+    context.publish("items", serde_json::to_value(&result.items).unwrap());
     (result.errors, result.environment) = context.finish();
     Ok(result)
 }

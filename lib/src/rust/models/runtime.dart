@@ -37,6 +37,7 @@ sealed class ParserCookie with _$ParserCookie {
 @freezed
 sealed class ParserEnvironmentPatch with _$ParserEnvironmentPatch {
   const factory ParserEnvironmentPatch({
+    required Map<String, ParserScalar> scope,
     required Map<String, ParserScalar> global,
     required Map<String, ParserScalar> local,
   }) = _ParserEnvironmentPatch;
@@ -61,6 +62,9 @@ sealed class ParserFetchContext with _$ParserFetchContext {
 sealed class ParserRuntimeContext with _$ParserRuntimeContext {
   const factory ParserRuntimeContext({
     required bool isFragment,
+    required bool dark,
+    required String parentJson,
+    required Map<String, ParserScalar> scope,
     required Map<String, ParserScalar> global,
     required Map<String, ParserScalar> local,
     required Map<String, ParserScalar> overrides,
@@ -77,3 +81,6 @@ sealed class ParserScalar with _$ParserScalar {
   const factory ParserScalar.number(double field0) = ParserScalar_Number;
   const factory ParserScalar.string(String field0) = ParserScalar_String;
 }
+
+/// The owner of a named variable. Namespace and lifetime are independent.
+enum VariableLifetime { context, scope, global }

@@ -264,6 +264,7 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
   final ImageQuality Function() quality;
   final Set<int> _refreshIndices = {};
   final Map<int, ImageReaderResult> _results = {};
+  final Map<int, RequestContext> _contexts = {};
   final Map<int, ImageQuality> selectedQualities = {};
   final Map<int, ImageQuality> _initialQualities = {};
 
@@ -285,7 +286,11 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
       throw StateError('Item $index is unavailable after loading its page');
     }
     final idCode = item.idCode;
-    final itemContext = requestContext.withParentData(item.parentData);
+    final itemContext =
+        (_contexts[index] ?? item.requestContext ?? requestContext).forItem(
+          idCode,
+          item.parentData,
+        );
     if (endpoint.source is! ParentEndpointSource &&
         (idCode == null || idCode.isEmpty) &&
         itemContext.parent.isEmpty) {
@@ -296,7 +301,6 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
       SiteOperation<ImageReaderResult>(
         endpointId: endpoint.id,
         context: itemContext,
-        inputs: {'idCode': idCode},
         cacheDirective: refreshing
             ? CacheDirective.refresh
             : CacheDirective.normal,
@@ -305,6 +309,7 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
     );
     cancellation.throwIfCancelled();
     _results[index] = result.data;
+    _contexts[index] = result.context;
     _initialQualities[index] = quality();
     final selected = selectedImage(index);
     if (refreshing && selected.url?.trim().isNotEmpty == true) {

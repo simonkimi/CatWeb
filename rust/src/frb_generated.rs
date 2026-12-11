@@ -591,11 +591,11 @@ impl SseDecode for crate::models::result::EnvResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_global = <bool>::sse_decode(deserializer);
+        let mut var_lifetime = <crate::models::runtime::VariableLifetime>::sse_decode(deserializer);
         let mut var_value = <Option<String>>::sse_decode(deserializer);
         return crate::models::result::EnvResult {
             id: var_id,
-            global: var_global,
+            lifetime: var_lifetime,
             value: var_value,
         };
     }
@@ -605,11 +605,11 @@ impl SseDecode for crate::models::selector::ExtraSelectorRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_persistent = <bool>::sse_decode(deserializer);
+        let mut var_lifetime = <crate::models::runtime::VariableLifetime>::sse_decode(deserializer);
         let mut var_selector = <crate::models::selector::SelectorRule>::sse_decode(deserializer);
         return crate::models::selector::ExtraSelectorRule {
             id: var_id,
-            persistent: var_persistent,
+            lifetime: var_lifetime,
             selector: var_selector,
         };
     }
@@ -1202,6 +1202,10 @@ impl SseDecode for crate::models::runtime::ParserCookie {
 impl SseDecode for crate::models::runtime::ParserEnvironmentPatch {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_scope =
+            <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_decode(
+                deserializer,
+            );
         let mut var_global = <std::collections::HashMap<
             String,
             crate::models::runtime::ParserScalar,
@@ -1211,6 +1215,7 @@ impl SseDecode for crate::models::runtime::ParserEnvironmentPatch {
                 deserializer,
             );
         return crate::models::runtime::ParserEnvironmentPatch {
+            scope: var_scope,
             global: var_global,
             local: var_local,
         };
@@ -1235,6 +1240,12 @@ impl SseDecode for crate::models::runtime::ParserRuntimeContext {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_isFragment = <bool>::sse_decode(deserializer);
+        let mut var_dark = <bool>::sse_decode(deserializer);
+        let mut var_parentJson = <String>::sse_decode(deserializer);
+        let mut var_scope =
+            <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_decode(
+                deserializer,
+            );
         let mut var_global = <std::collections::HashMap<
             String,
             crate::models::runtime::ParserScalar,
@@ -1249,6 +1260,9 @@ impl SseDecode for crate::models::runtime::ParserRuntimeContext {
         >>::sse_decode(deserializer);
         return crate::models::runtime::ParserRuntimeContext {
             is_fragment: var_isFragment,
+            dark: var_dark,
+            parent_json: var_parentJson,
+            scope: var_scope,
             global: var_global,
             local: var_local,
             overrides: var_overrides,
@@ -1445,6 +1459,19 @@ impl SseDecode for usize {
     }
 }
 
+impl SseDecode for crate::models::runtime::VariableLifetime {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::models::runtime::VariableLifetime::Context,
+            1 => crate::models::runtime::VariableLifetime::Scope,
+            2 => crate::models::runtime::VariableLifetime::Global,
+            _ => unreachable!("Invalid variant for VariableLifetime: {}", inner),
+        };
+    }
+}
+
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -1608,7 +1635,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::result::EnvResult {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
-            self.global.into_into_dart().into_dart(),
+            self.lifetime.into_into_dart().into_dart(),
             self.value.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1630,7 +1657,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::selector::ExtraSelectorRul
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
-            self.persistent.into_into_dart().into_dart(),
+            self.lifetime.into_into_dart().into_dart(),
             self.selector.into_into_dart().into_dart(),
         ]
         .into_dart()
@@ -1915,6 +1942,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::ParserCookie>
 impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserEnvironmentPatch {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.scope.into_into_dart().into_dart(),
             self.global.into_into_dart().into_dart(),
             self.local.into_into_dart().into_dart(),
         ]
@@ -1959,6 +1987,9 @@ impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserRuntimeCont
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.is_fragment.into_into_dart().into_dart(),
+            self.dark.into_into_dart().into_dart(),
+            self.parent_json.into_into_dart().into_dart(),
+            self.scope.into_into_dart().into_dart(),
             self.global.into_into_dart().into_dart(),
             self.local.into_into_dart().into_dart(),
             self.overrides.into_into_dart().into_dart(),
@@ -2154,6 +2185,28 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::result::TagResult>
         self
     }
 }
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::runtime::VariableLifetime {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Context => 0.into_dart(),
+            Self::Scope => 1.into_dart(),
+            Self::Global => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::runtime::VariableLifetime
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::VariableLifetime>
+    for crate::models::runtime::VariableLifetime
+{
+    fn into_into_dart(self) -> crate::models::runtime::VariableLifetime {
+        self
+    }
+}
 
 impl SseEncode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -2269,7 +2322,7 @@ impl SseEncode for crate::models::result::EnvResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
-        <bool>::sse_encode(self.global, serializer);
+        <crate::models::runtime::VariableLifetime>::sse_encode(self.lifetime, serializer);
         <Option<String>>::sse_encode(self.value, serializer);
     }
 }
@@ -2278,7 +2331,7 @@ impl SseEncode for crate::models::selector::ExtraSelectorRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
-        <bool>::sse_encode(self.persistent, serializer);
+        <crate::models::runtime::VariableLifetime>::sse_encode(self.lifetime, serializer);
         <crate::models::selector::SelectorRule>::sse_encode(self.selector, serializer);
     }
 }
@@ -2707,6 +2760,9 @@ impl SseEncode for crate::models::runtime::ParserEnvironmentPatch {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.scope, serializer,
+        );
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
             self.global,
             serializer,
         );
@@ -2729,6 +2785,11 @@ impl SseEncode for crate::models::runtime::ParserRuntimeContext {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_fragment, serializer);
+        <bool>::sse_encode(self.dark, serializer);
+        <String>::sse_encode(self.parent_json, serializer);
+        <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
+            self.scope, serializer,
+        );
         <std::collections::HashMap<String, crate::models::runtime::ParserScalar>>::sse_encode(
             self.global,
             serializer,
@@ -2911,6 +2972,23 @@ impl SseEncode for usize {
             .cursor
             .write_u64::<NativeEndian>(self as _)
             .unwrap();
+    }
+}
+
+impl SseEncode for crate::models::runtime::VariableLifetime {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::models::runtime::VariableLifetime::Context => 0,
+                crate::models::runtime::VariableLifetime::Scope => 1,
+                crate::models::runtime::VariableLifetime::Global => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
     }
 }
 

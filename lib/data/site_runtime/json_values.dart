@@ -42,9 +42,10 @@ Map<String, Object?> freezeScalarMap(
   return UnmodifiableMapView<String, Object?>(
     values.map((key, value) {
       if (value != null &&
-          value is! bool &&
-          value is! num &&
-          value is! String) {
+              value is! bool &&
+              value is! num &&
+              value is! String ||
+          (value is num && !value.isFinite)) {
         throw ArgumentError.value(
           value,
           '$path.$key',

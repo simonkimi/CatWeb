@@ -276,7 +276,7 @@ as String,
 /// @nodoc
 mixin _$ExtraSelectorRule {
 
- String get id; bool get persistent; SelectorRule get selector;
+ String get id; VariableLifetime get lifetime; SelectorRule get selector;
 /// Create a copy of ExtraSelectorRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -288,20 +288,20 @@ $ExtraSelectorRuleCopyWith<ExtraSelectorRule> get copyWith => _$ExtraSelectorRul
 @override
 bool operator ==(Object other) {
   final _this = this as ExtraSelectorRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExtraSelectorRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.persistent, _this.persistent) || other.persistent == _this.persistent)&&(identical(other.selector, _this.selector) || other.selector == _this.selector));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ExtraSelectorRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lifetime, _this.lifetime) || other.lifetime == _this.lifetime)&&(identical(other.selector, _this.selector) || other.selector == _this.selector));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ExtraSelectorRule;
-  return Object.hash(runtimeType,_this.id,_this.persistent,_this.selector);
+  return Object.hash(runtimeType,_this.id,_this.lifetime,_this.selector);
 }
 
 @override
 String toString() {
   final _this = this as ExtraSelectorRule;
-  return 'ExtraSelectorRule(id: ${_this.id}, persistent: ${_this.persistent}, selector: ${_this.selector})';
+  return 'ExtraSelectorRule(id: ${_this.id}, lifetime: ${_this.lifetime}, selector: ${_this.selector})';
 }
 
 
@@ -312,7 +312,7 @@ abstract mixin class $ExtraSelectorRuleCopyWith<$Res>  {
   factory $ExtraSelectorRuleCopyWith(ExtraSelectorRule value, $Res Function(ExtraSelectorRule) _then) = _$ExtraSelectorRuleCopyWithImpl;
 @useResult
 $Res call({
- String id, bool persistent, SelectorRule selector
+ String id, VariableLifetime lifetime, SelectorRule selector
 });
 
 
@@ -329,11 +329,11 @@ class _$ExtraSelectorRuleCopyWithImpl<$Res>
 
 /// Create a copy of ExtraSelectorRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? persistent = null,Object? selector = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? lifetime = null,Object? selector = null,}) {
   return _then(ExtraSelectorRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,persistent: null == persistent ? _self.persistent : persistent // ignore: cast_nullable_to_non_nullable
-as bool,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+as String,lifetime: null == lifetime ? _self.lifetime : lifetime // ignore: cast_nullable_to_non_nullable
+as VariableLifetime,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
 as SelectorRule,
   ));
 }
@@ -425,10 +425,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool persistent,  SelectorRule selector)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  VariableLifetime lifetime,  SelectorRule selector)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ExtraSelectorRule() when $default != null:
-return $default(_that.id,_that.persistent,_that.selector);case _:
+return $default(_that.id,_that.lifetime,_that.selector);case _:
   return orElse();
 
 }
@@ -446,10 +446,10 @@ return $default(_that.id,_that.persistent,_that.selector);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool persistent,  SelectorRule selector)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  VariableLifetime lifetime,  SelectorRule selector)  $default,) {final _that = this;
 switch (_that) {
 case _ExtraSelectorRule():
-return $default(_that.id,_that.persistent,_that.selector);}
+return $default(_that.id,_that.lifetime,_that.selector);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -463,10 +463,10 @@ return $default(_that.id,_that.persistent,_that.selector);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool persistent,  SelectorRule selector)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  VariableLifetime lifetime,  SelectorRule selector)?  $default,) {final _that = this;
 switch (_that) {
 case _ExtraSelectorRule() when $default != null:
-return $default(_that.id,_that.persistent,_that.selector);case _:
+return $default(_that.id,_that.lifetime,_that.selector);case _:
   return null;
 
 }
@@ -478,11 +478,11 @@ return $default(_that.id,_that.persistent,_that.selector);case _:
 
 
 class _ExtraSelectorRule implements ExtraSelectorRule {
-  const _ExtraSelectorRule({required this.id, required this.persistent, required this.selector});
+  const _ExtraSelectorRule({required this.id, required this.lifetime, required this.selector});
   
 
 @override final  String id;
-@override final  bool persistent;
+@override final  VariableLifetime lifetime;
 @override final  SelectorRule selector;
 
 /// Create a copy of ExtraSelectorRule
@@ -495,18 +495,18 @@ _$ExtraSelectorRuleCopyWith<_ExtraSelectorRule> get copyWith => __$ExtraSelector
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExtraSelectorRule&&(identical(other.id, id) || other.id == id)&&(identical(other.persistent, persistent) || other.persistent == persistent)&&(identical(other.selector, selector) || other.selector == selector));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ExtraSelectorRule&&(identical(other.id, id) || other.id == id)&&(identical(other.lifetime, lifetime) || other.lifetime == lifetime)&&(identical(other.selector, selector) || other.selector == selector));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,persistent,selector);
+    return Object.hash(runtimeType,id,lifetime,selector);
 }
 
 @override
 String toString() {
-    return 'ExtraSelectorRule(id: $id, persistent: $persistent, selector: $selector)';
+    return 'ExtraSelectorRule(id: $id, lifetime: $lifetime, selector: $selector)';
 }
 
 
@@ -517,7 +517,7 @@ abstract mixin class _$ExtraSelectorRuleCopyWith<$Res> implements $ExtraSelector
   factory _$ExtraSelectorRuleCopyWith(_ExtraSelectorRule value, $Res Function(_ExtraSelectorRule) _then) = __$ExtraSelectorRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, bool persistent, SelectorRule selector
+ String id, VariableLifetime lifetime, SelectorRule selector
 });
 
 
@@ -534,11 +534,11 @@ class __$ExtraSelectorRuleCopyWithImpl<$Res>
 
 /// Create a copy of ExtraSelectorRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? persistent = null,Object? selector = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? lifetime = null,Object? selector = null,}) {
   return _then(_ExtraSelectorRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,persistent: null == persistent ? _self.persistent : persistent // ignore: cast_nullable_to_non_nullable
-as bool,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+as String,lifetime: null == lifetime ? _self.lifetime : lifetime // ignore: cast_nullable_to_non_nullable
+as VariableLifetime,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
 as SelectorRule,
   ));
 }

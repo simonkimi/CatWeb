@@ -2,7 +2,7 @@ use super::{context::HtmlContext, json_context::JsonContext};
 use crate::{
     errors::ParseError,
     models::{
-        runtime::ParserEnvironmentPatch,
+        runtime::{ParserEnvironmentPatch, VariableLifetime},
         selector::{DocumentFragment, SelectorRule},
         string_result::StringResult,
     },
@@ -12,6 +12,11 @@ use crate::{
 pub(super) trait DocumentContext: Sized {
     type Node: Copy;
     fn root(&self) -> Self::Node;
+    fn result_values(&mut self) -> &mut super::variables::ResultValues;
+    fn publish(&mut self, path: &str, value: serde_json::Value) {
+        self.result_values()
+            .publish(path, super::variables::raw_result(value));
+    }
     fn fragment(
         &mut self,
         node: Self::Node,
@@ -39,30 +44,43 @@ pub(super) trait DocumentContext: Sized {
     fn integer(&mut self, node: Self::Node, rule: Option<&SelectorRule>, path: &str)
     -> Option<i64>;
     fn double(&mut self, node: Self::Node, rule: Option<&SelectorRule>, path: &str) -> Option<f64>;
-    fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>);
+    fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>);
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch);
     fn map_parallel<T: Send>(
         &mut self,
         nodes: Vec<Self::Node>,
         map: impl Fn(&mut Self, Self::Node, usize) -> T + Send + Sync,
     ) -> Vec<T> {
-        nodes
+        let parent = self.result_values().clone();
+        let values = nodes
             .into_iter()
             .enumerate()
-            .map(|(index, node)| map(self, node, index))
-            .collect()
+            .map(|(index, node)| {
+                *self.result_values() = parent.clone();
+                map(self, node, index)
+            })
+            .collect();
+        *self.result_values() = parent;
+        values
     }
 }
 
 impl DocumentContext for HtmlContext {
     type Node = xmloxide::NodeId;
+    fn result_values(&mut self) -> &mut super::variables::ResultValues {
+        &mut self.results
+    }
     fn fragment(
         &mut self,
         node: Self::Node,
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<DocumentFragment> {
-        HtmlContext::fragment(self, node, rule, path)
+        let value = HtmlContext::fragment(self, node, rule, path);
+        if rule.is_some() {
+            self.publish(path, serde_json::json!(value));
+        }
+        value
     }
     fn root(&self) -> Self::Node {
         self.root
@@ -102,8 +120,8 @@ impl DocumentContext for HtmlContext {
     fn double(&mut self, node: Self::Node, rule: Option<&SelectorRule>, path: &str) -> Option<f64> {
         HtmlContext::double(self, node, rule, path)
     }
-    fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
-        HtmlContext::record_extra(self, id, global, value);
+    fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
+        HtmlContext::record_extra(self, id, lifetime, value);
     }
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch) {
         self.log_timing();
@@ -120,13 +138,20 @@ impl DocumentContext for HtmlContext {
 
 impl<'a> DocumentContext for JsonContext<'a> {
     type Node = &'a serde_json::Value;
+    fn result_values(&mut self) -> &mut super::variables::ResultValues {
+        &mut self.results
+    }
     fn fragment(
         &mut self,
         node: Self::Node,
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<DocumentFragment> {
-        JsonContext::fragment(self, node, rule, path)
+        let value = JsonContext::fragment(self, node, rule, path);
+        if rule.is_some() {
+            self.publish(path, serde_json::json!(value));
+        }
+        value
     }
     fn root(&self) -> Self::Node {
         self.root
@@ -146,8 +171,13 @@ impl<'a> DocumentContext for JsonContext<'a> {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<String> {
-        self.field(node, rule, path, false, |_| Ok(()))
-            .map(|value| value.raw_value)
+        let value = self
+            .field(node, rule, path, false, |_| Ok(()))
+            .map(|value| value.raw_value);
+        if rule.is_some() {
+            self.publish(path, serde_json::json!(value));
+        }
+        value
     }
     fn display_string(
         &mut self,
@@ -155,7 +185,11 @@ impl<'a> DocumentContext for JsonContext<'a> {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<StringResult> {
-        self.field(node, rule, path, true, |_| Ok(()))
+        let value = self.field(node, rule, path, true, |_| Ok(()));
+        if rule.is_some() {
+            self.publish(path, serde_json::json!(value));
+        }
+        value
     }
     fn integer(
         &mut self,
@@ -163,15 +197,25 @@ impl<'a> DocumentContext for JsonContext<'a> {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<i64> {
-        self.field(node, rule, path, false, |value| value.to_i64().map(|_| ()))
-            .and_then(|value| value.to_i64().ok())
+        let value = self
+            .field(node, rule, path, false, |value| value.to_i64().map(|_| ()))
+            .and_then(|value| value.to_i64().ok());
+        if rule.is_some() {
+            self.results.publish(path, serde_json::json!(value));
+        }
+        value
     }
     fn double(&mut self, node: Self::Node, rule: Option<&SelectorRule>, path: &str) -> Option<f64> {
-        self.field(node, rule, path, false, |value| value.to_f64().map(|_| ()))
-            .and_then(|value| value.to_f64().ok())
+        let value = self
+            .field(node, rule, path, false, |value| value.to_f64().map(|_| ()))
+            .and_then(|value| value.to_f64().ok());
+        if rule.is_some() {
+            self.results.publish(path, serde_json::json!(value));
+        }
+        value
     }
-    fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
-        JsonContext::record_extra(self, id, global, value);
+    fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
+        JsonContext::record_extra(self, id, lifetime, value);
     }
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch) {
         (self.errors, self.environment)
@@ -225,7 +269,7 @@ macro_rules! with_document {
                 $body
             }
             format => {
-                let $context = match super::context::HtmlContext::with_dictionary(
+                let mut $context = match super::context::HtmlContext::with_dictionary(
                     format,
                     content,
                     $runtime,
@@ -236,6 +280,7 @@ macro_rules! with_document {
                         return Ok(super::document_context::empty_document(error.message));
                     }
                 };
+                $context.sequential = $config.has_scripts();
                 $body
             }
         }

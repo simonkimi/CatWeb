@@ -1,3 +1,4 @@
+import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart'
     show DocumentFragment;
@@ -9,4 +10,5 @@ abstract interface class ImageWithPreviewModel {
   ImageResult? get previewImage;
   String? get idCode;
   DocumentFragment? get parentData;
+  RequestContext? get requestContext;
 }

@@ -52,7 +52,7 @@ sealed class CommentResult with _$CommentResult {
 sealed class EnvResult with _$EnvResult {
   const factory EnvResult({
     required String id,
-    required bool global,
+    required VariableLifetime lifetime,
     String? value,
   }) = _EnvResult;
 }

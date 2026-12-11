@@ -61,8 +61,7 @@ fn parse<C: DocumentContext>(
     };
     result.envs = super::components::extras(&mut context, root, config);
     let nodes = context.nodes(root, config.selectors.get("item"), "item");
-    // Suggestions run in order so successful variable writes reach the next item.
-    for (index, node) in nodes.into_iter().enumerate() {
+    result.items = context.map_parallel(nodes, |context, node, index| {
         let mut field = |key: &str| {
             context.string(
                 node,
@@ -70,12 +69,13 @@ fn parse<C: DocumentContext>(
                 &format!("items[{index}].{key}"),
             )
         };
-        result.items.push(AutoCompleteResultItem {
+        AutoCompleteResultItem {
             title: field("title"),
             subtitle: field("subtitle"),
             complete: field("complete"),
-        });
-    }
+        }
+    });
+    context.publish("items", serde_json::to_value(&result.items).unwrap());
     (result.errors, result.environment) = context.finish();
     Ok(result)
 }

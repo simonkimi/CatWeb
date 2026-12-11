@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:catweb/data/models/string_result.dart';
 import 'package:catweb/src/rust/models/string_result.dart' as native_value;
 import 'package:catweb/data/loading/cancellation.dart';
@@ -86,6 +88,9 @@ final class RustParserEngine implements ParserEngine {
         (_runtime(job.runtime) ??
                 native_runtime.ParserRuntimeContext(
                   isFragment: false,
+                  dark: false,
+                  parentJson: '{}',
+                  scope: const {},
                   global: const {},
                   local: const {},
                   overrides: const {},
@@ -345,14 +350,15 @@ ParsedPayload<T> _payload<T>({
       global: environment.global.map(
         (key, value) => MapEntry(key, _scalarValue(value)),
       ),
+      scope: environment.scope.map(
+        (key, value) => MapEntry(key, _scalarValue(value)),
+      ),
       local: environment.local.map(
         (key, value) => MapEntry(key, _scalarValue(value)),
       ),
     ),
   );
 }
-
-const _parserDarkKey = '\u0001dark';
 
 native_runtime.ParserFetchContext? _fetchContext<T>(PageScriptJob<T> job) {
   if (job.pageUrl.isEmpty && job.cookies.isEmpty && job.allowedDomain.isEmpty) {
@@ -380,10 +386,12 @@ native_runtime.ParserRuntimeContext? _runtime(ParserRuntimeContext? runtime) =>
     ? null
     : native_runtime.ParserRuntimeContext(
         isFragment: false,
-        global: {
-          ...runtime.global.map((key, value) => MapEntry(key, _scalar(value))),
-          _parserDarkKey: native_runtime.ParserScalar.boolean(runtime.dark),
-        },
+        dark: runtime.dark,
+        parentJson: jsonEncode(runtime.parent),
+        scope: runtime.scope.map((key, value) => MapEntry(key, _scalar(value))),
+        global: runtime.global.map(
+          (key, value) => MapEntry(key, _scalar(value)),
+        ),
         local: runtime.local.map((key, value) => MapEntry(key, _scalar(value))),
         overrides: runtime.overrides.map(
           (key, value) => MapEntry(key, _scalar(value)),
@@ -416,7 +424,9 @@ native.ParserConfig _config(ParserConfig config) => native.ParserConfig(
       .map(
         (extra) => native.ExtraSelectorRule(
           id: extra.id,
-          persistent: extra.persistent,
+          lifetime: native_runtime.VariableLifetime.values.byName(
+            extra.lifetime.name,
+          ),
           selector: _rule(extra.selector),
         ),
       )
@@ -492,7 +502,7 @@ model.ListParserResult _listResult(native_result.ListParserResult result) =>
           .map(
             (env) => model.EnvResult(
               id: env.id,
-              global: env.global,
+              lifetime: VariableLifetime.values.byName(env.lifetime.name),
               value: env.value,
             ),
           )
@@ -538,7 +548,7 @@ model.ImageReaderResult _readerResult(native_result.ImageReaderResult result) =>
           .map(
             (env) => model.EnvResult(
               id: env.id,
-              global: env.global,
+              lifetime: VariableLifetime.values.byName(env.lifetime.name),
               value: env.value,
             ),
           )
@@ -592,8 +602,11 @@ model.DetailParserResult _galleryResult(
   failMessage: result.failMessage?.toModel(),
   envs: result.envs
       .map(
-        (env) =>
-            model.EnvResult(id: env.id, global: env.global, value: env.value),
+        (env) => model.EnvResult(
+          id: env.id,
+          lifetime: VariableLifetime.values.byName(env.lifetime.name),
+          value: env.value,
+        ),
       )
       .toList(growable: false),
   errors: result.errors
@@ -619,8 +632,11 @@ model.AutoCompleteResult _autoCompleteResult(
   failMessage: result.failMessage?.toModel(),
   envs: result.envs
       .map(
-        (env) =>
-            model.EnvResult(id: env.id, global: env.global, value: env.value),
+        (env) => model.EnvResult(
+          id: env.id,
+          lifetime: VariableLifetime.values.byName(env.lifetime.name),
+          value: env.value,
+        ),
       )
       .toList(growable: false),
   errors: result.errors

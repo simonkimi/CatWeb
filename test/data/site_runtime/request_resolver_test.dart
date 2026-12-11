@@ -63,7 +63,7 @@ void main() {
     test('matches the parent namespace and each nested property', () {
       expect(
         _resolver.resolveText(
-          r'${PARENT.META.TOKEN!}|${_P?Parent.PART}',
+          r'${PARENT:META.TOKEN!}|${_P?Parent:PART}',
           {},
           parent: {
             'Meta': {'Token': 'AbC'},
@@ -281,15 +281,15 @@ void main() {
       final result = _resolve(
         const RequestRule(
           method: RequestMethod.get,
-          url: r'/post${_p?parent.part}',
-          query: {'token': r'${parent.meta.token!}'},
-          headers: {'X-Token': r'Bearer ${parent.meta.token!}'},
+          url: r'/post${_p?parent:part}',
+          query: {'token': r'${parent:meta.token!}'},
+          headers: {'X-Token': r'Bearer ${parent:meta.token!}'},
           body: RequestBodyRule.json({
-            'part': r'${?parent.part}',
-            'flag': r'${parent.flag}',
+            'part': r'${?parent:part}',
+            'flag': r'${parent:flag}',
           }),
         ),
-        variables: {'parent.part': 'must not override the object'},
+        variables: {'parent:part': 'must not override the object'},
         parent: {
           'part': 1,
           'flag': false,
@@ -308,14 +308,14 @@ void main() {
     test('missing or non-object intermediate properties follow template modes', () {
       expect(
         _resolver.resolveText(
-          r'${parent.missing}|${parent.meta.token??fallback}${_p?parent.part}',
+          r'${parent:missing}|${parent:meta.token??fallback}${_p?parent:part}',
           {},
           parent: {'meta': 'not an object'},
         ),
         '|fallback',
       );
       expect(
-        () => _resolver.resolveText(r'${parent.missing!}', {}),
+        () => _resolver.resolveText(r'${parent:missing!}', {}),
         throwsA(isA<SiteRuntimeException>()),
       );
     });
@@ -328,10 +328,10 @@ void main() {
         _definition(
           const RequestRule(
             method: RequestMethod.get,
-            url: r'/post${_p?parent.part}',
+            url: r'/post${_p?parent:part}',
             query: {'q': r'${?search}'},
-            headers: {'X-Token': r'${Bearer ?parent.token}'},
-            body: RequestBodyRule.text(r'${?parent.part} ${name??default}'),
+            headers: {'X-Token': r'${Bearer ?parent:token}'},
+            body: RequestBodyRule.text(r'${?parent:part} ${name??default}'),
           ),
         ),
       );

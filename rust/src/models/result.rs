@@ -31,7 +31,7 @@ pub struct TagResult {
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct EnvResult {
     pub id: String,
-    pub global: bool,
+    pub lifetime: super::runtime::VariableLifetime,
     pub value: Option<String>,
 }
 

@@ -25,6 +25,20 @@ enum SiteCacheMode { standard, temporary, permanent, days }
 /// continuation 值在下一次请求中的注入位置。
 enum ContinuationTarget { url, variable }
 
+/// Storage lifetime of an extra or script variable.
+enum VariableLifetime {
+  @JsonValue('default')
+  context,
+  scope,
+  global;
+
+  String get label => switch (this) {
+    context => '随上下文',
+    scope => '当前站点会话',
+    global => '持久保存',
+  };
+}
+
 /// 站点身份与发布信息。
 @freezed
 sealed class SiteMeta with _$SiteMeta {
@@ -76,7 +90,7 @@ sealed class SiteDefinition with _$SiteDefinition {
   }) = _SiteDefinition;
 
   /// 当前加载层唯一接受的 schema 版本。
-  static const currentSchemaVersion = 5;
+  static const currentSchemaVersion = 6;
 
   factory SiteDefinition.fromJson(Map<String, dynamic> json) =>
       _$SiteDefinitionFromJson(json);
@@ -279,7 +293,7 @@ sealed class ExtraSelectorRule with _$ExtraSelectorRule {
   @JsonSerializable(explicitToJson: true)
   const factory ExtraSelectorRule({
     required String id,
-    @Default(false) bool persistent,
+    @Default(VariableLifetime.context) VariableLifetime lifetime,
     @Default(SelectorRule()) SelectorRule selector,
   }) = _ExtraSelectorRule;
 

@@ -86,7 +86,7 @@ cargo fmt --manifest-path rust/Cargo.toml
 | `$self` | selector 选中的节点；XPath 属性对应所属元素，XPath 标量对应 `null` |
 | `$css(node, selector)` | 节点参数必填且在第一位，返回节点数组 |
 | `$xpath(node, expression)` | 节点参数必填且在第一位，返回节点／属性字符串数组，或标量 |
-| `$vars` | 变量读取与写入接口 |
+| `$var` | 变量读取与写入接口 |
 | `$isDark()` | 本次解析开始时界面是否为深色模式，返回布尔值 |
 
 节点提供 `css(selector)`、`xpath(expression)`、`text()`、`html()`、`attr(name)`、
@@ -102,56 +102,13 @@ selector 未命中且没有默认值时，不执行 JS；未命中但提供默�
 ```javascript
 const prefix = $css($root, 'h1')[0]?.text() ?? '';
 const link = $css($self, 'a')[0];
-$vars.set('lastLink', link?.attr('href') ?? '', 'local');
+$var.set('lastLink', link?.attr('href') ?? '');
 $setResult(prefix + ' / ' + $arg.trim())
 ```
 
-### 变量作用域与字段事务
+### 变量与数据流转
 
-```javascript
-$vars.get(name, scope = 'merged')
-$vars.has(name, scope = 'merged')
-$vars.set(name, value, scope = 'local')
-```
-
-读取支持 `merged`、`local`、`global`，写入支持 `local`、`global`；变量名必须是
-非空字符串。缺失变量返回 `undefined`，存在且值为 `null` 的变量仍然 `has() === true`。
-变量仅支持字符串、布尔、有限数字、`null`；数组、对象、BigInt、undefined、NaN、Infinity
-不可写入。`null` 表示存储空值，不表示删除。整数和浮点数在桥接中区分，JS 内均为
-Number；超过 `Number.MAX_SAFE_INTEGER` 的精确值应使用字符串。
-
-请求开始时读取一次快照，合并优先级为：持久变量 < 局部变量 < 请求输入 < 分页变量。
-`set` 修改对应作用域；高优先级请求覆盖值不变，可用显式 scope 读取被遮蔽的更新。
-字段内可以立即读取自己的写入。只有脚本执行、返回值字符串转换及目标类型转换全部
-成功，写入才对后续字段可见。任一步失败均回滚该字段全部写入，保留字段路径诊断，
-按规则使用默认值或空值；默认值不会恢复失败写入。数值转换失败时会尝试转换默认值。
-脚本自己捕获并处理的异常不构成字段失败。
-
-每个字段、条目和解析调用的普通 JS 全局变量仍然隔离；跨字段共享必须通过 `$vars`。
-其他成功字段继续解析并保留写入。整页验证、分页验证失败或提交前取消时，整页补丁不
-提交。持久变量写入站点环境，局部变量写入当前流程返回的 `RequestContext`。
-
-### 实际执行顺序
-
-extras 保持既有位置，按配置数组顺序执行；有效提取值会立即更新对应变量范围。
-JS 与 extras 对同范围同名变量按执行先后覆盖；缺失提取值和空 ID 不更新变量。
-
-| 解析器 | 顺序 |
-| --- | --- |
-| 列表 | nextPage、success、failure → extras → 逐个 item：title、subtitle、uploadTime、language、idCode、paper、rating、imageCount、preview、tag、badge |
-| 画廊 | title、subtitle、language、uploadTime、description、nextPage、success、failure、rating、imageCount、pageCount、countPerPage、cover、tag、badge → extras → 缩略图 → 评论 |
-| 阅读器 | uploadTime、source、rating、success、failure、score、image、largerImage、rawImage、tag、badge、评论 → extras |
-| 自动补全 | success、failure → extras → 按条目顺序执行 title、subtitle、complete |
-| 通用 HTML | 按 selector 键名升序，不按 HashMap 遍历顺序 |
-
-图片字段按 url、cacheKey、width、height、x、y 执行；标签按 text、color、category；
-评论按 username、content、time、score、avatar；缩略图先图片字段，再 target。
-
-FRB 的 `parseList`、`parseGallery`、`parseReader`、`parseAutoComplete` 均支持可选 `runtime` 参数，
-包含 `global`、`local`、`overrides` 三张 `ParserScalar` 变量表；省略时使用空快照。
-Rust 保留原来的两参数入口，另提供 `*_parser_with_runtime`。原生结果 `environment`
-是 extras 与成功 JS 写入合并后的权威补丁；`envs` 继续仅表示 extras 提取结果。
-`ParserConfig`、`SelectorScript` 的规则 JSON 格式不变。本次没有整页 JS 模式或编辑器改动。
+命名空间、生命周期、字段事务及 Dart/Rust 环境补丁的说明见 [站点运行时 v6 文档](../docs/site-runtime-v6.md)。
 
 ## SQLite 词典与字段显示值
 
@@ -226,7 +183,7 @@ JSON 字符串直接传给后续转换，数字、布尔、null、对象和数�
 
 JSON 字段使用 jsonPath／self 查询，不支持 CSS、XPath 和 attribute 提取。
 正则、替换、默认值、脚本、变量事务与 HTML 共用同一处理管线。
-JSON 脚本保留 `$arg/$vars/$dict/$isDark/$setResult/$setDisplay`，
+JSON 脚本保留 `$arg/$var/$dict/$isDark/$setResult/$setDisplay`，
 DOM 专用 `$root/$scope/$self` 为 null；DOM 查询函数不能用于 JSON 值。
 条目显示值不保留，脚本需要翻译标题时应直接返回所需字符串。
 JSONPath 同样适用于列表、画廊详情、阅读器和通用字段解析，包括图片、标签、徽章、评论、分页和 extras。

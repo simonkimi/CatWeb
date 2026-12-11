@@ -8,11 +8,10 @@ fn config(selectors: Value) -> ParserConfig {
 
 fn json_config(mut selectors: Value) -> ParserConfig {
     for rule in selectors.as_object_mut().unwrap().values_mut() {
-        if rule.get("queryType").and_then(Value::as_str) == Some("xpath") && rule["selector"] == "."
+        if (rule.get("queryType").and_then(Value::as_str) == Some("xpath")
+            && rule["selector"] == ".")
+            || (rule.get("queryType").is_none() && rule.get("selector").is_none())
         {
-            rule["queryType"] = json!("jsonPath");
-            rule["selector"] = json!("$");
-        } else if rule.get("queryType").is_none() && rule.get("selector").is_none() {
             rule["queryType"] = json!("jsonPath");
             rule["selector"] = json!("$");
         }
@@ -168,14 +167,14 @@ fn html_and_json_share_runtime_extras_and_rollback() {
             "item": item,
             "success": {"queryType": "xpath", "selector": "."},
             "title": {"queryType": "xpath", "selector": ".", "script": {"type":"javaScript", "source":
-                "$vars.set('n', Number($vars.get('n'))+1);return $vars.get('prefix')+$vars.get('n')"}},
+                "$var.set('n', Number($var.get('n', 'auto'))+1);return $var.get('prefix', 'extra')+$var.get('n')"}},
             "subtitle": {"queryType":"xpath","selector":".", "defaultValue":"fallback", "script":{"type":"javaScript","source":
-                "$vars.set('bad', true, 'global');throw Error('rollback')"}},
+                "$var.set('bad', true, 'global');throw Error('rollback')"}},
             "complete": {"queryType":"xpath","selector":".", "script":{"type":"javaScript","source":
-                "return String($vars.has('bad'))"}}
+                "return String($var.has('bad'))"}}
         }));
         rules.extras = serde_json::from_value(json!([
-            {"id":"prefix", "persistent":true, "selector":{"queryType":"xpath","selector":".","script":{
+            {"id":"prefix", "lifetime":"global", "selector":{"queryType":"xpath","selector":".","script":{
                 "type":"javaScript","source":"return 'tag:'"}}}
         ]))
         .unwrap();
@@ -185,14 +184,16 @@ fn html_and_json_share_runtime_extras_and_rollback() {
             rules.extras[0].selector.selector = "$".into();
         }
         let mut runtime = ParserRuntimeContext::default();
-        runtime.local.insert("n".into(), ParserScalar::Integer(0));
+        runtime
+            .local
+            .insert("js:n".into(), ParserScalar::Integer(0));
         let result = autocomplete_parser_with_runtime(content, &rules, runtime).unwrap();
         assert_eq!(result.is_success, Some(true));
         assert_eq!(result.items[0].title.as_deref(), Some("tag:1"));
         assert_eq!(result.items[1].title.as_deref(), Some("tag:2"));
         assert_eq!(result.items[0].subtitle.as_deref(), Some("fallback"));
         assert_eq!(result.items[0].complete.as_deref(), Some("false"));
-        assert!(!result.environment.global.contains_key("bad"));
+        assert!(!result.environment.global.contains_key("js:bad"));
         assert_eq!(result.envs[0].value.as_deref(), Some("tag:"));
         assert_eq!(result.errors.len(), 2);
     }

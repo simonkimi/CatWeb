@@ -618,7 +618,7 @@ final _ehFavoriteListExtras = <ExtraSelectorRule>[
   for (var i = 0; i < 10; i++)
     ExtraSelectorRule(
       id: 'favourite$i-name',
-      persistent: true,
+      lifetime: VariableLifetime.global,
       selector: SelectorRule(
         queryType: SelectorQueryType.css,
         selector: '.ido .nosel .fp:nth-child(${i + 1}) .i',
@@ -632,7 +632,10 @@ final _ehFavoriteSubpages = [
   EndpointSubpage(name: '全部'),
   for (var i = 0; i < 10; i++)
     EndpointSubpage(
-      name: r'${favourite{}-name??Favourite {}}'.replaceAll('{}', i.toString()),
+      name: r'${extra:favourite{}-name??Favourite {}}'.replaceAll(
+        '{}',
+        i.toString(),
+      ),
       key: 'favcat',
       value: i.toString(),
     ),

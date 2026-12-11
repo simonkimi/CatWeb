@@ -457,7 +457,10 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       BotToast.showText(text: '详情端点未配置阅读链接');
       return;
     }
-    final itemContext = widget.requestContext.withParentData(item?.parentData);
+    final itemContext = (item?.requestContext ?? widget.requestContext).forItem(
+      item?.idCode,
+      item?.parentData,
+    );
     if (widget.website.endpoint(readerId).source is! ParentEndpointSource &&
         item?.idCode?.trim().isNotEmpty != true &&
         itemContext.parent.isEmpty) {

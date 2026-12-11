@@ -28,16 +28,20 @@ class SubListNotifier extends ChangeNotifier
     required this.requestContext,
   }) {
     searchKeywords = requestContext.variables['search']?.toString() ?? '';
+    _latestContext = requestContext;
     _source = MappedSitePageSource<ListParserResult, ListItemModel>(
       executor: website.session.executor,
       endpointId: endpoint.id,
       context: requestContext,
-      itemsOf: (payload) => (payload.items ?? const [])
-          .map(ListItemModel.new)
-          .toList(growable: false),
+      itemsOf: (payload, context) {
+        _latestContext = context;
+        return (payload.items ?? const [])
+            .map((item) => ListItemModel(item, context))
+            .toList(growable: false);
+      },
     );
     _updateInputs();
-    _subpageLabels = _labelsFor(website.session.environment.current);
+    _subpageLabels = _labelsFor(website.session.variables.current);
     bindPageLoader(
       PagedLoader<ListItemModel>(
         source: _source,
@@ -45,7 +49,7 @@ class SubListNotifier extends ChangeNotifier
       ),
     );
     _labelSubscription = pageLoader.states.listen((_) {
-      _publishLabels(website.session.environment.current);
+      _publishLabels(website.session.variables.current);
     });
   }
 
@@ -54,6 +58,7 @@ class SubListNotifier extends ChangeNotifier
   final EndpointRule endpoint;
   final SiteRenderConfigModel website;
   final RequestContext requestContext;
+  late RequestContext _latestContext;
   late final MappedSitePageSource<ListParserResult, ListItemModel> _source;
 
   final ScrollController scrollController = ScrollController();
@@ -116,8 +121,9 @@ class SubListNotifier extends ChangeNotifier
     try {
       return _labelResolver.resolveText(
         name,
-        variables,
-        parent: requestContext.parent,
+        _latestContext.variables,
+        environment: {...variables, ..._latestContext.environment},
+        parent: _latestContext.parent,
       );
     } on SiteRuntimeException {
       return name;

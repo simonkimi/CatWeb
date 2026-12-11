@@ -233,9 +233,8 @@ class SubPageListFragment extends HookWidget {
       return;
     }
     final target = notifier.website.endpoint(targetId);
-    final itemContext = notifier.requestContext
-        .apply({'idCode': idCode})
-        .withParentData(model.parentData);
+    final itemContext = (model.requestContext ?? notifier.requestContext)
+        .forItem(idCode, model.parentData);
     if (target.source is! ParentEndpointSource &&
         (idCode == null || idCode.isEmpty) &&
         itemContext.parent.isEmpty) {

@@ -33,8 +33,8 @@ const _endpoint = EndpointRule(
     parserId: 'parser',
     request: RequestRule(
       method: RequestMethod.get,
-      url: r'/post${_p?parent.part}',
-      headers: {'X-Token': r'${?parent.meta.token}', 'X-IdCode': r'${?idcode}'},
+      url: r'/post${_p?parent:part}',
+      headers: {'X-Token': r'${?parent:meta.token}', 'X-IdCode': r'${?idcode}'},
     ),
   ),
   config: EndpointConfig.reader(),
@@ -85,7 +85,7 @@ void main() {
       expect(next.withParentData(null).parent, isEmpty);
       expect(
         const RequestResolver().resolveText(
-          r'${parent.meta.token??absent}',
+          r'${parent:meta.token??absent}',
           next.variables,
           parent: next.parent,
         ),
@@ -124,7 +124,7 @@ void main() {
     () async {
       final transport = _Transport();
       final parser = _Parser();
-      final environment = InMemoryEnvironmentStore({'global': 'kept'});
+      final environment = InMemoryEnvironmentStore({'js:global': 'kept'});
       final executor = DefaultSiteExecutor(
         site: const SiteCompiler().compile(_definition),
         transport: transport,
@@ -141,39 +141,45 @@ void main() {
       );
       expect(transport.requests.single.uri.path, '/post_p1');
       expect(transport.requests.single.headers, {'X-Token': 'secret'});
-      expect(parser.runtimes.single!.local, {'local': 'kept'});
-      expect(parser.runtimes.single!.overrides, {'idCode': null});
-      expect(environment.current, {'global': 'kept'});
+      expect(parser.runtimes.single!.local, isEmpty);
+      expect(parser.runtimes.single!.overrides, {
+        'local': 'kept',
+        'idcode': null,
+      });
+      expect(environment.current, {'js:global': 'kept'});
       expect(result.context.parent['part'], 1);
     },
   );
 
-  test('case-insensitive variable merging preserves environment and input precedence', () async {
-    final transport = _Transport();
-    final parser = _Parser();
-    final executor = DefaultSiteExecutor(
-      site: const SiteCompiler().compile(_definition),
-      transport: transport,
-      parser: parser,
-      environment: InMemoryEnvironmentStore({'idcode': 'global'}),
-    );
-    final context = RequestContext({'IDCODE': 'local'});
-    for (final inputs in <Map<String, Object?>>[
-      {},
-      {'idcode': 'input'},
-      {'idCode': null},
-    ]) {
-      await executor.execute<ImageReaderResult>(
-        SiteOperation(endpointId: 'reader', context: context, inputs: inputs),
-        CancellationScope(),
+  test(
+    'case-insensitive variable merging preserves context and input precedence',
+    () async {
+      final transport = _Transport();
+      final parser = _Parser();
+      final executor = DefaultSiteExecutor(
+        site: const SiteCompiler().compile(_definition),
+        transport: transport,
+        parser: parser,
+        environment: InMemoryEnvironmentStore({'js:idcode': 'global'}),
       );
-    }
-    expect(transport.requests[0].headers['X-IdCode'], 'local');
-    expect(transport.requests[1].headers['X-IdCode'], 'input');
-    expect(transport.requests[2].headers.containsKey('X-IdCode'), isFalse);
-    expect(parser.runtimes[1]!.local, {'IDCODE': 'local'});
-    expect(parser.runtimes[1]!.overrides, {'idcode': 'input'});
-  });
+      final context = RequestContext({'IDCODE': 'local'});
+      for (final inputs in <Map<String, Object?>>[
+        {},
+        {'idcode': 'input'},
+        {'idCode': null},
+      ]) {
+        await executor.execute<ImageReaderResult>(
+          SiteOperation(endpointId: 'reader', context: context, inputs: inputs),
+          CancellationScope(),
+        );
+      }
+      expect(transport.requests[0].headers['X-IdCode'], 'local');
+      expect(transport.requests[1].headers['X-IdCode'], 'input');
+      expect(transport.requests[2].headers.containsKey('X-IdCode'), isFalse);
+      expect(parser.runtimes[1]!.local, isEmpty);
+      expect(parser.runtimes[1]!.overrides, {'idcode': 'input'});
+    },
+  );
 
   test('reader updates parent data, permits missing idCode and resolves lowercase idcode', () async {
     SharedPreferences.setMockInitialValues({});

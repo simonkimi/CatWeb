@@ -10,6 +10,7 @@ mod list_parser;
 mod page_script;
 mod reader_parser;
 mod script;
+mod variables;
 
 use std::cell::Cell;
 
@@ -54,3 +55,6 @@ mod json_parser_tests;
 
 #[cfg(test)]
 mod format_tests;
+
+#[cfg(test)]
+mod variable_tests;

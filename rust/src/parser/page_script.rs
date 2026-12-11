@@ -28,11 +28,13 @@ pub fn run_page_script(
     fetch: ParserFetchContext,
 ) -> Result<PageScriptOutput, ParseError> {
     validate_runtime(&runtime)?;
-    let dark = runtime.take_dark();
+    runtime.normalize();
+    let dark = runtime.dark;
     let mut context = Context::default();
     install(&mut context).map_err(script_error)?;
     let variables = Rc::new(RefCell::new(FieldVariables {
         runtime,
+        results: super::variables::ResultValues::default(),
         patch: ParserEnvironmentPatch::default(),
         display_set: false,
         display_value: None,
@@ -58,6 +60,7 @@ pub fn run_page_script(
 fn validate_runtime(runtime: &ParserRuntimeContext) -> Result<(), ParseError> {
     for (scope, values) in [
         ("global", &runtime.global),
+        ("scope", &runtime.scope),
         ("local", &runtime.local),
         ("overrides", &runtime.overrides),
     ] {
@@ -149,7 +152,7 @@ fn call(context: &mut Context, source: &str) -> JsResult<String> {
         )
         .build();
     let global = context.global_object();
-    global.set(js_string!("$vars"), vars, true, context)?;
+    global.set(js_string!("$var"), vars, true, context)?;
     global.set(js_string!("$dict"), dict, true, context)?;
     let value = function.call(&JsValue::undefined(), &[], context)?;
     let Some(json) = value.to_json(context)? else {

@@ -17,8 +17,11 @@ use xmloxide::{
     xpath::{self, XPathNode, XPathValue},
 };
 
+use super::variables::{ResultValues, read_variable as lookup_variable};
 use crate::api::dictionary::Dictionary;
-use crate::models::runtime::{ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar};
+use crate::models::runtime::{
+    ParserEnvironmentPatch, ParserRuntimeContext, ParserScalar, VariableLifetime,
+};
 
 use crate::models::string_result::StringResult;
 
@@ -31,6 +34,7 @@ pub(super) struct Host {
 
 pub(super) struct FieldVariables {
     pub(super) runtime: ParserRuntimeContext,
+    pub(super) results: ResultValues,
     pub(super) patch: ParserEnvironmentPatch,
     pub(super) display_set: bool,
     pub(super) display_value: Option<String>,
@@ -189,16 +193,6 @@ pub(super) fn query_xpath(
     })
 }
 
-fn scalar_to_js(value: &ParserScalar) -> JsValue {
-    match value {
-        ParserScalar::Null => JsValue::null(),
-        ParserScalar::Boolean(value) => (*value).into(),
-        ParserScalar::Integer(value) => (*value as f64).into(),
-        ParserScalar::Number(value) => (*value).into(),
-        ParserScalar::String(value) => JsString::from(value.as_str()).into(),
-    }
-}
-
 fn scalar_from_js(value: &JsValue) -> JsResult<ParserScalar> {
     if value.is_null() {
         return Ok(ParserScalar::Null);
@@ -246,28 +240,33 @@ fn variable_args(
 }
 
 fn read_variable(args: &[JsValue], context: &mut Context, has: bool) -> JsResult<JsValue> {
-    let (name, scope) = variable_args(args, 1, "merged")?;
-    let variables = context
-        .get_data::<Host>()
-        .expect("script host installed")
-        .variables
-        .borrow();
-    let runtime = &variables.runtime;
-    let value = match scope.as_str() {
-        "global" => runtime.global.get(&name),
-        "local" => runtime.local.get(&name),
-        "merged" => runtime
-            .overrides
-            .get(&name)
-            .or_else(|| runtime.local.get(&name))
-            .or_else(|| runtime.global.get(&name)),
-        _ => return Err(type_error("read scope must be merged, local, or global")),
+    let (name, namespace) = variable_args(args, 1, "js")?;
+    let namespace = namespace.to_lowercase();
+    if !["js", "extra", "default", "parent", "auto"].contains(&namespace.as_str()) {
+        return Err(type_error("unknown variable namespace"));
+    }
+    if name.contains(':') {
+        return Err(type_error("pass the namespace as the second argument"));
+    }
+    let value = {
+        let variables = context
+            .get_data::<Host>()
+            .expect("script host installed")
+            .variables
+            .borrow();
+        lookup_variable(
+            &variables.runtime,
+            &variables.results,
+            &name.to_lowercase(),
+            &namespace,
+        )
     };
-    Ok(if has {
-        value.is_some().into()
-    } else {
-        value.map(scalar_to_js).unwrap_or_else(JsValue::undefined)
-    })
+    if has {
+        return Ok(value.is_some().into());
+    }
+    value
+        .map(|value| JsValue::from_json(&value, context))
+        .unwrap_or_else(|| Ok(JsValue::undefined()))
 }
 
 fn set_result(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
@@ -284,24 +283,40 @@ fn set_result(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<
 }
 
 fn set_variable(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
-    let (name, scope) = variable_args(args, 2, "local")?;
+    let name = string_arg(args, 0)?;
+    static KEY_PATTERN: std::sync::LazyLock<regex::Regex> =
+        std::sync::LazyLock::new(|| regex::Regex::new(r"^[a-zA-Z_][a-zA-Z0-9_.-]*$").unwrap());
+    if !KEY_PATTERN.is_match(&name) {
+        return Err(type_error(
+            "set accepts a nonempty key in the js namespace only",
+        ));
+    }
+    let key = format!("js:{}", name.to_lowercase());
     let value = scalar_from_js(args.get(1).unwrap_or(&JsValue::undefined()))?;
+    let explicit = args
+        .get(2)
+        .filter(|value| !value.is_undefined())
+        .map(|_| string_arg(args, 2))
+        .transpose()?;
+    if args.len() > 3 {
+        return Err(type_error("set accepts key, value, and optional lifetime"));
+    }
     let mut variables = context
         .get_data::<Host>()
         .expect("script host installed")
         .variables
         .borrow_mut();
-    match scope.as_str() {
-        "local" => {
-            variables.runtime.local.insert(name.clone(), value.clone());
-            variables.patch.local.insert(name, value);
-        }
-        "global" => {
-            variables.runtime.global.insert(name.clone(), value.clone());
-            variables.patch.global.insert(name, value);
-        }
-        _ => return Err(type_error("write scope must be local or global")),
-    }
+    let lifetime = match explicit.as_deref() {
+        None => variables.runtime.lifetime(&key),
+        Some("default") => VariableLifetime::Context,
+        Some("scope") => VariableLifetime::Scope,
+        Some("global") => VariableLifetime::Global,
+        _ => return Err(type_error("lifetime must be default, scope, or global")),
+    };
+    let mut patch = ParserEnvironmentPatch::default();
+    patch.write(key, value, lifetime);
+    variables.runtime.apply(&patch);
+    variables.patch.extend(patch);
     Ok(JsValue::undefined())
 }
 
@@ -457,6 +472,7 @@ pub(super) struct ScriptDom {
 pub(super) struct ScriptInput<'a> {
     pub dom: Option<ScriptDom>,
     pub runtime: &'a ParserRuntimeContext,
+    pub results: &'a ResultValues,
     pub dark: bool,
     pub dictionary: Option<Dictionary>,
 }
@@ -474,6 +490,7 @@ impl Engine {
         self.ensure(timing)?;
         let variables = Rc::new(RefCell::new(FieldVariables {
             runtime: input.runtime.clone(),
+            results: input.results.clone(),
             patch: ParserEnvironmentPatch::default(),
             display_set: false,
             display_value: None,
@@ -513,7 +530,7 @@ impl Engine {
                 ("$root", root),
                 ("$scope", scope),
                 ("$self", selected),
-                ("$vars", vars.into()),
+                ("$var", vars.into()),
                 ("$dict", dict.into()),
             ] {
                 global.set(js_string!(name), value, true, context)?;

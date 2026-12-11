@@ -10,6 +10,7 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
+import 'package:catweb/data/site_runtime/site_variable_store.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
@@ -40,6 +41,7 @@ final class SiteSession {
        documentDio = documentDio,
        imageDio = imageDio,
        cookieJar = cookieJar ?? CookieJar() {
+    variables = SiteVariableStore(environment);
     final delegate = DefaultSiteExecutor(
       site: site,
       transport: DioHttpTransport(
@@ -54,6 +56,7 @@ final class SiteSession {
       ),
       parser: parser,
       environment: environment,
+      variables: variables,
       isDark: isDark,
       readCookies: readCookies,
       safeMode: safeMode,
@@ -70,6 +73,7 @@ final class SiteSession {
 
   final CompiledSite site;
   final EnvironmentStore environment;
+  late final SiteVariableStore variables;
   final Dio documentDio;
   final Dio imageDio;
   final CookieJar cookieJar;
@@ -138,6 +142,7 @@ final class SiteSession {
     _disposed = true;
     _lifetime.cancel('Site session disposed');
     await _executor.drain();
+    await variables.dispose();
     await images.dispose();
     documentDio.close(force: true);
     imageDio.close(force: true);

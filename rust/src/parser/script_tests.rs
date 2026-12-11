@@ -118,30 +118,26 @@ fn scoped_variables_preserve_precedence_and_scalar_types() {
     let mut runtime = ParserRuntimeContext::default();
     runtime
         .global
-        .insert("key".into(), ParserScalar::String("global".into()));
-    runtime
-        .local
-        .insert("key".into(), ParserScalar::String("local".into()));
+        .insert("js:key".into(), ParserScalar::String("global".into()));
     runtime
         .overrides
         .insert("key".into(), ParserScalar::String("input/page".into()));
-    let mut context = HtmlContext::with_runtime("", runtime).unwrap();
+    let mut context = HtmlContext::with_runtime("<p/>", runtime).unwrap();
     let rule = js(r#"
-        $vars.set('key', 'new-global', 'global');
-        $vars.set('key', 'new-local');
-        $vars.set('null', null); $vars.set('bool', false); $vars.set('int', 42);
-        $vars.set('float', 1.25); $vars.set('text', '中文'); $vars.set('negativeZero', -0);
-        $setResult([$vars.get('key'), $vars.get('key','local'), $vars.get('key','global'),
-         $vars.has('null'), $vars.has('missing'), typeof $vars.get('missing')].join('|'))
+        $var.set('key', 'updated');
+        $var.set('null', null); $var.set('bool', false); $var.set('int', 42);
+        $var.set('float', 1.25); $var.set('text', '中文'); $var.set('negativeZero', -0);
+        return [$var.get('key'), $var.get('key','default'),
+         $var.has('null'), $var.has('missing'), typeof $var.get('missing')].join('|');
     "#);
     assert_eq!(
         string(&mut context, &rule).as_deref(),
-        Some("input/page|new-local|new-global|true|false|undefined")
+        Some("updated|input/page|true|false|undefined")
     );
     let patch = &context.environment;
     assert_eq!(
-        patch.global["key"],
-        ParserScalar::String("new-global".into())
+        patch.global["js:key"],
+        ParserScalar::String("updated".into())
     );
     for (key, expected) in [
         ("null", ParserScalar::Null),
@@ -150,9 +146,11 @@ fn scoped_variables_preserve_precedence_and_scalar_types() {
         ("float", ParserScalar::Number(1.25)),
         ("text", ParserScalar::String("中文".into())),
     ] {
-        assert_eq!(patch.local[key], expected);
+        assert_eq!(patch.local[&format!("js:{key}")], expected);
     }
-    assert!(matches!(patch.local["negativeZero"], ParserScalar::Number(n) if n.is_sign_negative()));
+    assert!(
+        matches!(patch.local["js:negativezero"], ParserScalar::Number(n) if n.is_sign_negative())
+    );
 }
 
 #[test]
@@ -172,12 +170,12 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
     let mut context = HtmlContext::new("<p>Page</p>").unwrap();
     string(
         &mut context,
-        &js("$vars.set('keep', 'before', 'global'); $setResult('ok')"),
+        &js("$var.set('keep', 'before', 'global'); $setResult('ok')"),
     );
     for source in [
-        "$vars.set('keep','bad','global'); $vars.set('leak',1); throw 'boom'",
-        "$vars.set('leak',1); $setResult({ toString() { $vars.set('keep','bad','global'); throw 'conversion'; } })",
-        "$vars.set('leak',1); $css(null, 'p')",
+        "$var.set('keep','bad','global'); $var.set('leak',1); throw 'boom'",
+        "$var.set('leak',1); $setResult({ toString() { $var.set('keep','bad','global'); throw 'conversion'; } })",
+        "$var.set('leak',1); $css(null, 'p')",
         "function (",
     ] {
         let mut rule = js(source);
@@ -187,9 +185,7 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
     assert_eq!(
         string(
             &mut context,
-            &js(
-                "$vars.set('after', true); $setResult($vars.get('keep') + ':' + $vars.has('leak'))"
-            )
+            &js("$var.set('after', true); $setResult($var.get('keep') + ':' + $var.has('leak'))")
         )
         .as_deref(),
         Some("before:false")
@@ -197,7 +193,7 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
     assert_eq!(context.environment.global.len(), 1);
     assert_eq!(context.environment.local.len(), 1);
     assert_eq!(
-        context.environment.local["after"],
+        context.environment.local["js:after"],
         ParserScalar::Boolean(true)
     );
     assert_eq!(context.errors.len(), 4);
@@ -206,7 +202,7 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
 #[test]
 fn numeric_conversion_failure_rolls_back_even_with_numeric_default() {
     let mut context = HtmlContext::new("").unwrap();
-    let mut rule = js("$vars.set('leak',1); $setResult('not-a-number')");
+    let mut rule = js("$var.set('leak',1); $setResult('not-a-number')");
     rule.default_value = "7".into();
     assert_eq!(context.integer(context.root, Some(&rule), "count"), Some(7));
     assert_eq!(
@@ -214,13 +210,13 @@ fn numeric_conversion_failure_rolls_back_even_with_numeric_default() {
         Some(7.0)
     );
     assert!(context.environment.local.is_empty());
-    let good = js("$setResult({toString() { $vars.set('converted',true); return '3.5'; }})");
+    let good = js("$setResult({toString() { $var.set('converted',true); return '3.5'; }})");
     assert_eq!(
         context.double(context.root, Some(&good), "score"),
         Some(3.5)
     );
     assert_eq!(
-        context.environment.local["converted"],
+        context.environment.local["js:converted"],
         ParserScalar::Boolean(true)
     );
 }
@@ -229,15 +225,15 @@ fn numeric_conversion_failure_rolls_back_even_with_numeric_default() {
 fn invalid_variable_values_and_scopes_can_be_caught_by_script() {
     let mut context = HtmlContext::new("").unwrap();
     for source in [
-        "$vars.set('x', {})",
-        "$vars.set('x', [])",
-        "$vars.set('x', undefined)",
-        "$vars.set('x', NaN)",
-        "$vars.set('x', Infinity)",
-        "$vars.set('x', 1n)",
-        "$vars.set('', 1)",
-        "$vars.get('x','wrong')",
-        "$vars.set('x',1,'merged')",
+        "$var.set('x', {})",
+        "$var.set('x', [])",
+        "$var.set('x', undefined)",
+        "$var.set('x', NaN)",
+        "$var.set('x', Infinity)",
+        "$var.set('x', 1n)",
+        "$var.set('', 1)",
+        "$var.get('x','wrong')",
+        "$var.set('x',1,'merged')",
     ] {
         assert!(string(&mut context, &js(source)).is_none(), "{source}");
     }
@@ -246,14 +242,14 @@ fn invalid_variable_values_and_scopes_can_be_caught_by_script() {
         string(
             &mut context,
             &js(
-                "try { $css(null, 'p'); } catch(e) { $vars.set('handled', true); } $setResult('ok')"
+                "try { $css(null, 'p'); } catch(e) { $var.set('handled', true); } $setResult('ok')"
             )
         )
         .as_deref(),
         Some("ok")
     );
     assert_eq!(
-        context.environment.local["handled"],
+        context.environment.local["js:handled"],
         ParserScalar::Boolean(true)
     );
 }
@@ -263,13 +259,13 @@ fn extras_keep_their_position_and_share_writes_with_later_fields() {
     let config: ParserConfig = serde_json::from_value(json!({
         "selectors": {
             "item": {"selector":"li"},
-            "nextPage": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$vars.set('token','before'); $setResult($vars.has('extracted') + ':' + $vars.get('token'))"}},
-            "title": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($vars.get('extracted') + ':' + $vars.get('token'))"}},
-            "subtitle": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$vars.set('token','after'); $setResult('ok')"}}
+            "nextPage": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$var.set('token','before'); $setResult($var.has('extracted', 'extra') + ':' + $var.get('token'))"}},
+            "title": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($var.get('extracted', 'extra') + ':' + $var.get('token'))"}},
+            "subtitle": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$var.set('token','after'); $setResult('ok')"}}
         },
         "extras": [
             {"id":"token","selector":{"selector":"#token"}},
-            {"id":"extracted","selector":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($vars.get('token') + ':extra')"}}}
+            {"id":"extracted","selector":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($var.get('token') + ':extra')"}}}
         ]
     })).unwrap();
     for _ in 0..2 {
@@ -282,10 +278,10 @@ fn extras_keep_their_position_and_share_writes_with_later_fields() {
         assert_eq!(result.next_page.as_deref(), Some("false:before"));
         assert_eq!(
             result.items[0].title.as_ref().map(|value| value.raw()),
-            Some("DOM:extra:DOM")
+            Some("before:extra:before")
         );
         assert_eq!(
-            result.environment.local["token"],
+            result.environment.local["js:token"],
             ParserScalar::String("after".into())
         );
         assert_eq!(result.envs[0].value.as_deref(), Some("DOM"));
@@ -298,11 +294,11 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
     let mut config = ParserConfig::default();
     config.selectors.insert(
         "title".into(),
-        js("globalThis.hidden = 1; $vars.set('value', 3, 'global'); $setResult('title')"),
+        js("globalThis.hidden = 1; $var.set('value', 3, 'global'); $setResult('title')"),
     );
     config.selectors.insert(
         "subtitle".into(),
-        js("$setResult(typeof hidden + ':' + $vars.get('value'))"),
+        js("$setResult(typeof hidden + ':' + $var.get('value'))"),
     );
     let gallery = gallery_parser_with_runtime("<p/>", &config, Default::default()).unwrap();
     assert_eq!(
@@ -310,20 +306,23 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
         Some("number:3")
     );
     assert_eq!(
-        gallery.environment.global["value"],
+        gallery.environment.global["js:value"],
         ParserScalar::Integer(3)
     );
     config.selectors.insert(
         "source".into(),
-        js("$vars.set('value', 4, 'global'); $setResult('source')"),
+        js("$var.set('value', 4, 'global'); $setResult('source')"),
     );
     let reader = reader_parser_with_runtime("<p/>", &config, Default::default()).unwrap();
-    assert_eq!(reader.environment.global["value"], ParserScalar::Integer(4));
+    assert_eq!(
+        reader.environment.global["js:value"],
+        ParserScalar::Integer(4)
+    );
     let mut fresh = HtmlContext::new("").unwrap();
     assert_eq!(
         string(
             &mut fresh,
-            &js("$setResult(typeof hidden + ':' + $vars.has('value'))")
+            &js("$setResult(typeof hidden + ':' + $var.has('value'))")
         )
         .as_deref(),
         Some("undefined:false")
@@ -336,22 +335,21 @@ fn is_dark_comes_from_the_parse_snapshot() {
     assert_eq!(
         string(
             &mut light,
-            &js("$setResult($isDark() + ':' + $vars.has('\\u0001dark'))")
+            &js("$setResult($isDark() + ':' + $var.has('\\u0001dark'))")
         )
         .as_deref(),
         Some("false:false")
     );
 
-    let mut runtime = ParserRuntimeContext::default();
-    runtime.global.insert(
-        crate::models::runtime::PARSER_DARK_KEY.into(),
-        ParserScalar::Boolean(true),
-    );
+    let runtime = ParserRuntimeContext {
+        dark: true,
+        ..Default::default()
+    };
     let mut dark = HtmlContext::with_runtime("<p></p>", runtime).unwrap();
     assert_eq!(
         string(
             &mut dark,
-            &js("$setResult(($isDark() ? 'dark' : 'light') + ':' + $vars.has('\\u0001dark'))")
+            &js("$setResult(($isDark() ? 'dark' : 'light') + ':' + $var.has('\\u0001dark'))")
         )
         .as_deref(),
         Some("dark:false")
@@ -363,14 +361,14 @@ fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
     let mut config = ParserConfig::default();
     config
         .selectors
-        .insert("z".into(), js("$setResult($vars.get('ordered'))"));
+        .insert("z".into(), js("$setResult($var.get('ordered'))"));
     config.selectors.insert(
         "a".into(),
-        js("$vars.set('ordered','yes'); $setResult('first')"),
+        js("$var.set('ordered','yes'); $setResult('first')"),
     );
     assert_eq!(html_parser("<p/>", &config).unwrap().values["z"], "yes");
     let mut context = HtmlContext::new("").unwrap();
-    let mut rule = js("$vars.set('miss',true); $setResult('bad')");
+    let mut rule = js("$var.set('miss',true); $setResult('bad')");
     rule.query_type = SelectorQueryType::Css;
     rule.selector = ".missing".into();
     assert_eq!(string(&mut context, &rule), None);

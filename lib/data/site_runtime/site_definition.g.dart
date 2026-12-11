@@ -261,7 +261,9 @@ const _$SelectorFunctionTypeEnumMap = {
 _ExtraSelectorRule _$ExtraSelectorRuleFromJson(Map<String, dynamic> json) =>
     _ExtraSelectorRule(
       id: json['id'] as String,
-      persistent: json['persistent'] as bool? ?? false,
+      lifetime:
+          $enumDecodeNullable(_$VariableLifetimeEnumMap, json['lifetime']) ??
+          VariableLifetime.context,
       selector: json['selector'] == null
           ? const SelectorRule()
           : SelectorRule.fromJson(json['selector'] as Map<String, dynamic>),
@@ -270,9 +272,15 @@ _ExtraSelectorRule _$ExtraSelectorRuleFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$ExtraSelectorRuleToJson(_ExtraSelectorRule instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'persistent': instance.persistent,
+      'lifetime': _$VariableLifetimeEnumMap[instance.lifetime]!,
       'selector': instance.selector.toJson(),
     };
+
+const _$VariableLifetimeEnumMap = {
+  VariableLifetime.context: 'default',
+  VariableLifetime.scope: 'scope',
+  VariableLifetime.global: 'global',
+};
 
 _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
     _ParserConfig(

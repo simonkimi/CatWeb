@@ -319,7 +319,7 @@
   "extras": [
     {
       "id": "fav0Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(1) div:nth-child(3)",
         "queryType": "css",
@@ -335,7 +335,7 @@
     },
     {
       "id": "fav1Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(2) div:nth-child(3)",
         "queryType": "css",
@@ -351,7 +351,7 @@
     },
     {
       "id": "fav2Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(3) div:nth-child(3)",
         "queryType": "css",
@@ -367,7 +367,7 @@
     },
     {
       "id": "fav3Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(4) div:nth-child(3)",
         "queryType": "css",
@@ -383,7 +383,7 @@
     },
     {
       "id": "fav4Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(5) div:nth-child(3)",
         "queryType": "css",
@@ -399,7 +399,7 @@
     },
     {
       "id": "fav5Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(6) div:nth-child(3)",
         "queryType": "css",
@@ -415,7 +415,7 @@
     },
     {
       "id": "fav6Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(7) div:nth-child(3)",
         "queryType": "css",
@@ -431,7 +431,7 @@
     },
     {
       "id": "fav7Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(8) div:nth-child(3)",
         "queryType": "css",
@@ -447,7 +447,7 @@
     },
     {
       "id": "fav8Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(9) div:nth-child(3)",
         "queryType": "css",
@@ -463,7 +463,7 @@
     },
     {
       "id": "fav9Tag",
-      "persistent": true,
+      "lifetime":"global",
       "selector": {
         "selector": ".fp:nth-child(10) div:nth-child(3)",
         "queryType": "css",
@@ -479,7 +479,7 @@
     },
     {
       "id": "#dialog",
-      "persistent": false,
+      "lifetime":"default",
       "selector": {
         "selector": "#eventpane",
         "queryType": "css",
@@ -495,7 +495,7 @@
     },
     {
       "id": "from",
-      "persistent": false,
+      "lifetime":"default",
       "selector": {
         "selector": "#unext",
         "queryType": "css",

@@ -216,7 +216,7 @@ fn malformed_documents_are_empty_and_do_not_run_scripts_or_change_format() {
             format,
             json!({
                 "item":{"queryType":if format == "json" {"jsonPath"} else {"xpath"},"selector":if format == "json" {"$[*]"} else {"//*"}},
-                "nextPage":{"queryType":if format == "json" {"jsonPath"} else {"xpath"},"selector":if format == "json" {"$"} else {"."},"script":{"type":"javaScript","source":"$vars.set('leak',true,'global'); return 'next';"}}
+                "nextPage":{"queryType":if format == "json" {"jsonPath"} else {"xpath"},"selector":if format == "json" {"$"} else {"."},"script":{"type":"javaScript","source":"$var.set('leak',true,'global'); return 'next';"}}
             }),
         );
         let result = list_parser(content, &config).unwrap();

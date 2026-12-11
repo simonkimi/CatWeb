@@ -9,6 +9,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
+
+import 'runtime.dart';
 part 'selector.freezed.dart';
 
 enum DocumentFormat { html, xml, json }
@@ -26,7 +28,7 @@ sealed class DocumentFragment with _$DocumentFragment {
 sealed class ExtraSelectorRule with _$ExtraSelectorRule {
   const factory ExtraSelectorRule({
     required String id,
-    required bool persistent,
+    required VariableLifetime lifetime,
     required SelectorRule selector,
   }) = _ExtraSelectorRule;
 }

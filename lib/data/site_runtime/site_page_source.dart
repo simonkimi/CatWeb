@@ -7,7 +7,10 @@ import 'site_definition.dart';
 import 'site_executor.dart';
 
 /// 将解析 payload 转换为当前页面项目的函数。
-typedef PageItemsDecoder<P, T> = List<T> Function(P payload);
+typedef PageItemsDecoder<P, T> = List<T> Function(
+  P payload,
+  RequestContext context,
+);
 
 /// 页面 payload 成功解析后的观察回调。
 typedef PagePayloadListener<P> = void Function(P payload);
@@ -21,7 +24,7 @@ final class SitePageSource<T> extends MappedSitePageSource<List<T>, T> {
     super.inputs,
   }) : super(itemsOf: _identity);
 
-  static List<T> _identity<T>(List<T> items) => items;
+  static List<T> _identity<T>(List<T> items, RequestContext context) => items;
 }
 
 /// 将任意解析 payload 映射为分页项目的数据源。
@@ -138,7 +141,7 @@ final class MappedSitePageSource<P, T>
     _countPerPage ??= result.countPerPage;
     _totalCount ??= result.totalCount;
     _pageCount ??= result.pageCount;
-    final items = List<T>.unmodifiable(itemsOf(result.data));
+    final items = List<T>.unmodifiable(itemsOf(result.data, result.context));
     onPayload?.call(result.data);
     final startIndex = _startIndex(
       endpoint.pagination,

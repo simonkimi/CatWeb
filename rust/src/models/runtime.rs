@@ -14,8 +14,17 @@ pub enum ParserScalar {
     String(String),
 }
 
-/// Carried only in the parser snapshot, then removed before scripts can read variables.
-pub(crate) const PARSER_DARK_KEY: &str = "\u{1}dark";
+/// The owner of a named variable. Namespace and lifetime are independent.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub enum VariableLifetime {
+    #[default]
+    #[serde(rename = "default")]
+    Context,
+    Scope,
+    Global,
+}
 
 /// Request-time snapshots. Overrides contain inputs followed by pagination values.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
@@ -24,6 +33,11 @@ pub(crate) const PARSER_DARK_KEY: &str = "\u{1}dark";
 pub struct ParserRuntimeContext {
     /// Parse an independent subtree instead of a complete HTML document.
     pub is_fragment: bool,
+    pub dark: bool,
+    /// JSON object from the selected parent fragment, separate from scalar variables.
+    pub parent_json: String,
+    /// Namespaced keys (js:key / extra:key), owned by the site session.
+    pub scope: HashMap<String, ParserScalar>,
     pub global: HashMap<String, ParserScalar>,
     pub local: HashMap<String, ParserScalar>,
     pub overrides: HashMap<String, ParserScalar>,
@@ -61,6 +75,7 @@ pub struct ParserCookie {
 #[serde(default, rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserEnvironmentPatch {
+    pub scope: HashMap<String, ParserScalar>,
     pub global: HashMap<String, ParserScalar>,
     pub local: HashMap<String, ParserScalar>,
 }
@@ -74,23 +89,93 @@ pub struct PageScriptOutput {
     pub environment: ParserEnvironmentPatch,
 }
 
+impl ParserScalar {
+    pub(crate) fn json(&self) -> serde_json::Value {
+        match self {
+            Self::Null => serde_json::Value::Null,
+            Self::Boolean(value) => (*value).into(),
+            Self::Integer(value) => (*value).into(),
+            Self::Number(value) => serde_json::json!(value),
+            Self::String(value) => value.clone().into(),
+        }
+    }
+}
+
 impl ParserRuntimeContext {
-    pub(crate) fn take_dark(&mut self) -> bool {
-        match self.global.remove(PARSER_DARK_KEY) {
-            Some(ParserScalar::Boolean(value)) => value,
-            _ => false,
+    pub(crate) fn normalize(&mut self) {
+        for values in [
+            &mut self.global,
+            &mut self.scope,
+            &mut self.local,
+            &mut self.overrides,
+        ] {
+            *values = values
+                .drain()
+                .map(|(key, value)| (key.to_lowercase(), value))
+                .collect();
         }
     }
 
+    pub(crate) fn lifetime(&self, key: &str) -> VariableLifetime {
+        if self.local.contains_key(key) {
+            VariableLifetime::Context
+        } else if self.scope.contains_key(key) {
+            VariableLifetime::Scope
+        } else if self.global.contains_key(key) {
+            VariableLifetime::Global
+        } else {
+            VariableLifetime::Context
+        }
+    }
+
+    pub(crate) fn read(&self, key: &str) -> Option<&ParserScalar> {
+        self.local
+            .get(key)
+            .or_else(|| self.scope.get(key))
+            .or_else(|| self.global.get(key))
+    }
+
     pub(crate) fn apply(&mut self, patch: &ParserEnvironmentPatch) {
+        for key in patch.keys() {
+            self.global.remove(key);
+            self.scope.remove(key);
+            self.local.remove(key);
+        }
         self.global.extend(patch.global.clone());
+        self.scope.extend(patch.scope.clone());
         self.local.extend(patch.local.clone());
     }
 }
 
 impl ParserEnvironmentPatch {
+    pub(crate) fn keys(&self) -> impl Iterator<Item = &String> {
+        self.global
+            .keys()
+            .chain(self.scope.keys())
+            .chain(self.local.keys())
+    }
+
+    pub(crate) fn write(&mut self, key: String, value: ParserScalar, lifetime: VariableLifetime) {
+        self.global.remove(&key);
+        self.scope.remove(&key);
+        self.local.remove(&key);
+        match lifetime {
+            VariableLifetime::Context => &mut self.local,
+            VariableLifetime::Scope => &mut self.scope,
+            VariableLifetime::Global => &mut self.global,
+        }
+        .insert(key, value);
+    }
+
     pub(crate) fn extend(&mut self, patch: Self) {
-        self.global.extend(patch.global);
-        self.local.extend(patch.local);
+        for (lifetime, values) in [
+            (VariableLifetime::Global, patch.global),
+            (VariableLifetime::Scope, patch.scope),
+            (VariableLifetime::Context, patch.local),
+        ] {
+            for (key, value) in values {
+                self.write(key, value, lifetime);
+            }
+        }
     }
 }

@@ -213,7 +213,7 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
                 onDelete: () => _deleteExtra(index),
                 child: RuleInsetTile(
                   title: Text(extras[index].id),
-                  subtitle: Text(extras[index].persistent ? '持久化' : '仅当前页面'),
+                  subtitle: Text(extras[index].lifetime.label),
                   trailing: const CupertinoListTileChevron(),
                   onTap: () => _editExtra(index),
                 ),
@@ -679,12 +679,28 @@ class _ExtraSelectorEditor extends HookWidget {
               hasLeading: false,
               children: [
                 CupertinoListTile.notched(
-                  title: const Text('持久化'),
-                  trailing: CupertinoSwitch(
-                    value: current.value.persistent,
-                    onChanged: (value) => current.value = current.value
-                        .copyWith(persistent: value),
-                  ),
+                  title: const Text('保存范围'),
+                  additionalInfo: Text(current.value.lifetime.label),
+                  trailing: const CupertinoListTileChevron(),
+                  onTap: () async {
+                    final lifetime =
+                        await showCupertinoSelectDialog<VariableLifetime>(
+                          context: context,
+                          title: '保存范围',
+                          selectedValue: current.value.lifetime,
+                          items: VariableLifetime.values.map(
+                            (value) => SelectTileItem(
+                              title: value.label,
+                              value: value,
+                            ),
+                          ),
+                        );
+                    if (lifetime != null) {
+                      current.value = current.value.copyWith(
+                        lifetime: lifetime,
+                      );
+                    }
+                  },
                 ),
                 _SelectorTile(
                   title: '选择器',

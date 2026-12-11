@@ -53,6 +53,15 @@ pub struct SelectorRule {
     pub default_value: String,
 }
 
+impl ParserConfig {
+    pub(crate) fn has_scripts(&self) -> bool {
+        self.selectors
+            .values()
+            .chain(self.extras.iter().map(|extra| &extra.selector))
+            .any(|rule| matches!(rule.script, SelectorScript::JavaScript { .. }))
+    }
+}
+
 impl SelectorRule {
     /// An editor placeholder has no extraction or transformation configured.
     pub(crate) fn is_placeholder(&self) -> bool {
@@ -72,7 +81,7 @@ impl SelectorRule {
 pub struct ExtraSelectorRule {
     pub id: String,
     #[serde(default)]
-    pub persistent: bool,
+    pub lifetime: super::runtime::VariableLifetime,
     #[serde(default)]
     pub selector: SelectorRule,
 }

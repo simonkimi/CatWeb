@@ -12,10 +12,13 @@ import 'runtime_contracts.dart';
 import 'site_compiler.dart';
 import 'site_definition.dart';
 import 'json_values.dart';
+import 'site_variable_store.dart';
+import 'variable_values.dart';
 
 /// 一次站点业务操作的不可变输入。
 ///
-/// 变量覆盖顺序固定为：全局环境 < [context] < [inputs] < 分页变量。
+/// 无前缀输入的覆盖顺序为：[context] < [inputs] < 分页变量。
+/// extra/js 使用独立环境，分别保留其生命周期。
 final class SiteOperation<T> {
   SiteOperation({
     required this.endpointId,
@@ -97,9 +100,9 @@ Set<String>? _safeModeHosts(CompiledSite site, bool safeMode) {
 /// [SiteExecutor] 的标准流水线实现。
 ///
 /// 执行顺序为：读取环境、合并变量、解析请求、HTTP 传输、解析响应、校验分页元数据、
-/// 原子提交全局环境。请求或解析失败时不会提交环境补丁。
+/// 提交站点共享环境并返回 context。请求或解析失败时不会提交环境补丁。
 final class DefaultSiteExecutor implements SiteExecutor {
-  const DefaultSiteExecutor({
+  DefaultSiteExecutor({
     required this.site,
     required this.transport,
     required this.parser,
@@ -108,13 +111,15 @@ final class DefaultSiteExecutor implements SiteExecutor {
     this.isDark = parserUsesLightTheme,
     this.readCookies,
     this.safeMode = false,
-  });
+    SiteVariableStore? variables,
+  }) : variables = variables ?? SiteVariableStore(environment);
 
   @override
   final CompiledSite site;
   final HttpTransport transport;
   final ParserEngine parser;
   final EnvironmentStore environment;
+  final SiteVariableStore variables;
   final RequestResolver resolver;
   final bool Function() isDark;
   final Future<List<StoredFetchCookie>> Function()? readCookies;
@@ -129,25 +134,26 @@ final class DefaultSiteExecutor implements SiteExecutor {
   ) async {
     cancellation.throwIfCancelled();
     final endpoint = site.endpoint(operation.endpointId);
-    final globalVariables = await _environmentSnapshot();
+    final snapshot = await _environmentSnapshot();
     cancellation.throwIfCancelled();
 
     final page = _resolvePage(endpoint.pagination, operation.pageRequest);
-    final variables = <String, Object?>{
-      // 各层先统一键名，避免不同大小写绕过既定的变量覆盖顺序。
-      for (final source in [
-        globalVariables,
-        operation.context.variables,
-        operation.inputs,
-        page.variables,
-      ])
-        for (final entry in source.entries)
-          entry.key.toLowerCase(): entry.value,
+    final defaults = normalizeVariables({
+      ...operation.context.variables,
+      ...normalizeVariables(operation.inputs),
+      ...normalizeVariables(page.variables),
+    });
+    final named = <String, Object?>{
+      ...snapshot.global,
+      ...snapshot.scope,
+      ...operation.context.environment,
     };
     final runtime = ParserRuntimeContext(
-      global: globalVariables,
-      local: operation.context.variables,
-      overrides: {...operation.inputs, ...page.variables},
+      global: snapshot.global,
+      scope: snapshot.scope,
+      local: operation.context.environment,
+      overrides: defaults,
+      parent: operation.context.parent,
       dark: isDark(),
     );
     final RawResponse response;
@@ -158,7 +164,8 @@ final class DefaultSiteExecutor implements SiteExecutor {
         final request = resolver.resolve(
           baseUri: site.baseUri,
           endpoint: endpoint,
-          variables: variables,
+          variables: defaults,
+          environment: named,
           parent: operation.context.parent,
           overrideUri: page.overrideUri,
           cacheDirective: operation.cacheDirective,
@@ -260,13 +267,12 @@ final class DefaultSiteExecutor implements SiteExecutor {
       payload,
       pageCount: pageCount,
     );
-    if (payload.environment.global.isNotEmpty) {
-      await _applyEnvironment(payload.environment.global);
-    }
-    cancellation.throwIfCancelled();
+    await variables.commit(payload.environment, cancellation);
     return ExecutionResult<T>(
       data: payload.data,
-      context: operation.context.apply(payload.environment.local),
+      context: operation.context
+          .apply(operation.inputs)
+          .applyEnvironment(payload.environment),
       response: response,
       nextCursor: pagination.nextCursor,
       totalCount: totalCount,
@@ -277,21 +283,13 @@ final class DefaultSiteExecutor implements SiteExecutor {
     );
   }
 
-  Future<Map<String, Object?>> _environmentSnapshot() async {
+  Future<({Map<String, Object?> global, Map<String, Object?> scope})>
+  _environmentSnapshot() async {
     try {
-      return await environment.snapshot();
+      return await variables.snapshot();
     } catch (error) {
       if (error is PersistenceException) rethrow;
-      throw PersistenceException('Failed to read site environment', error);
-    }
-  }
-
-  Future<void> _applyEnvironment(Map<String, Object?> patch) async {
-    try {
-      await environment.apply(patch);
-    } catch (error) {
-      if (error is PersistenceException) rethrow;
-      throw PersistenceException('Failed to persist site environment', error);
+      throw PersistenceException('Failed to read site variables', error);
     }
   }
 

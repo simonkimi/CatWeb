@@ -31,7 +31,9 @@ final class SiteRenderConfigModel {
     _environment = PersistentEnvironmentStore(
       initial: environment,
       persist: (values) async {
-        await _replaceEntity(_dbEntity.copyWith(env: jsonEncode(values)));
+        await _replaceEntity(
+          _dbEntity.copyWith(env: jsonEncode({'version': 6, 'values': values})),
+        );
       },
     );
     session = runtimeFactory.create(
@@ -91,8 +93,10 @@ final class SiteRenderConfigModel {
   static Map<String, Object?> _decodeEnvironment(String source) {
     try {
       final decoded = jsonDecode(source);
-      if (decoded is Map) {
-        return decoded.map<String, Object?>(
+      if (decoded is Map &&
+          decoded['version'] == 6 &&
+          decoded['values'] is Map) {
+        return (decoded['values'] as Map).map<String, Object?>(
           (key, value) => MapEntry(key.toString(), value),
         );
       }

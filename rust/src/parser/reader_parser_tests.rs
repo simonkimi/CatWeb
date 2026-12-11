@@ -95,7 +95,7 @@ fn metadata_collections_and_extras_match_go_reader_result_types() {
             "comment.avatar.cacheKey": {"selector": "img", "function": "attribute", "parameter": "data-key"}
         },
         "extras": [
-            {"id": "token", "persistent": true, "selector": {"selector": "#token"}},
+            {"id": "token", "lifetime":"global", "selector": {"selector": "#token"}},
             {"id": "local", "selector": {"selector": "#missing", "defaultValue": "fallback"}}
         ]
     })).unwrap();
@@ -161,9 +161,15 @@ fn metadata_collections_and_extras_match_go_reader_result_types() {
             .as_deref(),
         Some("b")
     );
-    assert!(result.envs[0].global);
+    assert_eq!(
+        result.envs[0].lifetime,
+        crate::models::runtime::VariableLifetime::Global
+    );
     assert_eq!(result.envs[0].value.as_deref(), Some("secret"));
-    assert!(!result.envs[1].global);
+    assert_eq!(
+        result.envs[1].lifetime,
+        crate::models::runtime::VariableLifetime::Context
+    );
     assert_eq!(result.envs[1].value.as_deref(), Some("fallback"));
     assert!(result.errors.is_empty());
 }

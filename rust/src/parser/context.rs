@@ -1,3 +1,5 @@
+use super::variables::ResultValues;
+use crate::models::runtime::VariableLifetime;
 use regex::Regex;
 use std::{
     sync::Arc,
@@ -28,6 +30,7 @@ pub(super) struct HtmlContext {
     pub root: NodeId,
     pub errors: Vec<ParseError>,
     runtime: ParserRuntimeContext,
+    pub results: ResultValues,
     dark: bool,
     dictionary: Option<Dictionary>,
     pub environment: ParserEnvironmentPatch,
@@ -37,6 +40,7 @@ pub(super) struct HtmlContext {
     engine: Engine,
     trace_label: Option<&'static str>,
     format: DocumentFormat,
+    pub sequential: bool,
 }
 
 impl HtmlContext {
@@ -80,12 +84,14 @@ impl HtmlContext {
             .root_element()
             .ok_or_else(|| ParseError::new(INTERNAL_ERROR, "document has no root element"))?;
         let mut runtime = runtime;
-        let dark = runtime.take_dark();
+        runtime.normalize();
+        let dark = runtime.dark;
         Ok(Self {
             doc: Arc::new(doc),
             root,
             errors: Vec::new(),
             runtime,
+            results: ResultValues::default(),
             dark,
             dictionary,
             environment: ParserEnvironmentPatch::default(),
@@ -95,6 +101,7 @@ impl HtmlContext {
             engine: Engine::default(),
             trace_label: super::trace_label(),
             format,
+            sequential: true,
         })
     }
 
@@ -111,6 +118,7 @@ impl HtmlContext {
             root,
             errors: Vec::new(),
             runtime,
+            results: ResultValues::default(),
             dark,
             dictionary,
             environment: ParserEnvironmentPatch::default(),
@@ -120,6 +128,7 @@ impl HtmlContext {
             engine: Engine::default(),
             trace_label: None,
             format,
+            sequential: true,
         }
     }
 
@@ -128,19 +137,30 @@ impl HtmlContext {
         nodes: Vec<NodeId>,
         map: impl Fn(&mut HtmlContext, NodeId, usize) -> T + Send + Sync,
     ) -> Vec<T> {
-        let workers = worker_count(nodes.len());
+        let workers = if self.sequential {
+            1
+        } else {
+            worker_count(nodes.len())
+        };
         if workers == 1 {
-            return nodes
+            let parent = self.results.clone();
+            let values = nodes
                 .into_iter()
                 .enumerate()
-                .map(|(index, node)| map(self, node, index))
+                .map(|(index, node)| {
+                    self.results = parent.clone();
+                    map(self, node, index)
+                })
                 .collect();
+            self.results = parent;
+            return values;
         }
 
         let doc = Arc::clone(&self.doc);
         let root = self.root;
         let format = self.format;
         let runtime = self.runtime.clone();
+        let results = self.results.clone();
         let dark = self.dark;
         let dictionary = self.dictionary.clone();
         let chunks = contiguous_chunks(nodes, workers);
@@ -150,13 +170,18 @@ impl HtmlContext {
             for chunk in chunks {
                 let doc = Arc::clone(&doc);
                 let runtime = runtime.clone();
+                let results = results.clone();
                 let dictionary = dictionary.clone();
                 handles.push(scope.spawn(move || {
                     let mut context =
                         HtmlContext::worker(doc, root, format, runtime, dark, dictionary);
+                    context.results = results.clone();
                     let values = chunk
                         .into_iter()
-                        .map(|(index, node)| map(&mut context, node, index))
+                        .map(|(index, node)| {
+                            context.results = results.clone();
+                            map(&mut context, node, index)
+                        })
                         .collect::<Vec<_>>();
                     (values, context.errors, context.environment, context.js)
                 }));
@@ -234,8 +259,13 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<String> {
-        self.field(root, rule, path, false, |_| Ok(()))
-            .map(|value| value.raw_value)
+        let value = self
+            .field(root, rule, path, false, |_| Ok(()))
+            .map(|value| value.raw_value);
+        if rule.is_some() {
+            self.results.publish(path, serde_json::json!(value));
+        }
+        value
     }
 
     pub fn display_string(
@@ -244,7 +274,14 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<StringResult> {
-        self.field(root, rule, path, true, |_| Ok(()))
+        let value = self.field(root, rule, path, true, |_| Ok(()));
+        if rule.is_some() {
+            self.results.publish(
+                path,
+                serde_json::json!(value.as_ref().map(|value| &value.raw_value)),
+            );
+        }
+        value
     }
 
     pub fn integer(
@@ -253,13 +290,23 @@ impl HtmlContext {
         rule: Option<&SelectorRule>,
         path: &str,
     ) -> Option<i64> {
-        self.field(root, rule, path, false, |value| value.to_i64().map(|_| ()))
-            .and_then(|value| value.to_i64().ok())
+        let value = self
+            .field(root, rule, path, false, |value| value.to_i64().map(|_| ()))
+            .and_then(|value| value.to_i64().ok());
+        if rule.is_some() {
+            self.results.publish(path, serde_json::json!(value));
+        }
+        value
     }
 
     pub fn double(&mut self, root: NodeId, rule: Option<&SelectorRule>, path: &str) -> Option<f64> {
-        self.field(root, rule, path, false, |value| value.to_f64().map(|_| ()))
-            .and_then(|value| value.to_f64().ok())
+        let value = self
+            .field(root, rule, path, false, |value| value.to_f64().map(|_| ()))
+            .and_then(|value| value.to_f64().ok());
+        if rule.is_some() {
+            self.results.publish(path, serde_json::json!(value));
+        }
+        value
     }
 
     fn field(
@@ -271,6 +318,7 @@ impl HtmlContext {
         validate: impl Fn(&StringResult) -> Result<(), String>,
     ) -> Option<StringResult> {
         let rule = rule?;
+        self.results.path = path.to_lowercase();
         let start = self.errors.len();
         let mut patch = ParserEnvironmentPatch::default();
         let value = apply_rule(
@@ -282,6 +330,7 @@ impl HtmlContext {
                     selected: None,
                 }),
                 runtime: &self.runtime,
+                results: &self.results,
                 dark: self.dark,
                 dictionary: self.dictionary.clone(),
             },
@@ -316,21 +365,21 @@ impl HtmlContext {
         if !keep_display {
             value.display_value = None;
         }
+        self.results.publish(path, value.raw_value.clone().into());
         Some(value)
     }
 
-    pub fn record_extra(&mut self, id: &str, global: bool, value: &Option<String>) {
+    pub fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
         if id.trim().is_empty() {
             return;
         }
         if let Some(value) = value {
             let mut patch = ParserEnvironmentPatch::default();
-            let target = if global {
-                &mut patch.global
-            } else {
-                &mut patch.local
-            };
-            target.insert(id.to_string(), ParserScalar::String(value.clone()));
+            patch.write(
+                format!("extra:{}", id.to_lowercase()),
+                ParserScalar::String(value.clone()),
+                lifetime,
+            );
             self.runtime.apply(&patch);
             self.environment.extend(patch);
         }
@@ -773,6 +822,7 @@ pub(super) fn finish_field(
 pub(super) fn validate_runtime(runtime: &ParserRuntimeContext) -> Result<(), ParseError> {
     for (scope, values) in [
         ("global", &runtime.global),
+        ("scope", &runtime.scope),
         ("local", &runtime.local),
         ("overrides", &runtime.overrides),
     ] {

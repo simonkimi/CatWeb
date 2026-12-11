@@ -1,5 +1,6 @@
 import 'runtime_contracts.dart';
 import 'site_definition.dart';
+import 'variable_values.dart';
 
 /// 将 endpoint 请求规则和变量解析为结构化 HTTP 请求。
 ///
@@ -7,24 +8,66 @@ import 'site_definition.dart';
 /// `${name??abc}` 为空时使用 `abc`；`${prefix?name}` 和 `${?name}` 为空时丢掉所在的
 /// query、header 或 body 字段，在 URL 和纯文本中只移除该模板。非空时连同前缀输出。
 /// 无前缀且整个字段只有一个模板时保留原始类型，嵌进普通字符串时转换为字符串。
-/// `${parent.xxx}` 从单独传入的父 JSON 对象中按点号读取属性。变量名和属性名忽略大小写。
+/// `${parent:xxx}` 从单独传入的父 JSON 对象中按点号读取属性。变量名和属性名忽略大小写。
 final class RequestResolver {
   const RequestResolver();
 
   /// 与 [SiteCompiler] 共用的合法模板。`??` 必须写在 `?` 前面。
   static final RegExp templatePattern = RegExp(
-    r'\$\{(?:([a-zA-Z_][\w.-]*)(?:(!)|\?\?([^}]*))?|([^{}]*)\?([a-zA-Z_][\w.-]*))\}',
+    r'\$\{(?:((?:(?:default|extra|parent|js|auto):)?[a-zA-Z_][\w.-]*)(?:(!)|\?\?([^}]*))?|([^{}]*)\?((?:(?:default|extra|parent|js|auto):)?[a-zA-Z_][\w.-]*))\}',
+    caseSensitive: false,
   );
+
+  /// Search can be referenced in URL, query, headers, any body, or a page script.
+  static bool supportsSearch(EndpointRule endpoint) {
+    bool usesSearch(Object? value) => switch (value) {
+      String text =>
+        templatePattern
+            .allMatches(text)
+            .any(
+              (match) => [
+                'search',
+                'default:search',
+                'auto:search',
+              ].contains((match.group(1) ?? match.group(5))?.toLowerCase()),
+            ),
+      Map values => values.values.any(usesSearch),
+      Iterable values => values.any(usesSearch),
+      _ => false,
+    };
+    if (endpoint.config case ListEndpointConfig(autocomplete: final id?)
+        when id.isNotEmpty) {
+      return true;
+    }
+    return switch (endpoint.source) {
+      FetchEndpointSource(:final request) =>
+        usesSearch(request.url) ||
+            usesSearch(request.query) ||
+            usesSearch(request.headers) ||
+            switch (request.body) {
+              NoRequestBodyRule() => false,
+              JsonRequestBodyRule(:final value) => usesSearch(value),
+              FormRequestBodyRule(:final fields) => usesSearch(fields),
+              TextRequestBodyRule(:final value) => usesSearch(value),
+            },
+      ParentEndpointSource() => false,
+      ScriptEndpointSource(:final source) => RegExp(
+        r"""\$var\s*\.\s*(?:get|has)\s*\(\s*['"]search['"]\s*,\s*['"](?:default|auto)['"]""",
+        caseSensitive: false,
+      ).hasMatch(source),
+    };
+  }
 
   /// 替换展示文案中的模板，空的可选模板只移除自身。
   String resolveText(
     String input,
     Map<String, Object?> variables, {
     Map<String, Object?> parent = const {},
+    Map<String, Object?> environment = const {},
   }) {
     return _resolveText(
       input,
-      _TemplateVariables(variables, parent),
+      _TemplateVariables(variables, parent, environment),
       location: _TemplateLocation.textBody,
     );
   }
@@ -37,6 +80,7 @@ final class RequestResolver {
     required EndpointRule endpoint,
     required Map<String, Object?> variables,
     Map<String, Object?> parent = const {},
+    Map<String, Object?> environment = const {},
     Uri? overrideUri,
     CacheDirective cacheDirective = CacheDirective.normal,
   }) {
@@ -49,7 +93,11 @@ final class RequestResolver {
     };
     final request = source.request;
     final cachePolicy = source.cachePolicy;
-    final templateVariables = _TemplateVariables(variables, parent);
+    final templateVariables = _TemplateVariables(
+      variables,
+      parent,
+      environment,
+    );
     final resolvedUrl =
         overrideUri ??
         baseUri.resolve(
@@ -285,29 +333,18 @@ final class _Placeholder {
 
 /// 父对象独立于标量环境变量；键名忽略大小写，同名键以后写入的值为准。
 final class _TemplateVariables {
-  const _TemplateVariables(this.values, this.parent);
+  const _TemplateVariables(this.values, this.parent, this.environment);
 
   final Map<String, Object?> values;
   final Map<String, Object?> parent;
+  final Map<String, Object?> environment;
 
-  Object? read(String name) {
-    final normalized = name.toLowerCase();
-    if (!normalized.startsWith('parent.')) return _readKey(values, normalized);
-    Object? value = parent;
-    for (final key in normalized.substring('parent.'.length).split('.')) {
-      if (value is! Map<String, Object?>) return null;
-      value = _readKey(value, key);
-    }
-    return value;
-  }
-
-  Object? _readKey(Map<String, Object?> map, String normalizedKey) {
-    Object? value;
-    for (final entry in map.entries) {
-      if (entry.key.toLowerCase() == normalizedKey) value = entry.value;
-    }
-    return value;
-  }
+  Object? read(String name) => readVariable(
+    name,
+    defaults: values,
+    parent: parent,
+    environment: environment,
+  ).value;
 }
 
 /// `?` 模板为空时的内部标记。调用方据此丢掉整项，不能写进最终请求。

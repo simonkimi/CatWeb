@@ -1002,7 +1002,7 @@ $ImageResultCopyWith<$Res>? get avatar {
 /// @nodoc
 mixin _$EnvResult {
 
- String get id; bool get global; String? get value;
+ String get id; VariableLifetime get lifetime; String? get value;
 /// Create a copy of EnvResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1014,20 +1014,20 @@ $EnvResultCopyWith<EnvResult> get copyWith => _$EnvResultCopyWithImpl<EnvResult>
 @override
 bool operator ==(Object other) {
   final _this = this as EnvResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvResult&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.global, _this.global) || other.global == _this.global)&&(identical(other.value, _this.value) || other.value == _this.value));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EnvResult&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.lifetime, _this.lifetime) || other.lifetime == _this.lifetime)&&(identical(other.value, _this.value) || other.value == _this.value));
 }
 
 
 @override
 int get hashCode {
   final _this = this as EnvResult;
-  return Object.hash(runtimeType,_this.id,_this.global,_this.value);
+  return Object.hash(runtimeType,_this.id,_this.lifetime,_this.value);
 }
 
 @override
 String toString() {
   final _this = this as EnvResult;
-  return 'EnvResult(id: ${_this.id}, global: ${_this.global}, value: ${_this.value})';
+  return 'EnvResult(id: ${_this.id}, lifetime: ${_this.lifetime}, value: ${_this.value})';
 }
 
 
@@ -1038,7 +1038,7 @@ abstract mixin class $EnvResultCopyWith<$Res>  {
   factory $EnvResultCopyWith(EnvResult value, $Res Function(EnvResult) _then) = _$EnvResultCopyWithImpl;
 @useResult
 $Res call({
- String id, bool global, String? value
+ String id, VariableLifetime lifetime, String? value
 });
 
 
@@ -1055,11 +1055,11 @@ class _$EnvResultCopyWithImpl<$Res>
 
 /// Create a copy of EnvResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? global = null,Object? value = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? lifetime = null,Object? value = freezed,}) {
   return _then(EnvResult(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
-as bool,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,lifetime: null == lifetime ? _self.lifetime : lifetime // ignore: cast_nullable_to_non_nullable
+as VariableLifetime,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -1142,10 +1142,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  bool global,  String? value)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  VariableLifetime lifetime,  String? value)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EnvResult() when $default != null:
-return $default(_that.id,_that.global,_that.value);case _:
+return $default(_that.id,_that.lifetime,_that.value);case _:
   return orElse();
 
 }
@@ -1163,10 +1163,10 @@ return $default(_that.id,_that.global,_that.value);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  bool global,  String? value)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  VariableLifetime lifetime,  String? value)  $default,) {final _that = this;
 switch (_that) {
 case _EnvResult():
-return $default(_that.id,_that.global,_that.value);}
+return $default(_that.id,_that.lifetime,_that.value);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1180,10 +1180,10 @@ return $default(_that.id,_that.global,_that.value);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  bool global,  String? value)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  VariableLifetime lifetime,  String? value)?  $default,) {final _that = this;
 switch (_that) {
 case _EnvResult() when $default != null:
-return $default(_that.id,_that.global,_that.value);case _:
+return $default(_that.id,_that.lifetime,_that.value);case _:
   return null;
 
 }
@@ -1195,11 +1195,11 @@ return $default(_that.id,_that.global,_that.value);case _:
 
 
 class _EnvResult implements EnvResult {
-  const _EnvResult({required this.id, required this.global, this.value});
+  const _EnvResult({required this.id, required this.lifetime, this.value});
   
 
 @override final  String id;
-@override final  bool global;
+@override final  VariableLifetime lifetime;
 @override final  String? value;
 
 /// Create a copy of EnvResult
@@ -1212,18 +1212,18 @@ _$EnvResultCopyWith<_EnvResult> get copyWith => __$EnvResultCopyWithImpl<_EnvRes
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvResult&&(identical(other.id, id) || other.id == id)&&(identical(other.global, global) || other.global == global)&&(identical(other.value, value) || other.value == value));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EnvResult&&(identical(other.id, id) || other.id == id)&&(identical(other.lifetime, lifetime) || other.lifetime == lifetime)&&(identical(other.value, value) || other.value == value));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,global,value);
+    return Object.hash(runtimeType,id,lifetime,value);
 }
 
 @override
 String toString() {
-    return 'EnvResult(id: $id, global: $global, value: $value)';
+    return 'EnvResult(id: $id, lifetime: $lifetime, value: $value)';
 }
 
 
@@ -1234,7 +1234,7 @@ abstract mixin class _$EnvResultCopyWith<$Res> implements $EnvResultCopyWith<$Re
   factory _$EnvResultCopyWith(_EnvResult value, $Res Function(_EnvResult) _then) = __$EnvResultCopyWithImpl;
 @override @useResult
 $Res call({
- String id, bool global, String? value
+ String id, VariableLifetime lifetime, String? value
 });
 
 
@@ -1251,11 +1251,11 @@ class __$EnvResultCopyWithImpl<$Res>
 
 /// Create a copy of EnvResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? global = null,Object? value = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? lifetime = null,Object? value = freezed,}) {
   return _then(_EnvResult(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
-as bool,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
+as String,lifetime: null == lifetime ? _self.lifetime : lifetime // ignore: cast_nullable_to_non_nullable
+as VariableLifetime,value: freezed == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }

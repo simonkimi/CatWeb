@@ -567,7 +567,7 @@ as bool,
 /// @nodoc
 mixin _$ParserEnvironmentPatch {
 
- Map<String, ParserScalar> get global; Map<String, ParserScalar> get local;
+ Map<String, ParserScalar> get scope; Map<String, ParserScalar> get global; Map<String, ParserScalar> get local;
 /// Create a copy of ParserEnvironmentPatch
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -579,20 +579,20 @@ $ParserEnvironmentPatchCopyWith<ParserEnvironmentPatch> get copyWith => _$Parser
 @override
 bool operator ==(Object other) {
   final _this = this as ParserEnvironmentPatch;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserEnvironmentPatch&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserEnvironmentPatch&&const DeepCollectionEquality().equals(other.scope, _this.scope)&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ParserEnvironmentPatch;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.scope),const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local));
 }
 
 @override
 String toString() {
   final _this = this as ParserEnvironmentPatch;
-  return 'ParserEnvironmentPatch(global: ${_this.global}, local: ${_this.local})';
+  return 'ParserEnvironmentPatch(scope: ${_this.scope}, global: ${_this.global}, local: ${_this.local})';
 }
 
 
@@ -603,7 +603,7 @@ abstract mixin class $ParserEnvironmentPatchCopyWith<$Res>  {
   factory $ParserEnvironmentPatchCopyWith(ParserEnvironmentPatch value, $Res Function(ParserEnvironmentPatch) _then) = _$ParserEnvironmentPatchCopyWithImpl;
 @useResult
 $Res call({
- Map<String, ParserScalar> global, Map<String, ParserScalar> local
+ Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local
 });
 
 
@@ -620,9 +620,10 @@ class _$ParserEnvironmentPatchCopyWithImpl<$Res>
 
 /// Create a copy of ParserEnvironmentPatch
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? global = null,Object? local = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? scope = null,Object? global = null,Object? local = null,}) {
   return _then(ParserEnvironmentPatch(
-global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
+scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,local: null == local ? _self.local : local // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,
   ));
@@ -706,10 +707,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserEnvironmentPatch() when $default != null:
-return $default(_that.global,_that.local);case _:
+return $default(_that.scope,_that.global,_that.local);case _:
   return orElse();
 
 }
@@ -727,10 +728,10 @@ return $default(_that.global,_that.local);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local)  $default,) {final _that = this;
 switch (_that) {
 case _ParserEnvironmentPatch():
-return $default(_that.global,_that.local);}
+return $default(_that.scope,_that.global,_that.local);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -744,10 +745,10 @@ return $default(_that.global,_that.local);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, ParserScalar> global,  Map<String, ParserScalar> local)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserEnvironmentPatch() when $default != null:
-return $default(_that.global,_that.local);case _:
+return $default(_that.scope,_that.global,_that.local);case _:
   return null;
 
 }
@@ -759,8 +760,15 @@ return $default(_that.global,_that.local);case _:
 
 
 class _ParserEnvironmentPatch implements ParserEnvironmentPatch {
-  const _ParserEnvironmentPatch({required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local}): _global = global,_local = local;
+  const _ParserEnvironmentPatch({required  Map<String, ParserScalar> scope, required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local}): _scope = scope,_global = global,_local = local;
   
+
+ final  Map<String, ParserScalar> _scope;
+@override Map<String, ParserScalar> get scope {
+  if (_scope is EqualUnmodifiableMapView) return _scope;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_scope);
+}
 
  final  Map<String, ParserScalar> _global;
 @override Map<String, ParserScalar> get global {
@@ -787,18 +795,18 @@ _$ParserEnvironmentPatchCopyWith<_ParserEnvironmentPatch> get copyWith => __$Par
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserEnvironmentPatch&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserEnvironmentPatch&&const DeepCollectionEquality().equals(other.scope, _scope)&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_scope),const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local));
 }
 
 @override
 String toString() {
-    return 'ParserEnvironmentPatch(global: $global, local: $local)';
+    return 'ParserEnvironmentPatch(scope: $scope, global: $global, local: $local)';
 }
 
 
@@ -809,7 +817,7 @@ abstract mixin class _$ParserEnvironmentPatchCopyWith<$Res> implements $ParserEn
   factory _$ParserEnvironmentPatchCopyWith(_ParserEnvironmentPatch value, $Res Function(_ParserEnvironmentPatch) _then) = __$ParserEnvironmentPatchCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, ParserScalar> global, Map<String, ParserScalar> local
+ Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local
 });
 
 
@@ -826,9 +834,10 @@ class __$ParserEnvironmentPatchCopyWithImpl<$Res>
 
 /// Create a copy of ParserEnvironmentPatch
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? global = null,Object? local = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? scope = null,Object? global = null,Object? local = null,}) {
   return _then(_ParserEnvironmentPatch(
-global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
+scope: null == scope ? _self._scope : scope // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,local: null == local ? _self._local : local // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,
   ));
@@ -1110,7 +1119,7 @@ as List<ParserCookie>,
 /// @nodoc
 mixin _$ParserRuntimeContext {
 
- bool get isFragment; Map<String, ParserScalar> get global; Map<String, ParserScalar> get local; Map<String, ParserScalar> get overrides;
+ bool get isFragment; bool get dark; String get parentJson; Map<String, ParserScalar> get scope; Map<String, ParserScalar> get global; Map<String, ParserScalar> get local; Map<String, ParserScalar> get overrides;
 /// Create a copy of ParserRuntimeContext
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1122,20 +1131,20 @@ $ParserRuntimeContextCopyWith<ParserRuntimeContext> get copyWith => _$ParserRunt
 @override
 bool operator ==(Object other) {
   final _this = this as ParserRuntimeContext;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserRuntimeContext&&(identical(other.isFragment, _this.isFragment) || other.isFragment == _this.isFragment)&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local)&&const DeepCollectionEquality().equals(other.overrides, _this.overrides));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserRuntimeContext&&(identical(other.isFragment, _this.isFragment) || other.isFragment == _this.isFragment)&&(identical(other.dark, _this.dark) || other.dark == _this.dark)&&(identical(other.parentJson, _this.parentJson) || other.parentJson == _this.parentJson)&&const DeepCollectionEquality().equals(other.scope, _this.scope)&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local)&&const DeepCollectionEquality().equals(other.overrides, _this.overrides));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ParserRuntimeContext;
-  return Object.hash(runtimeType,_this.isFragment,const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local),const DeepCollectionEquality().hash(_this.overrides));
+  return Object.hash(runtimeType,_this.isFragment,_this.dark,_this.parentJson,const DeepCollectionEquality().hash(_this.scope),const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local),const DeepCollectionEquality().hash(_this.overrides));
 }
 
 @override
 String toString() {
   final _this = this as ParserRuntimeContext;
-  return 'ParserRuntimeContext(isFragment: ${_this.isFragment}, global: ${_this.global}, local: ${_this.local}, overrides: ${_this.overrides})';
+  return 'ParserRuntimeContext(isFragment: ${_this.isFragment}, dark: ${_this.dark}, parentJson: ${_this.parentJson}, scope: ${_this.scope}, global: ${_this.global}, local: ${_this.local}, overrides: ${_this.overrides})';
 }
 
 
@@ -1146,7 +1155,7 @@ abstract mixin class $ParserRuntimeContextCopyWith<$Res>  {
   factory $ParserRuntimeContextCopyWith(ParserRuntimeContext value, $Res Function(ParserRuntimeContext) _then) = _$ParserRuntimeContextCopyWithImpl;
 @useResult
 $Res call({
- bool isFragment, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
+ bool isFragment, bool dark, String parentJson, Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
 });
 
 
@@ -1163,10 +1172,13 @@ class _$ParserRuntimeContextCopyWithImpl<$Res>
 
 /// Create a copy of ParserRuntimeContext
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isFragment = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? isFragment = null,Object? dark = null,Object? parentJson = null,Object? scope = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
   return _then(ParserRuntimeContext(
 isFragment: null == isFragment ? _self.isFragment : isFragment // ignore: cast_nullable_to_non_nullable
-as bool,global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
+as bool,dark: null == dark ? _self.dark : dark // ignore: cast_nullable_to_non_nullable
+as bool,parentJson: null == parentJson ? _self.parentJson : parentJson // ignore: cast_nullable_to_non_nullable
+as String,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,global: null == global ? _self.global : global // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,local: null == local ? _self.local : local // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,overrides: null == overrides ? _self.overrides : overrides // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,
@@ -1251,10 +1263,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isFragment,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserRuntimeContext() when $default != null:
-return $default(_that.isFragment,_that.global,_that.local,_that.overrides);case _:
+return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);case _:
   return orElse();
 
 }
@@ -1272,10 +1284,10 @@ return $default(_that.isFragment,_that.global,_that.local,_that.overrides);case 
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isFragment,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)  $default,) {final _that = this;
 switch (_that) {
 case _ParserRuntimeContext():
-return $default(_that.isFragment,_that.global,_that.local,_that.overrides);}
+return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1289,10 +1301,10 @@ return $default(_that.isFragment,_that.global,_that.local,_that.overrides);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isFragment,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserRuntimeContext() when $default != null:
-return $default(_that.isFragment,_that.global,_that.local,_that.overrides);case _:
+return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);case _:
   return null;
 
 }
@@ -1304,10 +1316,19 @@ return $default(_that.isFragment,_that.global,_that.local,_that.overrides);case 
 
 
 class _ParserRuntimeContext implements ParserRuntimeContext {
-  const _ParserRuntimeContext({required this.isFragment, required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local, required  Map<String, ParserScalar> overrides}): _global = global,_local = local,_overrides = overrides;
+  const _ParserRuntimeContext({required this.isFragment, required this.dark, required this.parentJson, required  Map<String, ParserScalar> scope, required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local, required  Map<String, ParserScalar> overrides}): _scope = scope,_global = global,_local = local,_overrides = overrides;
   
 
 @override final  bool isFragment;
+@override final  bool dark;
+@override final  String parentJson;
+ final  Map<String, ParserScalar> _scope;
+@override Map<String, ParserScalar> get scope {
+  if (_scope is EqualUnmodifiableMapView) return _scope;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_scope);
+}
+
  final  Map<String, ParserScalar> _global;
 @override Map<String, ParserScalar> get global {
   if (_global is EqualUnmodifiableMapView) return _global;
@@ -1340,18 +1361,18 @@ _$ParserRuntimeContextCopyWith<_ParserRuntimeContext> get copyWith => __$ParserR
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserRuntimeContext&&(identical(other.isFragment, isFragment) || other.isFragment == isFragment)&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local)&&const DeepCollectionEquality().equals(other.overrides, _overrides));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserRuntimeContext&&(identical(other.isFragment, isFragment) || other.isFragment == isFragment)&&(identical(other.dark, dark) || other.dark == dark)&&(identical(other.parentJson, parentJson) || other.parentJson == parentJson)&&const DeepCollectionEquality().equals(other.scope, _scope)&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local)&&const DeepCollectionEquality().equals(other.overrides, _overrides));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isFragment,const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local),const DeepCollectionEquality().hash(_overrides));
+    return Object.hash(runtimeType,isFragment,dark,parentJson,const DeepCollectionEquality().hash(_scope),const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local),const DeepCollectionEquality().hash(_overrides));
 }
 
 @override
 String toString() {
-    return 'ParserRuntimeContext(isFragment: $isFragment, global: $global, local: $local, overrides: $overrides)';
+    return 'ParserRuntimeContext(isFragment: $isFragment, dark: $dark, parentJson: $parentJson, scope: $scope, global: $global, local: $local, overrides: $overrides)';
 }
 
 
@@ -1362,7 +1383,7 @@ abstract mixin class _$ParserRuntimeContextCopyWith<$Res> implements $ParserRunt
   factory _$ParserRuntimeContextCopyWith(_ParserRuntimeContext value, $Res Function(_ParserRuntimeContext) _then) = __$ParserRuntimeContextCopyWithImpl;
 @override @useResult
 $Res call({
- bool isFragment, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
+ bool isFragment, bool dark, String parentJson, Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
 });
 
 
@@ -1379,10 +1400,13 @@ class __$ParserRuntimeContextCopyWithImpl<$Res>
 
 /// Create a copy of ParserRuntimeContext
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isFragment = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? isFragment = null,Object? dark = null,Object? parentJson = null,Object? scope = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
   return _then(_ParserRuntimeContext(
 isFragment: null == isFragment ? _self.isFragment : isFragment // ignore: cast_nullable_to_non_nullable
-as bool,global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
+as bool,dark: null == dark ? _self.dark : dark // ignore: cast_nullable_to_non_nullable
+as bool,parentJson: null == parentJson ? _self.parentJson : parentJson // ignore: cast_nullable_to_non_nullable
+as String,scope: null == scope ? _self._scope : scope // ignore: cast_nullable_to_non_nullable
+as Map<String, ParserScalar>,global: null == global ? _self._global : global // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,local: null == local ? _self._local : local // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,overrides: null == overrides ? _self._overrides : overrides // ignore: cast_nullable_to_non_nullable
 as Map<String, ParserScalar>,

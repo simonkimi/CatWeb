@@ -46,7 +46,7 @@ fn page_fields_images_tags_and_extras_are_structured() {
             "nextPage": {"selector": "a", "function": "attribute", "parameter": "href"},
             "success": {"selector": "#ok"}, "failure": {},
         },
-        "extras": [{"id":"token", "persistent":true, "selector":{"selector":"#token"}}]
+        "extras": [{"id":"token", "lifetime":"global", "selector":{"selector":"#token"}}]
     })).unwrap();
     let result = gallery_parser(r#"<h1>Title</h1><h2>Subtitle</h2><b id="lang">EN</b><time>Today</time><p>Description</p><b id="rating">9</b><b id="count">42 images</b><b id="pages">2</b><b id="size">40</b><img src="fallback" data-src="cover.jpg" data-key="cover" width="100" height="80"><i class="tag">Tag</i><i class="badge" data-category="group">Badge</i><a href="?p=1">Next</a><b id="ok">OK</b><b id="token">secret</b>"#, &config).unwrap();
     assert_eq!(
@@ -91,7 +91,10 @@ fn page_fields_images_tags_and_extras_are_structured() {
     );
     assert_eq!(result.next_page.as_deref(), Some("?p=1"));
     assert_eq!(result.is_success, Some(true));
-    assert!(result.envs[0].global);
+    assert_eq!(
+        result.envs[0].lifetime,
+        crate::models::runtime::VariableLifetime::Global
+    );
     assert_eq!(result.envs[0].value.as_deref(), Some("secret"));
     assert_eq!(result.errors.len(), 1);
     assert!(result.errors[0].message.starts_with("cover.x:"));

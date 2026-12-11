@@ -7,17 +7,23 @@ import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 
 import 'json_values.dart';
+import 'variable_values.dart';
 import 'site_definition.dart';
 
 /// 单个页面或路由范围内的不可变变量上下文。
 final class RequestContext {
-  RequestContext([Map<String, Object?> variables = const {}, this.parentData])
-    : variables = freezeScalarMap(variables, path: r'$.context');
+  RequestContext([
+    Map<String, Object?> variables = const {},
+    this.parentData,
+    Map<String, Object?> environment = const {},
+  ]) : variables = normalizeVariables(variables),
+       environment = normalizeEnvironment(environment);
 
   final Map<String, Object?> variables;
+  final Map<String, Object?> environment;
   final DocumentFragment? parentData;
 
-  /// 导航携带的原始 JSON 对象快照，供 `${parent.xxx}` 读取。
+  /// 导航携带的原始 JSON 对象快照，供 `${parent:xxx}` 读取。
   /// HTML/XML 片段及非对象 JSON 没有可引用的对象属性。
   late final Map<String, Object?> parent = _decodeParent();
 
@@ -36,11 +42,25 @@ final class RequestContext {
   }
 
   /// 合并局部补丁并返回新上下文；原对象不变。
-  RequestContext apply(Map<String, Object?> patch) =>
-      RequestContext({...variables, ...patch}, parentData);
+  RequestContext apply(Map<String, Object?> patch) => RequestContext(
+    {...variables, ...normalizeVariables(patch)},
+    parentData,
+    environment,
+  );
+
+  /// Derive the selected child's page identity without mutating the source page.
+  RequestContext forItem(String? idCode, DocumentFragment? data) =>
+      apply({'idCode': idCode}).withParentData(data);
+
+  RequestContext applyEnvironment(EnvironmentPatch patch) =>
+      RequestContext(variables, parentData, {
+        for (final entry in environment.entries)
+          if (!patch.keys.contains(entry.key)) entry.key: entry.value,
+        ...patch.local,
+      });
 
   RequestContext withParentData(DocumentFragment? data) =>
-      RequestContext(variables, data);
+      RequestContext(variables, data, environment);
 }
 
 /// 解析器在成功后请求提交的环境更新。
@@ -50,13 +70,21 @@ final class EnvironmentPatch {
   EnvironmentPatch({
     Map<String, Object?> global = const {},
     Map<String, Object?> local = const {},
-  }) : global = freezeScalarMap(global, path: r'$.environment.global'),
-       local = freezeScalarMap(local, path: r'$.environment.local');
+    Map<String, Object?> scope = const {},
+  }) : global = normalizeEnvironment(global),
+       local = normalizeEnvironment(local),
+       scope = normalizeEnvironment(scope) {
+    if (keys.length != global.length + local.length + scope.length) {
+      throw ArgumentError('A variable patch must have one lifetime per key');
+    }
+  }
 
   final Map<String, Object?> global;
   final Map<String, Object?> local;
 
-  bool get isEmpty => global.isEmpty && local.isEmpty;
+  final Map<String, Object?> scope;
+  Set<String> get keys => {...global.keys, ...local.keys, ...scope.keys};
+  bool get isEmpty => keys.isEmpty;
 }
 
 /// 站点全局环境的持久化接口。
@@ -68,13 +96,16 @@ abstract interface class EnvironmentStore {
   Future<Map<String, Object?>> snapshot();
 
   /// 原子应用补丁；失败时不得静默吞掉持久化异常。
-  Future<void> apply(Map<String, Object?> patch);
+  Future<void> apply(
+    Map<String, Object?> patch, {
+    Set<String> remove = const {},
+  });
 }
 
 /// 供测试和临时会话使用的内存环境存储。
 final class InMemoryEnvironmentStore implements EnvironmentStore {
   InMemoryEnvironmentStore([Map<String, Object?> initial = const {}])
-    : _values = Map<String, Object?>.of(freezeScalarMap(initial));
+    : _values = Map<String, Object?>.of(normalizeEnvironment(initial));
 
   Map<String, Object?> _values;
 
@@ -87,8 +118,13 @@ final class InMemoryEnvironmentStore implements EnvironmentStore {
       Map<String, Object?>.unmodifiable(_values);
 
   @override
-  Future<void> apply(Map<String, Object?> patch) async {
-    _values = {..._values, ...freezeScalarMap(patch)};
+  Future<void> apply(
+    Map<String, Object?> patch, {
+    Set<String> remove = const {},
+  }) async {
+    final frozen = normalizeEnvironment(patch);
+    _values = {..._values}..removeWhere((key, _) => remove.contains(key));
+    _values.addAll(frozen);
   }
 }
 
@@ -188,14 +224,20 @@ final class ParserRuntimeContext {
     Map<String, Object?> global = const {},
     Map<String, Object?> local = const {},
     Map<String, Object?> overrides = const {},
+    Map<String, Object?> scope = const {},
+    Map<String, Object?> parent = const {},
     this.dark = false,
-  }) : global = freezeScalarMap(global, path: r'$.parser.global'),
-       local = freezeScalarMap(local, path: r'$.parser.local'),
-       overrides = freezeScalarMap(overrides, path: r'$.parser.overrides');
+  }) : global = normalizeEnvironment(global),
+       local = normalizeEnvironment(local),
+       scope = normalizeEnvironment(scope),
+       parent = freezeJsonMap(parent),
+       overrides = normalizeVariables(overrides);
 
   final Map<String, Object?> global;
   final Map<String, Object?> local;
   final Map<String, Object?> overrides;
+  final Map<String, Object?> scope;
+  final Map<String, Object?> parent;
 
   /// 本次解析开始时界面是否为深色模式。脚本通过 `$isDark()` 读取。
   final bool dark;

@@ -72,16 +72,22 @@ Map<String, dynamic> _$TagResultToJson(_TagResult instance) =>
 
 _EnvResult _$EnvResultFromJson(Map<String, dynamic> json) => _EnvResult(
   id: json['id'] as String?,
-  global: json['global'] as bool?,
+  lifetime: $enumDecodeNullable(_$VariableLifetimeEnumMap, json['lifetime']),
   value: json['value'] as String?,
 );
 
 Map<String, dynamic> _$EnvResultToJson(_EnvResult instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'global': instance.global,
+      'lifetime': _$VariableLifetimeEnumMap[instance.lifetime],
       'value': instance.value,
     };
+
+const _$VariableLifetimeEnumMap = {
+  VariableLifetime.context: 'default',
+  VariableLifetime.scope: 'scope',
+  VariableLifetime.global: 'global',
+};
 
 _ParserError _$ParserErrorFromJson(Map<String, dynamic> json) => _ParserError(
   code: (json['code'] as num).toInt(),

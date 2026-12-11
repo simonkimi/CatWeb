@@ -125,6 +125,18 @@ final class SiteCompiler {
 
     for (final parser in definition.parsers) {
       final config = parser.config;
+      final extraIds = <String>{};
+      for (final extra in config.extras) {
+        if (!RegExp(r'^[a-zA-Z_][\w.-]*$').hasMatch(extra.id)) {
+          errors.add(
+            'Parser ${parser.id} has an invalid extra ID: ${extra.id}',
+          );
+        } else if (!extraIds.add(extra.id.toLowerCase())) {
+          errors.add(
+            'Parser ${parser.id} has a duplicate extra ID: ${extra.id}',
+          );
+        }
+      }
       final rules = <String, SelectorRule>{
         ...config.selectors,
         for (var i = 0; i < config.extras.length; i++)

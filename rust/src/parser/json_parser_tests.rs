@@ -11,7 +11,7 @@ fn list_json_pagination_nested_components_and_extras() {
     let mut rules = config(json!({
         "item":{"selector":"items[*]","queryType":"jsonPath"},
         "title":{"selector":"name","queryType":"jsonPath","script":{"type":"javaScript",
-            "source":"$setDisplay('显示'+$arg);return $vars.get('prefix')+$arg"}},
+            "source":"$setDisplay('显示'+$arg);return $var.get('prefix', 'extra')+$arg"}},
         "idCode":{"selector":"id","queryType":"jsonPath"},
         "rating":{"selector":"rating","queryType":"jsonPath"},
         "imageCount":{"selector":"count","queryType":"jsonPath"},
@@ -25,7 +25,7 @@ fn list_json_pagination_nested_components_and_extras() {
         "pageCount":{"selector":"pages","queryType":"jsonPath"}
     }));
     rules.extras = serde_json::from_value(json!([
-        {"id":"prefix","persistent":true,"selector":{"selector":"prefix","queryType":"jsonPath"}}
+        {"id":"prefix","lifetime":"global","selector":{"selector":"prefix","queryType":"jsonPath"}}
     ]))
     .unwrap();
     let result = list_parser(r#"{"prefix":"id:","next":"/2","pages":3,"items":[{"name":"A","id":12,"rating":4.5,"count":8,"image":{"url":"a.jpg","width":640},"tags":[{"name":"cat","category":"animal"}],"badges":["new"]},{"name":"B","id":13,"rating":3,"count":2,"image":{"url":"b.jpg","width":320},"tags":[],"badges":[]}]}"#, &rules).unwrap();
@@ -45,7 +45,7 @@ fn list_json_pagination_nested_components_and_extras() {
     assert_eq!(item.badges[0].text.as_ref().unwrap().raw(), "new");
     assert_eq!(result.items[1].title.as_ref().unwrap().raw(), "id:B");
     assert_eq!(result.envs[0].value.as_deref(), Some("id:"));
-    assert!(result.environment.global.contains_key("prefix"));
+    assert!(result.environment.global.contains_key("extra:prefix"));
 }
 
 #[test]
@@ -97,9 +97,9 @@ fn reader_json_variants_and_numeric_failure_roll_back_writes() {
         "largerImage.url":{"selector":"large","queryType":"jsonPath"},
         "rawImage.url":{"selector":"raw","queryType":"jsonPath"},
         "score":{"selector":"score","queryType":"jsonPath","defaultValue":"2.5","script":{
-            "type":"javaScript","source":"$vars.set('bad',true);$setDisplay('bad');return 'NaN'"}},
+            "type":"javaScript","source":"$var.set('bad',true);$setDisplay('bad');return 'NaN'"}},
         "tag":{"queryType":"jsonPath","selector":"$"},
-        "tag.text":{"queryType":"jsonPath","selector":"$","script":{"type":"javaScript","source":"return String($vars.has('bad'))"}}
+        "tag.text":{"queryType":"jsonPath","selector":"$","script":{"type":"javaScript","source":"return String($var.has('bad'))"}}
     }))).unwrap();
     assert_eq!(result.score, Some(2.5));
     assert_eq!(result.image.unwrap().width, Some(1024.0));
@@ -109,7 +109,7 @@ fn reader_json_variants_and_numeric_failure_roll_back_writes() {
     );
     assert_eq!(result.raw_image.unwrap().url.as_deref(), Some("raw.jpg"));
     assert_eq!(result.tags[0].text.as_ref().unwrap().raw(), "false");
-    assert!(!result.environment.local.contains_key("bad"));
+    assert!(!result.environment.local.contains_key("js:bad"));
     assert_eq!(result.errors.len(), 1);
     assert!(result.errors[0].message.starts_with("score:"));
     let result = list_parser(
