@@ -134,10 +134,15 @@ final class DefaultSiteExecutor implements SiteExecutor {
 
     final page = _resolvePage(endpoint.pagination, operation.pageRequest);
     final variables = <String, Object?>{
-      ...globalVariables,
-      ...operation.context.variables,
-      ...operation.inputs,
-      ...page.variables,
+      // 各层先统一键名，避免不同大小写绕过既定的变量覆盖顺序。
+      for (final source in [
+        globalVariables,
+        operation.context.variables,
+        operation.inputs,
+        page.variables,
+      ])
+        for (final entry in source.entries)
+          entry.key.toLowerCase(): entry.value,
     };
     final runtime = ParserRuntimeContext(
       global: globalVariables,
@@ -154,6 +159,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
           baseUri: site.baseUri,
           endpoint: endpoint,
           variables: variables,
+          parent: operation.context.parent,
           overrideUri: page.overrideUri,
           cacheDirective: operation.cacheDirective,
         );

@@ -114,7 +114,11 @@ class SubListNotifier extends ChangeNotifier
 
   String _resolveLabel(String name, Map<String, Object?> variables) {
     try {
-      return _labelResolver.resolveText(name, variables);
+      return _labelResolver.resolveText(
+        name,
+        variables,
+        parent: requestContext.parent,
+      );
     } on SiteRuntimeException {
       return name;
     }

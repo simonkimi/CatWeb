@@ -457,8 +457,10 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       BotToast.showText(text: '详情端点未配置阅读链接');
       return;
     }
+    final itemContext = widget.requestContext.withParentData(item?.parentData);
     if (widget.website.endpoint(readerId).source is! ParentEndpointSource &&
-        item?.idCode?.trim().isNotEmpty != true) {
+        item?.idCode?.trim().isNotEmpty != true &&
+        itemContext.parent.isEmpty) {
       BotToast.showText(text: '缩略图未配置阅读目标');
       return;
     }
@@ -469,7 +471,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
           readerInfo: notifier,
           endpoint: widget.website.endpoint(readerId),
           website: widget.website,
-          requestContext: widget.requestContext,
+          requestContext: itemContext,
         ),
       ),
     );

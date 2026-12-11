@@ -17,6 +17,24 @@ final class RequestContext {
   final Map<String, Object?> variables;
   final DocumentFragment? parentData;
 
+  /// 导航携带的原始 JSON 对象快照，供 `${parent.xxx}` 读取。
+  /// HTML/XML 片段及非对象 JSON 没有可引用的对象属性。
+  late final Map<String, Object?> parent = _decodeParent();
+
+  Map<String, Object?> _decodeParent() {
+    final data = parentData;
+    if (data == null || data.format != DocumentFormat.json) return const {};
+    final Object? value;
+    try {
+      value = jsonDecode(data.content);
+    } on FormatException {
+      throw const SiteRuntimeException('Parent data is not valid JSON');
+    }
+    return value is Map<String, Object?>
+        ? freezeJsonMap(value, path: r'$.parent')
+        : const {};
+  }
+
   /// 合并局部补丁并返回新上下文；原对象不变。
   RequestContext apply(Map<String, Object?> patch) =>
       RequestContext({...variables, ...patch}, parentData);

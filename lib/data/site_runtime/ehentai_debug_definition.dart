@@ -339,7 +339,7 @@ $setResult(String(row * column));
       name: '图片显示器',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(method: RequestMethod.get, url: r'/s/${id!}'),
+        request: RequestRule(method: RequestMethod.get, url: r'/s/${idCode!}'),
         parserId: 'eh-reader-parser',
       ),
       config: EndpointConfig.reader(),
@@ -351,7 +351,7 @@ $setResult(String(row * column));
       source: EndpointSource.fetch(
         request: RequestRule(
           method: RequestMethod.get,
-          url: r'/g/${id!}/',
+          url: r'/g/${idCode!}/',
           query: {'p': r'${page!}'},
         ),
         parserId: 'eh-gallery-parser',
@@ -411,7 +411,7 @@ $setResult(String(row * column));
         request: RequestRule(
           method: RequestMethod.get,
           url: '/favorites.php',
-          query: {'favcat': r'${favcat?}'},
+          query: {'favcat': r'${?favcat}'},
         ),
         parserId: 'eh-favorites-list-parser',
       ),

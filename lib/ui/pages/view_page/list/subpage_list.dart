@@ -233,8 +233,12 @@ class SubPageListFragment extends HookWidget {
       return;
     }
     final target = notifier.website.endpoint(targetId);
+    final itemContext = notifier.requestContext
+        .apply({'idCode': idCode})
+        .withParentData(model.parentData);
     if (target.source is! ParentEndpointSource &&
-        (idCode == null || idCode.isEmpty)) {
+        (idCode == null || idCode.isEmpty) &&
+        itemContext.parent.isEmpty) {
       BotToast.showText(text: '跳转目标为空');
       return;
     }
@@ -244,9 +248,7 @@ class SubPageListFragment extends HookWidget {
         endpoint: target,
         fromParams: target.kind == EndpointKind.reader ? notifier : null,
         website: notifier.website,
-        requestContext: notifier.requestContext
-            .apply({'id': idCode})
-            .withParentData(model.parentData),
+        requestContext: itemContext,
       ),
     );
   }

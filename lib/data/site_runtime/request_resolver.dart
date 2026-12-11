@@ -4,20 +4,29 @@ import 'site_definition.dart';
 /// 将 endpoint 请求规则和变量解析为结构化 HTTP 请求。
 ///
 /// 模板写在 `${ }` 中。`${name!}` 必填；`${name}` 和 `${name??}` 为空时使用空串；
-/// `${name??abc}` 为空时使用 `abc`；`${name?}` 为空时丢掉所在的 query、header 或
-/// body 字段。`?` 不能出现在 URL 和纯文本 body 中。整个字段只有一个模板且结果非空时
-/// 保留原始标量类型，嵌进普通字符串时转换为字符串。
+/// `${name??abc}` 为空时使用 `abc`；`${prefix?name}` 和 `${?name}` 为空时丢掉所在的
+/// query、header 或 body 字段，在 URL 和纯文本中只移除该模板。非空时连同前缀输出。
+/// 无前缀且整个字段只有一个模板时保留原始类型，嵌进普通字符串时转换为字符串。
+/// `${parent.xxx}` 从单独传入的父 JSON 对象中按点号读取属性。变量名和属性名忽略大小写。
 final class RequestResolver {
   const RequestResolver();
 
   /// 与 [SiteCompiler] 共用的合法模板。`??` 必须写在 `?` 前面。
   static final RegExp templatePattern = RegExp(
-    r'\$\{([a-zA-Z_][\w.-]*)(?:(!)|\?\?([^}]*)|(\?))?\}',
+    r'\$\{(?:([a-zA-Z_][\w.-]*)(?:(!)|\?\?([^}]*))?|([^{}]*)\?([a-zA-Z_][\w.-]*))\}',
   );
 
-  /// 替换展示文案中的模板。省略语法 `${name?}` 不能用在这里。
-  String resolveText(String input, Map<String, Object?> variables) {
-    return _resolveText(input, variables, location: _TemplateLocation.textBody);
+  /// 替换展示文案中的模板，空的可选模板只移除自身。
+  String resolveText(
+    String input,
+    Map<String, Object?> variables, {
+    Map<String, Object?> parent = const {},
+  }) {
+    return _resolveText(
+      input,
+      _TemplateVariables(variables, parent),
+      location: _TemplateLocation.textBody,
+    );
   }
 
   /// 解析一次请求。
@@ -27,6 +36,7 @@ final class RequestResolver {
     required Uri baseUri,
     required EndpointRule endpoint,
     required Map<String, Object?> variables,
+    Map<String, Object?> parent = const {},
     Uri? overrideUri,
     CacheDirective cacheDirective = CacheDirective.normal,
   }) {
@@ -39,17 +49,22 @@ final class RequestResolver {
     };
     final request = source.request;
     final cachePolicy = source.cachePolicy;
+    final templateVariables = _TemplateVariables(variables, parent);
     final resolvedUrl =
         overrideUri ??
         baseUri.resolve(
-          _resolveText(request.url, variables, location: _TemplateLocation.url),
+          _resolveText(
+            request.url,
+            templateVariables,
+            location: _TemplateLocation.url,
+          ),
         );
     final query = <String, List<String>>{
       for (final entry in resolvedUrl.queryParametersAll.entries)
         entry.key: List<String>.of(entry.value),
     };
     for (final entry in request.query.entries) {
-      final value = _resolveValue(entry.value, variables);
+      final value = _resolveValue(entry.value, templateVariables);
       if (value == null || identical(value, _omitted)) {
         query.remove(entry.key);
       } else if (value is Iterable<Object?>) {
@@ -61,7 +76,7 @@ final class RequestResolver {
 
     final headers = <String, String>{};
     for (final entry in request.headers.entries) {
-      final value = _resolveValue(entry.value, variables);
+      final value = _resolveValue(entry.value, templateVariables);
       if (value != null && !identical(value, _omitted)) {
         headers[entry.key] = value.toString();
       }
@@ -70,11 +85,18 @@ final class RequestResolver {
     final encodedQuery = _encodeQuery(query);
     return ResolvedRequest(
       method: request.method,
-      uri: encodedQuery == null
-          ? resolvedUrl
-          : resolvedUrl.replace(query: encodedQuery),
+      // Uri.replace(query: null) 会保留旧 query，传空串又会保留 `?`。
+      uri: Uri(
+        scheme: resolvedUrl.scheme,
+        userInfo: resolvedUrl.userInfo,
+        host: resolvedUrl.host,
+        port: resolvedUrl.hasPort ? resolvedUrl.port : null,
+        path: resolvedUrl.path,
+        query: encodedQuery,
+        fragment: resolvedUrl.hasFragment ? resolvedUrl.fragment : null,
+      ),
       headers: headers,
-      body: _resolveBody(request.body, variables),
+      body: _resolveBody(request.body, templateVariables),
       cachePolicy: cachePolicy,
       cacheDirective: cacheDirective,
       canRetryAutomatically: request.canRetryAutomatically,
@@ -103,7 +125,7 @@ final class RequestResolver {
 
   ResolvedRequestBody _resolveBody(
     RequestBodyRule body,
-    Map<String, Object?> variables,
+    _TemplateVariables variables,
   ) {
     return switch (body) {
       NoRequestBodyRule() => const ResolvedRequestBody.none(),
@@ -121,7 +143,7 @@ final class RequestResolver {
 
   Map<String, Object?> _resolveFields(
     Map<String, Object?> fields,
-    Map<String, Object?> variables,
+    _TemplateVariables variables,
   ) {
     final resolved = <String, Object?>{};
     for (final entry in fields.entries) {
@@ -134,7 +156,7 @@ final class RequestResolver {
 
   Object? _resolveValue(
     Object? value,
-    Map<String, Object?> variables, {
+    _TemplateVariables variables, {
     _TemplateLocation location = _TemplateLocation.field,
   }) {
     return switch (value) {
@@ -159,7 +181,7 @@ final class RequestResolver {
 
   Object? _resolveTemplateValue(
     String input,
-    Map<String, Object?> variables, {
+    _TemplateVariables variables, {
     required _TemplateLocation location,
   }) {
     final matches = templatePattern.allMatches(input).toList(growable: false);
@@ -168,22 +190,16 @@ final class RequestResolver {
     final placeholders = [
       for (final match in matches) _Placeholder.fromMatch(match),
     ];
-    if (location != _TemplateLocation.field) {
-      for (final placeholder in placeholders) {
-        if (placeholder.mode == _TemplateMode.omit) {
-          throw SiteRuntimeException(
-            'Omit template is not allowed in ${location.label}: '
-            '\${${placeholder.name}?}',
-          );
-        }
-      }
-    }
-
     final resolved = [
       for (final placeholder in placeholders)
         _readPlaceholder(placeholder, variables),
     ];
-    if (resolved.any((value) => identical(value, _omitted))) return _omitted;
+    if (resolved.any((value) => identical(value, _omitted))) {
+      if (location == _TemplateLocation.field) return _omitted;
+      for (var index = 0; index < resolved.length; index++) {
+        if (identical(resolved[index], _omitted)) resolved[index] = '';
+      }
+    }
     if (matches.length == 1 && matches.single.group(0) == input) {
       return resolved.single;
     }
@@ -202,7 +218,7 @@ final class RequestResolver {
 
   String _resolveText(
     String input,
-    Map<String, Object?> variables, {
+    _TemplateVariables variables, {
     required _TemplateLocation location,
   }) {
     final resolved = _resolveTemplateValue(
@@ -215,19 +231,18 @@ final class RequestResolver {
 
   Object? _readPlaceholder(
     _Placeholder placeholder,
-    Map<String, Object?> variables,
+    _TemplateVariables variables,
   ) {
-    final present = variables.containsKey(placeholder.name);
-    final value = present ? variables[placeholder.name] : null;
-    final empty =
-        !present || value == null || (value is String && value.isEmpty);
+    final value = variables.read(placeholder.name);
+    final empty = value == null || (value is String && value.isEmpty);
     return switch (placeholder.mode) {
-      _TemplateMode.required when !present || value == null =>
-        throw SiteRuntimeException(
-          'Missing request variable: ${placeholder.name}',
-        ),
+      _TemplateMode.required when value == null => throw SiteRuntimeException(
+        'Missing request variable: ${placeholder.name}',
+      ),
       _TemplateMode.required => value,
       _TemplateMode.omit when empty => _omitted,
+      _TemplateMode.omit when placeholder.prefix.isNotEmpty =>
+        '${placeholder.prefix}$value',
       _TemplateMode.omit => value,
       _TemplateMode.fallback when empty => placeholder.fallback,
       _TemplateMode.fallback => value,
@@ -235,30 +250,29 @@ final class RequestResolver {
   }
 }
 
-enum _TemplateLocation {
-  url('URL'),
-  textBody('text body'),
-  field('field');
-
-  const _TemplateLocation(this.label);
-
-  final String label;
-}
+enum _TemplateLocation { url, textBody, field }
 
 enum _TemplateMode { required, fallback, omit }
 
 final class _Placeholder {
-  const _Placeholder(this.name, this.mode, [this.fallback = '']);
+  const _Placeholder(
+    this.name,
+    this.mode, {
+    this.fallback = '',
+    this.prefix = '',
+  });
 
   factory _Placeholder.fromMatch(RegExpMatch match) {
+    if (match.group(5) case final name?) {
+      return _Placeholder(name, _TemplateMode.omit, prefix: match.group(4)!);
+    }
     final name = match.group(1)!;
     if (match.group(2) != null) {
       return _Placeholder(name, _TemplateMode.required);
     }
-    if (match.group(4) != null) return _Placeholder(name, _TemplateMode.omit);
     final fallback = match.group(3);
     if (fallback != null) {
-      return _Placeholder(name, _TemplateMode.fallback, fallback);
+      return _Placeholder(name, _TemplateMode.fallback, fallback: fallback);
     }
     return _Placeholder(name, _TemplateMode.fallback);
   }
@@ -266,6 +280,34 @@ final class _Placeholder {
   final String name;
   final _TemplateMode mode;
   final String fallback;
+  final String prefix;
+}
+
+/// 父对象独立于标量环境变量；键名忽略大小写，同名键以后写入的值为准。
+final class _TemplateVariables {
+  const _TemplateVariables(this.values, this.parent);
+
+  final Map<String, Object?> values;
+  final Map<String, Object?> parent;
+
+  Object? read(String name) {
+    final normalized = name.toLowerCase();
+    if (!normalized.startsWith('parent.')) return _readKey(values, normalized);
+    Object? value = parent;
+    for (final key in normalized.substring('parent.'.length).split('.')) {
+      if (value is! Map<String, Object?>) return null;
+      value = _readKey(value, key);
+    }
+    return value;
+  }
+
+  Object? _readKey(Map<String, Object?> map, String normalizedKey) {
+    Object? value;
+    for (final entry in map.entries) {
+      if (entry.key.toLowerCase() == normalizedKey) value = entry.value;
+    }
+    return value;
+  }
 }
 
 /// `?` 模板为空时的内部标记。调用方据此丢掉整项，不能写进最终请求。

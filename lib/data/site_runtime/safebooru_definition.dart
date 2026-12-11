@@ -82,7 +82,7 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
             'q': 'index',
             'limit': 50,
             'pid': r'${pid??0}',
-            'tags': r'${search?}',
+            'tags': r'${?search}',
           },
         ),
         parserId: 'safebooru-list-parser',
