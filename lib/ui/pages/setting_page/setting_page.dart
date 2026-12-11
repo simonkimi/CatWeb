@@ -1,3 +1,4 @@
+import 'package:catweb/ui/pages/setting_page/setting_subpage/download_setting.dart';
 import 'package:catweb/data/constant.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/setting_page/setting_subpage/display_setting.dart';
@@ -36,6 +37,7 @@ class SettingsPage extends StatelessWidget {
                     title: I.of(context).download,
                     color: CupertinoColors.systemGreen.resolveFrom(context),
                     icon: CupertinoIcons.cloud_download,
+                    onTap: () => context.to(const DownloadSettingPage()),
                   ),
                   SettingTile(
                     title: I.of(context).security,

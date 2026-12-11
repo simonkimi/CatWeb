@@ -7,6 +7,8 @@ import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/global.dart';
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
+import 'package:catweb/data/media/image_save_backend.dart';
+import 'package:catweb/data/media/image_save_service.dart';
 import 'package:catweb/data/repositories/site_repository.dart';
 import 'package:catweb/env.dart';
 import 'package:catweb/i18n.dart';
@@ -71,6 +73,14 @@ Future<void> initializeApp() async {
     dispose: (service) => service.dispose(),
   );
   await _services.allReady();
+  final imageSaveBackend = createImageSaveBackend();
+  _services.registerSingleton<ImageSaveBackend>(imageSaveBackend);
+  _services.registerSingleton(
+    ImageSaveService(
+      settings: _services.get<SettingService>(),
+      backend: imageSaveBackend,
+    ),
+  );
 }
 
 Future<void> main() async {
@@ -165,6 +175,12 @@ class MyApp extends HookWidget {
         Provider.value(value: siteService),
         Provider.value(value: dbService),
         Provider.value(value: global),
+        Provider<ImageSaveBackend>.value(
+          value: _services.get<ImageSaveBackend>(),
+        ),
+        Provider<ImageSaveService>.value(
+          value: _services.get<ImageSaveService>(),
+        ),
       ],
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(platformBrightness: brightness),

@@ -4,7 +4,17 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingService {
   SettingService(SharedPreferences prefs)
-    : defaultSite = PrefValue.integer(
+    : imageSaveMode = PrefValue.enumByName(
+        prefs: prefs,
+        key: 'imageSaveMode',
+        values: ImageSaveMode.values,
+        defaultValue: ImageSaveMode.unselected,
+      ),
+      imageSaveDirectory = PrefValue.string(
+        prefs: prefs,
+        key: 'imageSaveDirectory',
+      ),
+      defaultSite = PrefValue.integer(
         prefs: prefs,
         key: 'defaultSite',
         defaultValue: -1,
@@ -65,6 +75,10 @@ class SettingService {
         defaultValue: AppThemeMode.system,
       );
 
+  final PrefValue<ImageSaveMode> imageSaveMode;
+
+  /// Platform-tagged directory credential and display name, encoded together.
+  final PrefValue<String> imageSaveDirectory;
   final PrefValue<int> defaultSite;
   final PrefValue<bool> imageMaskInDarkMode;
   final PrefValue<CardSize> cardSize;
@@ -79,6 +93,8 @@ class SettingService {
 
   void dispose() {
     for (final value in [
+      imageSaveMode,
+      imageSaveDirectory,
       defaultSite,
       imageMaskInDarkMode,
       cardSize,
@@ -95,6 +111,8 @@ class SettingService {
     }
   }
 }
+
+enum ImageSaveMode { unselected, album, directory }
 
 enum CardSize { small, medium, large, huge }
 

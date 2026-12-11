@@ -9,6 +9,7 @@ class MainFlutterWindow: NSWindow {
     self.setFrame(windowFrame, display: true)
 
     RegisterGeneratedPlugins(registry: flutterViewController)
+    ImageSavePlugin.register(with: flutterViewController.registrar(forPlugin: "ImageSavePlugin"))
 
     super.awakeFromNib()
   }

@@ -12,6 +12,8 @@ class SettingSelectionTile<T> extends StatelessWidget {
     required this.value,
     this.useDialog = false,
     this.previousPageTitle,
+    this.placeholder,
+    this.enabled = true,
   });
 
   static SettingSelectionTile<int> number({
@@ -33,14 +35,17 @@ class SettingSelectionTile<T> extends StatelessWidget {
   final ValueNotifier<T> value;
   final String? previousPageTitle;
   final bool useDialog;
+  final String? placeholder;
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) {
     return value.obx(
       (v) => SettingTile(
         title: title,
-        trailingText: items.firstWhereOrNull((e) => e.value == v)?.title,
-        onTap: () => _onTap(context),
+        trailingText:
+            items.firstWhereOrNull((e) => e.value == v)?.title ?? placeholder,
+        onTap: enabled ? () => _onTap(context) : null,
       ),
     );
   }

@@ -41,6 +41,18 @@ class PrefValue<T> extends ValueNotifier<T> {
     );
   }
 
+  static PrefValue<String> string({
+    required SharedPreferences prefs,
+    required String key,
+    String defaultValue = '',
+  }) => PrefValue<String>._(
+    prefs: prefs,
+    key: key,
+    defaultValue: defaultValue,
+    read: (prefs, key) => prefs.getString(key) ?? defaultValue,
+    write: (prefs, key, value) => prefs.setString(key, value),
+  );
+
   static PrefValue<bool> boolean({
     required SharedPreferences prefs,
     required String key,
@@ -77,6 +89,20 @@ class PrefValue<T> extends ValueNotifier<T> {
   _write;
 
   void _persist() => unawaited(_write(_prefs, _key, value));
+
+  /// Used before releasing an old OS grant: do not commit the replacement
+  /// credential in memory unless durable storage has accepted it.
+  Future<void> setAndPersist(T next) async {
+    if (!await _write(_prefs, _key, next)) {
+      throw StateError('Could not persist preference $_key');
+    }
+    removeListener(_persist);
+    try {
+      value = next;
+    } finally {
+      addListener(_persist);
+    }
+  }
 
   @override
   void dispose() {
