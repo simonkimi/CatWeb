@@ -245,7 +245,7 @@ class SubPageListFragment extends HookWidget {
         fromParams: target.kind == EndpointKind.reader ? notifier : null,
         website: notifier.website,
         requestContext: notifier.requestContext
-            .apply({'idCode': idCode})
+            .apply({'id': idCode})
             .withParentData(model.parentData),
       ),
     );

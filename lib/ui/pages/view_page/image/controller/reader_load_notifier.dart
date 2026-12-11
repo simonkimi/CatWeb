@@ -294,7 +294,7 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
       SiteOperation<ImageReaderResult>(
         endpointId: endpoint.id,
         context: requestContext.withParentData(item.parentData),
-        inputs: {'idCode': idCode},
+        inputs: {'id': idCode},
         cacheDirective: refreshing
             ? CacheDirective.refresh
             : CacheDirective.normal,

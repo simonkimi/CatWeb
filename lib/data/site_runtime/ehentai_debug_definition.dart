@@ -339,7 +339,7 @@ $setResult(String(row * column));
       name: '图片显示器',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(method: RequestMethod.get, url: r'/s/${idCode!}'),
+        request: RequestRule(method: RequestMethod.get, url: r'/s/${id!}'),
         parserId: 'eh-reader-parser',
       ),
       config: EndpointConfig.reader(),
@@ -351,7 +351,7 @@ $setResult(String(row * column));
       source: EndpointSource.fetch(
         request: RequestRule(
           method: RequestMethod.get,
-          url: r'/g/${idCode!}/',
+          url: r'/g/${id!}/',
           query: {'p': r'${page!}'},
         ),
         parserId: 'eh-gallery-parser',
