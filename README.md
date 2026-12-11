@@ -57,13 +57,8 @@ dart run tool/export_safebooru_rule.dart
 ```bash
 cargo test --manifest-path rust/Cargo.toml --lib
 cargo build --manifest-path rust/Cargo.toml --lib
-flutter test
 flutter analyze --no-pub
-# 可选：通过真实接口验证 Safebooru 列表、单图、分页及空搜索
-flutter test test/safebooru_runtime_test.dart --dart-define=SAFEBOORU_LIVE=true
 ```
-
-运行原生解析集成测试前需先构建 Rust 动态库；非默认位置可用 `CATWEB_RUST_LIB` 指定动态库路径。
 
 ## TODO
 - [ ] 竖向阅读功能

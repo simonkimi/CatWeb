@@ -68,15 +68,19 @@ final class ImageRepository {
     required CacheOptions cacheOptions,
     required int maxConcurrency,
     LoadFailureMapper failureMapper = const DefaultLoadFailureMapper(),
-  }) : _loader = ResourceLoader<ImageResourceKey, Uint8List>(
-         source: DioImageResourceSource(dio: dio, cacheOptions: cacheOptions),
-         maxConcurrency: maxConcurrency,
-         retention: ResourceRetention.whileReferenced,
-         failureMapper: failureMapper,
-       );
+  }) {
+    _source = DioImageResourceSource(dio: dio, cacheOptions: cacheOptions);
+    _loader = ResourceLoader<ImageResourceKey, Uint8List>(
+      source: _source,
+      maxConcurrency: maxConcurrency,
+      retention: ResourceRetention.whileReferenced,
+      failureMapper: failureMapper,
+    );
+  }
 
   final String siteId;
-  final ResourceLoader<ImageResourceKey, Uint8List> _loader;
+  late final DioImageResourceSource _source;
+  late final ResourceLoader<ImageResourceKey, Uint8List> _loader;
 
   /// 获取图片资源；返回的 handle 必须由调用方释放。
   ResourceHandle<ImageResourceKey, Uint8List> acquire(
@@ -95,6 +99,21 @@ final class ImageRepository {
     );
   }
 
+  /// Bypass the disk cache on the next load and refresh any active consumers.
+  void refresh(
+    ImageResourceDescriptor image, {
+    ImageResourceVariant variant = ImageResourceVariant.preview,
+  }) {
+    final key = ImageResourceKey(
+      siteId: siteId,
+      uri: image.uri,
+      cacheIdentity: image.cacheIdentity,
+      variant: variant,
+    );
+    _source.refresh(key);
+    _loader.refresh(key);
+  }
+
   /// 取消全部图片任务并释放调度器。
   Future<void> dispose() => _loader.dispose();
 }
@@ -102,10 +121,13 @@ final class ImageRepository {
 /// 使用 Dio 和磁盘缓存实现的图片资源源。
 final class DioImageResourceSource
     implements ResourceSource<ImageResourceKey, Uint8List> {
-  const DioImageResourceSource({required this.dio, required this.cacheOptions});
+  DioImageResourceSource({required this.dio, required this.cacheOptions});
 
   final Dio dio;
   final CacheOptions cacheOptions;
+  final Set<ImageResourceKey> _refreshKeys = {};
+
+  void refresh(ImageResourceKey key) => _refreshKeys.add(key);
 
   @override
   Future<ResourceLoadResult<Uint8List>> load(
@@ -131,7 +153,9 @@ final class DioImageResourceSource
         },
         options: cacheOptions
             .copyWith(
-              policy: CachePolicy.forceCache,
+              policy: _refreshKeys.remove(key)
+                  ? CachePolicy.refreshForceCache
+                  : CachePolicy.forceCache,
               keyBuilder: ({headers, required url, body}) =>
                   '${key.siteId}:${key.variant.name}:${key.cacheIdentity}',
             )

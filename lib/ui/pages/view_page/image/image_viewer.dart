@@ -1,4 +1,5 @@
 import 'package:catweb/data/loading/resource_loader.dart';
+import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
@@ -6,6 +7,8 @@ import 'package:catweb/ui/widgets/cupertino_progress_bar.dart';
 import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
+
+import 'image_actions.dart';
 
 typedef ChildWidgetBuilder = Widget Function(
   BuildContext context,
@@ -30,7 +33,7 @@ class ImageViewer extends StatelessWidget {
     final state = context.select(
       (ReaderLoaderNotifier notifier) => notifier.stateAt(index),
     );
-    return switch (state) {
+    final child = switch (state) {
       ResourceIdle<ImageResult>() ||
       ResourceLoading<ImageResult>() => _buildLoading(),
       ResourceFailure<ImageResult>(:final failure) => _buildError(
@@ -52,6 +55,19 @@ class ImageViewer extends StatelessWidget {
         errorBuilder: (_, error, retry) => _buildError(error, retry),
       ),
     };
+    final image = loader.imageAt(index);
+    return ImageActions(
+      index: index,
+      loadImage: () => loader.loadImage(index, image: image),
+      onRefresh: () => loader.refresh(index),
+      onLoadLarger: loader.canLoadQuality(index, ImageQuality.larger)
+          ? () => loader.loadQuality(index, ImageQuality.larger)
+          : null,
+      onLoadOriginal: loader.canLoadQuality(index, ImageQuality.original)
+          ? () => loader.loadQuality(index, ImageQuality.original)
+          : null,
+      child: child,
+    );
   }
 
   Widget _buildError(Object? error, VoidCallback retry) {

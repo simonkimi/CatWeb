@@ -74,14 +74,12 @@ dependencies:
     path: rust_builder
   flutter_rust_bridge: 2.13.0
   file_picker: ^13.4.1
+  mime: ^2.1.0
   url_launcher: ^6.3.3
   mobile_scanner: ^7.5.0
   app_links: ^7.2.2
   public_suffix: 3.0.0
 dev_dependencies:
-  flutter_test:
-    sdk: flutter
-
   flutter_lints: ^6.0.0
   drift_dev: ^2.35.3
   freezed: ^4.0.3

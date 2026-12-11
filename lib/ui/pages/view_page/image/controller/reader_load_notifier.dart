@@ -81,6 +81,63 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     _ => null,
   };
 
+  /// Wait for the chosen quality and share its active image download.
+  Future<({Uint8List bytes, String? url})> loadImage(
+    int index, {
+    ImageResult? image,
+  }) async {
+    if (_disposed) throw StateError('Reader is disposed');
+    var selected = image ?? imageAt(index);
+    if (selected == null) {
+      // Saving owns a separate reference so page navigation cannot cancel it.
+      final metadata = _loader.acquire(index, priority: 0);
+      try {
+        selected = await metadata.result;
+      } finally {
+        await metadata.release();
+      }
+    }
+    if (_disposed) throw StateError('Reader is disposed');
+    if (selected.url?.trim().isNotEmpty != true) {
+      throw StateError('Image is unavailable');
+    }
+    final handle = readerInfo.previewRepository.acquire(
+      ImageResourceDescriptor.fromUrl(
+        selected.url!,
+        cacheKey: '${selected.cacheKey ?? selected.url}:${selected.url}',
+      ),
+      variant: ImageResourceVariant.reader,
+    );
+    try {
+      return (bytes: await handle.result, url: selected.url);
+    } finally {
+      await handle.release();
+    }
+  }
+
+  bool canLoadQuality(int index, ImageQuality quality) =>
+      _source.canLoadQuality(index, quality);
+
+  void loadQuality(int index, ImageQuality quality) {
+    if (_disposed || !canLoadQuality(index, quality)) return;
+    _source.selectedQualities[index] = quality;
+    _states[index] = ResourceSnapshot.success(_source.selectedImage(index));
+    notifyListeners();
+  }
+
+  void refresh(int index) {
+    if (_disposed || !_handles.containsKey(index)) return;
+    _source.refresh(index);
+    _loader.refresh(index);
+  }
+
+  ResourceSnapshot<ImageResult> _selectedState(
+    int index,
+    ResourceSnapshot<ImageResult> state,
+  ) => state is ResourceSuccess<ImageResult>
+      ? ResourceSnapshot.success(_source.selectedImage(index))
+      : state;
+
   Future<void> onIndexChanged(int index, bool isForward) async {
     if (_disposed) return;
     readerIsForward = isForward;
@@ -136,10 +193,10 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       }
       final handle = _loader.acquire(target, priority: distance);
       _handles[target] = handle;
-      _states[target] = handle.state;
+      _states[target] = _selectedState(target, handle.state);
       _subscriptions[target] = handle.states.listen((state) {
         if (_disposed) return;
-        _states[target] = state;
+        _states[target] = _selectedState(target, state);
         notifyListeners();
       });
     }
@@ -206,6 +263,9 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
   final SiteSession session;
   final ImageQuality Function() quality;
   final Set<int> _refreshIndices = {};
+  final Map<int, ImageReaderResult> _results = {};
+  final Map<int, ImageQuality> selectedQualities = {};
+  final Map<int, ImageQuality> _initialQualities = {};
 
   void refresh(int index) => _refreshIndices.add(index);
 
@@ -229,23 +289,58 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
         (idCode == null || idCode.isEmpty)) {
       throw StateError('Item $index has no reader target');
     }
+    final refreshing = _refreshIndices.remove(index);
     final result = await session.execute<ImageReaderResult>(
       SiteOperation<ImageReaderResult>(
         endpointId: endpoint.id,
         context: requestContext.withParentData(item.parentData),
         inputs: {'idCode': idCode},
-        cacheDirective: _refreshIndices.remove(index)
+        cacheDirective: refreshing
             ? CacheDirective.refresh
             : CacheDirective.normal,
       ),
       cancellation,
     );
     cancellation.throwIfCancelled();
-    return ResourceLoadResult(_selectImage(result.data));
+    _results[index] = result.data;
+    _initialQualities[index] = quality();
+    final selected = selectedImage(index);
+    if (refreshing && selected.url?.trim().isNotEmpty == true) {
+      readerInfo.previewRepository.refresh(
+        ImageResourceDescriptor.fromUrl(
+          selected.url!,
+          cacheKey: '${selected.cacheKey ?? selected.url}:${selected.url}',
+        ),
+        variant: ImageResourceVariant.reader,
+      );
+    }
+    return ResourceLoadResult(selected);
   }
 
-  ImageResult _selectImage(ImageReaderResult result) {
-    final candidates = switch (quality()) {
+  ImageResult selectedImage(int index) => _selectImage(
+    _results[index]!,
+    selectedQualities[index] ?? _initialQualities[index]!,
+  );
+
+  bool canLoadQuality(int index, ImageQuality target) {
+    final result = _results[index];
+    if (result == null || target == ImageQuality.defaultQ) return false;
+    final candidate = target == ImageQuality.original
+        ? result.rawImage
+        : result.largerImage;
+    if (candidate?.url?.trim().isNotEmpty != true) return false;
+    final current = selectedImage(index);
+    // A URL shared by multiple slots already has the highest of their qualities.
+    final currentRank = [
+      result.image,
+      result.largerImage,
+      result.rawImage,
+    ].lastIndexWhere((image) => image?.url == current.url);
+    return target.index > currentRank && candidate!.url != current.url;
+  }
+
+  ImageResult _selectImage(ImageReaderResult result, ImageQuality selected) {
+    final candidates = switch (selected) {
       ImageQuality.original => [
         result.rawImage,
         result.largerImage,

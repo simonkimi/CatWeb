@@ -128,6 +128,20 @@ final class ResourceLoader<K, T> {
   /// 返回 [key] 当前的同步状态；从未调度或已淘汰时返回 `null`。
   ResourceSnapshot<T>? stateOf(K key) => _entries[key]?.state;
 
+  /// Reload an existing resource, including successful or in-flight requests.
+  void refresh(K key) {
+    final entry = _entries[key];
+    if (_disposed || entry == null || entry.handlePriorities.isEmpty) return;
+    if (entry.running) {
+      entry.retryPending = true;
+      entry.cancellation?.cancel('Resource refreshed');
+      return;
+    }
+    entry.publish(const ResourceSnapshot.idle());
+    _enqueue(entry);
+    _trigger();
+  }
+
   void _enqueue(_ResourceEntry<K, T> entry) {
     if (entry.queued || entry.running || entry.handlePriorities.isEmpty) return;
     entry.completer = Completer<T>();

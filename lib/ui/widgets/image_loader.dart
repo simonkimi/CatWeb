@@ -71,6 +71,13 @@ class _ImageLoaderState extends State<ImageLoader> {
   WidgetBuilder get innerImageBuilder =>
       widget.innerImageBuilder ?? _defaultWidgetBuilder;
 
+  ImageResourceDescriptor get _descriptor => ImageResourceDescriptor.fromUrl(
+    widget.model.url ?? '',
+    cacheKey: widget.variant == ImageResourceVariant.reader
+        ? '${widget.model.cacheKey ?? widget.model.url}:${widget.model.url}'
+        : widget.model.cacheKey,
+  );
+
   @override
   void initState() {
     super.initState();
@@ -93,13 +100,7 @@ class _ImageLoaderState extends State<ImageLoader> {
   }
 
   void _acquire() {
-    _handle = widget.repository.acquire(
-      ImageResourceDescriptor.fromUrl(
-        widget.model.url ?? '',
-        cacheKey: widget.model.cacheKey,
-      ),
-      variant: widget.variant,
-    );
+    _handle = widget.repository.acquire(_descriptor, variant: widget.variant);
     _state = _handle.state;
     _subscription = _handle.states.listen((state) {
       if (mounted) setState(() => _state = state);
