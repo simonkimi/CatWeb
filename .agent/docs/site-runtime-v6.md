@@ -93,7 +93,7 @@ envs 只记录 extras 提取值及生命周期，Flutter 不会再次提交 envs
 旧 $vars 接口和旧 persistent 布尔规则需要升级到 v6。
 
 整页脚本另提供 `$crypto.md5/sha`、`$time.timestamp/format` 和 `$cookieStore.get(filter?)`，
-完整接口及示例见 [页面 JavaScript 接口](../rust/README.md#页面-javascript-接口)。
+完整接口及示例见 [页面 JavaScript 接口](../../rust/README.md#页面-javascript-接口)。
 `timestamp()` 固定返回毫秒，无单位参数。Cookie 从当前站点持久化存储取得完整快照，包含过期记录；
 省略过滤返回全部，显式过滤才缩小范围。`$fetch` 自动发送时继续跳过标记过期的记录，并匹配请求 URL。
 Cookie 内存更新只在本次页面脚本内共享，不作为 environment 补丁持久化；上述新工具不安装到字段脚本。
@@ -178,4 +178,4 @@ cargo build --locked --manifest-path rust/Cargo.toml
 flutter test --no-pub --dart-define=CATWEB_TEST_RUST_LIBRARY="$PWD/rust/target/debug/librust_lib_catweb.so"
 ```
 
-变量运行时测试位于 `test/data/site_runtime/variable_runtime_test.dart`，Rust 命名空间和结果读取测试位于 `rust/src/parser/variable_tests.rs`。解析器的其他字段、词典和格式接口见 [Rust 解析器说明](../rust/README.md)。
+变量运行时测试位于 `test/data/site_runtime/variable_runtime_test.dart`，Rust 命名空间和结果读取测试位于 `rust/src/parser/variable_tests.rs`。解析器的其他字段、词典和格式接口见 [Rust 解析器说明](../../rust/README.md)。
