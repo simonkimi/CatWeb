@@ -72,7 +72,7 @@ sealed class SiteUpdate with _$SiteUpdate {
       _$SiteUpdateFromJson(json);
 }
 
-/// schema v5 站点的声明式定义。
+/// 当前 schema 站点的声明式定义。
 ///
 /// 定义本身不执行网络或解析操作，必须先通过 `SiteCompiler` 校验。
 @freezed
@@ -90,7 +90,7 @@ sealed class SiteDefinition with _$SiteDefinition {
   }) = _SiteDefinition;
 
   /// 当前加载层唯一接受的 schema 版本。
-  static const currentSchemaVersion = 6;
+  static const currentSchemaVersion = 7;
 
   factory SiteDefinition.fromJson(Map<String, dynamic> json) =>
       _$SiteDefinitionFromJson(json);
@@ -174,6 +174,28 @@ sealed class DomainValueRule with _$DomainValueRule {
   }
 }
 
+/// Processing runs before the transport or before response decoding.
+enum ProcessorTarget { document, fetch, image }
+
+@freezed
+sealed class NetworkProcessorOptions with _$NetworkProcessorOptions {
+  const NetworkProcessorOptions._();
+  @JsonSerializable(explicitToJson: true)
+  const factory NetworkProcessorOptions({
+    @Default(false) bool enabled,
+    @Default([ProcessorTarget.document, ProcessorTarget.fetch])
+    List<ProcessorTarget> targets,
+    @Default('') String script,
+
+    /// Request processors can explicitly opt into caching stable business results.
+    @Default(false) bool cacheable,
+  }) = _NetworkProcessorOptions;
+  factory NetworkProcessorOptions.fromJson(Map<String, dynamic> json) =>
+      _$NetworkProcessorOptionsFromJson(json);
+  bool applies(ProcessorTarget target) =>
+      enabled && script.trim().isNotEmpty && targets.contains(target);
+}
+
 @freezed
 sealed class SiteOptions with _$SiteOptions {
   @JsonSerializable(explicitToJson: true)
@@ -190,8 +212,10 @@ sealed class SiteOptions with _$SiteOptions {
     @Default(1) int cacheDays,
     @Default(<DomainValueRule>[]) List<DomainValueRule> headers,
 
-    /// JavaScript function body returning incremental request headers.
-    @Default('') String headerScript,
+    @Default(NetworkProcessorOptions())
+    NetworkProcessorOptions requestProcessor,
+    @Default(NetworkProcessorOptions())
+    NetworkProcessorOptions responseProcessor,
     @Default(<DomainValueRule>[]) List<DomainValueRule> cookies,
 
     /// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。

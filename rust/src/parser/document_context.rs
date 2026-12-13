@@ -52,6 +52,7 @@ pub(super) trait DocumentContext: Sized {
     ) -> Result<(serde_json::Value, ParserEnvironmentPatch), ParseError>;
     fn apply_environment(&mut self, patch: ParserEnvironmentPatch);
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch);
+    fn record_error(&mut self, error: ParseError);
     fn map_parallel<T: Send>(
         &mut self,
         nodes: Vec<Self::Node>,
@@ -73,6 +74,9 @@ pub(super) trait DocumentContext: Sized {
 
 impl DocumentContext for HtmlContext {
     type Node = xmloxide::NodeId;
+    fn record_error(&mut self, error: ParseError) {
+        self.errors.push(error);
+    }
     fn result_values(&mut self) -> &mut super::variables::ResultValues {
         &mut self.results
     }
@@ -154,6 +158,9 @@ impl DocumentContext for HtmlContext {
 
 impl<'a> DocumentContext for JsonContext<'a> {
     type Node = &'a serde_json::Value;
+    fn record_error(&mut self, error: ParseError) {
+        self.errors.push(error);
+    }
     fn result_values(&mut self) -> &mut super::variables::ResultValues {
         &mut self.results
     }

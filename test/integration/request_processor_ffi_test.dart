@@ -8,8 +8,8 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
-import 'package:catweb/network/runtime/site_dio_factory.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
+import 'package:catweb/network/runtime/site_dio_factory.dart';
 import 'package:catweb/network/runtime/site_session.dart';
 import 'package:catweb/src/rust/frb_generated.dart';
 import 'package:cookie_jar/cookie_jar.dart';
@@ -21,7 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   const library = String.fromEnvironment('CATWEB_TEST_RUST_LIBRARY');
   group(
-    'Header script FFI',
+    'Request processor FFI',
     skip: library.isEmpty
         ? 'Set CATWEB_TEST_RUST_LIBRARY after building Rust'
         : false,
@@ -71,7 +71,7 @@ void main() {
       });
 
       SiteSession session({
-        required String headerScript,
+        required String requestScript,
         String? pageScript,
         String path = '/outer?q=a%20b',
         EnvironmentStore? environment,
@@ -80,7 +80,15 @@ void main() {
           schemaVersion: SiteDefinition.currentSchemaVersion,
           meta: SiteMeta(id: 'test', name: 'Test', baseUrl: '$origin/'),
           options: SiteOptions(
-            headerScript: headerScript,
+            requestProcessor: NetworkProcessorOptions(
+              enabled: true,
+              targets: const [
+                ProcessorTarget.document,
+                ProcessorTarget.fetch,
+                ProcessorTarget.image,
+              ],
+              script: requestScript,
+            ),
             headers: const [
               DomainValueRule(mode: DomainMatchMode.all, value: 'X-Fixed=kept'),
               DomainValueRule(
@@ -173,13 +181,13 @@ void main() {
       const token = $fetch('/token', {headers: {'X-Manual': 'yes'}}).data;
       $var.set('token', token, 'global');
       $var.set('local', 'context');
-      return {'X-Token': token, 'X-Url': $url, 'X-Dark': String($isDark())};
+      return {headers: {'X-Token': token, 'X-Url': $request.url, 'X-Dark': String($isDark())}};
     """;
 
       test(
         'Dio merges Headers and parsing reads committed variables',
         () async {
-          final site = session(headerScript: script);
+          final site = session(requestScript: script);
           final result = await site.execute<ListParserResult>(
             SiteOperation(endpointId: 'list'),
             CancellationScope(),
@@ -202,7 +210,7 @@ void main() {
 
       test('Rust page fetch commits through the Dart callback before a later page failure', () async {
         final site = session(
-          headerScript: script,
+          requestScript: script,
           pageScript: r"$fetch('/outer'); throw Error('page failed');",
         );
         await expectLater(
@@ -219,87 +227,78 @@ void main() {
         expect(requests.first.headers.containsKey('x-fixed'), isFalse);
       });
 
-      test(
-        'page fetch retains local Header variables in its returned context',
-        () async {
-          final site = session(
-            headerScript: script,
-            pageScript: r"$fetch('/outer'); return {items: [{title: $var.get('local')}]};",
-          );
-          final result = await site.execute<ListParserResult>(
-            SiteOperation(endpointId: 'list'),
-            CancellationScope(),
-          );
-          expect(result.data.items!.single.title!.raw(), 'context');
-          expect(result.context.environment['js:local'], 'context');
-        },
-      );
+      test('page fetch retains local request processor variables in its returned context', () async {
+        final site = session(
+          requestScript: script,
+          pageScript: r"$fetch('/outer'); return {items: [{title: $var.get('local')}]};",
+        );
+        final result = await site.execute<ListParserResult>(
+          SiteOperation(endpointId: 'list'),
+          CancellationScope(),
+        );
+        expect(result.data.items!.single.title!.raw(), 'context');
+        expect(result.context.environment['js:local'], 'context');
+      });
 
       test(
         'image client reads shared variables and has no page context',
         () async {
           final site = session(
             environment: InMemoryEnvironmentStore({'js:token': 'shared'}),
-            headerScript: r"return {'X-Token': $var.get('token'), 'X-Input': String($var.get('idCode', 'default'))};",
+            requestScript: r"return {headers: {'X-Token': $var.get('token'), 'X-Input': String($var.get('idCode', 'default'))}};",
           );
-          await site.imageDio.get<String>('$origin/image');
+          await site.imageDio.get<List<int>>('$origin/image');
           expect(requests.single.headers['x-token'], 'shared');
           expect(requests.single.headers['x-fixed'], 'kept');
           expect(requests.single.headers['x-input'], 'undefined');
         },
       );
 
-      test(
-        'Header errors roll back variables and prevent the outer request',
-        () async {
+      test('Request processor errors roll back variables and prevent the outer request', () async {
+        final site = session(
+          requestScript: r"$var.set('token', 'discard', 'global'); return {headers: {'Bad Name': 'bad'}};",
+        );
+        await expectLater(
+          site.execute<ListParserResult>(
+            SiteOperation(endpointId: 'list'),
+            CancellationScope(),
+          ),
+          throwsA(
+            isA<TransportException>().having(
+              (e) => e.retryable,
+              'retryable',
+              isFalse,
+            ),
+          ),
+        );
+        expect(site.environment.current.containsKey('js:token'), isFalse);
+        expect(requests, isEmpty);
+      });
+
+      test('failed request processor persistence stops both request paths before sending', () async {
+        for (final asPage in [false, true]) {
+          requests.clear();
           final site = session(
-            headerScript: r"$var.set('token', 'discard', 'global'); return {'Bad Name': 'bad'};",
+            requestScript: script,
+            pageScript: asPage
+                ? r"$fetch('/outer'); return {items: []};"
+                : null,
+            environment: _FailingEnvironment(),
           );
           await expectLater(
             site.execute<ListParserResult>(
               SiteOperation(endpointId: 'list'),
               CancellationScope(),
             ),
-            throwsA(
-              isA<TransportException>().having(
-                (e) => e.retryable,
-                'retryable',
-                isFalse,
-              ),
-            ),
+            throwsA(anyOf(isA<TransportException>(), isA<ParserException>())),
           );
-          expect(site.environment.current.containsKey('js:token'), isFalse);
-          expect(requests, isEmpty);
-        },
-      );
+          expect(requests.map((r) => r.path), ['/token']);
+          expect(site.environment.current, isEmpty);
+        }
+      });
 
-      test(
-        'failed Header persistence stops both request paths before sending',
-        () async {
-          for (final asPage in [false, true]) {
-            requests.clear();
-            final site = session(
-              headerScript: script,
-              pageScript: asPage
-                  ? r"$fetch('/outer'); return {items: []};"
-                  : null,
-              environment: _FailingEnvironment(),
-            );
-            await expectLater(
-              site.execute<ListParserResult>(
-                SiteOperation(endpointId: 'list'),
-                CancellationScope(),
-              ),
-              throwsA(anyOf(isA<TransportException>(), isA<ParserException>())),
-            );
-            expect(requests.map((r) => r.path), ['/token']);
-            expect(site.environment.current, isEmpty);
-          }
-        },
-      );
-
-      test('Header commit survives HTTP failure', () async {
-        final site = session(headerScript: script, path: '/fail');
+      test('Request processor commit survives HTTP failure', () async {
+        final site = session(requestScript: script, path: '/fail');
         await expectLater(
           site.execute<ListParserResult>(
             SiteOperation(endpointId: 'list'),

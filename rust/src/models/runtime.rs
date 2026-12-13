@@ -92,15 +92,6 @@ pub struct PageScriptOutput {
     pub environment: ParserEnvironmentPatch,
 }
 
-/// Validated dynamic headers and the variables written while computing them.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
-pub struct HeaderScriptOutput {
-    pub headers: HashMap<String, String>,
-    pub environment: ParserEnvironmentPatch,
-}
-
 impl ParserScalar {
     pub(crate) fn json(&self) -> serde_json::Value {
         match self {
@@ -190,4 +181,36 @@ impl ParserEnvironmentPatch {
             }
         }
     }
+}
+
+/// A request-local wire snapshot shared by Dio and Rust fetch.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ProcessorRequest {
+    pub url: String,
+    pub method: String,
+    pub headers: HashMap<String, String>,
+    pub body: Vec<u8>,
+    pub body_type: String,
+    pub target: String,
+    pub endpoint_id: Option<String>,
+    pub image_variant: Option<String>,
+    /// JSON object supplied by the caller, never shared mutable state.
+    pub context_json: String,
+    pub attempt: u32,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct ProcessorResponse {
+    pub url: String,
+    pub status: u16,
+    pub headers: HashMap<String, String>,
+    pub body: Vec<u8>,
+}
+
+#[derive(Debug, Clone)]
+pub struct RequestProcessorOutput {
+    pub request: ProcessorRequest,
+    pub environment: ParserEnvironmentPatch,
 }

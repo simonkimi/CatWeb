@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/network/interceptor/encode_transform.dart';
 import 'package:catweb/network/interceptor/http_dump_interceptor.dart';
+import 'package:catweb/network/interceptor/network_processor_interceptor.dart';
 import 'package:catweb/network/interceptor/site_option_rules_interceptor.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
@@ -10,6 +11,8 @@ import 'package:dio/io.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:dio_http_formatter/dio_http_formatter.dart';
+
+import 'session_cookie_jar.dart';
 
 /// 一个站点会话使用的文档与图片 Dio 客户端。
 final class SiteDioClients {
@@ -34,18 +37,21 @@ final class SiteDioFactory {
     bool dumpHttp = false,
     HttpDumpSink? dumpSink,
   }) {
+    final sessionCookies = cookieJar is SessionCookieJar
+        ? cookieJar
+        : SessionCookieJar(cookieJar);
     final sink = dumpSink ?? (dumpHttp ? HttpDumpSink() : null);
     return SiteDioClients(
       document: _createClient(
         definition: definition,
-        cookieJar: cookieJar,
+        cookieJar: sessionCookies,
         cacheOptions: documentCacheOptions,
         image: false,
         dumpSink: sink,
       ),
       image: _createClient(
         definition: definition,
-        cookieJar: cookieJar,
+        cookieJar: sessionCookies,
         cacheOptions: imageCacheOptions,
         image: true,
         dumpSink: sink,
@@ -80,7 +86,19 @@ final class SiteDioFactory {
     dio.transformer = EncodeTransformer();
     dio.interceptors.add(SiteOptionRulesInterceptor(definition.options));
     dio.interceptors.add(CookieManager(cookieJar));
-    if (dumpSink != null && !image) {
+    dio.interceptors.add(
+      NetworkProcessorInterceptor(
+        dio: dio,
+        options: definition.options,
+        cacheOptions: cacheOptions,
+        siteId: definition.meta.id,
+        defaultTarget: image ? ProcessorTarget.image : ProcessorTarget.document,
+      ),
+    );
+    if (dumpSink != null &&
+        !image &&
+        !definition.options.requestProcessor.enabled &&
+        !definition.options.responseProcessor.enabled) {
       dio.interceptors.add(
         HttpDumpInterceptor(
           cookieJar: cookieJar,
@@ -90,7 +108,9 @@ final class SiteDioFactory {
       );
     }
     dio.interceptors.add(DioCacheInterceptor(options: cacheOptions));
-    if (!image) {
+    if (!image &&
+        !definition.options.requestProcessor.enabled &&
+        !definition.options.responseProcessor.enabled) {
       dio.interceptors.add(HttpFormatter(includeResponseBody: false));
     }
     return dio;

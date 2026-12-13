@@ -639,7 +639,7 @@ as List<EndpointRule>,
 @override
 @pragma('vm:prefer-inline')
 $SiteMetaCopyWith<$Res> get meta {
-  
+
   return $SiteMetaCopyWith<$Res>(_self.meta, (value) {
     return _then(_self.copyWith(meta: value));
   });
@@ -648,7 +648,7 @@ $SiteMetaCopyWith<$Res> get meta {
 @override
 @pragma('vm:prefer-inline')
 $SiteUpdateCopyWith<$Res> get update {
-  
+
   return $SiteUpdateCopyWith<$Res>(_self.update, (value) {
     return _then(_self.copyWith(update: value));
   });
@@ -657,7 +657,7 @@ $SiteUpdateCopyWith<$Res> get update {
 @override
 @pragma('vm:prefer-inline')
 $SiteOptionsCopyWith<$Res> get options {
-  
+
   return $SiteOptionsCopyWith<$Res>(_self.options, (value) {
     return _then(_self.copyWith(options: value));
   });
@@ -884,7 +884,7 @@ as List<EndpointRule>,
 @override
 @pragma('vm:prefer-inline')
 $SiteMetaCopyWith<$Res> get meta {
-  
+
   return $SiteMetaCopyWith<$Res>(_self.meta, (value) {
     return _then(_self.copyWith(meta: value));
   });
@@ -893,7 +893,7 @@ $SiteMetaCopyWith<$Res> get meta {
 @override
 @pragma('vm:prefer-inline')
 $SiteUpdateCopyWith<$Res> get update {
-  
+
   return $SiteUpdateCopyWith<$Res>(_self.update, (value) {
     return _then(_self.copyWith(update: value));
   });
@@ -902,7 +902,7 @@ $SiteUpdateCopyWith<$Res> get update {
 @override
 @pragma('vm:prefer-inline')
 $SiteOptionsCopyWith<$Res> get options {
-  
+
   return $SiteOptionsCopyWith<$Res>(_self.options, (value) {
     return _then(_self.copyWith(options: value));
   });
@@ -1183,13 +1183,293 @@ as String,
 
 
 /// @nodoc
+mixin _$NetworkProcessorOptions {
+
+ bool get enabled; List<ProcessorTarget> get targets; String get script;/// Request processors can explicitly opt into caching stable business results.
+ bool get cacheable;
+/// Create a copy of NetworkProcessorOptions
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$NetworkProcessorOptionsCopyWith<NetworkProcessorOptions> get copyWith => _$NetworkProcessorOptionsCopyWithImpl<NetworkProcessorOptions>(this as NetworkProcessorOptions, _$identity);
+
+  /// Serializes this NetworkProcessorOptions to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as NetworkProcessorOptions;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is NetworkProcessorOptions&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&const DeepCollectionEquality().equals(other.targets, _this.targets)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.cacheable, _this.cacheable) || other.cacheable == _this.cacheable));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as NetworkProcessorOptions;
+  return Object.hash(runtimeType,_this.enabled,const DeepCollectionEquality().hash(_this.targets),_this.script,_this.cacheable);
+}
+
+@override
+String toString() {
+  final _this = this as NetworkProcessorOptions;
+  return 'NetworkProcessorOptions(enabled: ${_this.enabled}, targets: ${_this.targets}, script: ${_this.script}, cacheable: ${_this.cacheable})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $NetworkProcessorOptionsCopyWith<$Res>  {
+  factory $NetworkProcessorOptionsCopyWith(NetworkProcessorOptions value, $Res Function(NetworkProcessorOptions) _then) = _$NetworkProcessorOptionsCopyWithImpl;
+@useResult
+$Res call({
+ bool enabled, List<ProcessorTarget> targets, String script, bool cacheable
+});
+
+
+
+
+}
+/// @nodoc
+class _$NetworkProcessorOptionsCopyWithImpl<$Res>
+    implements $NetworkProcessorOptionsCopyWith<$Res> {
+  _$NetworkProcessorOptionsCopyWithImpl(this._self, this._then);
+
+  final NetworkProcessorOptions _self;
+  final $Res Function(NetworkProcessorOptions) _then;
+
+/// Create a copy of NetworkProcessorOptions
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? targets = null,Object? script = null,Object? cacheable = null,}) {
+  return _then(NetworkProcessorOptions(
+enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,targets: null == targets ? _self.targets : targets // ignore: cast_nullable_to_non_nullable
+as List<ProcessorTarget>,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as String,cacheable: null == cacheable ? _self.cacheable : cacheable // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [NetworkProcessorOptions].
+extension NetworkProcessorOptionsPatterns on NetworkProcessorOptions {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _NetworkProcessorOptions value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _NetworkProcessorOptions() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _NetworkProcessorOptions value)  $default,){
+final _that = this;
+switch (_that) {
+case _NetworkProcessorOptions():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _NetworkProcessorOptions value)?  $default,){
+final _that = this;
+switch (_that) {
+case _NetworkProcessorOptions() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  List<ProcessorTarget> targets,  String script,  bool cacheable)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _NetworkProcessorOptions() when $default != null:
+return $default(_that.enabled,_that.targets,_that.script,_that.cacheable);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  List<ProcessorTarget> targets,  String script,  bool cacheable)  $default,) {final _that = this;
+switch (_that) {
+case _NetworkProcessorOptions():
+return $default(_that.enabled,_that.targets,_that.script,_that.cacheable);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  List<ProcessorTarget> targets,  String script,  bool cacheable)?  $default,) {final _that = this;
+switch (_that) {
+case _NetworkProcessorOptions() when $default != null:
+return $default(_that.enabled,_that.targets,_that.script,_that.cacheable);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _NetworkProcessorOptions extends NetworkProcessorOptions {
+  const _NetworkProcessorOptions({this.enabled = false,  List<ProcessorTarget> targets = const [ProcessorTarget.document, ProcessorTarget.fetch], this.script = '', this.cacheable = false}): _targets = targets,super._();
+  factory _NetworkProcessorOptions.fromJson(Map<String, dynamic> json) => _$NetworkProcessorOptionsFromJson(json);
+
+@override@JsonKey() final  bool enabled;
+ final  List<ProcessorTarget> _targets;
+@override@JsonKey() List<ProcessorTarget> get targets {
+  if (_targets is EqualUnmodifiableListView) return _targets;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_targets);
+}
+
+@override@JsonKey() final  String script;
+/// Request processors can explicitly opt into caching stable business results.
+@override@JsonKey() final  bool cacheable;
+
+/// Create a copy of NetworkProcessorOptions
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$NetworkProcessorOptionsCopyWith<_NetworkProcessorOptions> get copyWith => __$NetworkProcessorOptionsCopyWithImpl<_NetworkProcessorOptions>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$NetworkProcessorOptionsToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _NetworkProcessorOptions&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other.targets, _targets)&&(identical(other.script, script) || other.script == script)&&(identical(other.cacheable, cacheable) || other.cacheable == cacheable));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,enabled,const DeepCollectionEquality().hash(_targets),script,cacheable);
+}
+
+@override
+String toString() {
+    return 'NetworkProcessorOptions(enabled: $enabled, targets: $targets, script: $script, cacheable: $cacheable)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$NetworkProcessorOptionsCopyWith<$Res> implements $NetworkProcessorOptionsCopyWith<$Res> {
+  factory _$NetworkProcessorOptionsCopyWith(_NetworkProcessorOptions value, $Res Function(_NetworkProcessorOptions) _then) = __$NetworkProcessorOptionsCopyWithImpl;
+@override @useResult
+$Res call({
+ bool enabled, List<ProcessorTarget> targets, String script, bool cacheable
+});
+
+
+
+
+}
+/// @nodoc
+class __$NetworkProcessorOptionsCopyWithImpl<$Res>
+    implements _$NetworkProcessorOptionsCopyWith<$Res> {
+  __$NetworkProcessorOptionsCopyWithImpl(this._self, this._then);
+
+  final _NetworkProcessorOptions _self;
+  final $Res Function(_NetworkProcessorOptions) _then;
+
+/// Create a copy of NetworkProcessorOptions
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? targets = null,Object? script = null,Object? cacheable = null,}) {
+  return _then(_NetworkProcessorOptions(
+enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
+as bool,targets: null == targets ? _self._targets : targets // ignore: cast_nullable_to_non_nullable
+as List<ProcessorTarget>,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as String,cacheable: null == cacheable ? _self.cacheable : cacheable // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SiteOptions {
 
 /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
  String get icon; bool get ignoreCertificate;/// 导入规则时把站点安全模式默认关掉。导入后仍可在网站设置里打开。
  bool get disableSafeMode; SiteCacheMode get cacheMode;/// [cacheMode] 为 [SiteCacheMode.days] 时的保留天数。
- int get cacheDays; List<DomainValueRule> get headers;/// JavaScript function body returning incremental request headers.
- String get headerScript; List<DomainValueRule> get cookies;/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
+ int get cacheDays; List<DomainValueRule> get headers; NetworkProcessorOptions get requestProcessor; NetworkProcessorOptions get responseProcessor; List<DomainValueRule> get cookies;/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
  List<String> get activeDomains;
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -1204,20 +1484,20 @@ $SiteOptionsCopyWith<SiteOptions> get copyWith => _$SiteOptionsCopyWithImpl<Site
 @override
 bool operator ==(Object other) {
   final _this = this as SiteOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.ignoreCertificate, _this.ignoreCertificate) || other.ignoreCertificate == _this.ignoreCertificate)&&(identical(other.disableSafeMode, _this.disableSafeMode) || other.disableSafeMode == _this.disableSafeMode)&&(identical(other.cacheMode, _this.cacheMode) || other.cacheMode == _this.cacheMode)&&(identical(other.cacheDays, _this.cacheDays) || other.cacheDays == _this.cacheDays)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.headerScript, _this.headerScript) || other.headerScript == _this.headerScript)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.ignoreCertificate, _this.ignoreCertificate) || other.ignoreCertificate == _this.ignoreCertificate)&&(identical(other.disableSafeMode, _this.disableSafeMode) || other.disableSafeMode == _this.disableSafeMode)&&(identical(other.cacheMode, _this.cacheMode) || other.cacheMode == _this.cacheMode)&&(identical(other.cacheDays, _this.cacheDays) || other.cacheDays == _this.cacheDays)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.requestProcessor, _this.requestProcessor) || other.requestProcessor == _this.requestProcessor)&&(identical(other.responseProcessor, _this.responseProcessor) || other.responseProcessor == _this.responseProcessor)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteOptions;
-  return Object.hash(runtimeType,_this.icon,_this.ignoreCertificate,_this.disableSafeMode,_this.cacheMode,_this.cacheDays,const DeepCollectionEquality().hash(_this.headers),_this.headerScript,const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
+  return Object.hash(runtimeType,_this.icon,_this.ignoreCertificate,_this.disableSafeMode,_this.cacheMode,_this.cacheDays,const DeepCollectionEquality().hash(_this.headers),_this.requestProcessor,_this.responseProcessor,const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
 }
 
 @override
 String toString() {
   final _this = this as SiteOptions;
-  return 'SiteOptions(icon: ${_this.icon}, ignoreCertificate: ${_this.ignoreCertificate}, disableSafeMode: ${_this.disableSafeMode}, cacheMode: ${_this.cacheMode}, cacheDays: ${_this.cacheDays}, headers: ${_this.headers}, headerScript: ${_this.headerScript}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
+  return 'SiteOptions(icon: ${_this.icon}, ignoreCertificate: ${_this.ignoreCertificate}, disableSafeMode: ${_this.disableSafeMode}, cacheMode: ${_this.cacheMode}, cacheDays: ${_this.cacheDays}, headers: ${_this.headers}, requestProcessor: ${_this.requestProcessor}, responseProcessor: ${_this.responseProcessor}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
 }
 
 
@@ -1228,11 +1508,11 @@ abstract mixin class $SiteOptionsCopyWith<$Res>  {
   factory $SiteOptionsCopyWith(SiteOptions value, $Res Function(SiteOptions) _then) = _$SiteOptionsCopyWithImpl;
 @useResult
 $Res call({
- String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, String headerScript, List<DomainValueRule> cookies, List<String> activeDomains
+ String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, NetworkProcessorOptions requestProcessor, NetworkProcessorOptions responseProcessor, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
-
+$NetworkProcessorOptionsCopyWith<$Res> get requestProcessor;$NetworkProcessorOptionsCopyWith<$Res> get responseProcessor;
 
 }
 /// @nodoc
@@ -1245,7 +1525,7 @@ class _$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? headerScript = null,Object? cookies = null,Object? activeDomains = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? requestProcessor = null,Object? responseProcessor = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(SiteOptions(
 icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,ignoreCertificate: null == ignoreCertificate ? _self.ignoreCertificate : ignoreCertificate // ignore: cast_nullable_to_non_nullable
@@ -1253,13 +1533,32 @@ as bool,disableSafeMode: null == disableSafeMode ? _self.disableSafeMode : disab
 as bool,cacheMode: null == cacheMode ? _self.cacheMode : cacheMode // ignore: cast_nullable_to_non_nullable
 as SiteCacheMode,cacheDays: null == cacheDays ? _self.cacheDays : cacheDays // ignore: cast_nullable_to_non_nullable
 as int,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
-as List<DomainValueRule>,headerScript: null == headerScript ? _self.headerScript : headerScript // ignore: cast_nullable_to_non_nullable
-as String,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
+as List<DomainValueRule>,requestProcessor: null == requestProcessor ? _self.requestProcessor : requestProcessor // ignore: cast_nullable_to_non_nullable
+as NetworkProcessorOptions,responseProcessor: null == responseProcessor ? _self.responseProcessor : responseProcessor // ignore: cast_nullable_to_non_nullable
+as NetworkProcessorOptions,cookies: null == cookies ? _self.cookies : cookies // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,activeDomains: null == activeDomains ? _self.activeDomains : activeDomains // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
+/// Create a copy of SiteOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NetworkProcessorOptionsCopyWith<$Res> get requestProcessor {
 
+  return $NetworkProcessorOptionsCopyWith<$Res>(_self.requestProcessor, (value) {
+    return _then(_self.copyWith(requestProcessor: value));
+  });
+}/// Create a copy of SiteOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NetworkProcessorOptionsCopyWith<$Res> get responseProcessor {
+
+  return $NetworkProcessorOptionsCopyWith<$Res>(_self.responseProcessor, (value) {
+    return _then(_self.copyWith(responseProcessor: value));
+  });
+}
 }
 
 
@@ -1338,10 +1637,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  String headerScript,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.headerScript,_that.cookies,_that.activeDomains);case _:
+return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);case _:
   return orElse();
 
 }
@@ -1359,10 +1658,10 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  String headerScript,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions():
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.headerScript,_that.cookies,_that.activeDomains);}
+return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1376,10 +1675,10 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  String headerScript,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.headerScript,_that.cookies,_that.activeDomains);case _:
+return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);case _:
   return null;
 
 }
@@ -1391,7 +1690,7 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 
 @JsonSerializable(explicitToJson: true)
 class _SiteOptions implements SiteOptions {
-  const _SiteOptions({this.icon = '', this.ignoreCertificate = false, this.disableSafeMode = false, this.cacheMode = SiteCacheMode.standard, this.cacheDays = 1,  List<DomainValueRule> headers = const <DomainValueRule>[], this.headerScript = '',  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _headers = headers,_cookies = cookies,_activeDomains = activeDomains;
+  const _SiteOptions({this.icon = '', this.ignoreCertificate = false, this.disableSafeMode = false, this.cacheMode = SiteCacheMode.standard, this.cacheDays = 1,  List<DomainValueRule> headers = const <DomainValueRule>[], this.requestProcessor = const NetworkProcessorOptions(), this.responseProcessor = const NetworkProcessorOptions(),  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _headers = headers,_cookies = cookies,_activeDomains = activeDomains;
   factory _SiteOptions.fromJson(Map<String, dynamic> json) => _$SiteOptionsFromJson(json);
 
 /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
@@ -1409,8 +1708,8 @@ class _SiteOptions implements SiteOptions {
   return EqualUnmodifiableListView(_headers);
 }
 
-/// JavaScript function body returning incremental request headers.
-@override@JsonKey() final  String headerScript;
+@override@JsonKey() final  NetworkProcessorOptions requestProcessor;
+@override@JsonKey() final  NetworkProcessorOptions responseProcessor;
  final  List<DomainValueRule> _cookies;
 @override@JsonKey() List<DomainValueRule> get cookies {
   if (_cookies is EqualUnmodifiableListView) return _cookies;
@@ -1441,18 +1740,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.ignoreCertificate, ignoreCertificate) || other.ignoreCertificate == ignoreCertificate)&&(identical(other.disableSafeMode, disableSafeMode) || other.disableSafeMode == disableSafeMode)&&(identical(other.cacheMode, cacheMode) || other.cacheMode == cacheMode)&&(identical(other.cacheDays, cacheDays) || other.cacheDays == cacheDays)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.headerScript, headerScript) || other.headerScript == headerScript)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.ignoreCertificate, ignoreCertificate) || other.ignoreCertificate == ignoreCertificate)&&(identical(other.disableSafeMode, disableSafeMode) || other.disableSafeMode == disableSafeMode)&&(identical(other.cacheMode, cacheMode) || other.cacheMode == cacheMode)&&(identical(other.cacheDays, cacheDays) || other.cacheDays == cacheDays)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.requestProcessor, requestProcessor) || other.requestProcessor == requestProcessor)&&(identical(other.responseProcessor, responseProcessor) || other.responseProcessor == responseProcessor)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,icon,ignoreCertificate,disableSafeMode,cacheMode,cacheDays,const DeepCollectionEquality().hash(_headers),headerScript,const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
+    return Object.hash(runtimeType,icon,ignoreCertificate,disableSafeMode,cacheMode,cacheDays,const DeepCollectionEquality().hash(_headers),requestProcessor,responseProcessor,const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
 }
 
 @override
 String toString() {
-    return 'SiteOptions(icon: $icon, ignoreCertificate: $ignoreCertificate, disableSafeMode: $disableSafeMode, cacheMode: $cacheMode, cacheDays: $cacheDays, headers: $headers, headerScript: $headerScript, cookies: $cookies, activeDomains: $activeDomains)';
+    return 'SiteOptions(icon: $icon, ignoreCertificate: $ignoreCertificate, disableSafeMode: $disableSafeMode, cacheMode: $cacheMode, cacheDays: $cacheDays, headers: $headers, requestProcessor: $requestProcessor, responseProcessor: $responseProcessor, cookies: $cookies, activeDomains: $activeDomains)';
 }
 
 
@@ -1463,11 +1762,11 @@ abstract mixin class _$SiteOptionsCopyWith<$Res> implements $SiteOptionsCopyWith
   factory _$SiteOptionsCopyWith(_SiteOptions value, $Res Function(_SiteOptions) _then) = __$SiteOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, String headerScript, List<DomainValueRule> cookies, List<String> activeDomains
+ String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, NetworkProcessorOptions requestProcessor, NetworkProcessorOptions responseProcessor, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
-
+@override $NetworkProcessorOptionsCopyWith<$Res> get requestProcessor;@override $NetworkProcessorOptionsCopyWith<$Res> get responseProcessor;
 
 }
 /// @nodoc
@@ -1480,7 +1779,7 @@ class __$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? headerScript = null,Object? cookies = null,Object? activeDomains = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? requestProcessor = null,Object? responseProcessor = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(_SiteOptions(
 icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,ignoreCertificate: null == ignoreCertificate ? _self.ignoreCertificate : ignoreCertificate // ignore: cast_nullable_to_non_nullable
@@ -1488,14 +1787,33 @@ as bool,disableSafeMode: null == disableSafeMode ? _self.disableSafeMode : disab
 as bool,cacheMode: null == cacheMode ? _self.cacheMode : cacheMode // ignore: cast_nullable_to_non_nullable
 as SiteCacheMode,cacheDays: null == cacheDays ? _self.cacheDays : cacheDays // ignore: cast_nullable_to_non_nullable
 as int,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
-as List<DomainValueRule>,headerScript: null == headerScript ? _self.headerScript : headerScript // ignore: cast_nullable_to_non_nullable
-as String,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
+as List<DomainValueRule>,requestProcessor: null == requestProcessor ? _self.requestProcessor : requestProcessor // ignore: cast_nullable_to_non_nullable
+as NetworkProcessorOptions,responseProcessor: null == responseProcessor ? _self.responseProcessor : responseProcessor // ignore: cast_nullable_to_non_nullable
+as NetworkProcessorOptions,cookies: null == cookies ? _self._cookies : cookies // ignore: cast_nullable_to_non_nullable
 as List<DomainValueRule>,activeDomains: null == activeDomains ? _self._activeDomains : activeDomains // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
 }
 
+/// Create a copy of SiteOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NetworkProcessorOptionsCopyWith<$Res> get requestProcessor {
 
+  return $NetworkProcessorOptionsCopyWith<$Res>(_self.requestProcessor, (value) {
+    return _then(_self.copyWith(requestProcessor: value));
+  });
+}/// Create a copy of SiteOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$NetworkProcessorOptionsCopyWith<$Res> get responseProcessor {
+
+  return $NetworkProcessorOptionsCopyWith<$Res>(_self.responseProcessor, (value) {
+    return _then(_self.copyWith(responseProcessor: value));
+  });
+}
 }
 
 
@@ -1571,7 +1889,7 @@ as ParserConfig,
 @override
 @pragma('vm:prefer-inline')
 $ParserConfigCopyWith<$Res> get config {
-  
+
   return $ParserConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -1782,7 +2100,7 @@ as ParserConfig,
 @override
 @pragma('vm:prefer-inline')
 $ParserConfigCopyWith<$Res> get config {
-  
+
   return $ParserConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -2072,7 +2390,7 @@ SelectorScript _$SelectorScriptFromJson(
           return JavaScriptSelectorScript.fromJson(
             json
           );
-        
+
           default:
             throw CheckedFromJsonException(
   json,
@@ -2081,7 +2399,7 @@ SelectorScript _$SelectorScriptFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-      
+
 }
 
 /// @nodoc
@@ -2524,7 +2842,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get script {
-  
+
   return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
     return _then(_self.copyWith(script: value));
   });
@@ -2743,7 +3061,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get script {
-  
+
   return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
     return _then(_self.copyWith(script: value));
   });
@@ -2822,7 +3140,7 @@ as SelectorRule,
 @override
 @pragma('vm:prefer-inline')
 $SelectorRuleCopyWith<$Res> get selector {
-  
+
   return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
     return _then(_self.copyWith(selector: value));
   });
@@ -3031,7 +3349,7 @@ as SelectorRule,
 @override
 @pragma('vm:prefer-inline')
 $SelectorRuleCopyWith<$Res> get selector {
-  
+
   return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
     return _then(_self.copyWith(selector: value));
   });
@@ -3339,7 +3657,7 @@ EndpointSource _$EndpointSourceFromJson(
           return ParentEndpointSource.fromJson(
             json
           );
-        
+
           default:
             throw CheckedFromJsonException(
   json,
@@ -3348,7 +3666,7 @@ EndpointSource _$EndpointSourceFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-      
+
 }
 
 /// @nodoc
@@ -3600,7 +3918,7 @@ as EndpointCachePolicy,
 @override
 @pragma('vm:prefer-inline')
 $RequestRuleCopyWith<$Res> get request {
-  
+
   return $RequestRuleCopyWith<$Res>(_self.request, (value) {
     return _then(_self.copyWith(request: value));
   });
@@ -3832,7 +4150,7 @@ as EndpointConfig,
 @override
 @pragma('vm:prefer-inline')
 $EndpointSourceCopyWith<$Res> get source {
-  
+
   return $EndpointSourceCopyWith<$Res>(_self.source, (value) {
     return _then(_self.copyWith(source: value));
   });
@@ -3841,7 +4159,7 @@ $EndpointSourceCopyWith<$Res> get source {
 @override
 @pragma('vm:prefer-inline')
 $EndpointConfigCopyWith<$Res> get config {
-  
+
   return $EndpointConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -4056,7 +4374,7 @@ as EndpointConfig,
 @override
 @pragma('vm:prefer-inline')
 $EndpointSourceCopyWith<$Res> get source {
-  
+
   return $EndpointSourceCopyWith<$Res>(_self.source, (value) {
     return _then(_self.copyWith(source: value));
   });
@@ -4065,7 +4383,7 @@ $EndpointSourceCopyWith<$Res> get source {
 @override
 @pragma('vm:prefer-inline')
 $EndpointConfigCopyWith<$Res> get config {
-  
+
   return $EndpointConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -4092,7 +4410,7 @@ EndpointConfig _$EndpointConfigFromJson(
           return AutocompleteEndpointConfig.fromJson(
             json
           );
-        
+
           default:
             throw CheckedFromJsonException(
   json,
@@ -4101,7 +4419,7 @@ EndpointConfig _$EndpointConfigFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-      
+
 }
 
 /// @nodoc
@@ -4379,7 +4697,7 @@ as ListDisplayStyle,
 @override
 @pragma('vm:prefer-inline')
 $PaginationRuleCopyWith<$Res> get pagination {
-  
+
   return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
     return _then(_self.copyWith(pagination: value));
   });
@@ -4388,7 +4706,7 @@ $PaginationRuleCopyWith<$Res> get pagination {
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get filterScript {
-  
+
   return $SelectorScriptCopyWith<$Res>(_self.filterScript, (value) {
     return _then(_self.copyWith(filterScript: value));
   });
@@ -4474,7 +4792,7 @@ as String?,
 @override
 @pragma('vm:prefer-inline')
 $PaginationRuleCopyWith<$Res> get pagination {
-  
+
   return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
     return _then(_self.copyWith(pagination: value));
   });
@@ -5213,7 +5531,7 @@ as bool,
 @override
 @pragma('vm:prefer-inline')
 $RequestBodyRuleCopyWith<$Res> get body {
-  
+
   return $RequestBodyRuleCopyWith<$Res>(_self.body, (value) {
     return _then(_self.copyWith(body: value));
   });
@@ -5440,7 +5758,7 @@ as bool,
 @override
 @pragma('vm:prefer-inline')
 $RequestBodyRuleCopyWith<$Res> get body {
-  
+
   return $RequestBodyRuleCopyWith<$Res>(_self.body, (value) {
     return _then(_self.copyWith(body: value));
   });
@@ -5467,7 +5785,7 @@ RequestBodyRule _$RequestBodyRuleFromJson(
           return TextRequestBodyRule.fromJson(
             json
           );
-        
+
           default:
             throw CheckedFromJsonException(
   json,
@@ -5476,7 +5794,7 @@ RequestBodyRule _$RequestBodyRuleFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-      
+
 }
 
 /// @nodoc
@@ -5942,7 +6260,7 @@ PaginationRule _$PaginationRuleFromJson(
           return ContinuationPaginationRule.fromJson(
             json
           );
-        
+
           default:
             throw CheckedFromJsonException(
   json,
@@ -5951,7 +6269,7 @@ PaginationRule _$PaginationRuleFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-      
+
 }
 
 /// @nodoc

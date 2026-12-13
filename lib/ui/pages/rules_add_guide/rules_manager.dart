@@ -5,8 +5,8 @@ import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rule_import_flow.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
-import 'package:catweb/ui/pages/site_config/site_details_page.dart';
 import 'package:catweb/ui/pages/setting_page/setting_page.dart';
+import 'package:catweb/ui/pages/site_config/site_details_page.dart';
 import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
 import 'package:catweb/ui/widgets/site_icon.dart';
 import 'package:catweb/utils/widget.dart';
@@ -103,7 +103,7 @@ class _SiteManagerList extends StatelessWidget {
             : null,
         title: Text(blueprint?.meta.name ?? 'Invalid site'),
         subtitle: Text(
-          blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 6，请手动升级旧规则',
+          blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 7，请手动升级旧规则',
         ),
         trailing: const Icon(Icons.more_horiz, semanticLabel: '站点详情'),
         onTrailingTap: () => context.to(

@@ -1,17 +1,16 @@
-import 'package:catweb/data/database/cookie_jar_storage.dart';
-
-import 'dart:typed_data';
 import 'dart:convert';
+import 'dart:typed_data';
 
+import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 
 import 'active_request_hosts.dart';
+import 'json_values.dart';
 import 'request_resolver.dart';
 import 'runtime_contracts.dart';
 import 'site_compiler.dart';
 import 'site_definition.dart';
-import 'json_values.dart';
 import 'site_variable_store.dart';
 import 'variable_values.dart';
 
@@ -156,7 +155,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
       parent: operation.context.parent,
       dark: isDark(),
     );
-    final headerContext = HeaderRequestContext(
+    final processorContext = ProcessorRequestContext(
       runtime: runtime,
       onCommit: (patch) => variables.commit(patch, cancellation),
     );
@@ -173,7 +172,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
           parent: operation.context.parent,
           overrideUri: page.overrideUri,
           cacheDirective: operation.cacheDirective,
-          headerContext: headerContext,
+          processorContext: processorContext,
         );
         final allowedHosts = _safeModeHosts(site, safeMode);
         if (allowedHosts != null) {
@@ -186,7 +185,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
             endpoint: endpoint,
             parser: parserRule,
             response: response,
-            runtime: headerContext.runtime,
+            runtime: processorContext.runtime,
           ),
           cancellation,
         );
@@ -223,8 +222,8 @@ final class DefaultSiteExecutor implements SiteExecutor {
             endpoint: endpoint,
             source: source,
             runtime: runtime,
-            headerOptions: site.definition.options,
-            headerContext: headerContext,
+            networkOptions: site.definition.options,
+            processorContext: processorContext,
             pageUrl: site.baseUri.toString(),
             allowedDomain: safeMode
                 ? activeRequestAllowList(
@@ -280,7 +279,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
       data: payload.data,
       context: operation.context
           .apply(operation.inputs)
-          .applyEnvironment(headerContext.committed)
+          .applyEnvironment(processorContext.committed)
           .applyEnvironment(payload.environment),
       response: response,
       nextCursor: pagination.nextCursor,

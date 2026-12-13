@@ -97,6 +97,34 @@ const _$DomainMatchModeEnumMap = {
   DomainMatchMode.regex: 'regex',
 };
 
+_NetworkProcessorOptions _$NetworkProcessorOptionsFromJson(
+  Map<String, dynamic> json,
+) => _NetworkProcessorOptions(
+  enabled: json['enabled'] as bool? ?? false,
+  targets:
+      (json['targets'] as List<dynamic>?)
+          ?.map((e) => $enumDecode(_$ProcessorTargetEnumMap, e))
+          .toList() ??
+      const [ProcessorTarget.document, ProcessorTarget.fetch],
+  script: json['script'] as String? ?? '',
+  cacheable: json['cacheable'] as bool? ?? false,
+);
+
+Map<String, dynamic> _$NetworkProcessorOptionsToJson(
+  _NetworkProcessorOptions instance,
+) => <String, dynamic>{
+  'enabled': instance.enabled,
+  'targets': instance.targets.map((e) => _$ProcessorTargetEnumMap[e]!).toList(),
+  'script': instance.script,
+  'cacheable': instance.cacheable,
+};
+
+const _$ProcessorTargetEnumMap = {
+  ProcessorTarget.document: 'document',
+  ProcessorTarget.fetch: 'fetch',
+  ProcessorTarget.image: 'image',
+};
+
 _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
   icon: json['icon'] as String? ?? '',
   ignoreCertificate: json['ignoreCertificate'] as bool? ?? false,
@@ -110,7 +138,16 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
           .toList() ??
       const <DomainValueRule>[],
-  headerScript: json['headerScript'] as String? ?? '',
+  requestProcessor: json['requestProcessor'] == null
+      ? const NetworkProcessorOptions()
+      : NetworkProcessorOptions.fromJson(
+          json['requestProcessor'] as Map<String, dynamic>,
+        ),
+  responseProcessor: json['responseProcessor'] == null
+      ? const NetworkProcessorOptions()
+      : NetworkProcessorOptions.fromJson(
+          json['responseProcessor'] as Map<String, dynamic>,
+        ),
   cookies:
       (json['cookies'] as List<dynamic>?)
           ?.map((e) => DomainValueRule.fromJson(e as Map<String, dynamic>))
@@ -131,7 +168,8 @@ Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
       'cacheMode': _$SiteCacheModeEnumMap[instance.cacheMode]!,
       'cacheDays': instance.cacheDays,
       'headers': instance.headers.map((e) => e.toJson()).toList(),
-      'headerScript': instance.headerScript,
+      'requestProcessor': instance.requestProcessor.toJson(),
+      'responseProcessor': instance.responseProcessor.toJson(),
       'cookies': instance.cookies.map((e) => e.toJson()).toList(),
       'activeDomains': instance.activeDomains,
     };

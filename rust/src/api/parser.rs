@@ -99,46 +99,53 @@ pub fn parse_auto_complete(
     )
 }
 
-/// Compute incremental headers using the same host tools as page scripts.
-pub fn run_header_script(
+/// Transform a request before it reaches the transport.
+pub fn run_request_processor(
     source: String,
-    url: String,
+    request: crate::models::runtime::ProcessorRequest,
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
     fetch: Option<ParserFetchContext>,
-) -> Result<crate::models::runtime::HeaderScriptOutput, ParseError> {
-    crate::parser::run_header_script(
+) -> Result<crate::models::runtime::RequestProcessorOutput, ParseError> {
+    crate::parser::run_request_processor(
         &source,
-        &url,
+        request,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|d| (**d).clone()),
         fetch.unwrap_or_default(),
     )
 }
-
-/// Page scripts can commit successful Header writes before sending each fetch.
-pub fn run_page_script_with_headers(
+/// Transform response bytes before document or image decoding.
+pub fn run_response_processor(
+    source: String,
+    request: crate::models::runtime::ProcessorRequest,
+    response: crate::models::runtime::ProcessorResponse,
+) -> Result<crate::models::runtime::ProcessorResponse, ParseError> {
+    crate::parser::run_response_processor(&source, request, response)
+}
+/// Page fetches use the same processors and commit successful request variables.
+pub fn run_page_script_with_processors(
     source: String,
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
     fetch: Option<ParserFetchContext>,
-    headers_json: String,
-    header_script: String,
-    on_header_commit: impl Fn(crate::models::runtime::ParserEnvironmentPatch) -> DartFnFuture<String>
+    options_json: String,
+    endpoint_id: String,
+    on_request_commit: impl Fn(crate::models::runtime::ParserEnvironmentPatch) -> DartFnFuture<String>
     + Send
     + Sync
     + 'static,
 ) -> Result<PageScriptOutput, ParseError> {
-    crate::parser::run_page_script_with_headers(
+    crate::parser::run_page_script_with_processors(
         &source,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|d| (**d).clone()),
         fetch.unwrap_or_default(),
-        &headers_json,
-        &header_script,
+        &options_json,
+        endpoint_id,
         std::sync::Arc::new(move |patch| {
             let error = flutter_rust_bridge::for_generated::futures::executor::block_on(
-                on_header_commit(patch.clone()),
+                on_request_commit(patch.clone()),
             );
             if error.is_empty() { Ok(()) } else { Err(error) }
         }),

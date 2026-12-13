@@ -44,8 +44,16 @@ pub(super) fn image<C: DocumentContext>(
     prefix: &str,
     key: &str,
 ) -> Option<ImageResult> {
-    let keys =
-        ["url", "cacheKey", "width", "height", "x", "y"].map(|field| format!("{key}.{field}"));
+    let keys = [
+        "url",
+        "cacheKey",
+        "width",
+        "height",
+        "x",
+        "y",
+        "processingContext",
+    ]
+    .map(|field| format!("{key}.{field}"));
     if !keys.iter().any(|key| {
         config
             .selectors
@@ -54,7 +62,37 @@ pub(super) fn image<C: DocumentContext>(
     }) {
         return None;
     }
+    let processing_context = context.string(
+        node,
+        config.selectors.get(&keys[6]),
+        &field_path(prefix, &keys[6]),
+    );
+    let processing_context = processing_context
+        .map(|raw| {
+            serde_json::from_str::<serde_json::Value>(&raw).and_then(|v| {
+                if v.is_object() {
+                    Ok(v.to_string())
+                } else {
+                    Err(serde::de::Error::custom(
+                        "processingContext must be a JSON object",
+                    ))
+                }
+            })
+        })
+        .transpose();
+    // Invalid metadata must not become a usable image with missing decryption inputs.
+    let processing_context = match processing_context {
+        Ok(value) => value,
+        Err(error) => {
+            context.record_error(crate::errors::ParseError::new(
+                crate::errors::PARSER_ERROR,
+                format!("{}: {error}", field_path(prefix, &keys[6])),
+            ));
+            return None;
+        }
+    };
     let result = ImageResult {
+        processing_context,
         url: context.string(
             node,
             config.selectors.get(&keys[0]),

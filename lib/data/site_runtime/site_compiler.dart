@@ -39,7 +39,7 @@ final class CompiledSite {
       parsers[id] ?? (throw StateError('Parser not found: $id'));
 }
 
-/// schema v5 站点规则编译器。
+/// 当前 schema 站点规则编译器。
 ///
 /// 编译在站点启用前一次性校验 schema 版本、ID、引用、模板、请求结构和分页配置。
 /// 仅接受当前 schema。
@@ -52,6 +52,12 @@ final class SiteCompiler {
       if (json['schemaVersion'] != SiteDefinition.currentSchemaVersion) {
         throw SiteCompileException([
           'Unsupported schemaVersion ${json['schemaVersion']}; expected ${SiteDefinition.currentSchemaVersion}',
+        ]);
+      }
+      if (json['options'] is Map &&
+          (json['options'] as Map).containsKey('headerScript')) {
+        throw SiteCompileException([
+          'headerScript has been removed. Use requestProcessor.',
         ]);
       }
       final parsers = json['parsers'];
@@ -85,6 +91,16 @@ final class SiteCompiler {
   /// 校验并编译已经构造的 [definition]。
   CompiledSite compile(SiteDefinition definition) {
     final errors = <String>[];
+    for (final entry in {
+      'requestProcessor': definition.options.requestProcessor,
+      'responseProcessor': definition.options.responseProcessor,
+    }.entries) {
+      if (entry.value.enabled &&
+          (entry.value.script.trim().isEmpty || entry.value.targets.isEmpty)) {
+        errors.add('${entry.key} requires a script and targets');
+      }
+    }
+
     if (definition.schemaVersion != SiteDefinition.currentSchemaVersion) {
       errors.add(
         'Unsupported schemaVersion ${definition.schemaVersion}; '

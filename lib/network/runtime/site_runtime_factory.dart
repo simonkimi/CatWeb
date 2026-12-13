@@ -2,13 +2,13 @@ import 'package:catweb/data/cache/site_cache.dart';
 import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/database/daos/cookie_jar_dao.dart';
 import 'package:catweb/data/database/database.dart';
+import 'package:catweb/data/dictionary/site_dictionary_parser.dart';
+import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
-import 'package:catweb/data/dictionary/site_dictionary_parser.dart';
-import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/network/interceptor/http_dump_interceptor.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:catweb/network/runtime/site_dio_factory.dart';
@@ -81,7 +81,7 @@ final class SiteRuntimeFactory {
       isDark: isDark,
       readCookies: storage.readAllCookies,
       safeMode: safeMode,
-      withHeaderDictionary:
+      withProcessorDictionary:
           parser is RustParserEngine && parser.dictionary != null
           ? (action) => action(parser.dictionary)
           : dictionaries != null

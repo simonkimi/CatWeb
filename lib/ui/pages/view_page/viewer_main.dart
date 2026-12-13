@@ -4,9 +4,9 @@ import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/i18n.dart';
+import 'package:catweb/ui/layout/window_size.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_manager.dart';
-import 'package:catweb/ui/layout/window_size.dart';
 import 'package:catweb/ui/pages/view_page/empty/empty.dart';
 import 'package:catweb/ui/pages/view_page/viewer_provider.dart';
 import 'package:catweb/ui/pages/view_page/viewer_subpage_scaffold.dart';
@@ -214,7 +214,7 @@ class _LazyTabStack extends StatefulWidget {
 }
 
 class _LazyTabStackState extends State<_LazyTabStack> {
-  late List<bool> _built = List<bool>.filled(widget.itemCount, false);
+  late final List<bool> _built = List<bool>.filled(widget.itemCount, false);
 
   @override
   void didUpdateWidget(covariant _LazyTabStack oldWidget) {

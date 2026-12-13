@@ -111,6 +111,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProcessorRequest dco_decode_box_autoadd_processor_request(dynamic raw);
+
+  @protected
+  ProcessorResponse dco_decode_box_autoadd_processor_response(dynamic raw);
+
+  @protected
   StringResult dco_decode_box_autoadd_string_result(dynamic raw);
 
   @protected
@@ -136,9 +142,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GalleryPreviewItem dco_decode_gallery_preview_item(dynamic raw);
-
-  @protected
-  HeaderScriptOutput dco_decode_header_script_output(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -270,6 +273,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserScalar dco_decode_parser_scalar(dynamic raw);
 
   @protected
+  ProcessorRequest dco_decode_processor_request(dynamic raw);
+
+  @protected
+  ProcessorResponse dco_decode_processor_response(dynamic raw);
+
+  @protected
   (String, ParserScalar) dco_decode_record_string_parser_scalar(dynamic raw);
 
   @protected
@@ -277,6 +286,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (String, String) dco_decode_record_string_string(dynamic raw);
+
+  @protected
+  RequestProcessorOutput dco_decode_request_processor_output(dynamic raw);
 
   @protected
   SelectorFunctionType dco_decode_selector_function_type(dynamic raw);
@@ -295,6 +307,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TagResult dco_decode_tag_result(dynamic raw);
+
+  @protected
+  int dco_decode_u_16(dynamic raw);
+
+  @protected
+  int dco_decode_u_32(dynamic raw);
 
   @protected
   BigInt dco_decode_u_64(dynamic raw);
@@ -394,6 +412,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ProcessorRequest sse_decode_box_autoadd_processor_request(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ProcessorResponse sse_decode_box_autoadd_processor_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   StringResult sse_decode_box_autoadd_string_result(
     SseDeserializer deserializer,
   );
@@ -425,11 +453,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GalleryPreviewItem sse_decode_gallery_preview_item(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  HeaderScriptOutput sse_decode_header_script_output(
     SseDeserializer deserializer,
   );
 
@@ -589,6 +612,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ParserScalar sse_decode_parser_scalar(SseDeserializer deserializer);
 
   @protected
+  ProcessorRequest sse_decode_processor_request(SseDeserializer deserializer);
+
+  @protected
+  ProcessorResponse sse_decode_processor_response(SseDeserializer deserializer);
+
+  @protected
   (String, ParserScalar) sse_decode_record_string_parser_scalar(
     SseDeserializer deserializer,
   );
@@ -600,6 +629,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   (String, String) sse_decode_record_string_string(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RequestProcessorOutput sse_decode_request_processor_output(
     SseDeserializer deserializer,
   );
 
@@ -624,6 +658,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TagResult sse_decode_tag_result(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_16(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
   BigInt sse_decode_u_64(SseDeserializer deserializer);
@@ -747,6 +787,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_processor_request(
+    ProcessorRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_processor_response(
+    ProcessorResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_string_result(
     StringResult self,
     SseSerializer serializer,
@@ -788,12 +840,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_gallery_preview_item(
     GalleryPreviewItem self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_header_script_output(
-    HeaderScriptOutput self,
     SseSerializer serializer,
   );
 
@@ -990,6 +1036,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_parser_scalar(ParserScalar self, SseSerializer serializer);
 
   @protected
+  void sse_encode_processor_request(
+    ProcessorRequest self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_processor_response(
+    ProcessorResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_record_string_parser_scalar(
     (String, ParserScalar) self,
     SseSerializer serializer,
@@ -1004,6 +1062,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_record_string_string(
     (String, String) self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_request_processor_output(
+    RequestProcessorOutput self,
     SseSerializer serializer,
   );
 
@@ -1033,6 +1097,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_tag_result(TagResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_64(BigInt self, SseSerializer serializer);

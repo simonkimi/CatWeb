@@ -1,16 +1,16 @@
 import 'dart:convert';
 
-import 'package:catweb/data/models/string_result.dart';
-import 'package:catweb/src/rust/models/string_result.dart' as native_value;
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/models/ffi/result/base.dart' as model;
 import 'package:catweb/data/models/ffi/result/result.dart' as model;
-import 'package:catweb/src/rust/api/parser.dart' as native_parser;
+import 'package:catweb/data/models/string_result.dart';
 import 'package:catweb/src/rust/api/dictionary.dart' as native_dictionary;
+import 'package:catweb/src/rust/api/parser.dart' as native_parser;
 import 'package:catweb/src/rust/errors.dart' as native_error;
 import 'package:catweb/src/rust/models/result.dart' as native_result;
-import 'package:catweb/src/rust/models/selector.dart' as native;
 import 'package:catweb/src/rust/models/runtime.dart' as native_runtime;
+import 'package:catweb/src/rust/models/selector.dart' as native;
+import 'package:catweb/src/rust/models/string_result.dart' as native_value;
 import 'package:flutter/foundation.dart';
 
 import 'page_script_result.dart';
@@ -54,16 +54,16 @@ typedef NativePageScript = Future<native_runtime.PageScriptOutput> Function({
   native_runtime.ParserFetchContext? fetch,
 });
 
-typedef NativeHeaderPageScript =
+typedef NativeProcessorPageScript =
     Future<native_runtime.PageScriptOutput> Function({
       required String source,
       native_runtime.ParserRuntimeContext? runtime,
       native_dictionary.Dictionary? dictionary,
       native_runtime.ParserFetchContext? fetch,
-      required String headersJson,
-      required String headerScript,
+      required String optionsJson,
+      required String endpointId,
       required Future<String> Function(native_runtime.ParserEnvironmentPatch)
-      onHeaderCommit,
+      onRequestCommit,
     });
 
 /// 将列表、画廊、阅读器及 HTML／XML／JSON 自动补全规则和结果适配到 Rust。
@@ -76,7 +76,7 @@ final class RustParserEngine implements ParserEngine {
     this.readerParser = native_parser.parseReader,
     this.autoCompleteParser = native_parser.parseAutoComplete,
     this.pageScript = native_parser.runPageScript,
-    this.headerPageScript = native_parser.runPageScriptWithHeaders,
+    this.processorPageScript = native_parser.runPageScriptWithProcessors,
   });
 
   final native_dictionary.Dictionary? dictionary;
@@ -86,7 +86,7 @@ final class RustParserEngine implements ParserEngine {
   final NativeReaderParser readerParser;
   final NativeAutoCompleteParser autoCompleteParser;
   final NativePageScript pageScript;
-  final NativeHeaderPageScript headerPageScript;
+  final NativeProcessorPageScript processorPageScript;
 
   @override
   Future<ParsedPayload<T>> parse<T>(
@@ -243,34 +243,34 @@ final class RustParserEngine implements ParserEngine {
     cancellation.throwIfCancelled();
     final output = await _invoke(
       () =>
-          job.headerOptions.headerScript.trim().isEmpty &&
-              job.headerOptions.headers.isEmpty
+          !job.networkOptions.requestProcessor.enabled &&
+              !job.networkOptions.responseProcessor.enabled &&
+              job.networkOptions.headers.isEmpty &&
+              job.networkOptions.cookies.isEmpty
           ? pageScript(
               source: job.source,
               runtime: toNativeRuntime(job.runtime),
               dictionary: dictionary,
               fetch: _fetchContext(job),
             )
-          : headerPageScript(
+          : processorPageScript(
               source: job.source,
               runtime: toNativeRuntime(job.runtime),
               dictionary: dictionary,
               fetch: _fetchContext(job),
-              headersJson: jsonEncode(
-                job.headerOptions.headers.map((r) => r.toJson()).toList(),
-              ),
-              headerScript: job.headerOptions.headerScript,
-              onHeaderCommit: (nativePatch) async {
+              optionsJson: jsonEncode(job.networkOptions.toJson()),
+              endpointId: job.endpoint.id,
+              onRequestCommit: (nativePatch) async {
                 try {
                   cancellation.throwIfCancelled();
                   final patch = fromNativeEnvironment(nativePatch);
                   if (patch.isEmpty) return '';
-                  if (job.headerContext == null) {
+                  if (job.processorContext == null) {
                     throw const SiteRuntimeException(
-                      'Missing Header variable commit context',
+                      'Missing request processor variable commit context',
                     );
                   }
-                  await job.headerContext!.commit(patch);
+                  await job.processorContext!.commit(patch);
                   return '';
                 } catch (error) {
                   return error.toString();
@@ -322,7 +322,7 @@ Future<R> _invoke<R>(
 
 void _logRust(String label, int bytes, int elapsedMs, {String? error}) {
   if (!kDebugMode) return;
-  final suffix = error == null ? '' : ' failed $error';
+  final suffix = error == null ? '' : ' failed';
   debugPrint('[load] rust ${elapsedMs}ms $label ${bytes}B$suffix');
 }
 
@@ -602,6 +602,10 @@ model.ImageResult? _image(native_result.ImageResult? image) => image == null
     : model.ImageResult(
         url: image.url,
         cacheKey: image.cacheKey,
+        processingContext: image.processingContext == null
+            ? const {}
+            : (jsonDecode(image.processingContext!) as Map)
+                  .cast<String, Object?>(),
         width: image.width,
         height: image.height,
         x: image.x,

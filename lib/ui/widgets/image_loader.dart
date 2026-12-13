@@ -6,9 +6,9 @@ import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/ui/widgets/dark_image.dart';
 import 'package:catweb/utils/debug.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:extended_image/extended_image.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef ImageWidgetBuilder = Widget Function(
@@ -73,6 +73,7 @@ class _ImageLoaderState extends State<ImageLoader> {
 
   ImageResourceDescriptor get _descriptor => ImageResourceDescriptor.fromUrl(
     widget.model.url ?? '',
+    processingContext: widget.model.processingContext,
     cacheKey: widget.variant == ImageResourceVariant.reader
         ? '${widget.model.cacheKey ?? widget.model.url}:${widget.model.url}'
         : widget.model.cacheKey,
@@ -90,6 +91,7 @@ class _ImageLoaderState extends State<ImageLoader> {
     if (oldWidget.repository != widget.repository ||
         oldWidget.model.url != widget.model.url ||
         oldWidget.model.cacheKey != widget.model.cacheKey ||
+        oldWidget.model.processingContext != widget.model.processingContext ||
         oldWidget.variant != widget.variant) {
       final oldHandle = _handle;
       final oldSubscription = _subscription;

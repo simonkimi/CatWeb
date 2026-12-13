@@ -312,7 +312,7 @@ void main() {
   });
 
   test(
-    'compiler accepts v6 and rejects old version and ambiguous extra IDs',
+    'compiler accepts v7 and rejects old version and ambiguous extra IDs',
     () {
       const compiler = SiteCompiler();
       expect(

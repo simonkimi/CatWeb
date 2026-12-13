@@ -5,12 +5,11 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import '../errors.dart';
-import '../frb_generated.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 
+import '../errors.dart';
+import '../frb_generated.dart';
 import 'runtime.dart';
 import 'selector.dart';
 import 'string_result.dart';
@@ -118,6 +117,7 @@ sealed class ImageResult with _$ImageResult {
   const factory ImageResult({
     String? url,
     String? cacheKey,
+    String? processingContext,
     double? width,
     double? height,
     double? x,

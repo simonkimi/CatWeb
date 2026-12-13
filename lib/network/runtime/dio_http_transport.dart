@@ -10,6 +10,8 @@ import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
 
+import 'processor_request_metadata.dart';
+
 /// 传输层可分类、可判断重试能力的异常。
 final class TransportException implements Exception {
   const TransportException({
@@ -58,7 +60,7 @@ final class DioHttpTransport implements HttpTransport {
       for (var attempt = 1; ; attempt++) {
         attempts = attempt;
         try {
-          final response = await _sendOnce(request, cancellation);
+          final response = await _sendOnce(request, cancellation, attempt);
           _logNetwork(
             request,
             watch.elapsedMilliseconds,
@@ -108,7 +110,7 @@ final class DioHttpTransport implements HttpTransport {
     final status = statusCode == null ? '' : ' $statusCode';
     if (error != null) {
       debugPrint(
-        '[load] network ${elapsedMs}ms $method ${request.uri}$status failed $error$retry',
+        '[load] network ${elapsedMs}ms $method ${request.uri}$status failed$retry',
       );
       return;
     }
@@ -120,6 +122,7 @@ final class DioHttpTransport implements HttpTransport {
   Future<RawResponse> _sendOnce(
     ResolvedRequest request,
     CancellationScope cancellation,
+    int attempt,
   ) async {
     cancellation.throwIfCancelled();
     final cancelToken = CancelToken();
@@ -144,6 +147,7 @@ final class DioHttpTransport implements HttpTransport {
     var method = request.method.name.toUpperCase();
     var uri = request.uri;
     final restrict = allowedHosts != null;
+    Map<String, dynamic> headers = request.headers;
 
     try {
       for (var redirect = 0; ; redirect++) {
@@ -153,22 +157,25 @@ final class DioHttpTransport implements HttpTransport {
           data: data,
           options: Options(
             method: method,
-            headers: request.headers,
+            headers: headers,
             contentType: contentType,
             responseType: ResponseType.bytes,
             validateStatus: (_) => true,
             followRedirects: restrict ? false : null,
             extra: {
               ..._cacheOptions(request).toExtra(),
-              if (request.headerContext != null)
-                headerRequestContextKey: request.headerContext,
+              processorAttemptKey: attempt,
+              processorEndpointKey: request.endpointId,
+              if (request.processorContext != null)
+                processorRequestContextKey: request.processorContext,
             },
           ),
           cancelToken: cancelToken,
         );
         cancellation.throwIfCancelled();
         final statusCode = response.statusCode ?? 0;
-        if (restrict && _followRedirect(method, statusCode)) {
+        if (restrict &&
+            _followRedirect(response.requestOptions.method, statusCode)) {
           if (redirect >= 10) {
             throw TransportException(
               message: 'Too many redirects for $uri',
@@ -183,11 +190,26 @@ final class DioHttpTransport implements HttpTransport {
               retryable: false,
             );
           }
-          uri = uri.resolve(location);
+          final actual = response.requestOptions;
+          final nextUri = response.realUri.resolve(location);
+          final sameOrigin = actual.uri.origin == nextUri.origin;
+          method = actual.method;
+          data = actual.data;
+          headers = sameOrigin
+              ? Map<String, dynamic>.from(actual.headers)
+              : <String, dynamic>{};
+          uri = nextUri;
           if (statusCode == 303) {
             method = 'GET';
             data = null;
             contentType = null;
+            headers.removeWhere(
+              (k, _) => const {
+                'content-type',
+                'content-length',
+                'content-encoding',
+              }.contains(k.toLowerCase()),
+            );
           }
           continue;
         }
@@ -196,7 +218,7 @@ final class DioHttpTransport implements HttpTransport {
             message: 'HTTP $statusCode for $uri',
             statusCode: statusCode,
             retryable:
-                request.canRetryAutomatically &&
+                _canRetry(request, response.requestOptions) &&
                 (statusCode == 429 || statusCode >= 500),
           );
         }
@@ -212,12 +234,23 @@ final class DioHttpTransport implements HttpTransport {
       }
       throw TransportException(
         message: error.message ?? 'Network request failed',
-        retryable: request.canRetryAutomatically && _isRetryable(error),
+        retryable:
+            _canRetry(request, error.requestOptions) && _isRetryable(error),
         statusCode: error.response?.statusCode,
         cause: error,
       );
     }
   }
+
+  bool _canRetry(ResolvedRequest request, RequestOptions actual) =>
+      request.canRetryAutomatically &&
+      const {
+        'GET',
+        'HEAD',
+        'PUT',
+        'DELETE',
+        'OPTIONS',
+      }.contains(actual.method.toUpperCase());
 
   Future<void> _waitBeforeRetry(
     int failedAttempt,

@@ -1,7 +1,5 @@
 import 'dart:io';
 
-import 'package:catweb/network/runtime/header_script_runtime.dart';
-
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:dio/dio.dart';
 
@@ -11,13 +9,8 @@ import 'package:dio/dio.dart';
 /// 合并，并写出最终的 Cookie 头。
 final class SiteOptionRulesInterceptor extends Interceptor {
   SiteOptionRulesInterceptor(SiteOptions options)
-    : _script = options.headerScript,
-      runScript = SiteHeaderScriptRuntime(options: options).run,
-      _headers = _compile(options.headers, cookies: false),
+    : _headers = _compile(options.headers, cookies: false),
       _cookies = _compile(options.cookies, cookies: true);
-
-  final String _script;
-  HeaderScriptRunner runScript;
 
   final List<_CompiledRule> _headers;
   final List<_CompiledRule> _cookies;
@@ -49,16 +42,6 @@ final class SiteOptionRulesInterceptor extends Interceptor {
             .map((entry) => '${entry.key}=${entry.value}')
             .join('; ');
       }
-      if (_script.trim().isNotEmpty) {
-        final computed = await runScript(options);
-        if (options.cancelToken?.isCancelled ?? false) {
-          handler.reject(options.cancelToken!.cancelError!);
-          return;
-        }
-        for (final entry in computed.entries) {
-          _setHeader(options.headers, entry.key, entry.value);
-        }
-      }
       handler.next(options);
     } catch (error, stack) {
       handler.reject(
@@ -69,7 +52,7 @@ final class SiteOptionRulesInterceptor extends Interceptor {
           type: options.cancelToken?.isCancelled == true
               ? DioExceptionType.cancel
               : DioExceptionType.badResponse,
-          message: 'Header script: $error',
+          message: 'Fixed request rules: $error',
         ),
       );
     }

@@ -11,13 +11,16 @@ export default defineConfig({
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '站点运行时', link: '/site-runtime-v6' },
+      { text: '站点运行时', link: '/site-runtime-v7' },
+      { text: '网络处理器', link: '/network-processors' },
     ],
     sidebar: [
       {
         text: '站点规则',
         items: [
-          { text: '运行时 v6 数据流转', link: '/site-runtime-v6' },
+          { text: '运行时 v7 数据流转', link: '/site-runtime-v7' },
+          { text: '请求与响应处理器', link: '/network-processors' },
+          { text: '处理器示例与调试', link: '/processor-examples' },
         ],
       },
     ],

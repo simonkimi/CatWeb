@@ -4,6 +4,10 @@ import 'dart:typed_data';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
+import 'package:catweb/data/site_runtime/json_values.dart';
+import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/network/runtime/processor_request_metadata.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 
@@ -15,17 +19,27 @@ final class ImageResourceDescriptor {
   const ImageResourceDescriptor({
     required this.uri,
     required this.cacheIdentity,
+    this.processingContext = const {},
   });
 
   /// 从字符串 URL 创建描述；未指定 [cacheKey] 时使用 URL 作为缓存身份。
-  factory ImageResourceDescriptor.fromUrl(String url, {String? cacheKey}) {
+  factory ImageResourceDescriptor.fromUrl(
+    String url, {
+    String? cacheKey,
+    Map<String, Object?> processingContext = const {},
+  }) {
     if (url.isEmpty) throw StateError('Image URL is empty');
     return ImageResourceDescriptor(
       uri: Uri.parse(url),
       cacheIdentity: cacheKey ?? url,
+      processingContext: freezeJsonMap(
+        processingContext,
+        path: r'$.processingContext',
+      ),
     );
   }
 
+  final Map<String, Object?> processingContext;
   final Uri uri;
   final String cacheIdentity;
 }
@@ -40,22 +54,35 @@ final class ImageResourceKey {
     required this.uri,
     required this.cacheIdentity,
     required this.variant,
+    this.processingContext = const {},
+    this.processorIdentity = '',
   });
 
   final String siteId;
   final Uri uri;
   final String cacheIdentity;
   final ImageResourceVariant variant;
+  final Map<String, Object?> processingContext;
+  final String processorIdentity;
+  String get processingIdentity => processorFingerprint(processingContext);
 
   @override
   bool operator ==(Object other) =>
       other is ImageResourceKey &&
       other.siteId == siteId &&
       other.cacheIdentity == cacheIdentity &&
-      other.variant == variant;
+      other.variant == variant &&
+      other.processingIdentity == processingIdentity &&
+      other.processorIdentity == processorIdentity;
 
   @override
-  int get hashCode => Object.hash(siteId, cacheIdentity, variant);
+  int get hashCode => Object.hash(
+    siteId,
+    cacheIdentity,
+    variant,
+    processingIdentity,
+    processorIdentity,
+  );
 }
 
 /// 统一管理预览图与阅读图字节加载的仓库。
@@ -67,6 +94,8 @@ final class ImageRepository {
     required Dio dio,
     required CacheOptions cacheOptions,
     required int maxConcurrency,
+    this.processorIdentity = '',
+    this.authenticationIdentity,
     LoadFailureMapper failureMapper = const DefaultLoadFailureMapper(),
   }) {
     _source = DioImageResourceSource(dio: dio, cacheOptions: cacheOptions);
@@ -79,6 +108,8 @@ final class ImageRepository {
   }
 
   final String siteId;
+  final String processorIdentity;
+  final String Function()? authenticationIdentity;
   late final DioImageResourceSource _source;
   late final ResourceLoader<ImageResourceKey, Uint8List> _loader;
 
@@ -88,15 +119,7 @@ final class ImageRepository {
     ImageResourceVariant variant = ImageResourceVariant.preview,
     int priority = 0,
   }) {
-    return _loader.acquire(
-      ImageResourceKey(
-        siteId: siteId,
-        uri: image.uri,
-        cacheIdentity: image.cacheIdentity,
-        variant: variant,
-      ),
-      priority: priority,
-    );
+    return _loader.acquire(_keyFor(image, variant), priority: priority);
   }
 
   /// Bypass the disk cache on the next load and refresh any active consumers.
@@ -104,15 +127,23 @@ final class ImageRepository {
     ImageResourceDescriptor image, {
     ImageResourceVariant variant = ImageResourceVariant.preview,
   }) {
-    final key = ImageResourceKey(
-      siteId: siteId,
-      uri: image.uri,
-      cacheIdentity: image.cacheIdentity,
-      variant: variant,
-    );
+    final key = _keyFor(image, variant);
     _source.refresh(key);
     _loader.refresh(key);
   }
+
+  ImageResourceKey _keyFor(
+    ImageResourceDescriptor image,
+    ImageResourceVariant variant,
+  ) => ImageResourceKey(
+    siteId: siteId,
+    uri: image.uri,
+    cacheIdentity: image.cacheIdentity,
+    variant: variant,
+    processingContext: image.processingContext,
+    processorIdentity:
+        '$processorIdentity:${authenticationIdentity?.call() ?? ''}',
+  );
 
   /// 取消全部图片任务并释放调度器。
   Future<void> dispose() => _loader.dispose();
@@ -151,16 +182,23 @@ final class DioImageResourceSource
             ResourceProgress(loaded: loaded, total: total > 0 ? total : null),
           );
         },
-        options: cacheOptions
-            .copyWith(
-              policy: _refreshKeys.remove(key)
-                  ? CachePolicy.refreshForceCache
-                  : CachePolicy.forceCache,
-              keyBuilder: ({headers, required url, body}) =>
-                  '${key.siteId}:${key.variant.name}:${key.cacheIdentity}',
-            )
-            .toOptions()
-            .copyWith(responseType: ResponseType.bytes),
+        options: Options(
+          responseType: ResponseType.bytes,
+          extra: {
+            ...cacheOptions
+                .copyWith(
+                  policy: _refreshKeys.remove(key)
+                      ? CachePolicy.refreshForceCache
+                      : CachePolicy.forceCache,
+                  keyBuilder: ({headers, required url, body}) =>
+                      '${key.siteId}:${key.variant.name}:${key.cacheIdentity}:${key.processorIdentity}:${key.processingIdentity}',
+                )
+                .toExtra(),
+            processorTargetKey: ProcessorTarget.image,
+            processorContextKey: key.processingContext,
+            processorVariantKey: key.variant.name,
+          },
+        ),
       );
       cancellation.throwIfCancelled();
       final bytes = response.data;

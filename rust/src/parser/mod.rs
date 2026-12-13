@@ -4,13 +4,15 @@ mod context;
 mod document_context;
 mod fetch;
 mod gallery_parser;
-mod header_script;
+mod header_rules;
 mod html_parser;
 mod json_context;
 mod list_parser;
+mod network_processor;
 mod page_script;
 mod page_tools;
 mod post_process;
+mod processor_tools;
 mod reader_parser;
 mod script;
 mod variables;
@@ -64,7 +66,9 @@ mod format_tests;
 #[cfg(test)]
 mod variable_tests;
 
-pub use header_script::{run_header_script, run_page_script_with_headers};
+pub use network_processor::{
+    run_page_script_with_processors, run_request_processor, run_response_processor,
+};
 
 #[cfg(test)]
-mod header_script_tests;
+mod network_processor_tests;

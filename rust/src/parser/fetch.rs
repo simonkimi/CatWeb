@@ -3,7 +3,7 @@ use std::{
     collections::BTreeMap,
     error::Error as StdError,
     io::{Error, Read},
-    time::Duration,
+    time::{Duration, Instant},
 };
 
 use boa_engine::{
@@ -19,7 +19,7 @@ use reqwest::{
 use serde_json::Value;
 
 use super::{
-    header_script::{self, HeaderConfig},
+    network_processor::{self, NetworkConfig},
     script::Host,
 };
 
@@ -27,14 +27,17 @@ use crate::models::runtime::{ParserCookie, ParserFetchContext};
 
 const MAX_BODY: usize = 8 * 1024 * 1024;
 const MAX_TIMEOUT: Duration = Duration::from_secs(30);
+const MAX_INTERNAL_FETCHES: usize = 16;
 const DENIED: &str = "catweb-fetch-denied";
 
 pub(super) struct FetchState {
     pub(super) cookies: Vec<ParserCookie>,
     page_url: String,
     allowed_domain: String,
-    pub(super) manual_headers: bool,
-    pub(super) headers: HeaderConfig,
+    pub(super) processor_internal: bool,
+    pub(super) network: NetworkConfig,
+    pub(super) internal_fetch_count: usize,
+    started: Instant,
 }
 
 impl FetchState {
@@ -43,8 +46,10 @@ impl FetchState {
             cookies: fetch.cookies.clone(),
             page_url: fetch.page_url.clone(),
             allowed_domain: fetch.allowed_domain.trim().to_ascii_lowercase(),
-            manual_headers: false,
-            headers: HeaderConfig::default(),
+            processor_internal: false,
+            network: NetworkConfig::default(),
+            internal_fetch_count: 0,
+            started: Instant::now(),
         }
     }
 }
@@ -58,7 +63,8 @@ struct FetchConfig {
     body: Option<Vec<u8>>,
     json_body: bool,
     timeout: Duration,
-    response_json: bool,
+    response_type: FetchResponseType,
+    context_json: String,
 }
 
 pub(super) fn invoke(
@@ -68,7 +74,7 @@ pub(super) fn invoke(
 ) -> JsResult<JsValue> {
     let raw_url = string_arg(args, 0)?;
     let mut config = parse_config(args.get(1), context)?;
-    let (url, headers, manual, fetch) = {
+    let (url, network, processor_internal, fetch) = {
         let state = state.borrow();
         let url = request_url(&state, &raw_url, &config).map_err(type_error_owned)?;
         if !host_allowed(&url, &state.allowed_domain) {
@@ -76,8 +82,8 @@ pub(super) fn invoke(
         }
         (
             url,
-            state.headers.clone(),
-            state.manual_headers,
+            state.network.clone(),
+            state.processor_internal,
             ParserFetchContext {
                 page_url: state.page_url.clone(),
                 allowed_domain: state.allowed_domain.clone(),
@@ -85,75 +91,138 @@ pub(super) fn invoke(
             },
         )
     };
-    // Header-internal fetches never inherit headers or invoke another Header script.
-    if manual {
+    if processor_internal {
         config.with_cookies = false;
-    }
-    let mut patch = None;
-    if !manual {
-        // Preserve the page-fetch API: raw Cookie headers are ignored there;
-        // Cookie headers from site rules/scripts and manual Header fetches are explicit.
+        let elapsed = state.borrow().started.elapsed();
+        if elapsed >= MAX_TIMEOUT {
+            return Err(type_error(
+                "requestProcessor: internal fetch time budget exceeded",
+            ));
+        }
+        config.timeout = config.timeout.min(MAX_TIMEOUT - elapsed);
+        let mut state = state.borrow_mut();
+        state.internal_fetch_count += 1;
+        if state.internal_fetch_count > MAX_INTERNAL_FETCHES {
+            return Err(type_error(
+                "requestProcessor: internal fetch limit exceeded (16)",
+            ));
+        }
+    } else {
         config
             .headers
             .retain(|(name, _)| !name.eq_ignore_ascii_case("cookie"));
         config.headers.extend(
-            headers
+            network
                 .fixed(url.host_str().unwrap_or(""), context)
                 .map_err(type_error_owned)?,
         );
-        if !headers.script.trim().is_empty() {
-            let host = context.get_data::<Host>().expect("script host installed");
-            let runtime = host.variables.borrow().runtime.clone();
-            let dictionary = host.dictionary.clone();
-            let output = header_script::run_header_script(
-                &headers.script,
-                url.as_str(),
-                runtime,
-                dictionary,
-                fetch,
-            )
-            .map_err(|e| type_error_owned(e.message))?;
-            config.headers.extend(output.headers);
-            patch = Some(output.environment);
-        }
+        config.cookies.extend(
+            network
+                .fixed_cookies(url.host_str().unwrap_or(""), context)
+                .map_err(type_error_owned)?,
+        );
     }
-
-    let prepared = {
+    let Some(mut prepared) = ({
         let state = state.borrow();
         prepare(&state, &raw_url, &config).map_err(type_error_owned)?
-    };
-    let Some(prepared) = prepared else {
+    }) else {
         return Ok(JsValue::null());
     };
-    if let Some(patch) = patch {
-        if let Some(commit) = &headers.commit {
-            commit(&patch).map_err(type_error_owned)?;
+    let mut request = crate::models::runtime::ProcessorRequest {
+        url: prepared.url.to_string(),
+        method: prepared.method.to_string(),
+        headers: prepared
+            .headers
+            .iter()
+            .filter_map(|(k, v)| v.to_str().ok().map(|v| (k.to_string(), v.to_string())))
+            .collect(),
+        body: prepared.body.clone().unwrap_or_default(),
+        body_type: if prepared.body.is_none() {
+            "none"
+        } else if config.json_body {
+            "json"
+        } else {
+            "text"
         }
-        let mut variables = context
-            .get_data::<Host>()
-            .expect("script host installed")
-            .variables
-            .borrow_mut();
-        variables.runtime.apply(&patch);
-        // These writes have already been committed. Do not replay stale page writes later.
-        for key in patch.keys() {
-            variables.patch.global.remove(key);
-            variables.patch.scope.remove(key);
-            variables.patch.local.remove(key);
+        .into(),
+        target: "fetch".into(),
+        endpoint_id: network.endpoint_id.clone(),
+        context_json: config.context_json.clone(),
+        attempt: 1,
+        ..Default::default()
+    };
+    if !processor_internal && network.request_processor.applies("fetch") {
+        let host = context.get_data::<Host>().unwrap();
+        let mut runtime = host.variables.borrow().runtime.clone();
+        runtime.apply(&host.variables.borrow().patch);
+        let dictionary = host.dictionary.clone();
+        let output = network_processor::run_request_processor(
+            &network.request_processor.script,
+            request,
+            runtime,
+            dictionary,
+            fetch,
+        )
+        .map_err(|e| type_error_owned(e.message))?;
+        request = output.request;
+        prepared.url = Url::parse(&request.url).map_err(|_| type_error("invalid processed URL"))?;
+        prepared.method = Method::from_bytes(request.method.as_bytes())
+            .map_err(|_| type_error("invalid processed method"))?;
+        prepared.headers = HeaderMap::new();
+        for (k, v) in &request.headers {
+            prepared.headers.insert(
+                HeaderName::from_bytes(k.as_bytes())
+                    .map_err(|_| type_error("invalid header name"))?,
+                HeaderValue::from_str(v).map_err(|_| type_error("invalid header value"))?,
+            );
+        }
+        prepared.body = if request.body_type == "none" {
+            None
+        } else {
+            Some(request.body.clone())
+        };
+        if let Some(commit) = &network.commit {
+            commit(&output.environment).map_err(type_error_owned)?;
+        }
+        let mut vars = context.get_data::<Host>().unwrap().variables.borrow_mut();
+        vars.runtime.apply(&output.environment);
+        for key in output.environment.keys() {
+            vars.patch.global.remove(key);
+            vars.patch.scope.remove(key);
+            vars.patch.local.remove(key);
         }
     }
-    let outcome = match execute(&prepared) {
-        Ok(outcome) => outcome,
-        Err(error) if error.contains(DENIED) => return Ok(JsValue::null()),
-        Err(error) => return Err(type_error_owned(error)),
-    };
-    let Some(outcome) = outcome else {
-        return Ok(JsValue::null());
+    let mut outcome = match execute(&prepared) {
+        Ok(Some(outcome)) => outcome,
+        Ok(None) => return Ok(JsValue::null()),
+        Err(e) if e.contains(DENIED) => return Ok(JsValue::null()),
+        Err(e) => return Err(type_error_owned(e)),
     };
     state
         .borrow_mut()
         .store_cookies(&outcome.set_cookies, &outcome.final_url);
-    response_value(context, &outcome, config.response_json)
+    if !processor_internal
+        && (200..300).contains(&outcome.status)
+        && network.response_processor.applies("fetch")
+    {
+        let response = network_processor::run_response_processor(
+            &network.response_processor.script,
+            request,
+            crate::models::runtime::ProcessorResponse {
+                url: outcome.final_url.to_string(),
+                status: outcome.status,
+                headers: outcome.headers.into_iter().collect(),
+                body: outcome.body,
+            },
+        )
+        .map_err(|e| type_error_owned(e.message))?;
+        if response.body.len() > MAX_BODY {
+            return Err(type_error("responseProcessor: fetch output exceeds 8 MiB"));
+        }
+        outcome.headers = response.headers.into_iter().collect();
+        outcome.body = response.body;
+    }
+    response_value(context, &outcome, config.response_type)
 }
 
 struct Prepared {
@@ -597,13 +666,30 @@ fn read_body(mut response: reqwest::blocking::Response) -> Result<Vec<u8>, Strin
     Ok(body)
 }
 
-fn response_value(context: &mut Context, outcome: &Outcome, as_json: bool) -> JsResult<JsValue> {
-    let data = if as_json {
-        let json = serde_json::from_slice::<Value>(&outcome.body)
-            .map_err(|error| type_error_owned(format!("invalid JSON: {error}")))?;
-        JsValue::from_json(&json, context)?
-    } else {
-        JsString::from(String::from_utf8_lossy(&outcome.body).as_ref()).into()
+#[derive(Clone, Copy)]
+enum FetchResponseType {
+    Text,
+    Json,
+    Bytes,
+}
+
+fn response_value(
+    context: &mut Context,
+    outcome: &Outcome,
+    response_type: FetchResponseType,
+) -> JsResult<JsValue> {
+    let data = match response_type {
+        FetchResponseType::Json => {
+            let json = serde_json::from_slice::<Value>(&outcome.body)
+                .map_err(|error| type_error_owned(format!("invalid JSON: {error}")))?;
+            JsValue::from_json(&json, context)?
+        }
+        FetchResponseType::Text => JsString::from(
+            String::from_utf8(outcome.body.clone())
+                .map_err(|_| type_error("invalid UTF-8 response"))?,
+        )
+        .into(),
+        FetchResponseType::Bytes => super::processor_tools::array(outcome.body.clone(), context)?,
     };
     let headers = {
         let mut headers = ObjectInitializer::new(context);
@@ -649,6 +735,7 @@ fn parse_config(value: Option<&JsValue>, context: &mut Context) -> JsResult<Fetc
                 | "data"
                 | "timeout"
                 | "responseType"
+                | "context"
         ) {
             return Err(type_error_owned(format!("unknown config field: {key}")));
         }
@@ -684,11 +771,12 @@ fn parse_config(value: Option<&JsValue>, context: &mut Context) -> JsResult<Fetc
         }
         Some(_) => return Err(type_error("timeout must be a number")),
     };
-    let response_json = match fields.get("responseType") {
-        None | Some(Value::Null) => false,
-        Some(Value::String(value)) if value == "text" => false,
-        Some(Value::String(value)) if value == "json" => true,
-        Some(_) => return Err(type_error("responseType must be text or json")),
+    let response_type = match fields.get("responseType") {
+        None | Some(Value::Null) => FetchResponseType::Text,
+        Some(Value::String(value)) if value == "text" => FetchResponseType::Text,
+        Some(Value::String(value)) if value == "json" => FetchResponseType::Json,
+        Some(Value::String(value)) if value == "bytes" => FetchResponseType::Bytes,
+        Some(_) => return Err(type_error("responseType must be text, json or bytes")),
     };
     Ok(FetchConfig {
         method,
@@ -699,7 +787,12 @@ fn parse_config(value: Option<&JsValue>, context: &mut Context) -> JsResult<Fetc
         body,
         json_body,
         timeout,
-        response_json,
+        response_type,
+        context_json: match fields.get("context") {
+            None => "{}".into(),
+            Some(v) if v.is_object() => v.to_string(),
+            _ => return Err(type_error("context must be an object")),
+        },
     })
 }
 
@@ -714,7 +807,8 @@ impl FetchConfig {
             body: None,
             json_body: false,
             timeout: MAX_TIMEOUT,
-            response_json: false,
+            response_type: FetchResponseType::Text,
+            context_json: "{}".into(),
         }
     }
 }
@@ -861,8 +955,10 @@ mod tests {
             },
         ];
         let state = FetchState {
-            manual_headers: false,
-            headers: HeaderConfig::default(),
+            processor_internal: false,
+            network: NetworkConfig::default(),
+            internal_fetch_count: 0,
+            started: Instant::now(),
             cookies,
             page_url: String::new(),
             allowed_domain: String::new(),

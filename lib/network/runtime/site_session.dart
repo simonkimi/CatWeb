@@ -6,19 +6,22 @@ import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/site_runtime/active_request_hosts.dart';
+import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
-import 'package:catweb/data/site_runtime/site_variable_store.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
+import 'package:catweb/data/site_runtime/site_variable_store.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
+import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 
+import '../interceptor/network_processor_interceptor.dart';
 import 'dio_http_transport.dart';
-import 'header_script_runtime.dart';
-import '../interceptor/site_option_rules_interceptor.dart';
+import 'network_processor_runtime.dart';
+import 'session_cookie_jar.dart';
 
 /// 一个已启用站点的运行时会话。
 ///
@@ -39,13 +42,19 @@ final class SiteSession {
     bool Function() isDark = parserUsesLightTheme,
     Future<List<StoredFetchCookie>> Function()? readCookies,
     bool safeMode = false,
-    WithHeaderDictionary? withHeaderDictionary,
+    WithProcessorDictionary? withProcessorDictionary,
   }) : site = const SiteCompiler().compile(definition),
        documentDio = documentDio,
        imageDio = imageDio,
-       cookieJar = cookieJar ?? CookieJar() {
+       cookieJar =
+           documentDio.interceptors
+               .whereType<CookieManager>()
+               .firstOrNull
+               ?.cookieJar ??
+           cookieJar ??
+           CookieJar() {
     variables = SiteVariableStore(environment);
-    final headers = SiteHeaderScriptRuntime(
+    final processors = SiteNetworkProcessorRuntime(
       options: definition.options,
       variables: variables,
       isDark: isDark,
@@ -56,13 +65,13 @@ final class SiteSession {
               extraDomains: definition.options.activeDomains,
             )
           : '',
-      withDictionary: withHeaderDictionary,
+      withDictionary: withProcessorDictionary,
       lifetime: _lifetime,
     );
     for (final dio in [documentDio, imageDio]) {
       for (final interceptor
-          in dio.interceptors.whereType<SiteOptionRulesInterceptor>()) {
-        interceptor.runScript = headers.run;
+          in dio.interceptors.whereType<NetworkProcessorInterceptor>()) {
+        interceptor.runtime = processors;
       }
     }
     final delegate = DefaultSiteExecutor(
@@ -90,6 +99,13 @@ final class SiteSession {
       dio: imageDio,
       cacheOptions: imageCacheOptions,
       maxConcurrency: imageConcurrency,
+      authenticationIdentity: () => processorFingerprint({
+        'variables': variables.current,
+        'cookies': this.cookieJar is SessionCookieJar
+            ? (this.cookieJar as SessionCookieJar).revision
+            : 0,
+      }),
+      processorIdentity: processorConfigurationFingerprint(definition.options),
       failureMapper: failureMapper,
     );
   }

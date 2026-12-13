@@ -21,7 +21,7 @@ class SideNavigationAction {
 }
 
 class SiteManagerInSidebar extends InheritedWidget {
-  const SiteManagerInSidebar({required super.child});
+  const SiteManagerInSidebar({super.key, required super.child});
 
   static bool of(BuildContext context) {
     return context.getInheritedWidgetOfExactType<SiteManagerInSidebar>() !=

@@ -13,8 +13,8 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/site_config/site_cookies_page.dart';
-import 'package:catweb/ui/pages/site_config/site_settings_section.dart';
 import 'package:catweb/ui/pages/site_config/site_dictionary_section.dart';
+import 'package:catweb/ui/pages/site_config/site_settings_section.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
@@ -114,7 +114,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
                 _valueTile('作者', definition.meta.author),
             ] else
               const CupertinoListTile(
-                title: Text('无效规则，仅支持 schemaVersion 6'),
+                title: Text('无效规则，仅支持 schemaVersion 7'),
                 subtitle: Text('请手动升级旧版本规则'),
               ),
           ],

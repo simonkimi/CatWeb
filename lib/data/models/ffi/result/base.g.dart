@@ -9,6 +9,9 @@ part of 'base.dart';
 _ImageResult _$ImageResultFromJson(Map<String, dynamic> json) => _ImageResult(
   url: json['url'] as String?,
   cacheKey: json['cacheKey'] as String?,
+  processingContext:
+      json['processingContext'] as Map<String, dynamic>? ??
+      const <String, Object?>{},
   width: (json['width'] as num?)?.toDouble(),
   height: (json['height'] as num?)?.toDouble(),
   x: (json['x'] as num?)?.toDouble(),
@@ -19,6 +22,7 @@ Map<String, dynamic> _$ImageResultToJson(_ImageResult instance) =>
     <String, dynamic>{
       'url': instance.url,
       'cacheKey': instance.cacheKey,
+      'processingContext': instance.processingContext,
       'width': instance.width,
       'height': instance.height,
       'x': instance.x,

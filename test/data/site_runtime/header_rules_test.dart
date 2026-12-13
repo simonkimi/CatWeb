@@ -9,132 +9,37 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test(
-    'old options and Header scripts round trip without a schema migration',
-    () {
-      final old = SiteOptions.fromJson({
-        'headers': [
-          {'pattern': '*', 'value': 'X-Fixed=yes'},
-        ],
-      });
-      expect(old.headerScript, isEmpty);
-      final next = old.copyWith(headerScript: r"return {'X-Url': $url};");
-      expect(SiteOptions.fromJson(next.toJson()), next);
-      expect(next.headers, old.headers);
-    },
-  );
-
-  test(
-    'dynamic Headers merge with fixed and request Headers case insensitively',
-    () async {
-      final adapter = _CaptureAdapter();
-      final dio = Dio()..httpClientAdapter = adapter;
-      addTearDown(() => dio.close(force: true));
-      final interceptor = SiteOptionRulesInterceptor(
+  test('fixed request Headers merge case insensitively', () async {
+    final adapter = _CaptureAdapter();
+    final dio = Dio()..httpClientAdapter = adapter;
+    addTearDown(() => dio.close(force: true));
+    dio.interceptors.add(
+      SiteOptionRulesInterceptor(
         const SiteOptions(
-          headerScript: 'script',
           headers: [
-            DomainValueRule(
-              mode: DomainMatchMode.exact,
-              pattern: 'example.com',
-              value: 'x-token=fixed',
-            ),
-            DomainValueRule(mode: DomainMatchMode.all, value: 'X-Fixed=kept'),
-            DomainValueRule(
-              mode: DomainMatchMode.exact,
-              pattern: 'other.test',
-              value: 'X-Other=no',
-            ),
+            DomainValueRule(mode: DomainMatchMode.all, value: 'X-Token=fixed'),
           ],
         ),
-      );
-      interceptor.runScript = (request) async {
-        expect(request.uri.toString(), 'https://example.com/path?q=a+b');
-        return {'X-TOKEN': 'dynamic', 'X-New': 'added'};
-      };
-      dio.interceptors.add(interceptor);
-      await dio.get<String>(
-        'https://example.com/path',
-        queryParameters: {'q': 'a b'},
-        options: Options(headers: {'X-Token': 'request', 'X-Keep': 'request'}),
-      );
-      final headers = adapter.requests.single.headers.map(
-        (key, value) => MapEntry(key.toLowerCase(), value),
-      );
-      expect(headers['x-token'], 'dynamic');
-      expect(headers['x-fixed'], 'kept');
-      expect(headers['x-keep'], 'request');
-      expect(headers['x-new'], 'added');
-      expect(headers.containsKey('x-other'), isFalse);
-      expect(
-        adapter.requests.single.headers.keys.where(
-          (key) => key.toLowerCase() == 'x-token',
-        ),
-        hasLength(1),
-      );
-    },
-  );
-
-  test('empty dynamic result preserves fixed rules and script failure prevents transport', () async {
-    final adapter = _CaptureAdapter();
-    final dio = Dio()..httpClientAdapter = adapter;
-    addTearDown(() => dio.close(force: true));
-    final interceptor = SiteOptionRulesInterceptor(
-      const SiteOptions(
-        headerScript: 'script',
-        headers: [
-          DomainValueRule(mode: DomainMatchMode.all, value: 'X-Fixed=yes'),
-        ],
       ),
     );
-    interceptor.runScript = (_) async => {};
-    dio.interceptors.add(interceptor);
-    await dio.get<String>('https://example.com/');
-    expect(adapter.requests.single.headers['X-Fixed'], 'yes');
-    interceptor.runScript = (_) async => throw StateError('invalid signature');
-    await expectLater(
-      dio.get<String>('https://example.com/'),
-      throwsA(
-        isA<DioException>().having(
-          (e) => e.message,
-          'message',
-          contains('invalid signature'),
-        ),
-      ),
+    await dio.get<String>(
+      'https://example.com/',
+      options: Options(headers: {'x-token': 'request', 'X-Keep': 'yes'}),
     );
-    expect(adapter.requests, hasLength(1));
+    expect(adapter.requests.single.headers['X-Token'], 'fixed');
+    expect(adapter.requests.single.headers['X-Keep'], 'yes');
+    expect(
+      adapter.requests.single.headers.keys.where(
+        (k) => k.toLowerCase() == 'x-token',
+      ),
+      hasLength(1),
+    );
   });
 
-  test('cancellation while computing Headers prevents transport', () async {
-    final adapter = _CaptureAdapter();
-    final dio = Dio()..httpClientAdapter = adapter;
-    addTearDown(() => dio.close(force: true));
-    final token = CancelToken();
-    final interceptor = SiteOptionRulesInterceptor(
-      const SiteOptions(headerScript: 'script'),
-    );
-    interceptor.runScript = (_) async {
-      token.cancel('closed');
-      return {'X-Test': 'value'};
-    };
-    dio.interceptors.add(interceptor);
-    await expectLater(
-      dio.get<String>('https://example.com/', cancelToken: token),
-      throwsA(
-        isA<DioException>().having(
-          (e) => e.type,
-          'type',
-          DioExceptionType.cancel,
-        ),
-      ),
-    );
-    expect(adapter.requests, isEmpty);
-  });
-
-  test('Header variable commits migrate lifetimes and retain concurrent unrelated keys', () async {
+  test('Request processor variable commits migrate lifetimes and retain concurrent unrelated keys', () async {
     final environment = InMemoryEnvironmentStore({'js:token': 'old'});
     final store = SiteVariableStore(environment);
-    final context = HeaderRequestContext(
+    final context = ProcessorRequestContext(
       runtime: ParserRuntimeContext(
         global: environment.current,
         overrides: {'idCode': '42'},
@@ -162,22 +67,19 @@ void main() {
     expect(context.committed.keys, {'js:token', 'js:local'});
   });
 
-  test(
-    'failed Header persistence does not publish operation-local writes',
-    () async {
-      final context = HeaderRequestContext(
-        runtime: ParserRuntimeContext(global: {'js:token': 'old'}),
-        onCommit: (_) async =>
-            throw const PersistenceException('disk full', 'test failure'),
-      );
-      await expectLater(
-        context.commit(EnvironmentPatch(global: {'js:token': 'fresh'})),
-        throwsA(isA<PersistenceException>()),
-      );
-      expect(context.runtime.global['js:token'], 'old');
-      expect(context.committed.isEmpty, isTrue);
-    },
-  );
+  test('failed request processor persistence does not publish operation-local writes', () async {
+    final context = ProcessorRequestContext(
+      runtime: ParserRuntimeContext(global: {'js:token': 'old'}),
+      onCommit: (_) async =>
+          throw const PersistenceException('disk full', 'test failure'),
+    );
+    await expectLater(
+      context.commit(EnvironmentPatch(global: {'js:token': 'fresh'})),
+      throwsA(isA<PersistenceException>()),
+    );
+    expect(context.runtime.global['js:token'], 'old');
+    expect(context.committed.isEmpty, isTrue);
+  });
 }
 
 final class _CaptureAdapter implements HttpClientAdapter {

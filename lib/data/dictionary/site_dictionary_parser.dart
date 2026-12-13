@@ -1,7 +1,7 @@
+import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
-import 'package:catweb/data/dictionary/site_dictionary_service.dart';
 
 /// Reads the binding for every parse so open pages also see imports/removals.
 final class SiteDictionaryParser implements ParserEngine {
@@ -30,7 +30,7 @@ final class SiteDictionaryParser implements ParserEngine {
         readerParser: parser.readerParser,
         autoCompleteParser: parser.autoCompleteParser,
         pageScript: parser.pageScript,
-        headerPageScript: parser.headerPageScript,
+        processorPageScript: parser.processorPageScript,
       ).parse(job, cancellation);
     });
   }
@@ -50,7 +50,7 @@ final class SiteDictionaryParser implements ParserEngine {
         readerParser: parser.readerParser,
         autoCompleteParser: parser.autoCompleteParser,
         pageScript: parser.pageScript,
-        headerPageScript: parser.headerPageScript,
+        processorPageScript: parser.processorPageScript,
       ).runPage(job, cancellation);
     });
   }

@@ -11,6 +11,12 @@ use crate::errors::ParseError;
 pub struct ImageResult {
     pub url: Option<String>,
     pub cache_key: Option<String>,
+    #[serde(
+        default,
+        serialize_with = "serialize_processing_context",
+        deserialize_with = "deserialize_processing_context"
+    )]
+    pub processing_context: Option<String>,
     pub width: Option<f64>,
     pub height: Option<f64>,
     pub x: Option<f64>,
@@ -159,4 +165,32 @@ pub struct AutoCompleteResult {
     #[serde(default)]
     pub environment: ParserEnvironmentPatch,
     pub errors: Vec<ParseError>,
+}
+
+fn serialize_processing_context<S: serde::Serializer>(
+    value: &Option<String>,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
+    use serde::Serialize;
+    let json = value
+        .as_ref()
+        .map(|v| serde_json::from_str::<serde_json::Value>(v).map_err(serde::ser::Error::custom))
+        .transpose()?;
+    json.serialize(serializer)
+}
+fn deserialize_processing_context<'de, D: serde::Deserializer<'de>>(
+    deserializer: D,
+) -> Result<Option<String>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(deserializer)?;
+    value
+        .map(|v| {
+            if v.is_object() {
+                Ok(v.to_string())
+            } else {
+                Err(serde::de::Error::custom(
+                    "processingContext must be an object",
+                ))
+            }
+        })
+        .transpose()
 }

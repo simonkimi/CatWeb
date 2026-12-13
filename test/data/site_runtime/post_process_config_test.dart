@@ -5,7 +5,7 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Existing v6 configs default to no script', () {
+  test('Current configs default to no script', () {
     final config = ParserConfig.fromJson({'format': 'html'});
     expect(config.postProcessScript, isEmpty);
   });

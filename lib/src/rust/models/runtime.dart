@@ -5,20 +5,11 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import '../frb_generated.dart';
-
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
-part 'runtime.freezed.dart';
 
-/// Validated dynamic headers and the variables written while computing them.
-@freezed
-sealed class HeaderScriptOutput with _$HeaderScriptOutput {
-  const factory HeaderScriptOutput({
-    required Map<String, String> headers,
-    required ParserEnvironmentPatch environment,
-  }) = _HeaderScriptOutput;
-}
+import '../frb_generated.dart';
+part 'runtime.freezed.dart';
 
 /// JSON returned by a page script, plus variables the script asked to store.
 @freezed
@@ -90,6 +81,113 @@ sealed class ParserScalar with _$ParserScalar {
   const factory ParserScalar.integer(int field0) = ParserScalar_Integer;
   const factory ParserScalar.number(double field0) = ParserScalar_Number;
   const factory ParserScalar.string(String field0) = ParserScalar_String;
+}
+
+/// A request-local wire snapshot shared by Dio and Rust fetch.
+class ProcessorRequest {
+  final String url;
+  final String method;
+  final Map<String, String> headers;
+  final Uint8List body;
+  final String bodyType;
+  final String target;
+  final String? endpointId;
+  final String? imageVariant;
+
+  /// JSON object supplied by the caller, never shared mutable state.
+  final String contextJson;
+  final int attempt;
+
+  const ProcessorRequest({
+    required this.url,
+    required this.method,
+    required this.headers,
+    required this.body,
+    required this.bodyType,
+    required this.target,
+    this.endpointId,
+    this.imageVariant,
+    required this.contextJson,
+    required this.attempt,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^
+      method.hashCode ^
+      headers.hashCode ^
+      body.hashCode ^
+      bodyType.hashCode ^
+      target.hashCode ^
+      endpointId.hashCode ^
+      imageVariant.hashCode ^
+      contextJson.hashCode ^
+      attempt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProcessorRequest &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          method == other.method &&
+          headers == other.headers &&
+          body == other.body &&
+          bodyType == other.bodyType &&
+          target == other.target &&
+          endpointId == other.endpointId &&
+          imageVariant == other.imageVariant &&
+          contextJson == other.contextJson &&
+          attempt == other.attempt;
+}
+
+class ProcessorResponse {
+  final String url;
+  final int status;
+  final Map<String, String> headers;
+  final Uint8List body;
+
+  const ProcessorResponse({
+    required this.url,
+    required this.status,
+    required this.headers,
+    required this.body,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^ status.hashCode ^ headers.hashCode ^ body.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProcessorResponse &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          status == other.status &&
+          headers == other.headers &&
+          body == other.body;
+}
+
+class RequestProcessorOutput {
+  final ProcessorRequest request;
+  final ParserEnvironmentPatch environment;
+
+  const RequestProcessorOutput({
+    required this.request,
+    required this.environment,
+  });
+
+  @override
+  int get hashCode => request.hashCode ^ environment.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RequestProcessorOutput &&
+          runtimeType == other.runtimeType &&
+          request == other.request &&
+          environment == other.environment;
 }
 
 /// The owner of a named variable. Namespace and lifetime are independent.

@@ -2631,7 +2631,7 @@ $ParserEnvironmentPatchCopyWith<$Res> get environment {
 /// @nodoc
 mixin _$ImageResult {
 
- String? get url; String? get cacheKey; double? get width; double? get height; double? get x; double? get y;
+ String? get url; String? get cacheKey; String? get processingContext; double? get width; double? get height; double? get x; double? get y;
 /// Create a copy of ImageResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2643,20 +2643,20 @@ $ImageResultCopyWith<ImageResult> get copyWith => _$ImageResultCopyWithImpl<Imag
 @override
 bool operator ==(Object other) {
   final _this = this as ImageResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageResult&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.cacheKey, _this.cacheKey) || other.cacheKey == _this.cacheKey)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.x, _this.x) || other.x == _this.x)&&(identical(other.y, _this.y) || other.y == _this.y));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageResult&&(identical(other.url, _this.url) || other.url == _this.url)&&(identical(other.cacheKey, _this.cacheKey) || other.cacheKey == _this.cacheKey)&&(identical(other.processingContext, _this.processingContext) || other.processingContext == _this.processingContext)&&(identical(other.width, _this.width) || other.width == _this.width)&&(identical(other.height, _this.height) || other.height == _this.height)&&(identical(other.x, _this.x) || other.x == _this.x)&&(identical(other.y, _this.y) || other.y == _this.y));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ImageResult;
-  return Object.hash(runtimeType,_this.url,_this.cacheKey,_this.width,_this.height,_this.x,_this.y);
+  return Object.hash(runtimeType,_this.url,_this.cacheKey,_this.processingContext,_this.width,_this.height,_this.x,_this.y);
 }
 
 @override
 String toString() {
   final _this = this as ImageResult;
-  return 'ImageResult(url: ${_this.url}, cacheKey: ${_this.cacheKey}, width: ${_this.width}, height: ${_this.height}, x: ${_this.x}, y: ${_this.y})';
+  return 'ImageResult(url: ${_this.url}, cacheKey: ${_this.cacheKey}, processingContext: ${_this.processingContext}, width: ${_this.width}, height: ${_this.height}, x: ${_this.x}, y: ${_this.y})';
 }
 
 
@@ -2667,7 +2667,7 @@ abstract mixin class $ImageResultCopyWith<$Res>  {
   factory $ImageResultCopyWith(ImageResult value, $Res Function(ImageResult) _then) = _$ImageResultCopyWithImpl;
 @useResult
 $Res call({
- String? url, String? cacheKey, double? width, double? height, double? x, double? y
+ String? url, String? cacheKey, String? processingContext, double? width, double? height, double? x, double? y
 });
 
 
@@ -2684,10 +2684,11 @@ class _$ImageResultCopyWithImpl<$Res>
 
 /// Create a copy of ImageResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? url = freezed,Object? cacheKey = freezed,Object? width = freezed,Object? height = freezed,Object? x = freezed,Object? y = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? url = freezed,Object? cacheKey = freezed,Object? processingContext = freezed,Object? width = freezed,Object? height = freezed,Object? x = freezed,Object? y = freezed,}) {
   return _then(ImageResult(
 url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,cacheKey: freezed == cacheKey ? _self.cacheKey : cacheKey // ignore: cast_nullable_to_non_nullable
+as String?,processingContext: freezed == processingContext ? _self.processingContext : processingContext // ignore: cast_nullable_to_non_nullable
 as String?,width: freezed == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as double?,height: freezed == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
 as double?,x: freezed == x ? _self.x : x // ignore: cast_nullable_to_non_nullable
@@ -2774,10 +2775,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? url,  String? cacheKey,  double? width,  double? height,  double? x,  double? y)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? url,  String? cacheKey,  String? processingContext,  double? width,  double? height,  double? x,  double? y)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ImageResult() when $default != null:
-return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.y);case _:
+return $default(_that.url,_that.cacheKey,_that.processingContext,_that.width,_that.height,_that.x,_that.y);case _:
   return orElse();
 
 }
@@ -2795,10 +2796,10 @@ return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? url,  String? cacheKey,  double? width,  double? height,  double? x,  double? y)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? url,  String? cacheKey,  String? processingContext,  double? width,  double? height,  double? x,  double? y)  $default,) {final _that = this;
 switch (_that) {
 case _ImageResult():
-return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.y);}
+return $default(_that.url,_that.cacheKey,_that.processingContext,_that.width,_that.height,_that.x,_that.y);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2812,10 +2813,10 @@ return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? url,  String? cacheKey,  double? width,  double? height,  double? x,  double? y)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? url,  String? cacheKey,  String? processingContext,  double? width,  double? height,  double? x,  double? y)?  $default,) {final _that = this;
 switch (_that) {
 case _ImageResult() when $default != null:
-return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.y);case _:
+return $default(_that.url,_that.cacheKey,_that.processingContext,_that.width,_that.height,_that.x,_that.y);case _:
   return null;
 
 }
@@ -2827,11 +2828,12 @@ return $default(_that.url,_that.cacheKey,_that.width,_that.height,_that.x,_that.
 
 
 class _ImageResult implements ImageResult {
-  const _ImageResult({this.url, this.cacheKey, this.width, this.height, this.x, this.y});
+  const _ImageResult({this.url, this.cacheKey, this.processingContext, this.width, this.height, this.x, this.y});
   
 
 @override final  String? url;
 @override final  String? cacheKey;
+@override final  String? processingContext;
 @override final  double? width;
 @override final  double? height;
 @override final  double? x;
@@ -2847,18 +2849,18 @@ _$ImageResultCopyWith<_ImageResult> get copyWith => __$ImageResultCopyWithImpl<_
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageResult&&(identical(other.url, url) || other.url == url)&&(identical(other.cacheKey, cacheKey) || other.cacheKey == cacheKey)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageResult&&(identical(other.url, url) || other.url == url)&&(identical(other.cacheKey, cacheKey) || other.cacheKey == cacheKey)&&(identical(other.processingContext, processingContext) || other.processingContext == processingContext)&&(identical(other.width, width) || other.width == width)&&(identical(other.height, height) || other.height == height)&&(identical(other.x, x) || other.x == x)&&(identical(other.y, y) || other.y == y));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,url,cacheKey,width,height,x,y);
+    return Object.hash(runtimeType,url,cacheKey,processingContext,width,height,x,y);
 }
 
 @override
 String toString() {
-    return 'ImageResult(url: $url, cacheKey: $cacheKey, width: $width, height: $height, x: $x, y: $y)';
+    return 'ImageResult(url: $url, cacheKey: $cacheKey, processingContext: $processingContext, width: $width, height: $height, x: $x, y: $y)';
 }
 
 
@@ -2869,7 +2871,7 @@ abstract mixin class _$ImageResultCopyWith<$Res> implements $ImageResultCopyWith
   factory _$ImageResultCopyWith(_ImageResult value, $Res Function(_ImageResult) _then) = __$ImageResultCopyWithImpl;
 @override @useResult
 $Res call({
- String? url, String? cacheKey, double? width, double? height, double? x, double? y
+ String? url, String? cacheKey, String? processingContext, double? width, double? height, double? x, double? y
 });
 
 
@@ -2886,10 +2888,11 @@ class __$ImageResultCopyWithImpl<$Res>
 
 /// Create a copy of ImageResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? url = freezed,Object? cacheKey = freezed,Object? width = freezed,Object? height = freezed,Object? x = freezed,Object? y = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? url = freezed,Object? cacheKey = freezed,Object? processingContext = freezed,Object? width = freezed,Object? height = freezed,Object? x = freezed,Object? y = freezed,}) {
   return _then(_ImageResult(
 url: freezed == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String?,cacheKey: freezed == cacheKey ? _self.cacheKey : cacheKey // ignore: cast_nullable_to_non_nullable
+as String?,processingContext: freezed == processingContext ? _self.processingContext : processingContext // ignore: cast_nullable_to_non_nullable
 as String?,width: freezed == width ? _self.width : width // ignore: cast_nullable_to_non_nullable
 as double?,height: freezed == height ? _self.height : height // ignore: cast_nullable_to_non_nullable
 as double?,x: freezed == x ? _self.x : x // ignore: cast_nullable_to_non_nullable

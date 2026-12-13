@@ -4,9 +4,9 @@ import 'package:catweb/ui/pages/rules_add_guide/rule_inset_list.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
+import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
-import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
@@ -795,6 +795,7 @@ const _listSections = [
     _SelectorField(ParserSelectorKey.previewHeight, '封面高度'),
     _SelectorField(ParserSelectorKey.previewX, '封面 X 偏移'),
     _SelectorField(ParserSelectorKey.previewY, '封面 Y 偏移'),
+    _SelectorField(ParserSelectorKey.previewProcessingContext, '图片处理参数（JSON）'),
   ]),
   _SelectorSection('标签', [
     _SelectorField(ParserSelectorKey.tag, '标签选择器', onlySelector: true),
@@ -839,6 +840,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.coverHeight, '封面高度'),
     _SelectorField(ParserSelectorKey.coverX, '封面 X 偏移'),
     _SelectorField(ParserSelectorKey.coverY, '封面 Y 偏移'),
+    _SelectorField(ParserSelectorKey.coverProcessingContext, '图片处理参数（JSON）'),
   ]),
   _SelectorSection('标签', [
     _SelectorField(ParserSelectorKey.tag, '标签选择器', onlySelector: true),
@@ -864,6 +866,10 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.commentAvatarHeight, '头像高度'),
     _SelectorField(ParserSelectorKey.commentAvatarX, '头像 X 偏移'),
     _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
+    _SelectorField(
+      ParserSelectorKey.commentAvatarProcessingContext,
+      '图片处理参数（JSON）',
+    ),
   ]),
   _SelectorSection('缩略图', [
     _SelectorField(ParserSelectorKey.thumbnail, '缩略图选择器', onlySelector: true),
@@ -879,6 +885,10 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.thumbnailHeight, '缩略图高度'),
     _SelectorField(ParserSelectorKey.thumbnailX, '缩略图 X 偏移'),
     _SelectorField(ParserSelectorKey.thumbnailY, '缩略图 Y 偏移'),
+    _SelectorField(
+      ParserSelectorKey.thumbnailProcessingContext,
+      '图片处理参数（JSON）',
+    ),
   ]),
   _SelectorSection('元数据', [
     _SelectorField(ParserSelectorKey.nextPage, '下一页'),
@@ -895,6 +905,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.imageHeight, '图片高度'),
     _SelectorField(ParserSelectorKey.imageX, '图片 X 偏移'),
     _SelectorField(ParserSelectorKey.imageY, '图片 Y 偏移'),
+    _SelectorField(ParserSelectorKey.imageProcessingContext, '图片处理参数（JSON）'),
   ]),
   _SelectorSection('大图', [
     _SelectorField(ParserSelectorKey.largerImageUrl, '大图地址'),
@@ -903,6 +914,10 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.largerImageHeight, '大图高度'),
     _SelectorField(ParserSelectorKey.largerImageX, '大图 X 偏移'),
     _SelectorField(ParserSelectorKey.largerImageY, '大图 Y 偏移'),
+    _SelectorField(
+      ParserSelectorKey.largerImageProcessingContext,
+      '图片处理参数（JSON）',
+    ),
   ]),
   _SelectorSection('原图', [
     _SelectorField(ParserSelectorKey.rawImageUrl, '原图地址'),
@@ -911,6 +926,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.rawImageHeight, '原图高度'),
     _SelectorField(ParserSelectorKey.rawImageX, '原图 X 偏移'),
     _SelectorField(ParserSelectorKey.rawImageY, '原图 Y 偏移'),
+    _SelectorField(ParserSelectorKey.rawImageProcessingContext, '图片处理参数（JSON）'),
   ]),
   _SelectorSection('图片信息', [
     _SelectorField(ParserSelectorKey.rating, '级别'),
@@ -942,6 +958,10 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.commentAvatarHeight, '头像高度'),
     _SelectorField(ParserSelectorKey.commentAvatarX, '头像 X 偏移'),
     _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
+    _SelectorField(
+      ParserSelectorKey.commentAvatarProcessingContext,
+      '图片处理参数（JSON）',
+    ),
   ]),
   _SelectorSection('标志位', [
     _SelectorField(ParserSelectorKey.success, '请求成功'),

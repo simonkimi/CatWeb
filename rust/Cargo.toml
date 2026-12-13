@@ -20,8 +20,11 @@ md-5 = "0.10"
 sha1 = "0.10"
 sha2 = "0.10"
 hex = "0.4"
+base64 = "0.22"
+aes = "0.8"
+encoding_rs = "0.8"
 chrono = "0.4"
-reqwest = { version = "0.13", default-features = false, features = ["blocking", "charset", "http2", "rustls-no-provider"] }
+reqwest = { version = "0.13", default-features = false, features = ["blocking", "charset", "gzip", "brotli", "deflate", "http2", "rustls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 regex = "1.13.2"
 rusqlite = { version = "0.38", features = ["bundled"] }

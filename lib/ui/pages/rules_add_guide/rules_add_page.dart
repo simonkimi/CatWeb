@@ -139,7 +139,7 @@ class _RulesEditPageState extends State<RulesEditPage> {
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Text(
-              '原规则不是当前 schema v3 格式。此处是一份新的空白规则，保存后将覆盖原记录。',
+              '原规则无法加载，保存将覆盖原记录。',
               style: TextStyle(fontSize: 13),
             ),
           ),

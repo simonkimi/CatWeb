@@ -5,6 +5,8 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+
 import '../errors.dart';
 import '../frb_generated.dart';
 import '../models/result.dart';
@@ -12,8 +14,6 @@ import '../models/runtime.dart';
 import '../models/selector.dart';
 import '../models/string_result.dart';
 import 'dictionary.dart';
-
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `trace`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `TraceGuard`
@@ -84,36 +84,47 @@ Future<AutoCompleteResult> parseAutoComplete({
   dictionary: dictionary,
 );
 
-/// Compute incremental headers using the same host tools as page scripts.
-Future<HeaderScriptOutput> runHeaderScript({
+/// Transform a request before it reaches the transport.
+Future<RequestProcessorOutput> runRequestProcessor({
   required String source,
-  required String url,
+  required ProcessorRequest request,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
   ParserFetchContext? fetch,
-}) => RustLib.instance.api.crateApiParserRunHeaderScript(
+}) => RustLib.instance.api.crateApiParserRunRequestProcessor(
   source: source,
-  url: url,
+  request: request,
   runtime: runtime,
   dictionary: dictionary,
   fetch: fetch,
 );
 
-/// Page scripts can commit successful Header writes before sending each fetch.
-Future<PageScriptOutput> runPageScriptWithHeaders({
+/// Transform response bytes before document or image decoding.
+Future<ProcessorResponse> runResponseProcessor({
+  required String source,
+  required ProcessorRequest request,
+  required ProcessorResponse response,
+}) => RustLib.instance.api.crateApiParserRunResponseProcessor(
+  source: source,
+  request: request,
+  response: response,
+);
+
+/// Page fetches use the same processors and commit successful request variables.
+Future<PageScriptOutput> runPageScriptWithProcessors({
   required String source,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
   ParserFetchContext? fetch,
-  required String headersJson,
-  required String headerScript,
-  required FutureOr<String> Function(ParserEnvironmentPatch) onHeaderCommit,
-}) => RustLib.instance.api.crateApiParserRunPageScriptWithHeaders(
+  required String optionsJson,
+  required String endpointId,
+  required FutureOr<String> Function(ParserEnvironmentPatch) onRequestCommit,
+}) => RustLib.instance.api.crateApiParserRunPageScriptWithProcessors(
   source: source,
   runtime: runtime,
   dictionary: dictionary,
   fetch: fetch,
-  headersJson: headersJson,
-  headerScript: headerScript,
-  onHeaderCommit: onHeaderCommit,
+  optionsJson: optionsJson,
+  endpointId: endpointId,
+  onRequestCommit: onRequestCommit,
 );

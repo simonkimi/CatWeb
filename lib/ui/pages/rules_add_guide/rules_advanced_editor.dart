@@ -1,5 +1,4 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
-import 'package:catweb/ui/pages/javascript_editor/editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_active_domains_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_domain_value_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
@@ -8,6 +7,8 @@ import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
+import 'rules_processor_editor.dart';
 
 class RulesAdvancedEditor extends StatelessWidget {
   const RulesAdvancedEditor({super.key});
@@ -60,8 +61,12 @@ class RulesAdvancedEditor extends StatelessWidget {
                 editor,
                 title: 'Headers',
                 count: options.headers.length,
-                emptyText: options.headerScript.trim().isEmpty ? null : '脚本已配置',
-                child: _HeaderRulesEditor(editor: editor),
+                child: DomainValueRulesSection(
+                  rules: options.headers,
+                  onChanged: (rules) => editor.updateOptions(
+                    editor.definition.options.copyWith(headers: rules),
+                  ),
+                ),
               ),
               _sheetEntry(
                 context,
@@ -74,6 +79,22 @@ class RulesAdvancedEditor extends StatelessWidget {
                     editor.definition.options.copyWith(cookies: rules),
                   ),
                 ),
+              ),
+              _sheetEntry(
+                context,
+                editor,
+                title: '请求处理器',
+                count: 0,
+                emptyText: options.requestProcessor.enabled ? '已启用' : '未启用',
+                child: RulesProcessorEditor(editor: editor, response: false),
+              ),
+              _sheetEntry(
+                context,
+                editor,
+                title: '响应处理器',
+                count: 0,
+                emptyText: options.responseProcessor.enabled ? '已启用' : '未启用',
+                child: RulesProcessorEditor(editor: editor, response: true),
               ),
               _sheetEntry(
                 context,
@@ -190,54 +211,3 @@ String _cacheLabel(SiteOptions options) => switch (options.cacheMode) {
   SiteCacheMode.permanent => '永久',
   SiteCacheMode.days => '${options.cacheDays} 天',
 };
-
-class _HeaderRulesEditor extends StatelessWidget {
-  const _HeaderRulesEditor({required this.editor});
-  final RulesEditorController editor;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: editor,
-    builder: (context, _) => Column(
-      children: [
-        CupertinoListSection.insetGrouped(
-          hasLeading: false,
-          children: [
-            CupertinoListTile(
-              title: const Text('脚本'),
-              additionalInfo: Text(
-                editor.definition.options.headerScript.trim().isEmpty
-                    ? '未配置'
-                    : '已配置',
-              ),
-              trailing: const CupertinoListTileChevron(),
-              onTap: () async {
-                final script = ValueNotifier(
-                  editor.definition.options.headerScript,
-                );
-                await Navigator.of(context).push<void>(
-                  CupertinoPageRoute(
-                    builder: (_) => JavaScriptEditor(script: script),
-                  ),
-                );
-                editor.updateOptions(
-                  editor.definition.options.copyWith(
-                    headerScript: script.value,
-                  ),
-                );
-                script.dispose();
-              },
-            ),
-          ],
-        ),
-        DomainValueRulesSection(
-          header: '固定规则',
-          rules: editor.definition.options.headers,
-          onChanged: (rules) => editor.updateOptions(
-            editor.definition.options.copyWith(headers: rules),
-          ),
-        ),
-      ],
-    ),
-  );
-}

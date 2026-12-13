@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 220006483;
+  int get rustContentHash => -1957180246;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -133,14 +133,6 @@ abstract class RustLibApi extends BaseApi {
     Dictionary? dictionary,
   });
 
-  Future<HeaderScriptOutput> crateApiParserRunHeaderScript({
-    required String source,
-    required String url,
-    ParserRuntimeContext? runtime,
-    Dictionary? dictionary,
-    ParserFetchContext? fetch,
-  });
-
   Future<PageScriptOutput> crateApiParserRunPageScript({
     required String source,
     ParserRuntimeContext? runtime,
@@ -148,14 +140,28 @@ abstract class RustLibApi extends BaseApi {
     ParserFetchContext? fetch,
   });
 
-  Future<PageScriptOutput> crateApiParserRunPageScriptWithHeaders({
+  Future<PageScriptOutput> crateApiParserRunPageScriptWithProcessors({
     required String source,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
     ParserFetchContext? fetch,
-    required String headersJson,
-    required String headerScript,
-    required FutureOr<String> Function(ParserEnvironmentPatch) onHeaderCommit,
+    required String optionsJson,
+    required String endpointId,
+    required FutureOr<String> Function(ParserEnvironmentPatch) onRequestCommit,
+  });
+
+  Future<RequestProcessorOutput> crateApiParserRunRequestProcessor({
+    required String source,
+    required ProcessorRequest request,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+  });
+
+  Future<ProcessorResponse> crateApiParserRunResponseProcessor({
+    required String source,
+    required ProcessorRequest request,
+    required ProcessorResponse response,
   });
 
   RustArcIncrementStrongCountFnType
@@ -502,53 +508,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  Future<HeaderScriptOutput> crateApiParserRunHeaderScript({
-    required String source,
-    required String url,
-    ParserRuntimeContext? runtime,
-    Dictionary? dictionary,
-    ParserFetchContext? fetch,
-  }) {
-    return handler.executeNormal(
-      NormalTask(
-        callFfi: (port_) {
-          final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(source, serializer);
-          sse_encode_String(url, serializer);
-          sse_encode_opt_box_autoadd_parser_runtime_context(
-            runtime,
-            serializer,
-          );
-          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
-            dictionary,
-            serializer,
-          );
-          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
-          pdeCallFfi(
-            generalizedFrbRustBinding,
-            serializer,
-            funcId: 10,
-            port: port_,
-          );
-        },
-        codec: SseCodec(
-          decodeSuccessData: sse_decode_header_script_output,
-          decodeErrorData: sse_decode_parse_error,
-        ),
-        constMeta: kCrateApiParserRunHeaderScriptConstMeta,
-        argValues: [source, url, runtime, dictionary, fetch],
-        apiImpl: this,
-      ),
-    );
-  }
-
-  TaskConstMeta get kCrateApiParserRunHeaderScriptConstMeta =>
-      const TaskConstMeta(
-        debugName: "run_header_script",
-        argNames: ["source", "url", "runtime", "dictionary", "fetch"],
-      );
-
-  @override
   Future<PageScriptOutput> crateApiParserRunPageScript({
     required String source,
     ParserRuntimeContext? runtime,
@@ -572,7 +531,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 10,
             port: port_,
           );
         },
@@ -594,14 +553,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<PageScriptOutput> crateApiParserRunPageScriptWithHeaders({
+  Future<PageScriptOutput> crateApiParserRunPageScriptWithProcessors({
     required String source,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
     ParserFetchContext? fetch,
-    required String headersJson,
-    required String headerScript,
-    required FutureOr<String> Function(ParserEnvironmentPatch) onHeaderCommit,
+    required String optionsJson,
+    required String endpointId,
+    required FutureOr<String> Function(ParserEnvironmentPatch) onRequestCommit,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -617,12 +576,75 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
-          sse_encode_String(headersJson, serializer);
-          sse_encode_String(headerScript, serializer);
+          sse_encode_String(optionsJson, serializer);
+          sse_encode_String(endpointId, serializer);
           sse_encode_DartFn_Inputs_parser_environment_patch_Output_String_AnyhowException(
-            onHeaderCommit,
+            onRequestCommit,
             serializer,
           );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_page_script_output,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiParserRunPageScriptWithProcessorsConstMeta,
+        argValues: [
+          source,
+          runtime,
+          dictionary,
+          fetch,
+          optionsJson,
+          endpointId,
+          onRequestCommit,
+        ],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiParserRunPageScriptWithProcessorsConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_page_script_with_processors",
+        argNames: [
+          "source",
+          "runtime",
+          "dictionary",
+          "fetch",
+          "optionsJson",
+          "endpointId",
+          "onRequestCommit",
+        ],
+      );
+
+  @override
+  Future<RequestProcessorOutput> crateApiParserRunRequestProcessor({
+    required String source,
+    required ProcessorRequest request,
+    ParserRuntimeContext? runtime,
+    Dictionary? dictionary,
+    ParserFetchContext? fetch,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(source, serializer);
+          sse_encode_box_autoadd_processor_request(request, serializer);
+          sse_encode_opt_box_autoadd_parser_runtime_context(
+            runtime,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_RustOpaque_crateapidictionaryDictionary(
+            dictionary,
+            serializer,
+          );
+          sse_encode_opt_box_autoadd_parser_fetch_context(fetch, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -631,36 +653,57 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
         },
         codec: SseCodec(
-          decodeSuccessData: sse_decode_page_script_output,
+          decodeSuccessData: sse_decode_request_processor_output,
           decodeErrorData: sse_decode_parse_error,
         ),
-        constMeta: kCrateApiParserRunPageScriptWithHeadersConstMeta,
-        argValues: [
-          source,
-          runtime,
-          dictionary,
-          fetch,
-          headersJson,
-          headerScript,
-          onHeaderCommit,
-        ],
+        constMeta: kCrateApiParserRunRequestProcessorConstMeta,
+        argValues: [source, request, runtime, dictionary, fetch],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiParserRunPageScriptWithHeadersConstMeta =>
+  TaskConstMeta get kCrateApiParserRunRequestProcessorConstMeta =>
       const TaskConstMeta(
-        debugName: "run_page_script_with_headers",
-        argNames: [
-          "source",
-          "runtime",
-          "dictionary",
-          "fetch",
-          "headersJson",
-          "headerScript",
-          "onHeaderCommit",
-        ],
+        debugName: "run_request_processor",
+        argNames: ["source", "request", "runtime", "dictionary", "fetch"],
+      );
+
+  @override
+  Future<ProcessorResponse> crateApiParserRunResponseProcessor({
+    required String source,
+    required ProcessorRequest request,
+    required ProcessorResponse response,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(source, serializer);
+          sse_encode_box_autoadd_processor_request(request, serializer);
+          sse_encode_box_autoadd_processor_response(response, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_processor_response,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiParserRunResponseProcessorConstMeta,
+        argValues: [source, request, response],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiParserRunResponseProcessorConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_response_processor",
+        argNames: ["source", "request", "response"],
       );
 
   Future<void> Function(int, dynamic)
@@ -874,6 +917,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProcessorRequest dco_decode_box_autoadd_processor_request(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_processor_request(raw);
+  }
+
+  @protected
+  ProcessorResponse dco_decode_box_autoadd_processor_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_processor_response(raw);
+  }
+
+  @protected
   StringResult dco_decode_box_autoadd_string_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_string_result(raw);
@@ -988,18 +1043,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeaderScriptOutput dco_decode_header_script_output(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    final arr = raw as List<dynamic>;
-    if (arr.length != 2)
-      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return HeaderScriptOutput(
-      headers: dco_decode_Map_String_String_None(arr[0]),
-      environment: dco_decode_parser_environment_patch(arr[1]),
-    );
-  }
-
-  @protected
   int dco_decode_i_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -1040,15 +1083,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ImageResult dco_decode_image_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return ImageResult(
       url: dco_decode_opt_String(arr[0]),
       cacheKey: dco_decode_opt_String(arr[1]),
-      width: dco_decode_opt_box_autoadd_f_64(arr[2]),
-      height: dco_decode_opt_box_autoadd_f_64(arr[3]),
-      x: dco_decode_opt_box_autoadd_f_64(arr[4]),
-      y: dco_decode_opt_box_autoadd_f_64(arr[5]),
+      processingContext: dco_decode_opt_String(arr[2]),
+      width: dco_decode_opt_box_autoadd_f_64(arr[3]),
+      height: dco_decode_opt_box_autoadd_f_64(arr[4]),
+      x: dco_decode_opt_box_autoadd_f_64(arr[5]),
+      y: dco_decode_opt_box_autoadd_f_64(arr[6]),
     );
   }
 
@@ -1385,6 +1429,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProcessorRequest dco_decode_processor_request(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return ProcessorRequest(
+      url: dco_decode_String(arr[0]),
+      method: dco_decode_String(arr[1]),
+      headers: dco_decode_Map_String_String_None(arr[2]),
+      body: dco_decode_list_prim_u_8_strict(arr[3]),
+      bodyType: dco_decode_String(arr[4]),
+      target: dco_decode_String(arr[5]),
+      endpointId: dco_decode_opt_String(arr[6]),
+      imageVariant: dco_decode_opt_String(arr[7]),
+      contextJson: dco_decode_String(arr[8]),
+      attempt: dco_decode_u_32(arr[9]),
+    );
+  }
+
+  @protected
+  ProcessorResponse dco_decode_processor_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return ProcessorResponse(
+      url: dco_decode_String(arr[0]),
+      status: dco_decode_u_16(arr[1]),
+      headers: dco_decode_Map_String_String_None(arr[2]),
+      body: dco_decode_list_prim_u_8_strict(arr[3]),
+    );
+  }
+
+  @protected
   (String, ParserScalar) dco_decode_record_string_parser_scalar(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1412,6 +1490,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       throw Exception('Expected 2 elements, got ${arr.length}');
     }
     return (dco_decode_String(arr[0]), dco_decode_String(arr[1]));
+  }
+
+  @protected
+  RequestProcessorOutput dco_decode_request_processor_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return RequestProcessorOutput(
+      request: dco_decode_processor_request(arr[0]),
+      environment: dco_decode_parser_environment_patch(arr[1]),
+    );
   }
 
   @protected
@@ -1484,6 +1574,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       color: dco_decode_opt_String(arr[1]),
       category: dco_decode_opt_box_autoadd_string_result(arr[2]),
     );
+  }
+
+  @protected
+  int dco_decode_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  int dco_decode_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
   }
 
   @protected
@@ -1694,6 +1796,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProcessorRequest sse_decode_box_autoadd_processor_request(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_processor_request(deserializer));
+  }
+
+  @protected
+  ProcessorResponse sse_decode_box_autoadd_processor_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_processor_response(deserializer));
+  }
+
+  @protected
   StringResult sse_decode_box_autoadd_string_result(
     SseDeserializer deserializer,
   ) {
@@ -1836,19 +1954,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  HeaderScriptOutput sse_decode_header_script_output(
-    SseDeserializer deserializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var var_headers = sse_decode_Map_String_String_None(deserializer);
-    var var_environment = sse_decode_parser_environment_patch(deserializer);
-    return HeaderScriptOutput(
-      headers: var_headers,
-      environment: var_environment,
-    );
-  }
-
-  @protected
   int sse_decode_i_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getInt32();
@@ -1906,6 +2011,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_url = sse_decode_opt_String(deserializer);
     var var_cacheKey = sse_decode_opt_String(deserializer);
+    var var_processingContext = sse_decode_opt_String(deserializer);
     var var_width = sse_decode_opt_box_autoadd_f_64(deserializer);
     var var_height = sse_decode_opt_box_autoadd_f_64(deserializer);
     var var_x = sse_decode_opt_box_autoadd_f_64(deserializer);
@@ -1913,6 +2019,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return ImageResult(
       url: var_url,
       cacheKey: var_cacheKey,
+      processingContext: var_processingContext,
       width: var_width,
       height: var_height,
       x: var_x,
@@ -2417,6 +2524,50 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ProcessorRequest sse_decode_processor_request(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_url = sse_decode_String(deserializer);
+    var var_method = sse_decode_String(deserializer);
+    var var_headers = sse_decode_Map_String_String_None(deserializer);
+    var var_body = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_bodyType = sse_decode_String(deserializer);
+    var var_target = sse_decode_String(deserializer);
+    var var_endpointId = sse_decode_opt_String(deserializer);
+    var var_imageVariant = sse_decode_opt_String(deserializer);
+    var var_contextJson = sse_decode_String(deserializer);
+    var var_attempt = sse_decode_u_32(deserializer);
+    return ProcessorRequest(
+      url: var_url,
+      method: var_method,
+      headers: var_headers,
+      body: var_body,
+      bodyType: var_bodyType,
+      target: var_target,
+      endpointId: var_endpointId,
+      imageVariant: var_imageVariant,
+      contextJson: var_contextJson,
+      attempt: var_attempt,
+    );
+  }
+
+  @protected
+  ProcessorResponse sse_decode_processor_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_url = sse_decode_String(deserializer);
+    var var_status = sse_decode_u_16(deserializer);
+    var var_headers = sse_decode_Map_String_String_None(deserializer);
+    var var_body = sse_decode_list_prim_u_8_strict(deserializer);
+    return ProcessorResponse(
+      url: var_url,
+      status: var_status,
+      headers: var_headers,
+      body: var_body,
+    );
+  }
+
+  @protected
   (String, ParserScalar) sse_decode_record_string_parser_scalar(
     SseDeserializer deserializer,
   ) {
@@ -2444,6 +2595,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_field0 = sse_decode_String(deserializer);
     var var_field1 = sse_decode_String(deserializer);
     return (var_field0, var_field1);
+  }
+
+  @protected
+  RequestProcessorOutput sse_decode_request_processor_output(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_request = sse_decode_processor_request(deserializer);
+    var var_environment = sse_decode_parser_environment_patch(deserializer);
+    return RequestProcessorOutput(
+      request: var_request,
+      environment: var_environment,
+    );
   }
 
   @protected
@@ -2521,6 +2685,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_color = sse_decode_opt_String(deserializer);
     var var_category = sse_decode_opt_box_autoadd_string_result(deserializer);
     return TagResult(text: var_text, color: var_color, category: var_category);
+  }
+
+  @protected
+  int sse_decode_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint16();
+  }
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint32();
   }
 
   @protected
@@ -2756,6 +2932,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_processor_request(
+    ProcessorRequest self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_processor_request(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_processor_response(
+    ProcessorResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_processor_response(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_string_result(
     StringResult self,
     SseSerializer serializer,
@@ -2858,16 +3052,6 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_header_script_output(
-    HeaderScriptOutput self,
-    SseSerializer serializer,
-  ) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_Map_String_String_None(self.headers, serializer);
-    sse_encode_parser_environment_patch(self.environment, serializer);
-  }
-
-  @protected
   void sse_encode_i_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putInt32(self);
@@ -2907,6 +3091,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_String(self.url, serializer);
     sse_encode_opt_String(self.cacheKey, serializer);
+    sse_encode_opt_String(self.processingContext, serializer);
     sse_encode_opt_box_autoadd_f_64(self.width, serializer);
     sse_encode_opt_box_autoadd_f_64(self.height, serializer);
     sse_encode_opt_box_autoadd_f_64(self.x, serializer);
@@ -3332,6 +3517,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_processor_request(
+    ProcessorRequest self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.url, serializer);
+    sse_encode_String(self.method, serializer);
+    sse_encode_Map_String_String_None(self.headers, serializer);
+    sse_encode_list_prim_u_8_strict(self.body, serializer);
+    sse_encode_String(self.bodyType, serializer);
+    sse_encode_String(self.target, serializer);
+    sse_encode_opt_String(self.endpointId, serializer);
+    sse_encode_opt_String(self.imageVariant, serializer);
+    sse_encode_String(self.contextJson, serializer);
+    sse_encode_u_32(self.attempt, serializer);
+  }
+
+  @protected
+  void sse_encode_processor_response(
+    ProcessorResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.url, serializer);
+    sse_encode_u_16(self.status, serializer);
+    sse_encode_Map_String_String_None(self.headers, serializer);
+    sse_encode_list_prim_u_8_strict(self.body, serializer);
+  }
+
+  @protected
   void sse_encode_record_string_parser_scalar(
     (String, ParserScalar) self,
     SseSerializer serializer,
@@ -3359,6 +3574,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.$1, serializer);
     sse_encode_String(self.$2, serializer);
+  }
+
+  @protected
+  void sse_encode_request_processor_output(
+    RequestProcessorOutput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_processor_request(self.request, serializer);
+    sse_encode_parser_environment_patch(self.environment, serializer);
   }
 
   @protected
@@ -3423,6 +3648,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_string_result(self.text, serializer);
     sse_encode_opt_String(self.color, serializer);
     sse_encode_opt_box_autoadd_string_result(self.category, serializer);
+  }
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint16(self);
+  }
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint32(self);
   }
 
   @protected

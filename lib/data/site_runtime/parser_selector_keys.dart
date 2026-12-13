@@ -32,6 +32,7 @@ abstract final class ParserSelectorKey {
   static const previewHeight = 'preview.height';
   static const previewX = 'preview.x';
   static const previewY = 'preview.y';
+  static const previewProcessingContext = 'preview.processingContext';
 
   static const cover = 'cover';
   static const coverUrl = 'cover.url';
@@ -40,6 +41,7 @@ abstract final class ParserSelectorKey {
   static const coverHeight = 'cover.height';
   static const coverX = 'cover.x';
   static const coverY = 'cover.y';
+  static const coverProcessingContext = 'cover.processingContext';
 
   static const image = 'image';
   static const imageUrl = 'image.url';
@@ -48,6 +50,7 @@ abstract final class ParserSelectorKey {
   static const imageHeight = 'image.height';
   static const imageX = 'image.x';
   static const imageY = 'image.y';
+  static const imageProcessingContext = 'image.processingContext';
 
   static const largerImageUrl = 'largerImage.url';
   static const largerImageCacheKey = 'largerImage.cacheKey';
@@ -55,6 +58,7 @@ abstract final class ParserSelectorKey {
   static const largerImageHeight = 'largerImage.height';
   static const largerImageX = 'largerImage.x';
   static const largerImageY = 'largerImage.y';
+  static const largerImageProcessingContext = 'largerImage.processingContext';
 
   static const rawImageUrl = 'rawImage.url';
   static const rawImageCacheKey = 'rawImage.cacheKey';
@@ -62,6 +66,7 @@ abstract final class ParserSelectorKey {
   static const rawImageHeight = 'rawImage.height';
   static const rawImageX = 'rawImage.x';
   static const rawImageY = 'rawImage.y';
+  static const rawImageProcessingContext = 'rawImage.processingContext';
 
   static const thumbnail = 'thumbnail';
   static const thumbnailTarget = 'thumbnail.target';
@@ -71,6 +76,7 @@ abstract final class ParserSelectorKey {
   static const thumbnailHeight = 'thumbnail.height';
   static const thumbnailX = 'thumbnail.x';
   static const thumbnailY = 'thumbnail.y';
+  static const thumbnailProcessingContext = 'thumbnail.processingContext';
 
   static const tag = 'tag';
   static const tagText = 'tag.text';
@@ -93,4 +99,6 @@ abstract final class ParserSelectorKey {
   static const commentAvatarHeight = 'comment.avatar.height';
   static const commentAvatarX = 'comment.avatar.x';
   static const commentAvatarY = 'comment.avatar.y';
+  static const commentAvatarProcessingContext =
+      'comment.avatar.processingContext';
 }

@@ -298,7 +298,7 @@ fn headers_merge_and_internal_fetch_is_manual_without_recursion() {
     });
     let commits = Arc::new(Mutex::new(Vec::new()));
     let captured = commits.clone();
-    let output = super::run_page_script_with_headers(
+    let output = super::run_page_script_with_processors(
         r#"
         $var.set('pending', 'page', 'scope');
         $var.set('token', 'page-stale', 'scope');
@@ -310,13 +310,13 @@ fn headers_merge_and_internal_fetch_is_manual_without_recursion() {
             page_url: format!("{}/page", server.origin), allowed_domain: "127.0.0.1".into(),
             cookies: vec![ParserCookie {name:"saved".into(),value:"secret".into(),domain:"127.0.0.1".into(),path:"/".into(),secure:false,host_only:true,expired:false}],
         },
-        r#"[{"mode":"all","value":"X-Fixed=fixed"},{"mode":"all","value":"x-token=fixed"}]"#,
-        r#"
+        &serde_json::json!({"headers":[{"mode":"all","value":"X-Fixed=fixed"},{"mode":"all","value":"x-token=fixed"}],"requestProcessor":{"enabled":true,"targets":["fetch"],"script":r#"
         const token = $fetch('/token', {headers: {'X-Manual':'yes','Cookie':'explicit=1'}}).data;
         $var.set('token', token, 'global');
         $var.set('local', 'context');
-        return {'X-Token':token,'X-Url':$url,'X-Pending':$var.get('pending')};
-        "#,
+        return {headers:{'X-Token':token,'X-Url':$request.url,'X-Pending':$var.get('pending')}};
+        "#}}).to_string(),
+        "test".into(),
         Arc::new(move |patch| { captured.lock().unwrap().push(patch.clone()); Ok(()) }),
     ).unwrap();
     let value: serde_json::Value = serde_json::from_str(&output.json).unwrap();
@@ -356,6 +356,7 @@ fn headers_merge_and_internal_fetch_is_manual_without_recursion() {
         outer.contains("/outer?q=a+b") && outer.contains("saved=secret"),
         "{outer}"
     );
+    assert!(outer.contains("x-pending: page"));
     assert_eq!(commits.lock().unwrap().len(), 1);
     assert!(commits.lock().unwrap()[0].global.contains_key("js:token"));
     assert!(commits.lock().unwrap()[0].local.contains_key("js:local"));
@@ -365,12 +366,12 @@ fn headers_merge_and_internal_fetch_is_manual_without_recursion() {
 }
 
 #[test]
-fn header_commit_survives_outer_script_failure_and_commit_errors_stop_fetch() {
+fn request_commit_survives_outer_script_failure_and_commit_errors_stop_fetch() {
     use std::sync::{Arc, Mutex};
     let server = serve(|_| text_response("ok", ""));
     let commits = Arc::new(Mutex::new(Vec::new()));
     let captured = commits.clone();
-    let result = super::run_page_script_with_headers(
+    let result = super::run_page_script_with_processors(
         "$fetch('/outer'); throw Error('page failed');",
         ParserRuntimeContext::default(),
         None,
@@ -378,8 +379,8 @@ fn header_commit_survives_outer_script_failure_and_commit_errors_stop_fetch() {
             page_url: server.origin.clone(),
             ..Default::default()
         },
-        "[]",
-        "$var.set('token', 'fresh', 'global'); return {};",
+        &serde_json::json!({"requestProcessor":{"enabled":true,"targets":["fetch"],"script":"$var.set('token', 'fresh', 'global'); return {};"}}).to_string(),
+        "test".into(),
         Arc::new(move |patch| {
             captured.lock().unwrap().push(patch.clone());
             Ok(())
@@ -391,7 +392,7 @@ fn header_commit_survives_outer_script_failure_and_commit_errors_stop_fetch() {
         .requests
         .recv_timeout(Duration::from_secs(5))
         .unwrap();
-    let result = super::run_page_script_with_headers(
+    let result = super::run_page_script_with_processors(
         "$fetch('/never'); return {};",
         ParserRuntimeContext::default(),
         None,
@@ -399,8 +400,8 @@ fn header_commit_survives_outer_script_failure_and_commit_errors_stop_fetch() {
             page_url: server.origin,
             ..Default::default()
         },
-        "[]",
-        "$var.set('token', 'fresh', 'global'); return {};",
+        &serde_json::json!({"requestProcessor":{"enabled":true,"targets":["fetch"],"script":"$var.set('token', 'fresh', 'global'); return {};"}}).to_string(),
+        "test".into(),
         Arc::new(|_| Err("persistence failed".into())),
     );
     assert!(result.unwrap_err().message.contains("persistence failed"));
@@ -413,17 +414,22 @@ fn header_commit_survives_outer_script_failure_and_commit_errors_stop_fetch() {
 }
 
 #[test]
-fn header_internal_fetch_respects_safe_mode() {
-    let output = super::run_header_script(
-        "const r = $fetch('http://127.0.0.1:1/blocked'); return {'X-Blocked': String(r === null)};",
-        "https://allowed.test/page",
-        ParserRuntimeContext::default(),
-        None,
-        ParserFetchContext {
-            allowed_domain: "allowed.test".into(),
-            ..Default::default()
-        },
-    )
-    .unwrap();
-    assert_eq!(output.headers["x-blocked"], "true");
+fn fetch_bytes_preserves_non_utf8_response_data() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    let server = thread::spawn(move || {
+        let (mut stream, _) = listener.accept().unwrap();
+        stream
+            .set_read_timeout(Some(Duration::from_secs(2)))
+            .unwrap();
+        let _ = read_request(&mut stream);
+        stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 4\r\nContent-Type: application/octet-stream\r\nConnection: close\r\n\r\n").unwrap();
+        stream.write_all(&[0, 255, 1, 137]).unwrap();
+    });
+    let value = run(
+        ParserFetchContext { page_url: origin, ..Default::default() },
+        "const response = $fetch('/bytes', {responseType: 'bytes'}); return {bytes: Array.from(response.data)};",
+    ).unwrap();
+    assert_eq!(value["bytes"], serde_json::json!([0, 255, 1, 137]));
+    server.join().unwrap();
 }

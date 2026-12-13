@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:catweb/data/controller/settings.dart';
-import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
@@ -9,6 +8,7 @@ import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/image_with_preview.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
@@ -104,6 +104,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     final handle = readerInfo.previewRepository.acquire(
       ImageResourceDescriptor.fromUrl(
         selected.url!,
+        processingContext: selected.processingContext,
         cacheKey: '${selected.cacheKey ?? selected.url}:${selected.url}',
       ),
       variant: ImageResourceVariant.reader,
@@ -316,6 +317,7 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
       readerInfo.previewRepository.refresh(
         ImageResourceDescriptor.fromUrl(
           selected.url!,
+          processingContext: selected.processingContext,
           cacheKey: '${selected.cacheKey ?? selected.url}:${selected.url}',
         ),
         variant: ImageResourceVariant.reader,
