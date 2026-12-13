@@ -252,7 +252,7 @@ final class SiteCompiler {
             'autocomplete link must target autocomplete',
             errors,
           );
-        case GalleryEndpointConfig(:final reader):
+        case GalleryEndpointConfig(:final reader, :final group):
           _requireLink(
             endpoint.id,
             endpoints,
@@ -261,6 +261,30 @@ final class SiteCompiler {
             'reader link must target a reader',
             errors,
           );
+          if (group == null) break;
+          _requireLink(
+            endpoint.id,
+            endpoints,
+            group,
+            {EndpointKind.gallery},
+            'group link must target a gallery',
+            errors,
+          );
+          if (endpoints[group]?.config case GalleryEndpointConfig(
+            reader: final innerReader,
+            group: final innerGroup,
+          )) {
+            if (innerGroup != null) {
+              errors.add(
+                'Endpoint ${endpoint.id} group target cannot contain another group',
+              );
+            }
+            if (innerReader == null || innerReader.trim().isEmpty) {
+              errors.add(
+                'Endpoint ${endpoint.id} group target must configure a reader',
+              );
+            }
+          }
         case ReaderEndpointConfig() || AutocompleteEndpointConfig():
           break;
       }

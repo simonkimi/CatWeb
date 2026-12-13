@@ -23,6 +23,32 @@ Map<String, dynamic> _$PreviewItemToJson(_PreviewItem instance) =>
       'parentData': instance.parentData?.toJson(),
     };
 
+_DetailGroupItem _$DetailGroupItemFromJson(Map<String, dynamic> json) =>
+    _DetailGroupItem(
+      title: json['title'] == null
+          ? null
+          : StringResult.fromJson(json['title'] as Map<String, dynamic>),
+      imageCount: (json['imageCount'] as num?)?.toInt(),
+      previewImage: json['previewImage'] == null
+          ? null
+          : ImageResult.fromJson(json['previewImage'] as Map<String, dynamic>),
+      target: json['target'] as String?,
+      parentData: json['parentData'] == null
+          ? null
+          : DocumentFragment.fromJson(
+              json['parentData'] as Map<String, dynamic>,
+            ),
+    );
+
+Map<String, dynamic> _$DetailGroupItemToJson(_DetailGroupItem instance) =>
+    <String, dynamic>{
+      'title': instance.title?.toJson(),
+      'imageCount': instance.imageCount,
+      'previewImage': instance.previewImage?.toJson(),
+      'target': instance.target,
+      'parentData': instance.parentData?.toJson(),
+    };
+
 _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
     _DetailParserResult(
       title: json['title'] == null
@@ -47,6 +73,11 @@ _DetailParserResult _$DetailParserResultFromJson(Map<String, dynamic> json) =>
       previews: (json['previews'] as List<dynamic>?)
           ?.map((e) => DetailPreviewItem.fromJson(e as Map<String, dynamic>))
           .toList(),
+      groups:
+          (json['groups'] as List<dynamic>?)
+              ?.map((e) => DetailGroupItem.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <DetailGroupItem>[],
       coverImage: json['coverImage'] == null
           ? null
           : ImageResult.fromJson(json['coverImage'] as Map<String, dynamic>),
@@ -84,6 +115,7 @@ Map<String, dynamic> _$DetailParserResultToJson(_DetailParserResult instance) =>
       'description': instance.description?.toJson(),
       'star': instance.star,
       'previews': instance.previews?.map((e) => e.toJson()).toList(),
+      'groups': instance.groups.map((e) => e.toJson()).toList(),
       'coverImage': instance.coverImage?.toJson(),
       'badges': instance.badges?.map((e) => e.toJson()).toList(),
       'tags': instance.tags?.map((e) => e.toJson()).toList(),

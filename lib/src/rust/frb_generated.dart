@@ -1000,11 +1000,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  GalleryGroupItem dco_decode_gallery_group_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return GalleryGroupItem(
+      parentData: dco_decode_opt_box_autoadd_document_fragment(arr[0]),
+      title: dco_decode_opt_box_autoadd_string_result(arr[1]),
+      imageCount: dco_decode_opt_CastedPrimitive_i_64(arr[2]),
+      previewImage: dco_decode_opt_box_autoadd_image_result(arr[3]),
+      target: dco_decode_opt_String(arr[4]),
+    );
+  }
+
+  @protected
   GalleryParserResult dco_decode_gallery_parser_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 20)
-      throw Exception('unexpected arr length: expect 20 but see ${arr.length}');
+    if (arr.length != 21)
+      throw Exception('unexpected arr length: expect 21 but see ${arr.length}');
     return GalleryParserResult(
       title: dco_decode_opt_box_autoadd_string_result(arr[0]),
       subtitle: dco_decode_opt_box_autoadd_string_result(arr[1]),
@@ -1017,15 +1032,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       countPerPage: dco_decode_opt_CastedPrimitive_i_64(arr[8]),
       coverImage: dco_decode_opt_box_autoadd_image_result(arr[9]),
       previews: dco_decode_list_gallery_preview_item(arr[10]),
-      tags: dco_decode_list_tag_result(arr[11]),
-      badges: dco_decode_list_tag_result(arr[12]),
-      comments: dco_decode_list_comment_result(arr[13]),
-      nextPage: dco_decode_opt_String(arr[14]),
-      isSuccess: dco_decode_opt_box_autoadd_bool(arr[15]),
-      failMessage: dco_decode_opt_box_autoadd_string_result(arr[16]),
-      envs: dco_decode_list_env_result(arr[17]),
-      environment: dco_decode_parser_environment_patch(arr[18]),
-      errors: dco_decode_list_parse_error(arr[19]),
+      groups: dco_decode_list_gallery_group_item(arr[11]),
+      tags: dco_decode_list_tag_result(arr[12]),
+      badges: dco_decode_list_tag_result(arr[13]),
+      comments: dco_decode_list_comment_result(arr[14]),
+      nextPage: dco_decode_opt_String(arr[15]),
+      isSuccess: dco_decode_opt_box_autoadd_bool(arr[16]),
+      failMessage: dco_decode_opt_box_autoadd_string_result(arr[17]),
+      envs: dco_decode_list_env_result(arr[18]),
+      environment: dco_decode_parser_environment_patch(arr[19]),
+      errors: dco_decode_list_parse_error(arr[20]),
     );
   }
 
@@ -1128,6 +1144,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<ExtraSelectorRule> dco_decode_list_extra_selector_rule(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_extra_selector_rule).toList();
+  }
+
+  @protected
+  List<GalleryGroupItem> dco_decode_list_gallery_group_item(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_gallery_group_item).toList();
   }
 
   @protected
@@ -1882,6 +1904,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  GalleryGroupItem sse_decode_gallery_group_item(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_parentData = sse_decode_opt_box_autoadd_document_fragment(
+      deserializer,
+    );
+    var var_title = sse_decode_opt_box_autoadd_string_result(deserializer);
+    var var_imageCount = sse_decode_opt_CastedPrimitive_i_64(deserializer);
+    var var_previewImage = sse_decode_opt_box_autoadd_image_result(
+      deserializer,
+    );
+    var var_target = sse_decode_opt_String(deserializer);
+    return GalleryGroupItem(
+      parentData: var_parentData,
+      title: var_title,
+      imageCount: var_imageCount,
+      previewImage: var_previewImage,
+      target: var_target,
+    );
+  }
+
+  @protected
   GalleryParserResult sse_decode_gallery_parser_result(
     SseDeserializer deserializer,
   ) {
@@ -1899,6 +1942,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_countPerPage = sse_decode_opt_CastedPrimitive_i_64(deserializer);
     var var_coverImage = sse_decode_opt_box_autoadd_image_result(deserializer);
     var var_previews = sse_decode_list_gallery_preview_item(deserializer);
+    var var_groups = sse_decode_list_gallery_group_item(deserializer);
     var var_tags = sse_decode_list_tag_result(deserializer);
     var var_badges = sse_decode_list_tag_result(deserializer);
     var var_comments = sse_decode_list_comment_result(deserializer);
@@ -1922,6 +1966,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       countPerPage: var_countPerPage,
       coverImage: var_coverImage,
       previews: var_previews,
+      groups: var_groups,
       tags: var_tags,
       badges: var_badges,
       comments: var_comments,
@@ -2083,6 +2128,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <ExtraSelectorRule>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_extra_selector_rule(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<GalleryGroupItem> sse_decode_list_gallery_group_item(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <GalleryGroupItem>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_gallery_group_item(deserializer));
     }
     return ans_;
   }
@@ -3013,6 +3072,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_gallery_group_item(
+    GalleryGroupItem self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_document_fragment(self.parentData, serializer);
+    sse_encode_opt_box_autoadd_string_result(self.title, serializer);
+    sse_encode_opt_CastedPrimitive_i_64(self.imageCount, serializer);
+    sse_encode_opt_box_autoadd_image_result(self.previewImage, serializer);
+    sse_encode_opt_String(self.target, serializer);
+  }
+
+  @protected
   void sse_encode_gallery_parser_result(
     GalleryParserResult self,
     SseSerializer serializer,
@@ -3029,6 +3101,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_CastedPrimitive_i_64(self.countPerPage, serializer);
     sse_encode_opt_box_autoadd_image_result(self.coverImage, serializer);
     sse_encode_list_gallery_preview_item(self.previews, serializer);
+    sse_encode_list_gallery_group_item(self.groups, serializer);
     sse_encode_list_tag_result(self.tags, serializer);
     sse_encode_list_tag_result(self.badges, serializer);
     sse_encode_list_comment_result(self.comments, serializer);
@@ -3149,6 +3222,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_extra_selector_rule(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_gallery_group_item(
+    List<GalleryGroupItem> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_gallery_group_item(item, serializer);
     }
   }
 

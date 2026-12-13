@@ -5,8 +5,6 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
-import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-
 import '../errors.dart';
 import '../frb_generated.dart';
 import '../models/result.dart';
@@ -14,6 +12,8 @@ import '../models/runtime.dart';
 import '../models/selector.dart';
 import '../models/string_result.dart';
 import 'dictionary.dart';
+
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `trace`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `TraceGuard`

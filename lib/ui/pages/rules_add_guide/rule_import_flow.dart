@@ -1,8 +1,14 @@
 import 'package:bot_toast/bot_toast.dart';
+import 'package:catweb/data/demo_sites/ehentai_debug_definition.dart';
+import 'package:catweb/data/demo_sites/jmcomic_definition.dart';
+import 'package:catweb/data/demo_sites/safebooru_definition.dart';
 import 'package:catweb/data/site_runtime/rule_import.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rule_import_preview_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rule_scanner_page.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:file_picker/file_picker.dart';
@@ -20,7 +26,24 @@ bool get ruleScanSupported {
   };
 }
 
-enum _RuleImportAction { scan, file }
+enum _RuleImportAction { empty, ehentai, jmcomic, safebooru, scan, file }
+
+/// 内置模板。每次调用使用新的站点 id，避免重复导入撞车。
+SiteDefinition buildBuiltinRule(BuiltinRuleTemplate template) {
+  final stamp = DateTime.now().microsecondsSinceEpoch;
+  return switch (template) {
+    BuiltinRuleTemplate.empty => buildEmptySiteDefinition('site-$stamp'),
+    BuiltinRuleTemplate.ehentai => buildEhentaiDebugDefinition(
+      'ehentai-$stamp',
+    ),
+    BuiltinRuleTemplate.jmcomic => buildJmcomicDefinition('jmcomic-$stamp'),
+    BuiltinRuleTemplate.safebooru => buildSafebooruDefinition(
+      'safebooru-$stamp',
+    ),
+  };
+}
+
+enum BuiltinRuleTemplate { empty, ehentai, jmcomic, safebooru }
 
 Future<void> showRuleImportSheet(BuildContext context) async {
   final action = await showCupertinoSelectDialog<_RuleImportAction>(
@@ -28,6 +51,10 @@ Future<void> showRuleImportSheet(BuildContext context) async {
     title: '导入规则',
     cancelText: '取消',
     items: const [
+      SelectTileItem(title: '空规则', value: _RuleImportAction.empty),
+      SelectTileItem(title: 'E-Hentai', value: _RuleImportAction.ehentai),
+      SelectTileItem(title: '禁漫天堂', value: _RuleImportAction.jmcomic),
+      SelectTileItem(title: 'Safebooru', value: _RuleImportAction.safebooru),
       SelectTileItem(title: '扫码', value: _RuleImportAction.scan),
       SelectTileItem(title: '选择文件', value: _RuleImportAction.file),
     ],
@@ -36,11 +63,35 @@ Future<void> showRuleImportSheet(BuildContext context) async {
   switch (action) {
     case null:
       return;
+    case _RuleImportAction.empty:
+      await _openBuiltin(context, BuiltinRuleTemplate.empty);
+    case _RuleImportAction.ehentai:
+      await _openBuiltin(context, BuiltinRuleTemplate.ehentai);
+    case _RuleImportAction.jmcomic:
+      await _openBuiltin(context, BuiltinRuleTemplate.jmcomic);
+    case _RuleImportAction.safebooru:
+      await _openBuiltin(context, BuiltinRuleTemplate.safebooru);
     case _RuleImportAction.scan:
       await _scan(context);
     case _RuleImportAction.file:
       await importRuleFromFile(context);
   }
+}
+
+Future<void> _openBuiltin(
+  BuildContext context,
+  BuiltinRuleTemplate template,
+) async {
+  final definition = buildBuiltinRule(template);
+  if (template == BuiltinRuleTemplate.empty) {
+    await Navigator.of(context, rootNavigator: true).push<void>(
+      CupertinoPageRoute<void>(
+        builder: (_) => RulesEditPage(initial: definition),
+      ),
+    );
+    return;
+  }
+  await _openPreview(context, const SiteCompiler().compile(definition));
 }
 
 Future<void> _scan(BuildContext context) async {

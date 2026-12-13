@@ -639,7 +639,7 @@ as List<EndpointRule>,
 @override
 @pragma('vm:prefer-inline')
 $SiteMetaCopyWith<$Res> get meta {
-
+  
   return $SiteMetaCopyWith<$Res>(_self.meta, (value) {
     return _then(_self.copyWith(meta: value));
   });
@@ -648,7 +648,7 @@ $SiteMetaCopyWith<$Res> get meta {
 @override
 @pragma('vm:prefer-inline')
 $SiteUpdateCopyWith<$Res> get update {
-
+  
   return $SiteUpdateCopyWith<$Res>(_self.update, (value) {
     return _then(_self.copyWith(update: value));
   });
@@ -657,7 +657,7 @@ $SiteUpdateCopyWith<$Res> get update {
 @override
 @pragma('vm:prefer-inline')
 $SiteOptionsCopyWith<$Res> get options {
-
+  
   return $SiteOptionsCopyWith<$Res>(_self.options, (value) {
     return _then(_self.copyWith(options: value));
   });
@@ -884,7 +884,7 @@ as List<EndpointRule>,
 @override
 @pragma('vm:prefer-inline')
 $SiteMetaCopyWith<$Res> get meta {
-
+  
   return $SiteMetaCopyWith<$Res>(_self.meta, (value) {
     return _then(_self.copyWith(meta: value));
   });
@@ -893,7 +893,7 @@ $SiteMetaCopyWith<$Res> get meta {
 @override
 @pragma('vm:prefer-inline')
 $SiteUpdateCopyWith<$Res> get update {
-
+  
   return $SiteUpdateCopyWith<$Res>(_self.update, (value) {
     return _then(_self.copyWith(update: value));
   });
@@ -902,7 +902,7 @@ $SiteUpdateCopyWith<$Res> get update {
 @override
 @pragma('vm:prefer-inline')
 $SiteOptionsCopyWith<$Res> get options {
-
+  
   return $SiteOptionsCopyWith<$Res>(_self.options, (value) {
     return _then(_self.copyWith(options: value));
   });
@@ -1545,7 +1545,7 @@ as List<String>,
 @override
 @pragma('vm:prefer-inline')
 $NetworkProcessorOptionsCopyWith<$Res> get requestProcessor {
-
+  
   return $NetworkProcessorOptionsCopyWith<$Res>(_self.requestProcessor, (value) {
     return _then(_self.copyWith(requestProcessor: value));
   });
@@ -1554,7 +1554,7 @@ $NetworkProcessorOptionsCopyWith<$Res> get requestProcessor {
 @override
 @pragma('vm:prefer-inline')
 $NetworkProcessorOptionsCopyWith<$Res> get responseProcessor {
-
+  
   return $NetworkProcessorOptionsCopyWith<$Res>(_self.responseProcessor, (value) {
     return _then(_self.copyWith(responseProcessor: value));
   });
@@ -1800,7 +1800,7 @@ as List<String>,
 @override
 @pragma('vm:prefer-inline')
 $NetworkProcessorOptionsCopyWith<$Res> get requestProcessor {
-
+  
   return $NetworkProcessorOptionsCopyWith<$Res>(_self.requestProcessor, (value) {
     return _then(_self.copyWith(requestProcessor: value));
   });
@@ -1809,7 +1809,7 @@ $NetworkProcessorOptionsCopyWith<$Res> get requestProcessor {
 @override
 @pragma('vm:prefer-inline')
 $NetworkProcessorOptionsCopyWith<$Res> get responseProcessor {
-
+  
   return $NetworkProcessorOptionsCopyWith<$Res>(_self.responseProcessor, (value) {
     return _then(_self.copyWith(responseProcessor: value));
   });
@@ -1889,7 +1889,7 @@ as ParserConfig,
 @override
 @pragma('vm:prefer-inline')
 $ParserConfigCopyWith<$Res> get config {
-
+  
   return $ParserConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -2100,7 +2100,7 @@ as ParserConfig,
 @override
 @pragma('vm:prefer-inline')
 $ParserConfigCopyWith<$Res> get config {
-
+  
   return $ParserConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -2390,7 +2390,7 @@ SelectorScript _$SelectorScriptFromJson(
           return JavaScriptSelectorScript.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -2399,7 +2399,7 @@ SelectorScript _$SelectorScriptFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc
@@ -2842,7 +2842,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get script {
-
+  
   return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
     return _then(_self.copyWith(script: value));
   });
@@ -3061,7 +3061,7 @@ as String,
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get script {
-
+  
   return $SelectorScriptCopyWith<$Res>(_self.script, (value) {
     return _then(_self.copyWith(script: value));
   });
@@ -3140,7 +3140,7 @@ as SelectorRule,
 @override
 @pragma('vm:prefer-inline')
 $SelectorRuleCopyWith<$Res> get selector {
-
+  
   return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
     return _then(_self.copyWith(selector: value));
   });
@@ -3349,7 +3349,7 @@ as SelectorRule,
 @override
 @pragma('vm:prefer-inline')
 $SelectorRuleCopyWith<$Res> get selector {
-
+  
   return $SelectorRuleCopyWith<$Res>(_self.selector, (value) {
     return _then(_self.copyWith(selector: value));
   });
@@ -3657,7 +3657,7 @@ EndpointSource _$EndpointSourceFromJson(
           return ParentEndpointSource.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -3666,7 +3666,7 @@ EndpointSource _$EndpointSourceFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc
@@ -3918,7 +3918,7 @@ as EndpointCachePolicy,
 @override
 @pragma('vm:prefer-inline')
 $RequestRuleCopyWith<$Res> get request {
-
+  
   return $RequestRuleCopyWith<$Res>(_self.request, (value) {
     return _then(_self.copyWith(request: value));
   });
@@ -4150,7 +4150,7 @@ as EndpointConfig,
 @override
 @pragma('vm:prefer-inline')
 $EndpointSourceCopyWith<$Res> get source {
-
+  
   return $EndpointSourceCopyWith<$Res>(_self.source, (value) {
     return _then(_self.copyWith(source: value));
   });
@@ -4159,7 +4159,7 @@ $EndpointSourceCopyWith<$Res> get source {
 @override
 @pragma('vm:prefer-inline')
 $EndpointConfigCopyWith<$Res> get config {
-
+  
   return $EndpointConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -4374,7 +4374,7 @@ as EndpointConfig,
 @override
 @pragma('vm:prefer-inline')
 $EndpointSourceCopyWith<$Res> get source {
-
+  
   return $EndpointSourceCopyWith<$Res>(_self.source, (value) {
     return _then(_self.copyWith(source: value));
   });
@@ -4383,7 +4383,7 @@ $EndpointSourceCopyWith<$Res> get source {
 @override
 @pragma('vm:prefer-inline')
 $EndpointConfigCopyWith<$Res> get config {
-
+  
   return $EndpointConfigCopyWith<$Res>(_self.config, (value) {
     return _then(_self.copyWith(config: value));
   });
@@ -4410,7 +4410,7 @@ EndpointConfig _$EndpointConfigFromJson(
           return AutocompleteEndpointConfig.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -4419,7 +4419,7 @@ EndpointConfig _$EndpointConfigFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc
@@ -4538,11 +4538,11 @@ return autocomplete(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult Function()?  reader,TResult Function( int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)?  gallery,TResult Function()?  reader,TResult Function( int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig() when list != null:
 return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig() when gallery != null:
-return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig() when reader != null:
+return gallery(_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig() when reader != null:
 return reader();case AutocompleteEndpointConfig() when autocomplete != null:
 return autocomplete(_that.timeout);case _:
   return orElse();
@@ -4562,11 +4562,11 @@ return autocomplete(_that.timeout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)  list,required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)  gallery,required TResult Function()  reader,required TResult Function( int timeout)  autocomplete,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)  list,required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)  gallery,required TResult Function()  reader,required TResult Function( int timeout)  autocomplete,}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig():
 return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig():
-return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig():
+return gallery(_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig():
 return reader();case AutocompleteEndpointConfig():
 return autocomplete(_that.timeout);}
 }
@@ -4582,11 +4582,11 @@ return autocomplete(_that.timeout);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader)?  gallery,TResult? Function()?  reader,TResult? Function( int timeout)?  autocomplete,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)?  gallery,TResult? Function()?  reader,TResult? Function( int timeout)?  autocomplete,}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig() when list != null:
 return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig() when gallery != null:
-return gallery(_that.pagination,_that.reader);case ReaderEndpointConfig() when reader != null:
+return gallery(_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig() when reader != null:
 return reader();case AutocompleteEndpointConfig() when autocomplete != null:
 return autocomplete(_that.timeout);case _:
   return null;
@@ -4697,7 +4697,7 @@ as ListDisplayStyle,
 @override
 @pragma('vm:prefer-inline')
 $PaginationRuleCopyWith<$Res> get pagination {
-
+  
   return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
     return _then(_self.copyWith(pagination: value));
   });
@@ -4706,7 +4706,7 @@ $PaginationRuleCopyWith<$Res> get pagination {
 @override
 @pragma('vm:prefer-inline')
 $SelectorScriptCopyWith<$Res> get filterScript {
-
+  
   return $SelectorScriptCopyWith<$Res>(_self.filterScript, (value) {
     return _then(_self.copyWith(filterScript: value));
   });
@@ -4717,11 +4717,12 @@ $SelectorScriptCopyWith<$Res> get filterScript {
 
 @JsonSerializable(explicitToJson: true)
 class GalleryEndpointConfig extends EndpointConfig {
-  const GalleryEndpointConfig({required this.pagination, @JsonKey(includeIfNull: false) this.reader,  String? $type}): $type = $type ?? 'gallery',super._();
+  const GalleryEndpointConfig({required this.pagination, @JsonKey(includeIfNull: false) this.reader, @JsonKey(includeIfNull: false) this.group,  String? $type}): $type = $type ?? 'gallery',super._();
   factory GalleryEndpointConfig.fromJson(Map<String, dynamic> json) => _$GalleryEndpointConfigFromJson(json);
 
  final  PaginationRule pagination;
 @JsonKey(includeIfNull: false) final  String? reader;
+@JsonKey(includeIfNull: false) final  String? group;
 
 @JsonKey(name: 'type')
 final String $type;
@@ -4740,18 +4741,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryEndpointConfig&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.reader, reader) || other.reader == reader));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryEndpointConfig&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.reader, reader) || other.reader == reader)&&(identical(other.group, group) || other.group == group));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pagination,reader);
+    return Object.hash(runtimeType,pagination,reader,group);
 }
 
 @override
 String toString() {
-    return 'EndpointConfig.gallery(pagination: $pagination, reader: $reader)';
+    return 'EndpointConfig.gallery(pagination: $pagination, reader: $reader, group: $group)';
 }
 
 
@@ -4762,7 +4763,7 @@ abstract mixin class $GalleryEndpointConfigCopyWith<$Res> implements $EndpointCo
   factory $GalleryEndpointConfigCopyWith(GalleryEndpointConfig value, $Res Function(GalleryEndpointConfig) _then) = _$GalleryEndpointConfigCopyWithImpl;
 @useResult
 $Res call({
- PaginationRule pagination,@JsonKey(includeIfNull: false) String? reader
+ PaginationRule pagination,@JsonKey(includeIfNull: false) String? reader,@JsonKey(includeIfNull: false) String? group
 });
 
 
@@ -4779,10 +4780,11 @@ class _$GalleryEndpointConfigCopyWithImpl<$Res>
 
 /// Create a copy of EndpointConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? pagination = null,Object? reader = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? pagination = null,Object? reader = freezed,Object? group = freezed,}) {
   return _then(GalleryEndpointConfig(
 pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
 as PaginationRule,reader: freezed == reader ? _self.reader : reader // ignore: cast_nullable_to_non_nullable
+as String?,group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
 }
@@ -4792,7 +4794,7 @@ as String?,
 @override
 @pragma('vm:prefer-inline')
 $PaginationRuleCopyWith<$Res> get pagination {
-
+  
   return $PaginationRuleCopyWith<$Res>(_self.pagination, (value) {
     return _then(_self.copyWith(pagination: value));
   });
@@ -5531,7 +5533,7 @@ as bool,
 @override
 @pragma('vm:prefer-inline')
 $RequestBodyRuleCopyWith<$Res> get body {
-
+  
   return $RequestBodyRuleCopyWith<$Res>(_self.body, (value) {
     return _then(_self.copyWith(body: value));
   });
@@ -5758,7 +5760,7 @@ as bool,
 @override
 @pragma('vm:prefer-inline')
 $RequestBodyRuleCopyWith<$Res> get body {
-
+  
   return $RequestBodyRuleCopyWith<$Res>(_self.body, (value) {
     return _then(_self.copyWith(body: value));
   });
@@ -5785,7 +5787,7 @@ RequestBodyRule _$RequestBodyRuleFromJson(
           return TextRequestBodyRule.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -5794,7 +5796,7 @@ RequestBodyRule _$RequestBodyRuleFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc
@@ -6260,7 +6262,7 @@ PaginationRule _$PaginationRuleFromJson(
           return ContinuationPaginationRule.fromJson(
             json
           );
-
+        
           default:
             throw CheckedFromJsonException(
   json,
@@ -6269,7 +6271,7 @@ PaginationRule _$PaginationRuleFromJson(
   'Invalid union type "${json['type']}"!'
 );
         }
-
+      
 }
 
 /// @nodoc

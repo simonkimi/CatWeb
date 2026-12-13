@@ -240,6 +240,18 @@ class SubListNotifier extends ChangeNotifier
   Future<void> loadIndexModel(int index) => loadIndex(index);
 
   @override
+  Future<int> loadBeforeStart() async => 0;
+
+  @override
+  String? chapterTitleAt(int index) => null;
+
+  @override
+  List<ReaderChapter> get chapters => const [];
+
+  @override
+  Future<int> openChapter(int index) async => 0;
+
+  @override
   int get itemCount => pageSnapshot.visibleLength;
 
   @override

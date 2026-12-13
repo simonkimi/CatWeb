@@ -331,4 +331,12 @@ final class _ReaderInfo extends ChangeNotifier
   int? get startReadIndex => 0;
   @override
   Future<void> loadIndexModel(int index) async {}
+  @override
+  Future<int> loadBeforeStart() async => 0;
+  @override
+  String? chapterTitleAt(int index) => null;
+  @override
+  List<ReaderChapter> get chapters => const [];
+  @override
+  Future<int> openChapter(int index) async => 0;
 }

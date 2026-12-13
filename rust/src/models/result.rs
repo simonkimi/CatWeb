@@ -99,6 +99,17 @@ pub struct GalleryPreviewItem {
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
+pub struct GalleryGroupItem {
+    pub parent_data: Option<DocumentFragment>,
+    pub title: Option<StringResult>,
+    pub image_count: Option<i64>,
+    pub preview_image: Option<ImageResult>,
+    pub target: Option<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+#[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ImageReaderResult {
     pub image: Option<ImageResult>,
     pub larger_image: Option<ImageResult>,
@@ -133,6 +144,8 @@ pub struct GalleryParserResult {
     pub count_per_page: Option<i64>,
     pub cover_image: Option<ImageResult>,
     pub previews: Vec<GalleryPreviewItem>,
+    #[serde(default)]
+    pub groups: Vec<GalleryGroupItem>,
     pub tags: Vec<TagResult>,
     pub badges: Vec<TagResult>,
     pub comments: Vec<CommentResult>,

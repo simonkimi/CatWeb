@@ -124,6 +124,8 @@ impl<'d> JsonContext<'d> {
         }
         let extracted = match values.first() {
             Some(Value::String(value)) => value.clone(),
+            Some(Value::Null) if !rule.default_value.is_empty() => rule.default_value.clone(),
+            Some(Value::Null) => return None,
             Some(value) => value.to_string(),
             None if !rule.default_value.is_empty() => rule.default_value.clone(),
             None => {

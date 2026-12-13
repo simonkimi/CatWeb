@@ -25,6 +25,8 @@
 
 列表配置 `parentData` 选择器，画廊预览配置 `thumbnail.parentData` 选择器，通常选 `self`。子页可通过 `${parent:xxx}` 引用原始 JSON 对象，或者使用 parent 数据源直接重解析 HTML/XML/JSON 片段。阅读器切图会一起切换当前页面 ID 和父片段。
 
+画廊可以再挂一层章节。解析器使用 `group`、`group.target`、`group.title`、`group.imageCount`、`group.parentData` 和 `group.url` 等选择器，字段与缩略图对齐。画廊端点的 `group` 指向另一个画廊端点，那个端点必须配置 `reader`，并且自己不能再有 `group`。外层展示章节目录，点进某一话后才请求内层画廊；内层仍是普通画廊，`fetch` 用章节目标再请求，`parent` 解析外层放进 `group.parentData` 的片段。阅读器只读取打开的那一话，翻到本章开头或结尾都不会自动加载相邻章节；从章节列表点另一话会重新打开那一话。没有配置 `group` 的站点仍只使用缩略图。
+
 Safebooru 示例使用 DAPI XML 接口、瀑布流列表和图片查看器，无页面脚本。生成可导入的规则文件：
 
 ```bash

@@ -29,7 +29,7 @@
 
 use crate::api::dictionary::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -821,6 +821,27 @@ impl SseDecode for f64 {
     }
 }
 
+impl SseDecode for crate::models::result::GalleryGroupItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_parentData =
+            <Option<crate::models::selector::DocumentFragment>>::sse_decode(deserializer);
+        let mut var_title =
+            <Option<crate::models::string_result::StringResult>>::sse_decode(deserializer);
+        let mut var_imageCount = <Option<i64>>::sse_decode(deserializer);
+        let mut var_previewImage =
+            <Option<crate::models::result::ImageResult>>::sse_decode(deserializer);
+        let mut var_target = <Option<String>>::sse_decode(deserializer);
+        return crate::models::result::GalleryGroupItem {
+            parent_data: var_parentData,
+            title: var_title,
+            image_count: var_imageCount,
+            preview_image: var_previewImage,
+            target: var_target,
+        };
+    }
+}
+
 impl SseDecode for crate::models::result::GalleryParserResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -842,6 +863,8 @@ impl SseDecode for crate::models::result::GalleryParserResult {
             <Option<crate::models::result::ImageResult>>::sse_decode(deserializer);
         let mut var_previews =
             <Vec<crate::models::result::GalleryPreviewItem>>::sse_decode(deserializer);
+        let mut var_groups =
+            <Vec<crate::models::result::GalleryGroupItem>>::sse_decode(deserializer);
         let mut var_tags = <Vec<crate::models::result::TagResult>>::sse_decode(deserializer);
         let mut var_badges = <Vec<crate::models::result::TagResult>>::sse_decode(deserializer);
         let mut var_comments =
@@ -866,6 +889,7 @@ impl SseDecode for crate::models::result::GalleryParserResult {
             count_per_page: var_countPerPage,
             cover_image: var_coverImage,
             previews: var_previews,
+            groups: var_groups,
             tags: var_tags,
             badges: var_badges,
             comments: var_comments,
@@ -1031,6 +1055,20 @@ impl SseDecode for Vec<crate::models::selector::ExtraSelectorRule> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::models::selector::ExtraSelectorRule>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::models::result::GalleryGroupItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::models::result::GalleryGroupItem>::sse_decode(
                 deserializer,
             ));
         }
@@ -1970,6 +2008,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::ExtraSelectorRul
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::result::GalleryGroupItem {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.parent_data.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.image_count.into_into_dart().into_dart(),
+            self.preview_image.into_into_dart().into_dart(),
+            self.target.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::result::GalleryGroupItem
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::result::GalleryGroupItem>
+    for crate::models::result::GalleryGroupItem
+{
+    fn into_into_dart(self) -> crate::models::result::GalleryGroupItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::models::result::GalleryParserResult {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1984,6 +2046,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::result::GalleryParserResul
             self.count_per_page.into_into_dart().into_dart(),
             self.cover_image.into_into_dart().into_dart(),
             self.previews.into_into_dart().into_dart(),
+            self.groups.into_into_dart().into_dart(),
             self.tags.into_into_dart().into_dart(),
             self.badges.into_into_dart().into_dart(),
             self.comments.into_into_dart().into_dart(),
@@ -2728,6 +2791,20 @@ impl SseEncode for f64 {
     }
 }
 
+impl SseEncode for crate::models::result::GalleryGroupItem {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::models::selector::DocumentFragment>>::sse_encode(
+            self.parent_data,
+            serializer,
+        );
+        <Option<crate::models::string_result::StringResult>>::sse_encode(self.title, serializer);
+        <Option<i64>>::sse_encode(self.image_count, serializer);
+        <Option<crate::models::result::ImageResult>>::sse_encode(self.preview_image, serializer);
+        <Option<String>>::sse_encode(self.target, serializer);
+    }
+}
+
 impl SseEncode for crate::models::result::GalleryParserResult {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2748,6 +2825,7 @@ impl SseEncode for crate::models::result::GalleryParserResult {
         <Option<i64>>::sse_encode(self.count_per_page, serializer);
         <Option<crate::models::result::ImageResult>>::sse_encode(self.cover_image, serializer);
         <Vec<crate::models::result::GalleryPreviewItem>>::sse_encode(self.previews, serializer);
+        <Vec<crate::models::result::GalleryGroupItem>>::sse_encode(self.groups, serializer);
         <Vec<crate::models::result::TagResult>>::sse_encode(self.tags, serializer);
         <Vec<crate::models::result::TagResult>>::sse_encode(self.badges, serializer);
         <Vec<crate::models::result::CommentResult>>::sse_encode(self.comments, serializer);
@@ -2875,6 +2953,16 @@ impl SseEncode for Vec<crate::models::selector::ExtraSelectorRule> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::models::selector::ExtraSelectorRule>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::models::result::GalleryGroupItem> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::models::result::GalleryGroupItem>::sse_encode(item, serializer);
         }
     }
 }
@@ -3450,7 +3538,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -3489,7 +3577,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

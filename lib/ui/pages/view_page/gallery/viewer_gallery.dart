@@ -1,4 +1,9 @@
+import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
+import 'package:catweb/data/models/ffi/result/result.dart';
+import 'package:catweb/data/models/gallery_models.dart';
+import 'package:catweb/data/site_runtime/site_page_source.dart';
+import 'package:catweb/network/runtime/dio_http_transport.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -8,6 +13,7 @@ import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/ui/layout/window_size.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
 import 'package:catweb/ui/widgets/badge.dart';
 import 'package:catweb/ui/widgets/comment_item.dart';
@@ -28,6 +34,7 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:provider/provider.dart';
 
 import 'comment_list.dart';
+import 'chapter_reader_info.dart';
 import 'viewer_gallery_notifier.dart';
 
 class ViewerGalleryFragment extends StatefulWidget {
@@ -96,35 +103,93 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
     final fillRemaining = context.select(
       (ViewerGalleryNotifier n) => n.fillRemaining,
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: CustomScrollView(
-        physics: firstPage == null
-            ? const NeverScrollableScrollPhysics()
-            : null,
-        slivers: [
-          // 上方内容
-          SliverPullToRefresh(onRefresh: notifier.refresh),
-          _buildHeader(context),
-          // 下方内容, 有信息才会展现
-          if (firstPage != null) ...[
-            // 描述
-            SliverToBoxAdapter(child: _buildDescription(context)),
-            SliverToBoxAdapter(child: _buildPreviewList(context)),
-            SliverToBoxAdapter(child: _buildTagList(context)),
-            SliverToBoxAdapter(child: _buildCommentList(context)),
-            const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
+    final showsGroups = context.select(
+      (ViewerGalleryNotifier n) => n.showsGroups,
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final inset = math.max(
+          10.0,
+          (constraints.maxWidth - WindowSize.expanded) / 2,
+        );
+        return CustomScrollView(
+          physics: firstPage == null
+              ? const NeverScrollableScrollPhysics()
+              : null,
+          slivers: [
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: inset),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverPullToRefresh(onRefresh: notifier.refresh),
+                  _buildHeader(context),
+                  if (firstPage != null) ...[
+                    SliverToBoxAdapter(child: _buildDescription(context)),
+                    if (showsGroups) ...[
+                      SliverToBoxAdapter(child: _buildTagList(context)),
+                      ..._buildChapterSlivers(context),
+                    ] else ...[
+                      SliverToBoxAdapter(child: _buildPreviewList(context)),
+                      SliverToBoxAdapter(child: _buildTagList(context)),
+                    ],
+                    SliverToBoxAdapter(child: _buildCommentList(context)),
+                    const SliverPadding(padding: EdgeInsets.only(bottom: 20)),
+                  ],
+                  if (fillRemaining) _buildRemaining(context),
+                ],
+              ),
+            ),
           ],
-
-          // 加载内容, 不一定会展现
-          if (fillRemaining) _buildRemaining(context),
-        ],
-      ),
+        );
+      },
     );
   }
 
+  List<Widget> _buildChapterSlivers(BuildContext context) {
+    final notifier = context.read<ViewerGalleryNotifier>();
+    final chapters = context
+        .select((ViewerGalleryNotifier n) => n.successiveItems)
+        .toList();
+    final imageCount = context.select(
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.imageCount,
+    );
+    final indices = notifier.loadedPreviewIndices;
+    return [
+      SliverToBoxAdapter(
+        child: _sectionHeader(
+          context,
+          '章节',
+          trailing: _buildImageCount(context, imageCount),
+        ),
+      ),
+      if (chapters.isEmpty)
+        const SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Center(child: Text('没有章节')),
+          ),
+        )
+      else
+        SliverList(
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final chapter = chapters[index];
+            return CupertinoListTile(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+              title: Text(
+                _chapterLabel(chapter, index),
+                style: TextStyle(color: FixColor.title.resolveFrom(context)),
+              ),
+              trailing: const CupertinoListTileChevron(),
+              onTap: () => _openReadPage(indices[index]),
+            );
+          }, childCount: chapters.length),
+        ),
+      const SliverToBoxAdapter(child: CupertinoDivider()),
+    ];
+  }
+
   Widget _buildPreviewList(BuildContext context) {
-    ViewerGalleryNotifier notifier = context.read();
+    final notifier = context.read<ViewerGalleryNotifier>();
     final successiveItems = context
         .select((ViewerGalleryNotifier n) => n.successiveItems)
         .toList();
@@ -142,6 +207,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
             scrollDirection: Axis.horizontal,
             itemCount: math.min(successiveItems.length, 60),
             itemBuilder: (context, index) {
+              final item = successiveItems[index];
               return GestureDetector(
                 onTap: () => _openReadPage(indices[index]),
                 child: Padding(
@@ -152,7 +218,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
                       borderRadius: BorderRadius.circular(5),
                       child: PreviewImage(
                         repository: notifier.imageRepository,
-                        model: successiveItems[index].previewImage,
+                        model: item.previewImage,
                         innerImageBuilder: (context, child) {
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(5),
@@ -170,16 +236,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
         const SizedBox(height: 8),
         Row(
           children: [
-            if (imageCount != null)
-              IconText(
-                icon: Icons.image_outlined,
-                text: '$imageCount',
-                iconColor: CupertinoColors.secondaryLabel.resolveFrom(context),
-                style: TextStyle(
-                  fontSize: 13,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
-              ),
+            if (imageCount != null) _buildImageCount(context, imageCount),
             const Expanded(child: SizedBox()),
             _buildShowMore(context, () {
               Navigator.of(context).push(
@@ -199,6 +256,49 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
         const CupertinoDivider(),
       ],
     );
+  }
+
+  Widget _sectionHeader(
+    BuildContext context,
+    String title, {
+    Widget? trailing,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 12, bottom: 6),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: FixColor.title.resolveFrom(context),
+            ),
+          ),
+          const Spacer(),
+          ?trailing,
+        ],
+      ),
+    );
+  }
+
+  Widget _buildImageCount(BuildContext context, int? imageCount) {
+    if (imageCount == null) return const SizedBox.shrink();
+    return IconText(
+      icon: Icons.image_outlined,
+      text: '$imageCount',
+      iconColor: CupertinoColors.secondaryLabel.resolveFrom(context),
+      style: TextStyle(
+        fontSize: 13,
+        color: CupertinoColors.secondaryLabel.resolveFrom(context),
+      ),
+    );
+  }
+
+  String _chapterLabel(GalleryItemModel item, int index) {
+    final title = item.title?.trim();
+    if (title != null && title.isNotEmpty) return title;
+    return '第${index + 1}章';
   }
 
   Widget _buildShowMore(BuildContext context, VoidCallback onTap) {
@@ -233,16 +333,18 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
   }
 
   Widget _buildTagList(BuildContext context) {
+    final tags = context.select(
+      (ViewerGalleryNotifier n) => n.firstPage?.pageData.tags,
+    );
     final badges = context.select(
       (ViewerGalleryNotifier n) => n.firstPage?.pageData.badges,
     );
-    if (badges == null || badges.isEmpty) {
-      return const SizedBox();
-    }
+    final items = <TagResult>[...?tags, ...?badges];
+    if (items.isEmpty) return const SizedBox();
 
-    final tagMaps = <String, List<TagResult>>{'_': []};
+    final tagMaps = <String, List<TagResult>>{};
 
-    for (final tag in badges) {
+    for (final tag in items) {
       final category = tag.category?.raw();
       final key = category == null || category.trim().isEmpty ? '_' : category;
       (tagMaps[key] ??= []).add(tag);
@@ -448,6 +550,10 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
   }
 
   Future<void> _openReadPage([int? startPage]) async {
+    if (notifier.showsGroups) {
+      await _openChapter(startPage ?? 0);
+      return;
+    }
     final item = notifier.itemAt(startPage ?? 0);
     final readerId = switch (widget.endpoint.config) {
       GalleryEndpointConfig(:final reader) => reader,
@@ -478,6 +584,64 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
         ),
       ),
     );
+  }
+
+  Future<void> _openChapter(int groupIndex) async {
+    final groupId = switch (widget.endpoint.config) {
+      GalleryEndpointConfig(:final group) => group,
+      _ => null,
+    };
+    if (groupId == null || notifier.successiveItems.isEmpty) {
+      BotToast.showText(text: '没有章节');
+      return;
+    }
+    final chapterEndpoint = widget.website.endpoint(groupId);
+    final readerId = switch (chapterEndpoint.config) {
+      GalleryEndpointConfig(:final reader) => reader,
+      _ => null,
+    };
+    if (readerId == null || readerId.trim().isEmpty) {
+      BotToast.showText(text: '章节页未配置阅读链接');
+      return;
+    }
+    final index = groupIndex.clamp(0, notifier.successiveItems.length - 1);
+    final info = ChapterReaderInfo(
+      outline: notifier,
+      initialGroupIndex: index,
+      loaderFor: (group) => PagedLoader<GalleryItemModel>(
+        source: MappedSitePageSource<DetailParserResult, GalleryItemModel>(
+          executor: widget.website.session.executor,
+          endpointId: chapterEndpoint.id,
+          context: (group.requestContext ?? widget.requestContext).forItem(
+            group.idCode,
+            group.parentData,
+          ),
+          itemsOf: (payload, context) =>
+              GalleryPageModel(payload, context).items,
+        ),
+        failureMapper: const SiteRuntimeFailureMapper(),
+      ),
+    );
+    try {
+      await info.ensureInitial();
+      if (!mounted) return;
+      if (info.hasFailure || info.itemCount == 0) {
+        BotToast.showText(text: '章节加载失败');
+        return;
+      }
+      await Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => ImageReader(
+            readerInfo: info,
+            endpoint: widget.website.endpoint(readerId),
+            website: widget.website,
+            requestContext: widget.requestContext,
+          ),
+        ),
+      );
+    } finally {
+      info.dispose();
+    }
   }
 
   Widget _buildTitle(BuildContext context) {
@@ -519,6 +683,9 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       (ViewerGalleryNotifier n) => n.firstPage?.pageData.uploadTime?.display(),
     );
 
+    final showsGroups = context.select(
+      (ViewerGalleryNotifier n) => n.showsGroups,
+    );
     if (description == null) {
       return const SizedBox();
     }
@@ -528,6 +695,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (showsGroups) _sectionHeader(context, '简介'),
           DescriptionWidget(text: description),
           const SizedBox(height: 15),
           Text(

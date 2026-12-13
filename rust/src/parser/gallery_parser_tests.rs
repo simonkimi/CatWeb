@@ -9,6 +9,31 @@ fn parse(html: &str, selectors: Value) -> GalleryParserResult {
 }
 
 #[test]
+fn json_null_field_does_not_become_the_text_null() {
+    let config: ParserConfig = serde_json::from_value(json!({
+        "format": "json",
+        "selectors": {
+            "tag": {"queryType": "jsonPath", "selector": "$.category"},
+            "tag.text": {"queryType": "jsonPath", "selector": "$.title"},
+            "badge": {"queryType": "jsonPath", "selector": "$.category_sub"},
+            "badge.text": {"queryType": "jsonPath", "selector": "$.title"}
+        }
+    }))
+    .unwrap();
+    let result = gallery_parser(
+        r#"{"category":{"id":"5","title":"韓漫"},"category_sub":{"id":null,"title":null}}"#,
+        &config,
+    )
+    .unwrap();
+    assert_eq!(
+        result.tags[0].text.as_ref().map(|value| value.raw()),
+        Some("韓漫")
+    );
+    assert!(result.badges[0].text.is_none());
+    assert!(result.errors.is_empty());
+}
+
+#[test]
 fn metadata_only_and_empty_configuration_are_supported() {
     let result = parse("<h1>Gallery</h1>", json!({"title": {"selector": "h1"}}));
     assert_eq!(
@@ -16,6 +41,7 @@ fn metadata_only_and_empty_configuration_are_supported() {
         Some("Gallery")
     );
     assert!(result.previews.is_empty());
+    assert!(result.groups.is_empty());
     assert!(result.comments.is_empty());
     assert!(result.tags.is_empty());
     assert!(result.badges.is_empty());
@@ -288,4 +314,90 @@ fn comment_scripts_keep_order_and_default_tag_text_is_unchanged() {
         Some("Tag")
     );
     assert!(result.errors.is_empty());
+}
+
+#[test]
+fn groups_follow_selectors_and_absent_groups_leave_previews() {
+    let config: ParserConfig = serde_json::from_value(json!({
+        "format": "json",
+        "selectors": {
+            "group": {"queryType": "jsonPath", "selector": "$.series[*]"},
+            "group.target": {"queryType": "jsonPath", "selector": "$.id"},
+            "group.title": {"queryType": "jsonPath", "selector": "$.name"},
+            "group.imageCount": {"queryType": "jsonPath", "selector": "$.count"},
+            "group.url": {"queryType": "jsonPath", "selector": "$.cover"},
+            "thumbnail": {"queryType": "jsonPath", "selector": "$.images[*]"},
+            "thumbnail.target": {"queryType": "jsonPath", "selector": "$.href"},
+            "thumbnail.url": {"queryType": "jsonPath", "selector": "$.src"},
+        }
+    }))
+    .unwrap();
+    let grouped = gallery_parser(
+        r#"{"series":[{"id":"1","name":"第一话","count":12,"cover":"a.jpg"},{"id":"2","name":"第二话"}],"images":[{"href":"page","src":"p.jpg"}]}"#,
+        &config,
+    )
+    .unwrap();
+    assert_eq!(grouped.groups.len(), 2);
+    assert_eq!(grouped.groups[0].target.as_deref(), Some("1"));
+    assert_eq!(
+        grouped.groups[0].title.as_ref().map(|value| value.raw()),
+        Some("第一话")
+    );
+    assert_eq!(grouped.groups[0].image_count, Some(12));
+    assert_eq!(
+        grouped.groups[0]
+            .preview_image
+            .as_ref()
+            .unwrap()
+            .url
+            .as_deref(),
+        Some("a.jpg")
+    );
+    assert_eq!(grouped.groups[1].target.as_deref(), Some("2"));
+    assert!(grouped.groups[1].image_count.is_none());
+    assert!(
+        grouped.groups[1]
+            .preview_image
+            .as_ref()
+            .unwrap()
+            .url
+            .is_none()
+    );
+    assert_eq!(grouped.previews.len(), 1);
+    assert_eq!(grouped.previews[0].target.as_deref(), Some("page"));
+
+    let flat = parse(
+        r#"<div class="thumb"><a href="one"><img src="one.jpg"></a></div>"#,
+        json!({
+            "thumbnail": {"selector": ".thumb"},
+            "thumbnail.target": {"selector": "a", "function": "attribute", "parameter": "href"},
+            "thumbnail.url": {"selector": "img", "function": "attribute", "parameter": "src"},
+        }),
+    );
+    assert!(flat.groups.is_empty());
+    assert_eq!(flat.previews.len(), 1);
+    assert_eq!(flat.previews[0].target.as_deref(), Some("one"));
+}
+
+#[test]
+fn post_process_receives_groups() {
+    let config: ParserConfig = serde_json::from_value(json!({
+        "format": "json",
+        "selectors": {
+            "group": {"queryType": "jsonPath", "selector": "$.series[*]"},
+            "group.target": {"queryType": "jsonPath", "selector": "$.id"},
+        },
+        "postProcessScript": "if (!$arg.groups.length) { $arg.groups = [{target: String($root.id), title: {rawValue: 'only'}}]; } return $arg;"
+    }))
+    .unwrap();
+    let empty = gallery_parser(r#"{"id":9,"series":[]}"#, &config).unwrap();
+    assert_eq!(empty.groups.len(), 1);
+    assert_eq!(empty.groups[0].target.as_deref(), Some("9"));
+    assert_eq!(
+        empty.groups[0].title.as_ref().map(|value| value.raw()),
+        Some("only")
+    );
+    let present = gallery_parser(r#"{"id":9,"series":[{"id":"3"}]}"#, &config).unwrap();
+    assert_eq!(present.groups.len(), 1);
+    assert_eq!(present.groups[0].target.as_deref(), Some("3"));
 }

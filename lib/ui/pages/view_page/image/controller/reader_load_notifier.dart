@@ -25,8 +25,28 @@ abstract interface class ReaderInfo<T extends ImageWithPreviewModel>
   bool get hasNext;
   bool get hasFailure;
   Future<void> loadIndexModel(int index);
+
+  /// 在第一页之前插入内容，返回插入的图片数。普通画廊返回 0。
+  Future<int> loadBeforeStart();
+
+  /// 当前图片所属章节名。没有章节时返回 null。
+  String? chapterTitleAt(int index);
+
+  List<ReaderChapter> get chapters;
+
+  /// 清空已加载图片，从指定章节重新开始，返回新的阅读下标。
+  Future<int> openChapter(int index);
+
   int? get startReadIndex;
   ImageRepository get previewRepository;
+}
+
+/// 阅读器目录里的一章。
+final class ReaderChapter {
+  const ReaderChapter({required this.index, required this.title});
+
+  final int index;
+  final String title;
 }
 
 /// 协调阅读页解析请求和预加载资源优先级的控制器。
@@ -204,6 +224,22 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  Future<void> discardAll() async {
+    if (_disposed) return;
+    for (final subscription in _subscriptions.values) {
+      await subscription.cancel();
+    }
+    _subscriptions.clear();
+    for (final handle in _handles.values) {
+      await handle.release();
+    }
+    _handles.clear();
+    _states.clear();
+    _source.clear();
+    await _loader.forgetAll();
+    if (!_disposed) notifyListeners();
+  }
+
   void retry(int index) {
     if (_disposed || !_handles.containsKey(index)) return;
     if (_states[index] case ResourceFailure<ImageResult>(:final failure)
@@ -270,6 +306,14 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
   final Map<int, ImageQuality> _initialQualities = {};
 
   void refresh(int index) => _refreshIndices.add(index);
+
+  void clear() {
+    _refreshIndices.clear();
+    _results.clear();
+    _contexts.clear();
+    selectedQualities.clear();
+    _initialQualities.clear();
+  }
 
   @override
   Future<ResourceLoadResult<ImageResult>> load(

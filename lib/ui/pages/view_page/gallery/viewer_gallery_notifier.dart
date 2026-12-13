@@ -31,8 +31,23 @@ class ViewerGalleryNotifier extends ChangeNotifier
           executor: website.session.executor,
           endpointId: endpoint.id,
           context: requestContext,
-          itemsOf: (payload, context) =>
-              GalleryPageModel(payload, context).items,
+          itemsOf: (payload, context) {
+            final page = GalleryPageModel(payload, context);
+            if (!showsGroups) return page.items;
+            return [
+              for (final group in page.groups)
+                GalleryItemModel(
+                  DetailPreviewItem(
+                    previewImage: group.previewImage,
+                    target: group.target,
+                    parentData: group.parentData,
+                  ),
+                  group.requestContext,
+                  group.title,
+                  group.imageCount,
+                ),
+            ];
+          },
           onPayload: (payload) {
             firstPage ??= GalleryPageModel(payload);
             if (!_disposed) notifyListeners();
@@ -51,6 +66,12 @@ class ViewerGalleryNotifier extends ChangeNotifier
   bool _disposed = false;
 
   final RefreshController refreshController = RefreshController();
+
+  bool get showsGroups => switch (endpoint.config) {
+    GalleryEndpointConfig(:final group) =>
+      group != null && group.trim().isNotEmpty,
+    _ => false,
+  };
 
   ImageRepository get imageRepository => website.imageRepository;
   List<GalleryItemModel> get successiveItems => loadedItems.toList();
@@ -78,6 +99,18 @@ class ViewerGalleryNotifier extends ChangeNotifier
 
   @override
   Future<void> loadIndexModel(int index) => loadIndex(index);
+
+  @override
+  Future<int> loadBeforeStart() async => 0;
+
+  @override
+  String? chapterTitleAt(int index) => null;
+
+  @override
+  List<ReaderChapter> get chapters => const [];
+
+  @override
+  Future<int> openChapter(int index) async => 0;
 
   @override
   int? get startReadIndex => _startReadIndex;

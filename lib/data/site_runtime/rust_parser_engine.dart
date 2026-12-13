@@ -184,21 +184,27 @@ final class RustParserEngine implements ParserEngine {
         result.errors,
         result,
       );
+      final grouped = _hasNodes(
+        job.parser.config.selectors[ParserSelectorKey.group],
+      );
       final thumbnails = _hasNodes(
         job.parser.config.selectors[ParserSelectorKey.thumbnail],
       );
+      final collection = grouped ? 'group' : 'thumbnail';
+      final itemCount = grouped ? result.groups.length : result.previews.length;
+      final empty = grouped ? result.groups.isEmpty : result.previews.isEmpty;
       return _payload<T>(
         data: _galleryResult(result),
         environment: result.environment,
         continuation: result.nextPage,
-        itemCount: result.previews.length,
-        totalCount: thumbnails ? result.imageCount : null,
-        countPerPage: thumbnails ? result.countPerPage : null,
-        pageCount: thumbnails ? result.pageCount : null,
+        itemCount: itemCount,
+        totalCount: grouped || !thumbnails ? null : result.imageCount,
+        countPerPage: grouped || thumbnails ? result.countPerPage : null,
+        pageCount: grouped || thumbnails ? result.pageCount : null,
         isLast:
-            _failedCollection(result.errors, 'thumbnail') ||
-                result.previews.isEmpty ||
-                !thumbnails
+            _failedCollection(result.errors, collection) ||
+                empty ||
+                !(grouped || thumbnails)
             ? true
             : null,
       );
@@ -631,6 +637,17 @@ model.DetailParserResult _galleryResult(
           previewImage: _image(preview.previewImage),
           target: preview.target,
           parentData: _fragment(preview.parentData),
+        ),
+      )
+      .toList(growable: false),
+  groups: result.groups
+      .map(
+        (group) => model.DetailGroupItem(
+          title: group.title?.toModel(),
+          imageCount: group.imageCount,
+          previewImage: _image(group.previewImage),
+          target: group.target,
+          parentData: _fragment(group.parentData),
         ),
       )
       .toList(growable: false),

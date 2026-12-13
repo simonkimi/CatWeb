@@ -23,6 +23,21 @@ sealed class DetailPreviewItem with _$DetailPreviewItem {
 }
 
 @freezed
+sealed class DetailGroupItem with _$DetailGroupItem {
+  @JsonSerializable(explicitToJson: true)
+  const factory DetailGroupItem({
+    StringResult? title,
+    int? imageCount,
+    ImageResult? previewImage,
+    String? target,
+    DocumentFragment? parentData,
+  }) = _DetailGroupItem;
+
+  factory DetailGroupItem.fromJson(Map<String, dynamic> json) =>
+      _$DetailGroupItemFromJson(json);
+}
+
+@freezed
 sealed class DetailParserResult with _$DetailParserResult {
   @JsonSerializable(explicitToJson: true)
   const factory DetailParserResult({
@@ -36,6 +51,7 @@ sealed class DetailParserResult with _$DetailParserResult {
     StringResult? description,
     double? star,
     List<DetailPreviewItem>? previews,
+    @Default(<DetailGroupItem>[]) List<DetailGroupItem> groups,
     ImageResult? coverImage,
     List<TagResult>? badges,
     List<TagResult>? tags,

@@ -456,6 +456,7 @@ sealed class EndpointRule with _$EndpointRule {
     GalleryEndpointConfig config => copyWith(
       config: config.copyWith(
         reader: config.reader == from ? to : config.reader,
+        group: config.group == from ? to : config.group,
       ),
     ),
     ReaderEndpointConfig() || AutocompleteEndpointConfig() => this,
@@ -482,6 +483,7 @@ sealed class EndpointConfig with _$EndpointConfig {
   const factory EndpointConfig.gallery({
     required PaginationRule pagination,
     @JsonKey(includeIfNull: false) String? reader,
+    @JsonKey(includeIfNull: false) String? group,
   }) = GalleryEndpointConfig;
 
   const factory EndpointConfig.reader() = ReaderEndpointConfig;

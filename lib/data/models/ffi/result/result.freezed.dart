@@ -352,9 +352,370 @@ $DocumentFragmentCopyWith<$Res>? get parentData {
 
 
 /// @nodoc
+mixin _$DetailGroupItem implements DiagnosticableTreeMixin {
+
+ StringResult? get title; int? get imageCount; ImageResult? get previewImage; String? get target; DocumentFragment? get parentData;
+/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$DetailGroupItemCopyWith<DetailGroupItem> get copyWith => _$DetailGroupItemCopyWithImpl<DetailGroupItem>(this as DetailGroupItem, _$identity);
+
+  /// Serializes this DetailGroupItem to a JSON map.
+  Map<String, dynamic> toJson();
+
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+  final _this = this as DetailGroupItem;
+  properties
+    ..add(DiagnosticsProperty('type', 'DetailGroupItem'))
+    ..add(DiagnosticsProperty('title', _this.title))..add(DiagnosticsProperty('imageCount', _this.imageCount))..add(DiagnosticsProperty('previewImage', _this.previewImage))..add(DiagnosticsProperty('target', _this.target))..add(DiagnosticsProperty('parentData', _this.parentData));
+}
+
+@override
+bool operator ==(Object other) {
+  final _this = this as DetailGroupItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DetailGroupItem&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount)&&(identical(other.previewImage, _this.previewImage) || other.previewImage == _this.previewImage)&&(identical(other.target, _this.target) || other.target == _this.target)&&(identical(other.parentData, _this.parentData) || other.parentData == _this.parentData));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as DetailGroupItem;
+  return Object.hash(runtimeType,_this.title,_this.imageCount,_this.previewImage,_this.target,_this.parentData);
+}
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+  final _this = this as DetailGroupItem;
+  return 'DetailGroupItem(title: ${_this.title}, imageCount: ${_this.imageCount}, previewImage: ${_this.previewImage}, target: ${_this.target}, parentData: ${_this.parentData})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $DetailGroupItemCopyWith<$Res>  {
+  factory $DetailGroupItemCopyWith(DetailGroupItem value, $Res Function(DetailGroupItem) _then) = _$DetailGroupItemCopyWithImpl;
+@useResult
+$Res call({
+ StringResult? title, int? imageCount, ImageResult? previewImage, String? target, DocumentFragment? parentData
+});
+
+
+$StringResultCopyWith<$Res>? get title;$ImageResultCopyWith<$Res>? get previewImage;$DocumentFragmentCopyWith<$Res>? get parentData;
+
+}
+/// @nodoc
+class _$DetailGroupItemCopyWithImpl<$Res>
+    implements $DetailGroupItemCopyWith<$Res> {
+  _$DetailGroupItemCopyWithImpl(this._self, this._then);
+
+  final DetailGroupItem _self;
+  final $Res Function(DetailGroupItem) _then;
+
+/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? imageCount = freezed,Object? previewImage = freezed,Object? target = freezed,Object? parentData = freezed,}) {
+  return _then(DetailGroupItem(
+title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as StringResult?,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
+as int?,previewImage: freezed == previewImage ? _self.previewImage : previewImage // ignore: cast_nullable_to_non_nullable
+as ImageResult?,target: freezed == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as String?,parentData: freezed == parentData ? _self.parentData : parentData // ignore: cast_nullable_to_non_nullable
+as DocumentFragment?,
+  ));
+}
+/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get title {
+    if (_self.title == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.title!, (value) {
+    return _then(_self.copyWith(title: value));
+  });
+}/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ImageResultCopyWith<$Res>? get previewImage {
+    if (_self.previewImage == null) {
+    return null;
+  }
+
+  return $ImageResultCopyWith<$Res>(_self.previewImage!, (value) {
+    return _then(_self.copyWith(previewImage: value));
+  });
+}/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DocumentFragmentCopyWith<$Res>? get parentData {
+    if (_self.parentData == null) {
+    return null;
+  }
+
+  return $DocumentFragmentCopyWith<$Res>(_self.parentData!, (value) {
+    return _then(_self.copyWith(parentData: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [DetailGroupItem].
+extension DetailGroupItemPatterns on DetailGroupItem {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _DetailGroupItem value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _DetailGroupItem() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _DetailGroupItem value)  $default,){
+final _that = this;
+switch (_that) {
+case _DetailGroupItem():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _DetailGroupItem value)?  $default,){
+final _that = this;
+switch (_that) {
+case _DetailGroupItem() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? title,  int? imageCount,  ImageResult? previewImage,  String? target,  DocumentFragment? parentData)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _DetailGroupItem() when $default != null:
+return $default(_that.title,_that.imageCount,_that.previewImage,_that.target,_that.parentData);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? title,  int? imageCount,  ImageResult? previewImage,  String? target,  DocumentFragment? parentData)  $default,) {final _that = this;
+switch (_that) {
+case _DetailGroupItem():
+return $default(_that.title,_that.imageCount,_that.previewImage,_that.target,_that.parentData);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? title,  int? imageCount,  ImageResult? previewImage,  String? target,  DocumentFragment? parentData)?  $default,) {final _that = this;
+switch (_that) {
+case _DetailGroupItem() when $default != null:
+return $default(_that.title,_that.imageCount,_that.previewImage,_that.target,_that.parentData);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _DetailGroupItem with DiagnosticableTreeMixin implements DetailGroupItem {
+  const _DetailGroupItem({this.title, this.imageCount, this.previewImage, this.target, this.parentData});
+  factory _DetailGroupItem.fromJson(Map<String, dynamic> json) => _$DetailGroupItemFromJson(json);
+
+@override final  StringResult? title;
+@override final  int? imageCount;
+@override final  ImageResult? previewImage;
+@override final  String? target;
+@override final  DocumentFragment? parentData;
+
+/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$DetailGroupItemCopyWith<_DetailGroupItem> get copyWith => __$DetailGroupItemCopyWithImpl<_DetailGroupItem>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DetailGroupItemToJson(this, );
+}
+@override
+void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    properties
+    ..add(DiagnosticsProperty('type', 'DetailGroupItem'))
+    ..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('imageCount', imageCount))..add(DiagnosticsProperty('previewImage', previewImage))..add(DiagnosticsProperty('target', target))..add(DiagnosticsProperty('parentData', parentData));
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DetailGroupItem&&(identical(other.title, title) || other.title == title)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.previewImage, previewImage) || other.previewImage == previewImage)&&(identical(other.target, target) || other.target == target)&&(identical(other.parentData, parentData) || other.parentData == parentData));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,title,imageCount,previewImage,target,parentData);
+}
+
+@override
+String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
+    return 'DetailGroupItem(title: $title, imageCount: $imageCount, previewImage: $previewImage, target: $target, parentData: $parentData)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$DetailGroupItemCopyWith<$Res> implements $DetailGroupItemCopyWith<$Res> {
+  factory _$DetailGroupItemCopyWith(_DetailGroupItem value, $Res Function(_DetailGroupItem) _then) = __$DetailGroupItemCopyWithImpl;
+@override @useResult
+$Res call({
+ StringResult? title, int? imageCount, ImageResult? previewImage, String? target, DocumentFragment? parentData
+});
+
+
+@override $StringResultCopyWith<$Res>? get title;@override $ImageResultCopyWith<$Res>? get previewImage;@override $DocumentFragmentCopyWith<$Res>? get parentData;
+
+}
+/// @nodoc
+class __$DetailGroupItemCopyWithImpl<$Res>
+    implements _$DetailGroupItemCopyWith<$Res> {
+  __$DetailGroupItemCopyWithImpl(this._self, this._then);
+
+  final _DetailGroupItem _self;
+  final $Res Function(_DetailGroupItem) _then;
+
+/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? imageCount = freezed,Object? previewImage = freezed,Object? target = freezed,Object? parentData = freezed,}) {
+  return _then(_DetailGroupItem(
+title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as StringResult?,imageCount: freezed == imageCount ? _self.imageCount : imageCount // ignore: cast_nullable_to_non_nullable
+as int?,previewImage: freezed == previewImage ? _self.previewImage : previewImage // ignore: cast_nullable_to_non_nullable
+as ImageResult?,target: freezed == target ? _self.target : target // ignore: cast_nullable_to_non_nullable
+as String?,parentData: freezed == parentData ? _self.parentData : parentData // ignore: cast_nullable_to_non_nullable
+as DocumentFragment?,
+  ));
+}
+
+/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$StringResultCopyWith<$Res>? get title {
+    if (_self.title == null) {
+    return null;
+  }
+
+  return $StringResultCopyWith<$Res>(_self.title!, (value) {
+    return _then(_self.copyWith(title: value));
+  });
+}/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$ImageResultCopyWith<$Res>? get previewImage {
+    if (_self.previewImage == null) {
+    return null;
+  }
+
+  return $ImageResultCopyWith<$Res>(_self.previewImage!, (value) {
+    return _then(_self.copyWith(previewImage: value));
+  });
+}/// Create a copy of DetailGroupItem
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$DocumentFragmentCopyWith<$Res>? get parentData {
+    if (_self.parentData == null) {
+    return null;
+  }
+
+  return $DocumentFragmentCopyWith<$Res>(_self.parentData!, (value) {
+    return _then(_self.copyWith(parentData: value));
+  });
+}
+}
+
+
+/// @nodoc
 mixin _$DetailParserResult implements DiagnosticableTreeMixin {
 
- StringResult? get title; StringResult? get subtitle; StringResult? get language; int? get imageCount; StringResult? get uploadTime; int? get countPrePage; int? get pageCount; StringResult? get description; double? get star; List<DetailPreviewItem>? get previews; ImageResult? get coverImage; List<TagResult>? get badges; List<TagResult>? get tags; List<CommentResult>? get comments; String? get nextPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
+ StringResult? get title; StringResult? get subtitle; StringResult? get language; int? get imageCount; StringResult? get uploadTime; int? get countPrePage; int? get pageCount; StringResult? get description; double? get star; List<DetailPreviewItem>? get previews; List<DetailGroupItem> get groups; ImageResult? get coverImage; List<TagResult>? get badges; List<TagResult>? get tags; List<CommentResult>? get comments; String? get nextPage; bool? get isSuccess; StringResult? get failMessage; List<EnvResult> get envs; List<ParserError> get errors;
 /// Create a copy of DetailParserResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -369,26 +730,26 @@ void debugFillProperties(DiagnosticPropertiesBuilder properties) {
   final _this = this as DetailParserResult;
   properties
     ..add(DiagnosticsProperty('type', 'DetailParserResult'))
-    ..add(DiagnosticsProperty('title', _this.title))..add(DiagnosticsProperty('subtitle', _this.subtitle))..add(DiagnosticsProperty('language', _this.language))..add(DiagnosticsProperty('imageCount', _this.imageCount))..add(DiagnosticsProperty('uploadTime', _this.uploadTime))..add(DiagnosticsProperty('countPrePage', _this.countPrePage))..add(DiagnosticsProperty('pageCount', _this.pageCount))..add(DiagnosticsProperty('description', _this.description))..add(DiagnosticsProperty('star', _this.star))..add(DiagnosticsProperty('previews', _this.previews))..add(DiagnosticsProperty('coverImage', _this.coverImage))..add(DiagnosticsProperty('badges', _this.badges))..add(DiagnosticsProperty('tags', _this.tags))..add(DiagnosticsProperty('comments', _this.comments))..add(DiagnosticsProperty('nextPage', _this.nextPage))..add(DiagnosticsProperty('isSuccess', _this.isSuccess))..add(DiagnosticsProperty('failMessage', _this.failMessage))..add(DiagnosticsProperty('envs', _this.envs))..add(DiagnosticsProperty('errors', _this.errors));
+    ..add(DiagnosticsProperty('title', _this.title))..add(DiagnosticsProperty('subtitle', _this.subtitle))..add(DiagnosticsProperty('language', _this.language))..add(DiagnosticsProperty('imageCount', _this.imageCount))..add(DiagnosticsProperty('uploadTime', _this.uploadTime))..add(DiagnosticsProperty('countPrePage', _this.countPrePage))..add(DiagnosticsProperty('pageCount', _this.pageCount))..add(DiagnosticsProperty('description', _this.description))..add(DiagnosticsProperty('star', _this.star))..add(DiagnosticsProperty('previews', _this.previews))..add(DiagnosticsProperty('groups', _this.groups))..add(DiagnosticsProperty('coverImage', _this.coverImage))..add(DiagnosticsProperty('badges', _this.badges))..add(DiagnosticsProperty('tags', _this.tags))..add(DiagnosticsProperty('comments', _this.comments))..add(DiagnosticsProperty('nextPage', _this.nextPage))..add(DiagnosticsProperty('isSuccess', _this.isSuccess))..add(DiagnosticsProperty('failMessage', _this.failMessage))..add(DiagnosticsProperty('envs', _this.envs))..add(DiagnosticsProperty('errors', _this.errors));
 }
 
 @override
 bool operator ==(Object other) {
   final _this = this as DetailParserResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DetailParserResult&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount)&&(identical(other.uploadTime, _this.uploadTime) || other.uploadTime == _this.uploadTime)&&(identical(other.countPrePage, _this.countPrePage) || other.countPrePage == _this.countPrePage)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.star, _this.star) || other.star == _this.star)&&const DeepCollectionEquality().equals(other.previews, _this.previews)&&(identical(other.coverImage, _this.coverImage) || other.coverImage == _this.coverImage)&&const DeepCollectionEquality().equals(other.badges, _this.badges)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DetailParserResult&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.subtitle, _this.subtitle) || other.subtitle == _this.subtitle)&&(identical(other.language, _this.language) || other.language == _this.language)&&(identical(other.imageCount, _this.imageCount) || other.imageCount == _this.imageCount)&&(identical(other.uploadTime, _this.uploadTime) || other.uploadTime == _this.uploadTime)&&(identical(other.countPrePage, _this.countPrePage) || other.countPrePage == _this.countPrePage)&&(identical(other.pageCount, _this.pageCount) || other.pageCount == _this.pageCount)&&(identical(other.description, _this.description) || other.description == _this.description)&&(identical(other.star, _this.star) || other.star == _this.star)&&const DeepCollectionEquality().equals(other.previews, _this.previews)&&const DeepCollectionEquality().equals(other.groups, _this.groups)&&(identical(other.coverImage, _this.coverImage) || other.coverImage == _this.coverImage)&&const DeepCollectionEquality().equals(other.badges, _this.badges)&&const DeepCollectionEquality().equals(other.tags, _this.tags)&&const DeepCollectionEquality().equals(other.comments, _this.comments)&&(identical(other.nextPage, _this.nextPage) || other.nextPage == _this.nextPage)&&(identical(other.isSuccess, _this.isSuccess) || other.isSuccess == _this.isSuccess)&&(identical(other.failMessage, _this.failMessage) || other.failMessage == _this.failMessage)&&const DeepCollectionEquality().equals(other.envs, _this.envs)&&const DeepCollectionEquality().equals(other.errors, _this.errors));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as DetailParserResult;
-  return Object.hashAll([runtimeType,_this.title,_this.subtitle,_this.language,_this.imageCount,_this.uploadTime,_this.countPrePage,_this.pageCount,_this.description,_this.star,const DeepCollectionEquality().hash(_this.previews),_this.coverImage,const DeepCollectionEquality().hash(_this.badges),const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.comments),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors)]);
+  return Object.hashAll([runtimeType,_this.title,_this.subtitle,_this.language,_this.imageCount,_this.uploadTime,_this.countPrePage,_this.pageCount,_this.description,_this.star,const DeepCollectionEquality().hash(_this.previews),const DeepCollectionEquality().hash(_this.groups),_this.coverImage,const DeepCollectionEquality().hash(_this.badges),const DeepCollectionEquality().hash(_this.tags),const DeepCollectionEquality().hash(_this.comments),_this.nextPage,_this.isSuccess,_this.failMessage,const DeepCollectionEquality().hash(_this.envs),const DeepCollectionEquality().hash(_this.errors)]);
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
   final _this = this as DetailParserResult;
-  return 'DetailParserResult(title: ${_this.title}, subtitle: ${_this.subtitle}, language: ${_this.language}, imageCount: ${_this.imageCount}, uploadTime: ${_this.uploadTime}, countPrePage: ${_this.countPrePage}, pageCount: ${_this.pageCount}, description: ${_this.description}, star: ${_this.star}, previews: ${_this.previews}, coverImage: ${_this.coverImage}, badges: ${_this.badges}, tags: ${_this.tags}, comments: ${_this.comments}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
+  return 'DetailParserResult(title: ${_this.title}, subtitle: ${_this.subtitle}, language: ${_this.language}, imageCount: ${_this.imageCount}, uploadTime: ${_this.uploadTime}, countPrePage: ${_this.countPrePage}, pageCount: ${_this.pageCount}, description: ${_this.description}, star: ${_this.star}, previews: ${_this.previews}, groups: ${_this.groups}, coverImage: ${_this.coverImage}, badges: ${_this.badges}, tags: ${_this.tags}, comments: ${_this.comments}, nextPage: ${_this.nextPage}, isSuccess: ${_this.isSuccess}, failMessage: ${_this.failMessage}, envs: ${_this.envs}, errors: ${_this.errors})';
 }
 
 
@@ -399,7 +760,7 @@ abstract mixin class $DetailParserResultCopyWith<$Res>  {
   factory $DetailParserResultCopyWith(DetailParserResult value, $Res Function(DetailParserResult) _then) = _$DetailParserResultCopyWithImpl;
 @useResult
 $Res call({
- StringResult? title, StringResult? subtitle, StringResult? language, int? imageCount, StringResult? uploadTime, int? countPrePage, int? pageCount, StringResult? description, double? star, List<DetailPreviewItem>? previews, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ StringResult? title, StringResult? subtitle, StringResult? language, int? imageCount, StringResult? uploadTime, int? countPrePage, int? pageCount, StringResult? description, double? star, List<DetailPreviewItem>? previews, List<DetailGroupItem> groups, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
@@ -416,7 +777,7 @@ class _$DetailParserResultCopyWithImpl<$Res>
 
 /// Create a copy of DetailParserResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? imageCount = freezed,Object? uploadTime = freezed,Object? countPrePage = freezed,Object? pageCount = freezed,Object? description = freezed,Object? star = freezed,Object? previews = freezed,Object? coverImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? comments = freezed,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? imageCount = freezed,Object? uploadTime = freezed,Object? countPrePage = freezed,Object? pageCount = freezed,Object? description = freezed,Object? star = freezed,Object? previews = freezed,Object? groups = null,Object? coverImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? comments = freezed,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
   return _then(DetailParserResult(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as StringResult?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
@@ -428,7 +789,8 @@ as int?,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore:
 as int?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as StringResult?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
 as double?,previews: freezed == previews ? _self.previews : previews // ignore: cast_nullable_to_non_nullable
-as List<DetailPreviewItem>?,coverImage: freezed == coverImage ? _self.coverImage : coverImage // ignore: cast_nullable_to_non_nullable
+as List<DetailPreviewItem>?,groups: null == groups ? _self.groups : groups // ignore: cast_nullable_to_non_nullable
+as List<DetailGroupItem>,coverImage: freezed == coverImage ? _self.coverImage : coverImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,badges: freezed == badges ? _self.badges : badges // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,tags: freezed == tags ? _self.tags : tags // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,comments: freezed == comments ? _self.comments : comments // ignore: cast_nullable_to_non_nullable
@@ -603,10 +965,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  List<DetailGroupItem> groups,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DetailParserResult() when $default != null:
-return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.groups,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
   return orElse();
 
 }
@@ -624,10 +986,10 @@ return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  List<DetailGroupItem> groups,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)  $default,) {final _that = this;
 switch (_that) {
 case _DetailParserResult():
-return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
+return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.groups,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -641,10 +1003,10 @@ return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( StringResult? title,  StringResult? subtitle,  StringResult? language,  int? imageCount,  StringResult? uploadTime,  int? countPrePage,  int? pageCount,  StringResult? description,  double? star,  List<DetailPreviewItem>? previews,  List<DetailGroupItem> groups,  ImageResult? coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments,  String? nextPage,  bool? isSuccess,  StringResult? failMessage,  List<EnvResult> envs,  List<ParserError> errors)?  $default,) {final _that = this;
 switch (_that) {
 case _DetailParserResult() when $default != null:
-return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
+return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that.uploadTime,_that.countPrePage,_that.pageCount,_that.description,_that.star,_that.previews,_that.groups,_that.coverImage,_that.badges,_that.tags,_that.comments,_that.nextPage,_that.isSuccess,_that.failMessage,_that.envs,_that.errors);case _:
   return null;
 
 }
@@ -656,7 +1018,7 @@ return $default(_that.title,_that.subtitle,_that.language,_that.imageCount,_that
 
 @JsonSerializable(explicitToJson: true)
 class _DetailParserResult with DiagnosticableTreeMixin implements DetailParserResult {
-  const _DetailParserResult({this.title, this.subtitle, this.language, this.imageCount, this.uploadTime, this.countPrePage, this.pageCount, this.description, this.star,  List<DetailPreviewItem>? previews, this.coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParserError> errors}): _previews = previews,_badges = badges,_tags = tags,_comments = comments,_envs = envs,_errors = errors;
+  const _DetailParserResult({this.title, this.subtitle, this.language, this.imageCount, this.uploadTime, this.countPrePage, this.pageCount, this.description, this.star,  List<DetailPreviewItem>? previews,  List<DetailGroupItem> groups = const <DetailGroupItem>[], this.coverImage,  List<TagResult>? badges,  List<TagResult>? tags,  List<CommentResult>? comments, this.nextPage, this.isSuccess, this.failMessage, required  List<EnvResult> envs, required  List<ParserError> errors}): _previews = previews,_groups = groups,_badges = badges,_tags = tags,_comments = comments,_envs = envs,_errors = errors;
   factory _DetailParserResult.fromJson(Map<String, dynamic> json) => _$DetailParserResultFromJson(json);
 
 @override final  StringResult? title;
@@ -675,6 +1037,13 @@ class _DetailParserResult with DiagnosticableTreeMixin implements DetailParserRe
   if (_previews is EqualUnmodifiableListView) return _previews;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(value);
+}
+
+ final  List<DetailGroupItem> _groups;
+@override@JsonKey() List<DetailGroupItem> get groups {
+  if (_groups is EqualUnmodifiableListView) return _groups;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_groups);
 }
 
 @override final  ImageResult? coverImage;
@@ -737,23 +1106,23 @@ Map<String, dynamic> toJson() {
 void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     properties
     ..add(DiagnosticsProperty('type', 'DetailParserResult'))
-    ..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('subtitle', subtitle))..add(DiagnosticsProperty('language', language))..add(DiagnosticsProperty('imageCount', imageCount))..add(DiagnosticsProperty('uploadTime', uploadTime))..add(DiagnosticsProperty('countPrePage', countPrePage))..add(DiagnosticsProperty('pageCount', pageCount))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('star', star))..add(DiagnosticsProperty('previews', previews))..add(DiagnosticsProperty('coverImage', coverImage))..add(DiagnosticsProperty('badges', badges))..add(DiagnosticsProperty('tags', tags))..add(DiagnosticsProperty('comments', comments))..add(DiagnosticsProperty('nextPage', nextPage))..add(DiagnosticsProperty('isSuccess', isSuccess))..add(DiagnosticsProperty('failMessage', failMessage))..add(DiagnosticsProperty('envs', envs))..add(DiagnosticsProperty('errors', errors));
+    ..add(DiagnosticsProperty('title', title))..add(DiagnosticsProperty('subtitle', subtitle))..add(DiagnosticsProperty('language', language))..add(DiagnosticsProperty('imageCount', imageCount))..add(DiagnosticsProperty('uploadTime', uploadTime))..add(DiagnosticsProperty('countPrePage', countPrePage))..add(DiagnosticsProperty('pageCount', pageCount))..add(DiagnosticsProperty('description', description))..add(DiagnosticsProperty('star', star))..add(DiagnosticsProperty('previews', previews))..add(DiagnosticsProperty('groups', groups))..add(DiagnosticsProperty('coverImage', coverImage))..add(DiagnosticsProperty('badges', badges))..add(DiagnosticsProperty('tags', tags))..add(DiagnosticsProperty('comments', comments))..add(DiagnosticsProperty('nextPage', nextPage))..add(DiagnosticsProperty('isSuccess', isSuccess))..add(DiagnosticsProperty('failMessage', failMessage))..add(DiagnosticsProperty('envs', envs))..add(DiagnosticsProperty('errors', errors));
 }
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DetailParserResult&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.language, language) || other.language == language)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.uploadTime, uploadTime) || other.uploadTime == uploadTime)&&(identical(other.countPrePage, countPrePage) || other.countPrePage == countPrePage)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.description, description) || other.description == description)&&(identical(other.star, star) || other.star == star)&&const DeepCollectionEquality().equals(other.previews, _previews)&&(identical(other.coverImage, coverImage) || other.coverImage == coverImage)&&const DeepCollectionEquality().equals(other.badges, _badges)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DetailParserResult&&(identical(other.title, title) || other.title == title)&&(identical(other.subtitle, subtitle) || other.subtitle == subtitle)&&(identical(other.language, language) || other.language == language)&&(identical(other.imageCount, imageCount) || other.imageCount == imageCount)&&(identical(other.uploadTime, uploadTime) || other.uploadTime == uploadTime)&&(identical(other.countPrePage, countPrePage) || other.countPrePage == countPrePage)&&(identical(other.pageCount, pageCount) || other.pageCount == pageCount)&&(identical(other.description, description) || other.description == description)&&(identical(other.star, star) || other.star == star)&&const DeepCollectionEquality().equals(other.previews, _previews)&&const DeepCollectionEquality().equals(other.groups, _groups)&&(identical(other.coverImage, coverImage) || other.coverImage == coverImage)&&const DeepCollectionEquality().equals(other.badges, _badges)&&const DeepCollectionEquality().equals(other.tags, _tags)&&const DeepCollectionEquality().equals(other.comments, _comments)&&(identical(other.nextPage, nextPage) || other.nextPage == nextPage)&&(identical(other.isSuccess, isSuccess) || other.isSuccess == isSuccess)&&(identical(other.failMessage, failMessage) || other.failMessage == failMessage)&&const DeepCollectionEquality().equals(other.envs, _envs)&&const DeepCollectionEquality().equals(other.errors, _errors));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,title,subtitle,language,imageCount,uploadTime,countPrePage,pageCount,description,star,const DeepCollectionEquality().hash(_previews),coverImage,const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_comments),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors)]);
+    return Object.hashAll([runtimeType,title,subtitle,language,imageCount,uploadTime,countPrePage,pageCount,description,star,const DeepCollectionEquality().hash(_previews),const DeepCollectionEquality().hash(_groups),coverImage,const DeepCollectionEquality().hash(_badges),const DeepCollectionEquality().hash(_tags),const DeepCollectionEquality().hash(_comments),nextPage,isSuccess,failMessage,const DeepCollectionEquality().hash(_envs),const DeepCollectionEquality().hash(_errors)]);
 }
 
 @override
 String toString({ DiagnosticLevel minLevel = DiagnosticLevel.info }) {
-    return 'DetailParserResult(title: $title, subtitle: $subtitle, language: $language, imageCount: $imageCount, uploadTime: $uploadTime, countPrePage: $countPrePage, pageCount: $pageCount, description: $description, star: $star, previews: $previews, coverImage: $coverImage, badges: $badges, tags: $tags, comments: $comments, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
+    return 'DetailParserResult(title: $title, subtitle: $subtitle, language: $language, imageCount: $imageCount, uploadTime: $uploadTime, countPrePage: $countPrePage, pageCount: $pageCount, description: $description, star: $star, previews: $previews, groups: $groups, coverImage: $coverImage, badges: $badges, tags: $tags, comments: $comments, nextPage: $nextPage, isSuccess: $isSuccess, failMessage: $failMessage, envs: $envs, errors: $errors)';
 }
 
 
@@ -764,7 +1133,7 @@ abstract mixin class _$DetailParserResultCopyWith<$Res> implements $DetailParser
   factory _$DetailParserResultCopyWith(_DetailParserResult value, $Res Function(_DetailParserResult) _then) = __$DetailParserResultCopyWithImpl;
 @override @useResult
 $Res call({
- StringResult? title, StringResult? subtitle, StringResult? language, int? imageCount, StringResult? uploadTime, int? countPrePage, int? pageCount, StringResult? description, double? star, List<DetailPreviewItem>? previews, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
+ StringResult? title, StringResult? subtitle, StringResult? language, int? imageCount, StringResult? uploadTime, int? countPrePage, int? pageCount, StringResult? description, double? star, List<DetailPreviewItem>? previews, List<DetailGroupItem> groups, ImageResult? coverImage, List<TagResult>? badges, List<TagResult>? tags, List<CommentResult>? comments, String? nextPage, bool? isSuccess, StringResult? failMessage, List<EnvResult> envs, List<ParserError> errors
 });
 
 
@@ -781,7 +1150,7 @@ class __$DetailParserResultCopyWithImpl<$Res>
 
 /// Create a copy of DetailParserResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? imageCount = freezed,Object? uploadTime = freezed,Object? countPrePage = freezed,Object? pageCount = freezed,Object? description = freezed,Object? star = freezed,Object? previews = freezed,Object? coverImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? comments = freezed,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? title = freezed,Object? subtitle = freezed,Object? language = freezed,Object? imageCount = freezed,Object? uploadTime = freezed,Object? countPrePage = freezed,Object? pageCount = freezed,Object? description = freezed,Object? star = freezed,Object? previews = freezed,Object? groups = null,Object? coverImage = freezed,Object? badges = freezed,Object? tags = freezed,Object? comments = freezed,Object? nextPage = freezed,Object? isSuccess = freezed,Object? failMessage = freezed,Object? envs = null,Object? errors = null,}) {
   return _then(_DetailParserResult(
 title: freezed == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as StringResult?,subtitle: freezed == subtitle ? _self.subtitle : subtitle // ignore: cast_nullable_to_non_nullable
@@ -793,7 +1162,8 @@ as int?,pageCount: freezed == pageCount ? _self.pageCount : pageCount // ignore:
 as int?,description: freezed == description ? _self.description : description // ignore: cast_nullable_to_non_nullable
 as StringResult?,star: freezed == star ? _self.star : star // ignore: cast_nullable_to_non_nullable
 as double?,previews: freezed == previews ? _self._previews : previews // ignore: cast_nullable_to_non_nullable
-as List<DetailPreviewItem>?,coverImage: freezed == coverImage ? _self.coverImage : coverImage // ignore: cast_nullable_to_non_nullable
+as List<DetailPreviewItem>?,groups: null == groups ? _self._groups : groups // ignore: cast_nullable_to_non_nullable
+as List<DetailGroupItem>,coverImage: freezed == coverImage ? _self.coverImage : coverImage // ignore: cast_nullable_to_non_nullable
 as ImageResult?,badges: freezed == badges ? _self._badges : badges // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,tags: freezed == tags ? _self._tags : tags // ignore: cast_nullable_to_non_nullable
 as List<TagResult>?,comments: freezed == comments ? _self._comments : comments // ignore: cast_nullable_to_non_nullable

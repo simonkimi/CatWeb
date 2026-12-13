@@ -5,11 +5,12 @@
 
 // ignore_for_file: invalid_use_of_internal_member, unused_import, unnecessary_import
 
+import '../errors.dart';
+import '../frb_generated.dart';
+
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:freezed_annotation/freezed_annotation.dart' hide protected;
 
-import '../errors.dart';
-import '../frb_generated.dart';
 import 'runtime.dart';
 import 'selector.dart';
 import 'string_result.dart';
@@ -57,6 +58,17 @@ sealed class EnvResult with _$EnvResult {
 }
 
 @freezed
+sealed class GalleryGroupItem with _$GalleryGroupItem {
+  const factory GalleryGroupItem({
+    DocumentFragment? parentData,
+    StringResult? title,
+    int? imageCount,
+    ImageResult? previewImage,
+    String? target,
+  }) = _GalleryGroupItem;
+}
+
+@freezed
 sealed class GalleryParserResult with _$GalleryParserResult {
   const factory GalleryParserResult({
     StringResult? title,
@@ -70,6 +82,7 @@ sealed class GalleryParserResult with _$GalleryParserResult {
     int? countPerPage,
     ImageResult? coverImage,
     required List<GalleryPreviewItem> previews,
+    required List<GalleryGroupItem> groups,
     required List<TagResult> tags,
     required List<TagResult> badges,
     required List<CommentResult> comments,

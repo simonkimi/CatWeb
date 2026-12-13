@@ -78,6 +78,19 @@ abstract final class ParserSelectorKey {
   static const thumbnailY = 'thumbnail.y';
   static const thumbnailProcessingContext = 'thumbnail.processingContext';
 
+  static const group = 'group';
+  static const groupTarget = 'group.target';
+  static const groupTitle = 'group.title';
+  static const groupImageCount = 'group.imageCount';
+  static const groupParentData = 'group.parentData';
+  static const groupUrl = 'group.url';
+  static const groupCacheKey = 'group.cacheKey';
+  static const groupWidth = 'group.width';
+  static const groupHeight = 'group.height';
+  static const groupX = 'group.x';
+  static const groupY = 'group.y';
+  static const groupProcessingContext = 'group.processingContext';
+
   static const tag = 'tag';
   static const tagText = 'tag.text';
   static const tagCategory = 'tag.category';

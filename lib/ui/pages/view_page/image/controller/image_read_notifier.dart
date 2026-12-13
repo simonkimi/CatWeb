@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/models/site_settings.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:photo_view/photo_view.dart';
@@ -30,6 +31,7 @@ class ReaderNotifier extends ChangeNotifier {
   }
 
   int currentPage = 0;
+  bool _disposed = false;
 
   final ItemScrollController listController = ItemScrollController();
   final ItemPositionsListener listPositionsListener =
@@ -92,7 +94,37 @@ class ReaderNotifier extends ChangeNotifier {
     final displayIndex = _getDisplayIndex(currentPage);
     if (displayIndex - 1 >= 0) {
       jumpToPage(_getRealIndex(displayIndex - 1));
+      return;
     }
+    unawaited(_openPreviousChapter());
+  }
+
+  Future<void> openChapter(int index) async {
+    final page = await imageLoadNotifier.readerInfo.openChapter(index);
+    if (_disposed) return;
+    await imageLoadNotifier.discardAll();
+    if (_disposed) return;
+    currentPage = page;
+    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed) return;
+      jumpToPage(currentPage);
+      unawaited(imageLoadNotifier.onIndexChanged(currentPage, true));
+    });
+  }
+
+  Future<void> _openPreviousChapter() async {
+    final inserted = await imageLoadNotifier.readerInfo.loadBeforeStart();
+    if (inserted <= 0 || _disposed) return;
+    await imageLoadNotifier.discardAll();
+    if (_disposed) return;
+    currentPage = inserted - 1;
+    notifyListeners();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_disposed) return;
+      jumpToPage(currentPage);
+      unawaited(imageLoadNotifier.onIndexChanged(currentPage, false));
+    });
   }
 
   bool isSingleWidget(int index) {
@@ -160,6 +192,7 @@ class ReaderNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
+    _disposed = true;
     imageLoadNotifier.readerInfo.removeListener(notifyListeners);
     listPositionsListener.itemPositions.removeListener(
       _syncCurrentPageFromList,

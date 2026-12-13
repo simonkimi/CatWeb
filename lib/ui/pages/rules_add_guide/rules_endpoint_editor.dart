@@ -212,6 +212,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   String? itemLink;
   String? autocompleteLink;
   String? readerLink;
+  String? groupLink;
   late ListDisplayStyle displayStyle;
 
   @override
@@ -294,6 +295,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         pagination = config.pagination;
       case GalleryEndpointConfig config:
         readerLink = config.reader;
+        groupLink = config.group;
         pagination = config.pagination;
       case AutocompleteEndpointConfig config:
         autocompleteTimeout = config.timeout;
@@ -553,6 +555,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                 _linkField('阅读器页', readerLink, {
                   EndpointKind.reader,
                 }, (value) => readerLink = value),
+                _linkField('章节页', groupLink, {
+                  EndpointKind.gallery,
+                }, (value) => groupLink = value),
               ],
             ],
           ),
@@ -849,6 +854,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         config = EndpointConfig.gallery(
           pagination: pagination,
           reader: readerLink,
+          group: groupLink,
         );
       case EndpointKind.reader:
         config = const EndpointConfig.reader();

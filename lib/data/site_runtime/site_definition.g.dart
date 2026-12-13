@@ -470,6 +470,7 @@ GalleryEndpointConfig _$GalleryEndpointConfigFromJson(
     json['pagination'] as Map<String, dynamic>,
   ),
   reader: json['reader'] as String?,
+  group: json['group'] as String?,
   $type: json['type'] as String?,
 );
 
@@ -478,6 +479,7 @@ Map<String, dynamic> _$GalleryEndpointConfigToJson(
 ) => <String, dynamic>{
   'pagination': instance.pagination.toJson(),
   'reader': ?instance.reader,
+  'group': ?instance.group,
   'type': instance.$type,
 };
 

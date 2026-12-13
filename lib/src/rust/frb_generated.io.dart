@@ -136,6 +136,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double dco_decode_f_64(dynamic raw);
 
   @protected
+  GalleryGroupItem dco_decode_gallery_group_item(dynamic raw);
+
+  @protected
   GalleryParserResult dco_decode_gallery_parser_result(dynamic raw);
 
   @protected
@@ -169,6 +172,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ExtraSelectorRule> dco_decode_list_extra_selector_rule(dynamic raw);
+
+  @protected
+  List<GalleryGroupItem> dco_decode_list_gallery_group_item(dynamic raw);
 
   @protected
   List<GalleryPreviewItem> dco_decode_list_gallery_preview_item(dynamic raw);
@@ -445,6 +451,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
+  GalleryGroupItem sse_decode_gallery_group_item(SseDeserializer deserializer);
+
+  @protected
   GalleryParserResult sse_decode_gallery_parser_result(
     SseDeserializer deserializer,
   );
@@ -486,6 +495,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ExtraSelectorRule> sse_decode_list_extra_selector_rule(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<GalleryGroupItem> sse_decode_list_gallery_group_item(
     SseDeserializer deserializer,
   );
 
@@ -830,6 +844,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
+  void sse_encode_gallery_group_item(
+    GalleryGroupItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_gallery_parser_result(
     GalleryParserResult self,
     SseSerializer serializer,
@@ -880,6 +900,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_extra_selector_rule(
     List<ExtraSelectorRule> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_gallery_group_item(
+    List<GalleryGroupItem> self,
     SseSerializer serializer,
   );
 

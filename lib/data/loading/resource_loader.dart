@@ -128,6 +128,18 @@ final class ResourceLoader<K, T> {
   /// 返回 [key] 当前的同步状态；从未调度或已淘汰时返回 `null`。
   ResourceSnapshot<T>? stateOf(K key) => _entries[key]?.state;
 
+  /// 丢掉全部缓存，包括仍留在内存里的成功结果。进行中的请求会被取消。
+  Future<void> forgetAll() async {
+    if (_disposed) return;
+    final entries = _entries.values.toList(growable: false);
+    _entries.clear();
+    for (final entry in entries) {
+      entry.queued = false;
+      entry.cancellation?.cancel('Index space reset');
+      await entry.close();
+    }
+  }
+
   /// Reload an existing resource, including successful or in-flight requests.
   void refresh(K key) {
     final entry = _entries[key];

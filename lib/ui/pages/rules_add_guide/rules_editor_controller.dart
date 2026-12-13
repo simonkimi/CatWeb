@@ -25,7 +25,7 @@ class RulesEditorController extends ChangeNotifier {
         return RulesEditorController._(definition, replacedInvalidRule: false);
       } catch (_) {
         return RulesEditorController._(
-          _emptyDefinition(database.uuid),
+          buildEmptySiteDefinition(database.uuid),
           replacedInvalidRule: true,
         );
       }
@@ -159,9 +159,10 @@ class RulesEditorController extends ChangeNotifier {
     definition = definition.copyWith(endpoints: endpoints);
     notifyListeners();
   }
-
-  static SiteDefinition _emptyDefinition(String id) => SiteDefinition(
-    schemaVersion: SiteDefinition.currentSchemaVersion,
-    meta: SiteMeta(id: id),
-  );
 }
+
+/// 新建或导入时使用的空白站点。名称和地址留空，保存前需要补上。
+SiteDefinition buildEmptySiteDefinition(String id) => SiteDefinition(
+  schemaVersion: SiteDefinition.currentSchemaVersion,
+  meta: SiteMeta(id: id),
+);

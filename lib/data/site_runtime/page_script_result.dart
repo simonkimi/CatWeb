@@ -80,7 +80,9 @@ PageScriptData decodePageScript(EndpointKind kind, String jsonText) {
       return PageScriptData(
         data: result,
         continuation: result.nextPage,
-        itemCount: result.previews?.length ?? 0,
+        itemCount: result.groups.isNotEmpty
+            ? result.groups.length
+            : result.previews?.length ?? 0,
         totalCount: result.imageCount,
         countPerPage: result.countPrePage,
         pageCount: result.pageCount,

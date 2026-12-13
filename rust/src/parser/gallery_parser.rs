@@ -2,7 +2,7 @@ use crate::api::dictionary::Dictionary;
 use crate::errors::ParseError;
 use crate::models::runtime::ParserRuntimeContext;
 use crate::models::{
-    result::{GalleryParserResult, GalleryPreviewItem},
+    result::{GalleryGroupItem, GalleryParserResult, GalleryPreviewItem},
     selector::ParserConfig,
 };
 
@@ -88,6 +88,35 @@ fn parse<C: DocumentContext>(
         }
     });
     context.publish("previews", serde_json::to_value(&result.previews).unwrap());
+
+    let group_nodes = context.nodes(root, config.selectors.get("group"), "group");
+    result.groups = context.map_parallel(group_nodes, |context, node, index| {
+        let prefix = format!("groups[{index}]");
+        GalleryGroupItem {
+            parent_data: context.fragment(
+                node,
+                config.selectors.get("group.parentData"),
+                &format!("{prefix}.parentData"),
+            ),
+            title: context.display_string(
+                node,
+                config.selectors.get("group.title"),
+                &format!("{prefix}.title"),
+            ),
+            image_count: context.integer(
+                node,
+                config.selectors.get("group.imageCount"),
+                &format!("{prefix}.imageCount"),
+            ),
+            preview_image: image(context, node, config, &prefix, "group"),
+            target: context.string(
+                node,
+                config.selectors.get("group.target"),
+                &format!("{prefix}.target"),
+            ),
+        }
+    });
+    context.publish("groups", serde_json::to_value(&result.groups).unwrap());
     result.comments = comments(&mut context, root, config);
     result = super::post_process::apply(&mut context, config, result)?;
     (result.errors, result.environment) = context.finish();

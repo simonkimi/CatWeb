@@ -106,6 +106,7 @@ class ImageReader extends HookWidget {
         child: CupertinoNavigationBar(
           backgroundColor: FixColor.navigationBarBackground.darkColor,
           leading: const CupertinoBackLeading(color: CupertinoColors.white),
+          middle: const _ReaderChapterTitle(),
           trailing: _ImageReaderTrailing(),
         ),
       ),
@@ -123,6 +124,56 @@ class ImageReader extends HookWidget {
         ],
       ),
     );
+  }
+}
+
+class _ReaderChapterTitle extends StatelessWidget {
+  const _ReaderChapterTitle();
+
+  @override
+  Widget build(BuildContext context) {
+    final reader = context.watch<ReaderNotifier>();
+    final info = reader.imageLoadNotifier.readerInfo;
+    final title = info.chapterTitleAt(reader.currentPage);
+    final chapters = info.chapters;
+    if (title == null || chapters.isEmpty) return const SizedBox.shrink();
+    return CupertinoButton(
+      padding: EdgeInsets.zero,
+      minimumSize: Size.zero,
+      onPressed: () => _showChapters(context, reader, chapters),
+      child: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: CupertinoColors.white, fontSize: 16),
+      ),
+    );
+  }
+
+  Future<void> _showChapters(
+    BuildContext context,
+    ReaderNotifier reader,
+    List<ReaderChapter> chapters,
+  ) async {
+    final selected = await showCupertinoModalPopup<int>(
+      context: context,
+      builder: (context) => CupertinoActionSheet(
+        title: const Text('章节'),
+        actions: [
+          for (final chapter in chapters)
+            CupertinoActionSheetAction(
+              onPressed: () => Navigator.of(context).pop(chapter.index),
+              child: Text(chapter.title),
+            ),
+        ],
+        cancelButton: CupertinoActionSheetAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+      ),
+    );
+    if (selected == null) return;
+    await reader.openChapter(selected);
   }
 }
 

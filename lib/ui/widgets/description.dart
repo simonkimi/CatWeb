@@ -13,50 +13,56 @@ class DescriptionWidget extends HookWidget {
   Widget build(BuildContext context) {
     final isExtended = useState<bool>(false);
 
-    final textStyle = TextStyle(
-      fontSize: 14,
-      color: FixColor.text.resolveFrom(context),
-    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final textStyle = TextStyle(
+          fontSize: 14,
+          color: FixColor.text.resolveFrom(context),
+        );
+        final maxWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+        final overflow =
+            (TextPainter(
+                  maxLines: 3,
+                  textDirection: TextDirection.ltr,
+                  text: TextSpan(text: _text, style: textStyle),
+                )..layout(maxWidth: maxWidth))
+                .didExceedMaxLines;
 
-    final overflow =
-        (TextPainter(
-              maxLines: 3,
-              textDirection: TextDirection.ltr,
-              text: TextSpan(text: _text, style: textStyle),
-            )..layout(maxWidth: MediaQuery.of(context).size.width - 20))
-            .didExceedMaxLines;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Stack(
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
+            Stack(
               children: [
-                Expanded(
-                  child: Linkify(
-                    text: _text,
-                    overflow: TextOverflow.ellipsis,
-                    maxLines: isExtended.value ? 100 : 3,
-                    options: const LinkifyOptions(looseUrl: true),
-                    style: TextStyle(
-                      height: 1.1,
-                      fontSize: 14,
-                      color: FixColor.title.resolveFrom(context),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Linkify(
+                        text: _text,
+                        overflow: TextOverflow.ellipsis,
+                        maxLines: isExtended.value ? 100 : 3,
+                        options: const LinkifyOptions(looseUrl: true),
+                        style: TextStyle(
+                          height: 1.1,
+                          fontSize: 14,
+                          color: FixColor.title.resolveFrom(context),
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
+                if (overflow && !isExtended.value)
+                  Positioned(
+                    right: 0,
+                    bottom: 0,
+                    child: _buildMore(context, isExtended),
+                  ),
               ],
             ),
-            if (overflow && !isExtended.value)
-              Positioned(
-                right: 0,
-                bottom: 0,
-                child: _buildMore(context, isExtended),
-              ),
           ],
-        ),
-      ],
+        );
+      },
     );
   }
 
