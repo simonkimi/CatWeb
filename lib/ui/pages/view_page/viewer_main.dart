@@ -53,6 +53,7 @@ class ViewerMain extends HookWidget {
             );
           }
           return Provider(
+            key: ObjectKey(website),
             create: (_) => ViewerConfigProvider(website: website),
             child: _buildBody(context, website),
           );
@@ -65,12 +66,15 @@ class ViewerMain extends HookWidget {
     if (website.displayPage.isEmpty) {
       return const EmptyFragment();
     }
-    return _SiteNavigationShell(website: website);
+    return _SiteNavigationShell(
+      key: ObjectKey(website),
+      website: website,
+    );
   }
 }
 
 class _SiteNavigationShell extends StatefulWidget {
-  const _SiteNavigationShell({required this.website});
+  const _SiteNavigationShell({required this.website, super.key});
 
   final SiteRenderConfigModel website;
 
@@ -214,7 +218,11 @@ class _LazyTabStack extends StatefulWidget {
 }
 
 class _LazyTabStackState extends State<_LazyTabStack> {
-  late final List<bool> _built = List<bool>.filled(widget.itemCount, false);
+  late final List<bool> _built = List<bool>.filled(
+    widget.itemCount,
+    false,
+    growable: true,
+  );
 
   @override
   void didUpdateWidget(covariant _LazyTabStack oldWidget) {
