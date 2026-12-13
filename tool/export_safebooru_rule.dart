@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:catweb/data/site_runtime/safebooru_definition.dart';
+import 'package:catweb/data/demo_sites/safebooru_definition.dart';
 
 /// Run `dart run tool/export_safebooru_rule.dart` from the project root.
 void main() {

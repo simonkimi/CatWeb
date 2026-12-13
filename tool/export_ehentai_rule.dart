@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:catweb/data/site_runtime/ehentai_debug_definition.dart';
+import 'package:catweb/data/demo_sites/ehentai_debug_definition.dart';
 
 /// 把当前 E-Hentai 调试规则写成 `build/ehentai.json`。
 ///

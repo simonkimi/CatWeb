@@ -1,4 +1,4 @@
-import 'site_definition.dart';
+import '../site_runtime/site_definition.dart';
 
 SelectorRule _xml(String path, {String replace = ''}) => SelectorRule(
   selector: path,

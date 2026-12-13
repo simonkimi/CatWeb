@@ -1,7 +1,7 @@
-import 'package:catweb/data/site_runtime/ehentai_debug_definition.dart';
+import 'package:catweb/data/demo_sites/ehentai_debug_definition.dart';
 import 'package:catweb/data/site_runtime/request_resolver.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
-import 'package:catweb/data/site_runtime/safebooru_definition.dart';
+import 'package:catweb/data/demo_sites/safebooru_definition.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,4 +1,4 @@
-import 'site_definition.dart';
+import '../site_runtime/site_definition.dart';
 
 const commonRule = ParserRule(
   id: 'eh-list-parser',

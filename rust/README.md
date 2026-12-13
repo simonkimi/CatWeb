@@ -234,7 +234,7 @@ E-Hentai 模板通过这些通用接口查询 EhTagTranslation 格式：
 列表语言和标签使用 title 中的词头，画廊标签先还原链接里的 URL 编码和 `+`；
 标签分类查询 `rows:`，画廊类型查询 `reclass:`。查询固定使用 key 精确匹配，
 通过 `$setDisplay` 设置显示值，原文和分类分组键保持不变。无词典或未命中时显示原文。
-这些站点规则位于 `lib/data/site_runtime/ehentai_debug_definition.dart`，引擎不解释词头。
+这些站点规则位于 `lib/data/demo_sites/ehentai_debug_definition.dart`，引擎不解释词头。
 
 示例词表见 `rust/testdata/dictionary`，列表和画廊样例见 `rust/testdata/parser`。Rust 查询、字段事务测试见 `rust/src/parser/dictionary_tests.rs`。
 
