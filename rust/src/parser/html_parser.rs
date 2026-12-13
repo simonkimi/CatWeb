@@ -63,6 +63,7 @@ mod tests {
                 .map(|(key, value)| (key.to_string(), value))
                 .collect(),
             extras: Vec::new(),
+            ..Default::default()
         }
     }
 

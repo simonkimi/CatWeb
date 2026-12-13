@@ -98,6 +98,39 @@ envs 只记录 extras 提取值及生命周期，Flutter 不会再次提交 envs
 省略过滤返回全部，显式过滤才缩小范围。`$fetch` 自动发送时继续跳过标记过期的记录，并匹配请求 URL。
 Cookie 内存更新只在本次页面脚本内共享，不作为 environment 补丁持久化；上述新工具不安装到字段脚本。
 
+## 解析结果处理脚本
+
+在 **规则编辑 → 附加字段** 最下方配置“脚本”，JSON 对应
+`parser.config.postProcessScript`，缺省为空字符串，schema 仍为 v6。
+列表、画廊、阅读器和自动补全完成全部基础规则、附加字段和集合解析后执行一次。
+独立整页脚本入口不执行此步骤；原始文档为空或无法解析时沿用文档诊断，不执行脚本。
+
+- `$root`：本次解析的原始 HTML/XML 根节点；JSON 格式为完整原始 JSON 值。
+  parent 数据源解析时，指本次传入的父片段根。
+- `$arg`：当前类型的完整业务结果对象，包括集合、图片、分页、
+  `isSuccess/failMessage` 和附加字段 `envs`。文本保留 `{rawValue, displayValue}` 结构。
+- 必须 `return` 完整修改后的对象；没有 return、返回 null/数组/标量、类型不匹配、
+  循环引用、非有限数字、undefined、函数等无效结果都会使整次解析失败。
+
+```javascript
+$arg.items = $arg.items.filter(item => item.idCode);
+for (const item of $arg.items) {
+  if (item.title) item.title.rawValue = item.title.rawValue.trim();
+}
+return $arg;
+```
+
+脚本提供字段脚本的 `$css/$xpath/$var/$dict/$isDark` 能力，不提供 `$fetch` 或页面脚本工具。
+输出只使用 return；`$setResult/$setDisplay` 不决定此脚本的业务结果。
+`$var` 可读取本次规则已成功产生的变量和完整结果快照；直接修改 `$arg` 不会改变
+本次脚本中 `$var.get` 的结果快照。跨脚本共享状态应使用 `$var`。
+
+`envs` 保留原有 ID、顺序和生命周期，只允许调整 value（字符串或 null）；变化后的值
+同步写入 extra 命名空间，null 表示保存空值。`environment` 和原有解析诊断由宿主管理，
+不能通过返回对象伪造变量补丁或删除诊断。脚本或返回模型校验失败时，错误带
+`postProcessScript:` 前缀，且不提交本次解析的任何变量写入。成功后的结果再经过现有页面
+成功状态与分页校验，全部通过后才提交变量。此前已提交的 Header 脚本变量遵循原有规则。
+
 ## 动态 Header 脚本
 
 在规则编辑器的 **Headers → 脚本** 中配置，JSON 对应 `options.headerScript`（缺省为空字符串）。

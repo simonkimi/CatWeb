@@ -220,8 +220,36 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
               ),
           ],
         ),
+        CupertinoListSection.insetGrouped(
+          hasLeading: false,
+          children: [
+            CupertinoListTile.notched(
+              title: const Text('脚本'),
+              additionalInfo: Text(
+                parser.config.postProcessScript.trim().isEmpty ? '未配置' : '已配置',
+              ),
+              trailing: const CupertinoListTileChevron(),
+              onTap: _editPostProcessScript,
+            ),
+          ],
+        ),
       ],
     );
+  }
+
+  Future<void> _editPostProcessScript() async {
+    final script = ValueNotifier(parser.config.postProcessScript);
+    await Navigator.of(context).push<void>(
+      CupertinoPageRoute(builder: (_) => JavaScriptEditor(script: script)),
+    );
+    if (mounted) {
+      setState(() {
+        parser = parser.copyWith(
+          config: parser.config.copyWith(postProcessScript: script.value),
+        );
+      });
+    }
+    script.dispose();
   }
 
   Future<void> _selectFormat() async {

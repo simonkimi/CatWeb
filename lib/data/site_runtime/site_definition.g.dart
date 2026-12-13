@@ -300,6 +300,7 @@ _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
               )
               .toList() ??
           const <ExtraSelectorRule>[],
+      postProcessScript: json['postProcessScript'] as String? ?? '',
     );
 
 Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
@@ -307,6 +308,7 @@ Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
       'format': _$DocumentFormatEnumMap[instance.format]!,
       'selectors': instance.selectors.map((k, e) => MapEntry(k, e.toJson())),
       'extras': instance.extras.map((e) => e.toJson()).toList(),
+      'postProcessScript': instance.postProcessScript,
     };
 
 FetchEndpointSource _$FetchEndpointSourceFromJson(Map<String, dynamic> json) =>

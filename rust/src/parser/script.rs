@@ -485,6 +485,67 @@ impl Engine {
         input: ScriptInput<'_>,
         timing: &mut JsTiming,
     ) -> JsResult<(StringResult, ParserEnvironmentPatch, Vec<String>)> {
+        let (value, variables) = self.execute(
+            source,
+            &serde_json::Value::String(arg.to_owned()),
+            None,
+            input,
+            timing,
+        )?;
+        record(&mut timing.exec, || -> JsResult<_> {
+            let context = self.context.as_mut().expect("engine installed");
+            let captured = {
+                let vars = variables.borrow();
+                vars.result_set.then(|| vars.result.clone())
+            };
+            // Conversion can execute user code and is part of the transaction.
+            let result = if let Some(text) = captured {
+                text
+            } else if value.is_undefined() && variables.borrow().display_set {
+                arg.to_owned()
+            } else {
+                value.to_string(context)?.to_std_string_escaped()
+            };
+            let variables = variables.borrow();
+            Ok((
+                StringResult {
+                    raw_value: result,
+                    display_value: variables.display_value.clone(),
+                },
+                variables.patch.clone(),
+                variables.diagnostics.clone(),
+            ))
+        })
+    }
+
+    pub(super) fn evaluate_result(
+        &mut self,
+        source: &str,
+        arg: &serde_json::Value,
+        json_root: Option<&serde_json::Value>,
+        input: ScriptInput<'_>,
+        timing: &mut JsTiming,
+    ) -> JsResult<(serde_json::Value, ParserEnvironmentPatch)> {
+        let (value, variables) = self.execute(source, arg, json_root, input, timing)?;
+        record(&mut timing.exec, || {
+            let context = self.context.as_mut().expect("engine installed");
+            let value = result_json(&value, context, &mut Vec::new())?;
+            if !value.is_object() {
+                return Err(type_error("result script must return an object"));
+            }
+            let patch = variables.borrow().patch.clone();
+            Ok((value, patch))
+        })
+    }
+
+    fn execute(
+        &mut self,
+        source: &str,
+        arg: &serde_json::Value,
+        json_root: Option<&serde_json::Value>,
+        input: ScriptInput<'_>,
+        timing: &mut JsTiming,
+    ) -> JsResult<(JsValue, Rc<RefCell<FieldVariables>>)> {
         timing.calls += 1;
         timing.source_bytes += source.len() as u64;
         self.ensure(timing)?;
@@ -514,8 +575,16 @@ impl Engine {
                         .map(|id| node(Arc::clone(&dom.doc), id, context))
                         .unwrap_or_else(JsValue::null),
                 ),
-                None => (JsValue::null(), JsValue::null(), JsValue::null()),
+                None => (
+                    json_root
+                        .map(|value| JsValue::from_json(value, context))
+                        .transpose()?
+                        .unwrap_or_else(JsValue::null),
+                    JsValue::null(),
+                    JsValue::null(),
+                ),
             };
+            let arg = JsValue::from_json(arg, context)?;
             let vars = variables_object(context);
             let dict = ObjectInitializer::new(context)
                 .function(
@@ -526,7 +595,7 @@ impl Engine {
                 .build();
             let global = context.global_object();
             for (name, value) in [
-                ("$arg", JsString::from(arg).into()),
+                ("$arg", arg),
                 ("$root", root),
                 ("$scope", scope),
                 ("$self", selected),
@@ -536,28 +605,7 @@ impl Engine {
                 global.set(js_string!(name), value, true, context)?;
             }
             let value = function.call(&JsValue::undefined(), &[], context)?;
-            let captured = {
-                let vars = variables.borrow();
-                vars.result_set.then(|| vars.result.clone())
-            };
-            // toString can execute user code and write variables, so it is part of the transaction.
-            let result = if let Some(text) = captured {
-                text
-            } else if value.is_undefined() && variables.borrow().display_set {
-                arg.to_owned()
-            } else {
-                value.to_string(context)?.to_std_string_escaped()
-            };
-            let patch = variables.borrow().patch.clone();
-            let variables = variables.borrow();
-            Ok((
-                StringResult {
-                    raw_value: result,
-                    display_value: variables.display_value.clone(),
-                },
-                patch,
-                variables.diagnostics.clone(),
-            ))
+            Ok((value, variables))
         })
     }
 
@@ -655,4 +703,52 @@ impl Engine {
         self.functions.insert(source.to_owned(), function.clone());
         Ok(function)
     }
+}
+
+// Snapshot once, including getters, so validation and the committed variable patch
+// describe the same returned value. Reject values JSON would silently discard.
+fn result_json(
+    value: &JsValue,
+    context: &mut Context,
+    ancestors: &mut Vec<JsObject>,
+) -> JsResult<serde_json::Value> {
+    if let Some(object) = value.as_object() {
+        if object.is_callable() {
+            return Err(type_error("result must contain JSON values, not functions"));
+        }
+        if ancestors.len() >= 128 || ancestors.contains(&object) {
+            return Err(type_error("result is cyclic or nested too deeply"));
+        }
+        ancestors.push(object.clone());
+        let result = if object.is_array() {
+            let length = JsArray::from_object(object.clone())?.length(context)?;
+            let mut values = Vec::new();
+            for index in 0..length {
+                values.push(result_json(
+                    &object.get(index, context)?,
+                    context,
+                    ancestors,
+                )?);
+            }
+            serde_json::Value::Array(values)
+        } else {
+            let mut values = serde_json::Map::new();
+            for key in object.own_property_keys(context)? {
+                if matches!(key, boa_engine::property::PropertyKey::Symbol(_)) {
+                    return Err(type_error("result must not contain symbol keys"));
+                }
+                let value = object.get(key.clone(), context)?;
+                values.insert(key.to_string(), result_json(&value, context, ancestors)?);
+            }
+            serde_json::Value::Object(values)
+        };
+        ancestors.pop();
+        return Ok(result);
+    }
+    if value.as_number().is_some_and(|number| !number.is_finite()) {
+        return Err(type_error("result numbers must be finite"));
+    }
+    value.to_json(context)?.ok_or_else(|| {
+        type_error("result script must return JSON values; undefined is not allowed")
+    })
 }

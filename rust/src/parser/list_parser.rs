@@ -123,6 +123,7 @@ fn parse<C: DocumentContext>(
         item
     });
     context.publish("items", serde_json::to_value(&result.items).unwrap());
+    result = super::post_process::apply(&mut context, config, result)?;
     (result.errors, result.environment) = context.finish();
     Ok(result)
 }

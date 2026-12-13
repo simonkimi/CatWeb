@@ -181,6 +181,40 @@ impl<'d> JsonContext<'d> {
         Some(value)
     }
 
+    pub(super) fn evaluate_result(
+        &mut self,
+        source: &str,
+        arg: &serde_json::Value,
+    ) -> Result<(serde_json::Value, ParserEnvironmentPatch), ParseError> {
+        self.results.path.clear();
+        if let Some(values) = arg.as_object() {
+            for (key, value) in values {
+                self.results
+                    .publish(key, super::variables::raw_result(value.clone()));
+            }
+        }
+        self.engine
+            .evaluate_result(
+                source,
+                arg,
+                Some(self.root),
+                ScriptInput {
+                    dom: None,
+                    runtime: &self.runtime,
+                    results: &self.results,
+                    dark: self.dark,
+                    dictionary: self.dictionary.clone(),
+                },
+                &mut self.timing,
+            )
+            .map_err(super::post_process::error)
+    }
+
+    pub(super) fn apply_environment(&mut self, patch: ParserEnvironmentPatch) {
+        self.runtime.apply(&patch);
+        self.environment.extend(patch);
+    }
+
     pub fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
         if id.trim().is_empty() {
             return;

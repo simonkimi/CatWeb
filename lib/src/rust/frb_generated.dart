@@ -1295,12 +1295,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserConfig dco_decode_parser_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ParserConfig(
       format: dco_decode_document_format(arr[0]),
       selectors: dco_decode_Map_String_selector_rule_None(arr[1]),
       extras: dco_decode_list_extra_selector_rule(arr[2]),
+      postProcessScript: dco_decode_String(arr[3]),
     );
   }
 
@@ -2307,10 +2308,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_format = sse_decode_document_format(deserializer);
     var var_selectors = sse_decode_Map_String_selector_rule_None(deserializer);
     var var_extras = sse_decode_list_extra_selector_rule(deserializer);
+    var var_postProcessScript = sse_decode_String(deserializer);
     return ParserConfig(
       format: var_format,
       selectors: var_selectors,
       extras: var_extras,
+      postProcessScript: var_postProcessScript,
     );
   }
 
@@ -3255,6 +3258,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_document_format(self.format, serializer);
     sse_encode_Map_String_selector_rule_None(self.selectors, serializer);
     sse_encode_list_extra_selector_rule(self.extras, serializer);
+    sse_encode_String(self.postProcessScript, serializer);
   }
 
   @protected

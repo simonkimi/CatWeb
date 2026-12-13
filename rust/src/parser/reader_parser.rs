@@ -55,6 +55,7 @@ fn parse<C: DocumentContext>(
     result.badges = tags(&mut context, root, config, "", "badge");
     result.comments = comments(&mut context, root, config);
     result.envs = extras(&mut context, root, config);
+    result = super::post_process::apply(&mut context, config, result)?;
     (result.errors, result.environment) = context.finish();
     Ok(result)
 }

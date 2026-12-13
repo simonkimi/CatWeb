@@ -89,6 +89,7 @@ fn parse<C: DocumentContext>(
     });
     context.publish("previews", serde_json::to_value(&result.previews).unwrap());
     result.comments = comments(&mut context, root, config);
+    result = super::post_process::apply(&mut context, config, result)?;
     (result.errors, result.environment) = context.finish();
     Ok(result)
 }

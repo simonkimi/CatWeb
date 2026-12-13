@@ -265,3 +265,12 @@ HTML 仍支持 CSS／XPath；HTML 文档上的 JSONPath 查询会返回字段诊
 
 搜索输入绑定控制器焦点；输入变化立即取消前一请求，防抖 300ms 后请求新关键词。
 取消的迟到结果不回填，选中条目使用 complete，缺失时回退 title。
+
+## 解析结果处理脚本
+
+`ParserConfig.postProcessScript` 在列表、画廊、阅读器和自动补全的普通规则与 extras
+全部完成后执行一次，空白时跳过。`$root` 是原始 HTML/XML 根节点或原始 JSON 值，
+`$arg` 是完整业务结果，文本保留 `{rawValue, displayValue}`，附加字段位于 `envs`。
+脚本必须 return 修改后的完整对象；异常或输出类型不合法会返回顶层
+`postProcessScript:` 错误，使整次解析失败，不提交解析变量。
+接口、extra 值同步及示例见[站点运行时文档](../.agent/docs/site-runtime-v6.md#解析结果处理脚本)。

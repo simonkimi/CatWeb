@@ -93,6 +93,7 @@ pub struct ParserConfig {
     pub format: DocumentFormat,
     pub selectors: HashMap<String, SelectorRule>,
     pub extras: Vec<ExtraSelectorRule>,
+    pub post_process_script: String,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]

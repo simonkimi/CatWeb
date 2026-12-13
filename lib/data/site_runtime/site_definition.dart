@@ -313,6 +313,7 @@ sealed class ParserConfig with _$ParserConfig {
     required DocumentFormat format,
     @Default(<String, SelectorRule>{}) Map<String, SelectorRule> selectors,
     @Default(<ExtraSelectorRule>[]) List<ExtraSelectorRule> extras,
+    @Default('') String postProcessScript,
   }) = _ParserConfig;
 
   factory ParserConfig.fromJson(Map<String, dynamic> json) =>

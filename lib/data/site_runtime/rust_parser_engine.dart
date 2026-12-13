@@ -453,6 +453,7 @@ Object? fromNativeScalar(native_runtime.ParserScalar value) => switch (value) {
 };
 
 native.ParserConfig _config(ParserConfig config) => native.ParserConfig(
+  postProcessScript: config.postProcessScript,
   format: native.DocumentFormat.values.byName(config.format.name),
   selectors: config.selectors.map((key, value) => MapEntry(key, _rule(value))),
   extras: config.extras

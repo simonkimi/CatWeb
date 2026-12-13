@@ -1348,10 +1348,12 @@ impl SseDecode for crate::models::selector::ParserConfig {
         >>::sse_decode(deserializer);
         let mut var_extras =
             <Vec<crate::models::selector::ExtraSelectorRule>>::sse_decode(deserializer);
+        let mut var_postProcessScript = <String>::sse_decode(deserializer);
         return crate::models::selector::ParserConfig {
             format: var_format,
             selectors: var_selectors,
             extras: var_extras,
+            post_process_script: var_postProcessScript,
         };
     }
 }
@@ -2105,6 +2107,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::selector::ParserConfig {
             self.format.into_into_dart().into_dart(),
             self.selectors.into_into_dart().into_dart(),
             self.extras.into_into_dart().into_dart(),
+            self.post_process_script.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2981,6 +2984,7 @@ impl SseEncode for crate::models::selector::ParserConfig {
             serializer,
         );
         <Vec<crate::models::selector::ExtraSelectorRule>>::sse_encode(self.extras, serializer);
+        <String>::sse_encode(self.post_process_script, serializer);
     }
 }
 

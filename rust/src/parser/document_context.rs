@@ -45,6 +45,12 @@ pub(super) trait DocumentContext: Sized {
     -> Option<i64>;
     fn double(&mut self, node: Self::Node, rule: Option<&SelectorRule>, path: &str) -> Option<f64>;
     fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>);
+    fn evaluate_result(
+        &mut self,
+        source: &str,
+        arg: &serde_json::Value,
+    ) -> Result<(serde_json::Value, ParserEnvironmentPatch), ParseError>;
+    fn apply_environment(&mut self, patch: ParserEnvironmentPatch);
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch);
     fn map_parallel<T: Send>(
         &mut self,
@@ -122,6 +128,16 @@ impl DocumentContext for HtmlContext {
     }
     fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
         HtmlContext::record_extra(self, id, lifetime, value);
+    }
+    fn evaluate_result(
+        &mut self,
+        source: &str,
+        arg: &serde_json::Value,
+    ) -> Result<(serde_json::Value, ParserEnvironmentPatch), ParseError> {
+        HtmlContext::evaluate_result(self, source, arg)
+    }
+    fn apply_environment(&mut self, patch: ParserEnvironmentPatch) {
+        HtmlContext::apply_environment(self, patch);
     }
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch) {
         self.log_timing();
@@ -216,6 +232,16 @@ impl<'a> DocumentContext for JsonContext<'a> {
     }
     fn record_extra(&mut self, id: &str, lifetime: VariableLifetime, value: &Option<String>) {
         JsonContext::record_extra(self, id, lifetime, value);
+    }
+    fn evaluate_result(
+        &mut self,
+        source: &str,
+        arg: &serde_json::Value,
+    ) -> Result<(serde_json::Value, ParserEnvironmentPatch), ParseError> {
+        JsonContext::evaluate_result(self, source, arg)
+    }
+    fn apply_environment(&mut self, patch: ParserEnvironmentPatch) {
+        JsonContext::apply_environment(self, patch);
     }
     fn finish(self) -> (Vec<ParseError>, ParserEnvironmentPatch) {
         (self.errors, self.environment)

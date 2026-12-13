@@ -39,6 +39,7 @@ sealed class ParserConfig with _$ParserConfig {
     required DocumentFormat format,
     required Map<String, SelectorRule> selectors,
     required List<ExtraSelectorRule> extras,
+    required String postProcessScript,
   }) = _ParserConfig;
 }
 

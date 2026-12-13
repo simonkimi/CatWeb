@@ -202,9 +202,6 @@ class _HeaderRulesEditor extends StatelessWidget {
       children: [
         CupertinoListSection.insetGrouped(
           hasLeading: false,
-          footer: const Text(
-            r'注入 $url；支持 $var、$fetch、$crypto 等页面脚本接口。返回的 Header 与固定规则合并，同名字段以脚本为准，空结果沿用固定规则。脚本内部 $fetch 只使用手动 Header，不再次执行脚本。',
-          ),
           children: [
             CupertinoListTile(
               title: const Text('脚本'),
