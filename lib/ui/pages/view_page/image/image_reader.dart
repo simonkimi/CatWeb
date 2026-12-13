@@ -44,6 +44,7 @@ class ImageReader extends HookWidget {
     final siteSettings = context.read<SiteService>().siteSettings;
     final hideToolbarAniController = useAnimationController(
       duration: const Duration(milliseconds: 200),
+      initialValue: 1,
     );
 
     final hideToolbarAni = useMemoized(
@@ -345,7 +346,7 @@ class _ImageReaderImage extends HookWidget {
   }
 
   void _onImageTap(BuildContext context, TapUpDetails details) {
-    ReaderNotifier controller = context.read();
+    final controller = context.read<ReaderNotifier>();
     final screenSize = MediaQuery.of(context).size;
 
     final left = screenSize.width / 3;
@@ -354,10 +355,18 @@ class _ImageReaderImage extends HookWidget {
 
     if (left < tap && tap < right) {
       onImageCenterTap();
-    } else if (tap < left) {
-      controller.toPreviousPage();
-    } else {
+      return;
+    }
+
+    final onLeadingSide = tap < left;
+    final toNext = switch (controller.readerDirectory) {
+      ReaderDirection.rtl => onLeadingSide,
+      ReaderDirection.ltr || ReaderDirection.ttb => !onLeadingSide,
+    };
+    if (toNext) {
       controller.toNextPage();
+    } else {
+      controller.toPreviousPage();
     }
   }
 }
