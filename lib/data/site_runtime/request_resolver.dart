@@ -53,7 +53,7 @@ final class RequestResolver {
                 TextRequestBodyRule(:final value) => usesSearch(value),
               },
         ),
-      ParentEndpointSource() => false,
+      ParentEndpointSource() || DirectImageEndpointSource() => false,
       ScriptEndpointSource(:final source) => RegExp(
         r"""\$var\s*\.\s*(?:get|has)\s*\(\s*['"]search['"]\s*,\s*['"](?:default|auto)['"]""",
         caseSensitive: false,

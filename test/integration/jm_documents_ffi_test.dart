@@ -1,17 +1,19 @@
-import 'package:catweb/data/site_runtime/site_definition.dart';
-
 import 'dart:convert';
 
+import 'package:catweb/data/demo_sites/jmcomic_definition.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
+import 'package:catweb/data/models/gallery_models.dart';
+import 'package:catweb/data/reader/image_resolver.dart';
+import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/src/rust/frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:catweb/data/demo_sites/jmcomic_definition.dart';
 
 void main() {
   const library = String.fromEnvironment('CATWEB_TEST_RUST_LIBRARY');
@@ -120,18 +122,17 @@ void main() {
         expect(chapter.context.environment['extra:scramble_id'], '12345');
         for (final preview in chapter.data.previews!) {
           expect(preview.previewImage?.processingContext, isEmpty);
-          expect(jsonDecode(preview.parentData!.content), {
-            'url': preview.previewImage!.url,
-          });
-          final reader = await executor.execute(
-            SiteOperation<ImageReaderResult>(
-              endpointId: 'jm-reader',
-              context: RequestContext({}, preview.parentData),
-            ),
-            CancellationScope(),
+          expect(preview.parentData, isNull);
+          final target = ReaderTarget.fromItem(
+            GalleryItemModel(preview, chapter.context),
+            executor.site.endpoint('jm-reader'),
+            chapter.context,
           );
-          expect(reader.data.image?.processingContext, isEmpty);
-          expect(reader.data.image?.url, preview.previewImage?.url);
+          expect(target, isA<DirectImageTarget>());
+          final reader = await ImageResolver(executor)
+              .resolve(target, CancellationScope());
+          expect(reader.image, same(preview.previewImage));
+          expect(reader.image?.url, isNotEmpty);
         }
         transport.emptyTemplate = true;
         final missing = await detail('chapter', '83', chapter.context);

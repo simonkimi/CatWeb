@@ -1,7 +1,7 @@
 import 'active_request_hosts.dart';
 import 'request_resolver.dart';
-import 'site_definition.dart';
 import 'selector_sources.dart';
+import 'site_definition.dart';
 
 /// 站点定义未通过启用前校验。
 final class SiteCompileException implements Exception {
@@ -208,6 +208,12 @@ final class SiteCompiler {
             errors.add(
               'Endpoint ${endpoint.id} and parser ${parser.id} have '
               'different kinds',
+            );
+          }
+        case DirectImageEndpointSource():
+          if (endpoint.kind != EndpointKind.reader) {
+            errors.add(
+              'Endpoint ${endpoint.id}: directImage requires a reader',
             );
           }
         case ParentEndpointSource(:final parserId):

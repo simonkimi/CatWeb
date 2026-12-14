@@ -1,9 +1,38 @@
+import 'dart:convert';
+
 import 'package:catweb/data/demo_sites/jmcomic_definition.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('直连来源只允许阅读器，JSON 导入与导出保留来源', () {
+    const compiler = SiteCompiler();
+    final rule = buildJmcomicDefinition('jm');
+    final decoded = compiler.compileJson(jsonDecode(jsonEncode(rule)));
+    expect(decoded.endpoint('jm-reader').source.toJson(), {
+      'type': 'directImage',
+    });
+    expect(decoded.parsers.containsKey('jm-reader-parser'), isFalse);
+    for (final endpoint in rule.endpoints.where(
+      (page) => page.kind != EndpointKind.reader,
+    )) {
+      expect(
+        () => compiler.compile(
+          rule.copyWith(
+            endpoints: [
+              for (final page in rule.endpoints)
+                page.id == endpoint.id
+                    ? page.copyWith(source: const EndpointSource.directImage())
+                    : page,
+            ],
+          ),
+        ),
+        throwsA(isA<SiteCompileException>()),
+      );
+    }
+  });
+
   test('jmcomic definition compiles', () {
     final compiled = const SiteCompiler().compile(
       buildJmcomicDefinition('jmcomic'),

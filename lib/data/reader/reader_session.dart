@@ -45,8 +45,13 @@ final class ReaderSessionFactory {
     required RequestContext context,
     required int index,
   }) {
-    if (parent.state.itemAt(index) == null) {
+    final item = parent.state.itemAt(index);
+    if (item == null) {
       throw const SiteRuntimeException('该图片尚未加载');
+    }
+    if (ReaderTarget.fromItem(item, endpoint, context).error
+        case final error?) {
+      throw SiteRuntimeException(error);
     }
     return ReaderSession(
       initialSource: PagedReaderSource(parent.fork(), endpoint, context),

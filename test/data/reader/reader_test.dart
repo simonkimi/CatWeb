@@ -11,6 +11,7 @@ import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/gallery_models.dart';
 import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/reader/image_resolver.dart';
 import 'package:catweb/data/reader/reader_layout.dart';
 import 'package:catweb/data/reader/reader_quality_selector.dart';
 import 'package:catweb/data/reader/reader_session.dart';
@@ -22,9 +23,9 @@ import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -65,7 +66,9 @@ class _Executor implements SiteExecutor {
       'jm-chapter' => DetailParserResult(
         previews: [
           for (var i = 0; i < (id == 'b' ? 1 : 2); i++)
-            DetailPreviewItem(target: '$id$i'),
+            DetailPreviewItem(
+              previewImage: ImageResult(url: 'https://test/$id$i'),
+            ),
         ],
         envs: [],
         errors: [],
@@ -195,6 +198,40 @@ void main() {
     return reader;
   }
 
+  test('直连条目保留处理上下文和缓存键，缺图时不回退到请求', () async {
+    const image = ImageResult(
+      url: 'https://test/a.jpg',
+      width: 300,
+      height: 240,
+      cacheKey: 'page',
+      processingContext: {'id': 32},
+    );
+    final endpoint = executor.site.endpoint('jm-reader');
+    ReaderTarget target(ImageResult? value) => ReaderTarget.fromItem(
+      GalleryItemModel(DetailPreviewItem(previewImage: value)),
+      endpoint,
+      RequestContext(),
+    );
+    final resolver = ImageResolver(executor);
+    final resolved = await resolver.resolve(
+      target(image),
+      CancellationScope(),
+      refresh: true,
+    );
+    expect(resolved.image, same(image));
+    final desc = ImageResourceDescriptor.fromImage(
+      resolved.image!,
+      ImageResourceVariant.reader,
+    );
+    expect(desc.processingContext, {'id': 32});
+    expect(desc.cacheIdentity, 'page:https://test/a.jpg');
+    await expectLater(
+      resolver.resolve(target(null), CancellationScope()),
+      throwsA(isA<SiteRuntimeException>()),
+    );
+    expect(executor.calls, isEmpty);
+  });
+
   test('快速返回已取消的同一下标仍能完成，新请求不受旧结果影响', () async {
     final reader = await loader();
     final gate = executor.block = Completer<void>();
@@ -300,6 +337,7 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(find.text('1 / 2'), findsOneWidget);
+    expect(executor.calls, ['null', 'b', 'c']);
     expect(find.text('下一章'), findsNothing);
     await tester.tapAt(const Offset(80, 260));
     await tester.pump(const Duration(milliseconds: 350));

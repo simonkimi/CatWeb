@@ -41,7 +41,7 @@ List<String> selectorWarnings(SiteDefinition definition) {
     final id = switch (source) {
       FetchEndpointSource(:final parserId) ||
       ParentEndpointSource(:final parserId) => parserId,
-      ScriptEndpointSource() => null,
+      ScriptEndpointSource() || DirectImageEndpointSource() => null,
     };
     if (id == null) continue;
     final parser = definition.parsers.firstWhere((p) => p.id == id);

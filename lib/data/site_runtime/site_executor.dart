@@ -279,6 +279,8 @@ final class DefaultSiteExecutor implements SiteExecutor {
           ),
           cancellation,
         );
+      case DirectImageEndpointSource():
+        throw const SiteRuntimeException('直接使用条目图片需要阅读器条目上下文');
       case ParentEndpointSource(:final parserId):
         final rule = site.parser(parserId);
         final fragment = operation.context.parentData;

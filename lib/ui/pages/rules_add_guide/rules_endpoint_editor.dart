@@ -1,8 +1,8 @@
 import 'package:catweb/data/site_runtime/selector_sources.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/javascript_editor/editor.dart';
-import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rule_inset_list.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_tile.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
@@ -171,7 +171,7 @@ class RulesEndpointEditorPage extends StatefulWidget {
       _RulesEndpointEditorPageState();
 }
 
-enum _SourceType { fetch, script, parent }
+enum _SourceType { fetch, script, parent, directImage }
 
 enum _BodyType { none, form, text, json }
 
@@ -237,6 +237,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       case ScriptEndpointSource(:final source):
         sourceType = _SourceType.script;
         pageScript = source;
+      case DirectImageEndpointSource():
+        sourceType = _SourceType.directImage;
+        pageScript = '';
       case ParentEndpointSource():
         sourceType = _SourceType.parent;
         pageScript = '';
@@ -544,7 +547,12 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                 label: '数据来源',
                 value: _sourceLabel(sourceType),
                 onPressed: () => _selectEnum(
-                  values: _SourceType.values,
+                  values: [
+                    for (final type in _SourceType.values)
+                      if (kind == EndpointKind.reader ||
+                          type != _SourceType.directImage)
+                        type,
+                  ],
                   selected: sourceType,
                   label: _sourceLabel,
                   onSelected: (value) {
@@ -572,7 +580,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   ),
                 ),
               ],
-              if (!usesScript)
+              if (usesFetch || usesParent)
                 RuleSelectField(
                   label: '解析器',
                   value: parserId.isEmpty ? '未选择' : parserId,
@@ -1015,15 +1023,16 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       name: name,
       icon: _showsInNavigation ? icon : '',
       visible: _showsInNavigation && visible,
-      source: usesParent
-          ? EndpointSource.parent(parserId: parserId)
-          : usesScript
-          ? EndpointSource.script(source: pageScript)
-          : EndpointSource.fetch(
-              main: _request(),
-              parserId: parserId,
-              additional: requests,
-            ),
+      source: switch (sourceType) {
+        _SourceType.directImage => const EndpointSource.directImage(),
+        _SourceType.parent => EndpointSource.parent(parserId: parserId),
+        _SourceType.script => EndpointSource.script(source: pageScript),
+        _SourceType.fetch => EndpointSource.fetch(
+          main: _request(),
+          parserId: parserId,
+          additional: requests,
+        ),
+      },
       config: config,
     );
     if (mounted) Navigator.of(context).pop(endpoint);
@@ -1317,4 +1326,5 @@ String _sourceLabel(_SourceType type) => switch (type) {
   _SourceType.fetch => '网络请求',
   _SourceType.script => '脚本',
   _SourceType.parent => '父页面数据',
+  _SourceType.directImage => '直接使用条目图片',
 };

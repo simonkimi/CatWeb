@@ -1,7 +1,3 @@
-import 'package:catweb/data/reader/reader_session.dart';
-
-import '../image/image_reader.dart';
-
 import 'dart:math' as math;
 
 import 'package:bot_toast/bot_toast.dart';
@@ -9,6 +5,8 @@ import 'package:catweb/app.dart';
 import 'package:catweb/data/constant.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/models/subpage_models.dart';
+import 'package:catweb/data/reader/reader_session.dart';
+import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/view_page/list/subpage_notifier.dart';
 import 'package:catweb/ui/pages/view_page/viewer_subpage_scaffold.dart';
@@ -16,14 +14,16 @@ import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:catweb/ui/widgets/cupertino_divider.dart';
 import 'package:catweb/ui/widgets/list_extended_card.dart';
 import 'package:catweb/ui/widgets/load_more_footer.dart';
-import 'package:catweb/ui/widgets/waterfall_card.dart';
 import 'package:catweb/ui/widgets/simple_sliver.dart';
+import 'package:catweb/ui/widgets/waterfall_card.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:waterfall_flow/waterfall_flow.dart';
+
+import '../image/image_reader.dart';
 
 class SubPageListFragment extends HookWidget {
   const SubPageListFragment({
@@ -242,23 +242,27 @@ class SubPageListFragment extends HookWidget {
       return;
     }
     final target = notifier.website.endpoint(targetId);
+    if (target.kind == EndpointKind.reader) {
+      final site = notifier.website.session;
+      try {
+        final session = ReaderSessionFactory(site.executor, site.images).open(
+          parent: notifier.pageLoader,
+          endpoint: target,
+          context: notifier.requestContext,
+          index: index,
+        );
+        context.to(ImageReader(session: session));
+      } on SiteRuntimeException catch (error) {
+        BotToast.showText(text: error.message);
+      }
+      return;
+    }
     final itemContext = (model.requestContext ?? notifier.requestContext)
         .forItem(idCode, model.parentData);
     if (target.source is! ParentEndpointSource &&
         (idCode == null || idCode.isEmpty) &&
         itemContext.parent.isEmpty) {
       BotToast.showText(text: '跳转目标为空');
-      return;
-    }
-    if (target.kind == EndpointKind.reader) {
-      final site = notifier.website.session;
-      final session = ReaderSessionFactory(site.executor, site.images).open(
-        parent: notifier.pageLoader,
-        endpoint: target,
-        context: notifier.requestContext,
-        index: index,
-      );
-      context.to(ImageReader(session: session));
       return;
     }
     context.to(

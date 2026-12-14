@@ -451,6 +451,14 @@ Map<String, dynamic> _$ParentEndpointSourceToJson(
   ParentEndpointSource instance,
 ) => <String, dynamic>{'parserId': instance.parserId, 'type': instance.$type};
 
+DirectImageEndpointSource _$DirectImageEndpointSourceFromJson(
+  Map<String, dynamic> json,
+) => DirectImageEndpointSource($type: json['type'] as String?);
+
+Map<String, dynamic> _$DirectImageEndpointSourceToJson(
+  DirectImageEndpointSource instance,
+) => <String, dynamic>{'type': instance.$type};
+
 _EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
     _EndpointRule(
       id: json['id'] as String,

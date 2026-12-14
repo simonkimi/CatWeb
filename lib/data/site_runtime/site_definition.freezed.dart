@@ -4239,6 +4239,10 @@ EndpointSource _$EndpointSourceFromJson(
           return ParentEndpointSource.fromJson(
             json
           );
+                case 'directImage':
+          return DirectImageEndpointSource.fromJson(
+            json
+          );
         
           default:
             throw CheckedFromJsonException(
@@ -4297,13 +4301,14 @@ extension EndpointSourcePatterns on EndpointSource {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchEndpointSource value)?  fetch,TResult Function( ScriptEndpointSource value)?  script,TResult Function( ParentEndpointSource value)?  parent,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( FetchEndpointSource value)?  fetch,TResult Function( ScriptEndpointSource value)?  script,TResult Function( ParentEndpointSource value)?  parent,TResult Function( DirectImageEndpointSource value)?  directImage,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case FetchEndpointSource() when fetch != null:
 return fetch(_that);case ScriptEndpointSource() when script != null:
 return script(_that);case ParentEndpointSource() when parent != null:
-return parent(_that);case _:
+return parent(_that);case DirectImageEndpointSource() when directImage != null:
+return directImage(_that);case _:
   return orElse();
 
 }
@@ -4321,13 +4326,14 @@ return parent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchEndpointSource value)  fetch,required TResult Function( ScriptEndpointSource value)  script,required TResult Function( ParentEndpointSource value)  parent,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( FetchEndpointSource value)  fetch,required TResult Function( ScriptEndpointSource value)  script,required TResult Function( ParentEndpointSource value)  parent,required TResult Function( DirectImageEndpointSource value)  directImage,}){
 final _that = this;
 switch (_that) {
 case FetchEndpointSource():
 return fetch(_that);case ScriptEndpointSource():
 return script(_that);case ParentEndpointSource():
-return parent(_that);}
+return parent(_that);case DirectImageEndpointSource():
+return directImage(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
 ///
@@ -4341,13 +4347,14 @@ return parent(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchEndpointSource value)?  fetch,TResult? Function( ScriptEndpointSource value)?  script,TResult? Function( ParentEndpointSource value)?  parent,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( FetchEndpointSource value)?  fetch,TResult? Function( ScriptEndpointSource value)?  script,TResult? Function( ParentEndpointSource value)?  parent,TResult? Function( DirectImageEndpointSource value)?  directImage,}){
 final _that = this;
 switch (_that) {
 case FetchEndpointSource() when fetch != null:
 return fetch(_that);case ScriptEndpointSource() when script != null:
 return script(_that);case ParentEndpointSource() when parent != null:
-return parent(_that);case _:
+return parent(_that);case DirectImageEndpointSource() when directImage != null:
+return directImage(_that);case _:
   return null;
 
 }
@@ -4364,12 +4371,13 @@ return parent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)?  fetch,TResult Function( String source)?  script,TResult Function( String parserId)?  parent,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)?  fetch,TResult Function( String source)?  script,TResult Function( String parserId)?  parent,TResult Function()?  directImage,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchEndpointSource() when fetch != null:
 return fetch(_that.main,_that.parserId,_that.additional);case ScriptEndpointSource() when script != null:
 return script(_that.source);case ParentEndpointSource() when parent != null:
-return parent(_that.parserId);case _:
+return parent(_that.parserId);case DirectImageEndpointSource() when directImage != null:
+return directImage();case _:
   return orElse();
 
 }
@@ -4387,12 +4395,13 @@ return parent(_that.parserId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)  fetch,required TResult Function( String source)  script,required TResult Function( String parserId)  parent,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)  fetch,required TResult Function( String source)  script,required TResult Function( String parserId)  parent,required TResult Function()  directImage,}) {final _that = this;
 switch (_that) {
 case FetchEndpointSource():
 return fetch(_that.main,_that.parserId,_that.additional);case ScriptEndpointSource():
 return script(_that.source);case ParentEndpointSource():
-return parent(_that.parserId);}
+return parent(_that.parserId);case DirectImageEndpointSource():
+return directImage();}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -4406,12 +4415,13 @@ return parent(_that.parserId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)?  fetch,TResult? Function( String source)?  script,TResult? Function( String parserId)?  parent,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)?  fetch,TResult? Function( String source)?  script,TResult? Function( String parserId)?  parent,TResult? Function()?  directImage,}) {final _that = this;
 switch (_that) {
 case FetchEndpointSource() when fetch != null:
 return fetch(_that.main,_that.parserId,_that.additional);case ScriptEndpointSource() when script != null:
 return script(_that.source);case ParentEndpointSource() when parent != null:
-return parent(_that.parserId);case _:
+return parent(_that.parserId);case DirectImageEndpointSource() when directImage != null:
+return directImage();case _:
   return null;
 
 }
@@ -4662,6 +4672,45 @@ as String,
 
 
 }
+
+/// @nodoc
+@JsonSerializable()
+
+class DirectImageEndpointSource extends EndpointSource {
+  const DirectImageEndpointSource({ String? $type}): $type = $type ?? 'directImage',super._();
+  factory DirectImageEndpointSource.fromJson(Map<String, dynamic> json) => _$DirectImageEndpointSourceFromJson(json);
+
+
+
+@JsonKey(name: 'type')
+final String $type;
+
+
+
+@override
+Map<String, dynamic> toJson() {
+  return _$DirectImageEndpointSourceToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DirectImageEndpointSource);
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'EndpointSource.directImage()';
+}
+
+
+}
+
+
+
 
 
 /// @nodoc

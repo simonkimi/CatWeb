@@ -1,9 +1,10 @@
 import 'dart:async';
-
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
+import 'package:catweb/data/media/image_repository.dart';
+import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -236,6 +237,16 @@ class _PreviewBody extends StatelessWidget {
         return PreviewImage(
           repository: reader.imageLoadNotifier.session.repository,
           model: item.preview,
+          variant: item.target is DirectImageTarget
+              ? ImageResourceVariant.reader
+              : ImageResourceVariant.preview,
+          errorBuilder: (_, _, _) => const Center(
+            child: Icon(
+              CupertinoIcons.photo,
+              size: 16,
+              color: CupertinoColors.systemGrey,
+            ),
+          ),
           enableHero: false,
         );
       },

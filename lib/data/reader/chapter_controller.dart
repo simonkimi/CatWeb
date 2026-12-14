@@ -63,10 +63,14 @@ final class ChapterController {
       _pending = next;
       await next.loader.loadInitial();
       if (_disposed) return;
-      if (next.snapshot.failure != null || next.itemAt(0) == null) {
+      final first = next.itemAt(0);
+      if (next.snapshot.failure != null || first == null) {
         throw SiteRuntimeException(
           next.snapshot.failure?.displayMessage ?? '章节内没有图片',
         );
+      }
+      if (first.target.error case final message?) {
+        throw SiteRuntimeException(message);
       }
       final previous = _active;
       _active = next;

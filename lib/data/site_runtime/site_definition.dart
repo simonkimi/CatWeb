@@ -392,6 +392,9 @@ sealed class EndpointSource with _$EndpointSource {
   const factory EndpointSource.parent({required String parserId}) =
       ParentEndpointSource;
 
+  /// 仅阅读器可选。条目已提供完整图片，无须执行页面解析器。
+  const factory EndpointSource.directImage() = DirectImageEndpointSource;
+
   factory EndpointSource.fromJson(Map<String, dynamic> json) =>
       _$EndpointSourceFromJson(json);
 }

@@ -7,6 +7,31 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('阅读器直连模式不需要请求或解析器，可切回父数据', (tester) async {
+    final site = buildJmcomicDefinition('jm');
+    final reader = site.endpoints.singleWhere((e) => e.id == 'jm-reader');
+    await tester.pumpWidget(
+      CupertinoApp(
+        locale: const Locale('zh'),
+        supportedLocales: I.supportedLocales,
+        localizationsDelegates: I.localizationsDelegates,
+        home: RulesEndpointEditorPage(
+          endpoint: reader,
+          parsers: site.parsers,
+          endpoints: site.endpoints,
+        ),
+      ),
+    );
+    expect(find.text('直接使用条目图片'), findsOneWidget);
+    expect(find.text('解析器'), findsNothing);
+    expect(find.text('URL'), findsNothing);
+    await tester.tap(find.text('直接使用条目图片'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('父页面数据').last);
+    await tester.pumpAndSettle();
+    expect(find.text('解析器'), findsOneWidget);
+  });
+
   testWidgets(
     'additional request edits and cancellation keep independent drafts',
     (tester) async {

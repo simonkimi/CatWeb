@@ -205,16 +205,6 @@ const name = \$arg == null ? '' : String(\$arg);
 return '$_cdnOrigin/media/photos/' + encodeURIComponent(String(id)) + '/' + encodeURIComponent(name);
 ''';
 
-const _chapterParentScript = r'''
-const previews = Array.isArray($arg.previews) ? $arg.previews : [];
-for (const item of previews) {
-  const url = item && item.previewImage && item.previewImage.url;
-  if (!url) continue;
-  item.parentData = {format: 'json', content: JSON.stringify({url})};
-}
-return $arg;
-''';
-
 SelectorRule _self({String script = ''}) => SelectorRule(
   queryType: SelectorQueryType.self,
   script: script.isEmpty
@@ -252,7 +242,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: '$_apiOrigin/',
-    version: '1.1.0',
+    version: '1.2.0',
     description: '禁漫天堂',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
@@ -316,8 +306,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           ),
           ParserSelectorKey.coverUrl: _path(
             'id',
-            script:
-                "return '$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg'",
+            script: "return '$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg'",
           ),
           ParserSelectorKey.badge: _path('tags[*]'),
           ParserSelectorKey.badgeText: _self(),
@@ -363,15 +352,6 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
             ),
           ),
         ],
-        postProcessScript: _chapterParentScript,
-      ),
-    ),
-    ParserRule(
-      id: 'jm-reader-parser',
-      name: '阅读器',
-      kind: EndpointKind.reader,
-      config: ParserConfig(
-        selectors: {ParserSelectorKey.imageUrl: _path('url')},
       ),
     ),
   ],
@@ -522,7 +502,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       id: 'jm-reader',
       name: '阅读器',
       visible: false,
-      source: EndpointSource.parent(parserId: 'jm-reader-parser'),
+      source: EndpointSource.directImage(),
       config: EndpointConfig.reader(),
     ),
   ],

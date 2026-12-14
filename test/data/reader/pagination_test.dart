@@ -1,6 +1,8 @@
 import 'dart:typed_data';
+
 import 'package:catweb/data/demo_sites/safebooru_definition.dart';
 import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/subpage_models.dart';
 import 'package:catweb/data/reader/reader_source.dart';
@@ -8,7 +10,6 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
-import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

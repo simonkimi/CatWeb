@@ -13,6 +13,8 @@ class PreviewImage extends StatelessWidget {
     this.imageWidgetBuilder,
     this.innerImageBuilder,
     this.enableHero = true,
+    this.variant = ImageResourceVariant.preview,
+    this.errorBuilder,
   });
 
   final ImageRepository repository;
@@ -20,6 +22,8 @@ class PreviewImage extends StatelessWidget {
   final loader.WidgetBuilder? imageWidgetBuilder;
   final loader.WidgetBuilder? innerImageBuilder;
   final bool enableHero;
+  final ImageResourceVariant variant;
+  final loader.ErrorBuilder? errorBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -35,6 +39,8 @@ class PreviewImage extends StatelessWidget {
       imageWidgetBuilder: imageWidgetBuilder,
       innerImageBuilder: innerImageBuilder,
       enableHero: enableHero,
+      variant: variant,
+      errorBuilder: errorBuilder,
     );
   }
 }

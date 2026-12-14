@@ -1,17 +1,19 @@
 import 'dart:async';
-
-import 'package:catweb/data/models/ffi/result/base.dart';
-import 'package:catweb/data/models/gallery_models.dart';
-
 import 'dart:math' as math;
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/data/controller/site.dart';
+import 'package:catweb/data/models/ffi/result/base.dart';
+import 'package:catweb/data/models/gallery_models.dart';
 import 'package:catweb/data/models/site_render_model.dart';
+import 'package:catweb/data/reader/reader_session.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/layout/window_size.dart';
+import 'package:catweb/ui/pages/view_page/gallery/viewer_gallery_images.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
+import 'package:catweb/ui/theme/colors.dart';
+import 'package:catweb/ui/theme/themes.dart';
 import 'package:catweb/ui/widgets/badge.dart';
 import 'package:catweb/ui/widgets/comment_item.dart';
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
@@ -19,21 +21,15 @@ import 'package:catweb/ui/widgets/cupertino_divider.dart';
 import 'package:catweb/ui/widgets/description.dart';
 import 'package:catweb/ui/widgets/icon_text.dart';
 import 'package:catweb/ui/widgets/image_loader.dart';
+import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:catweb/ui/widgets/simple_sliver.dart';
-import 'package:catweb/ui/pages/view_page/gallery/viewer_gallery_images.dart';
-import 'package:catweb/ui/theme/colors.dart';
-import 'package:catweb/ui/theme/themes.dart';
-import 'package:catweb/ui/widgets/modal_sheet.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'comment_list.dart';
-
-import 'package:catweb/data/reader/reader_session.dart';
-
 import 'viewer_gallery_notifier.dart';
 
 class ViewerGalleryFragment extends StatefulWidget {
