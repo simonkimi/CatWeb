@@ -194,6 +194,7 @@ pub struct ProcessorRequest {
     pub body_type: String,
     pub target: String,
     pub endpoint_id: Option<String>,
+    pub source: Option<String>,
     pub image_variant: Option<String>,
     /// JSON object supplied by the caller, never shared mutable state.
     pub context_json: String,

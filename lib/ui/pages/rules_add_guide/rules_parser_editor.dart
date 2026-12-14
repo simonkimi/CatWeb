@@ -110,13 +110,7 @@ class RulesParserList extends StatelessWidget {
 
   Future<void> _delete(BuildContext context, ParserRule parser) async {
     final editor = context.read<RulesEditorController>();
-    if (!editor.removeParser(parser)) {
-      await showCupertinoConfirmDialog(
-        context: context,
-        content: '无法删除，仍有页面正在使用此解析器。',
-        showCancel: false,
-      );
-    }
+    editor.removeParser(parser);
   }
 }
 
@@ -133,7 +127,6 @@ class _ParserEditorPage extends StatefulWidget {
 
 class _ParserEditorPageState extends State<_ParserEditorPage> {
   late ParserRule parser;
-
   @override
   void initState() {
     super.initState();
@@ -167,17 +160,6 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
   Widget _buildSelectorGroups() {
     return ListView(
       children: [
-        CupertinoListSection.insetGrouped(
-          hasLeading: false,
-          children: [
-            CupertinoListTile.notched(
-              title: const Text('文档格式'),
-              additionalInfo: Text(parser.config.format.name.toUpperCase()),
-              trailing: const CupertinoListTileChevron(),
-              onTap: _selectFormat,
-            ),
-          ],
-        ),
         for (final section in _sectionsFor(parser.kind))
           CupertinoListSection.insetGrouped(
             hasLeading: false,
@@ -188,8 +170,7 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
                   title: field.label,
                   selector:
                       parser.config.selectors[field.key] ??
-                      parser.config.emptySelector,
-                  format: parser.config.format,
+                      const SelectorRule(),
                   onlySelector: field.onlySelector,
                   onChanged: (value) => _updateSelector(field.key, value),
                 ),
@@ -252,41 +233,14 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
     script.dispose();
   }
 
-  Future<void> _selectFormat() async {
-    final format = await showCupertinoSelectDialog<DocumentFormat>(
-      context: context,
-      selectedValue: parser.config.format,
-      items: DocumentFormat.values.map(
-        (value) =>
-            SelectTileItem(title: value.name.toUpperCase(), value: value),
-      ),
-    );
-    if (format == null || format == parser.config.format || !mounted) return;
-    final allowed = ParserConfig(format: format).allowedQueries;
-    final incompatible = [
-      ...parser.config.selectors.values,
-      ...parser.config.extras.map((e) => e.selector),
-    ].any((rule) => !rule.isEmpty && !allowed.contains(rule.queryType));
-    setState(
-      () => parser = parser.copyWith(config: parser.config.withFormat(format)),
-    );
-    if (incompatible) {
-      await showCupertinoConfirmDialog(
-        context: context,
-        content: '不兼容的选择器已清空，请按新格式重新填写。',
-        showCancel: false,
-      );
-    }
-  }
-
   void _updateSelector(String key, SelectorRule value) {
-    setState(() {
-      parser = parser.copyWith(
+    setState(
+      () => parser = parser.copyWith(
         config: parser.config.copyWith(
           selectors: {...parser.config.selectors, key: value},
         ),
-      );
-    });
+      ),
+    );
   }
 
   Future<void> _addExtra() async {
@@ -297,10 +251,7 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
         config: parser.config.copyWith(
           extras: [
             ...parser.config.extras,
-            ExtraSelectorRule(
-              id: id.trim(),
-              selector: parser.config.emptySelector,
-            ),
+            ExtraSelectorRule(id: id.trim(), selector: const SelectorRule()),
           ],
         ),
       );
@@ -310,10 +261,8 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
   Future<void> _editExtra(int index) async {
     final result = await Navigator.of(context).push<ExtraSelectorRule>(
       CupertinoPageRoute(
-        builder: (_) => _ExtraSelectorEditor(
-          extra: parser.config.extras[index],
-          format: parser.config.format,
-        ),
+        builder: (_) =>
+            _ExtraSelectorEditor(extra: parser.config.extras[index]),
       ),
     );
     if (result == null) return;
@@ -337,13 +286,11 @@ class _SelectorTile extends StatelessWidget {
     required this.selector,
     required this.onChanged,
     required this.onlySelector,
-    required this.format,
   });
 
   final String title;
   final SelectorRule selector;
   final ValueChanged<SelectorRule> onChanged;
-  final DocumentFormat format;
   final bool onlySelector;
 
   @override
@@ -372,7 +319,6 @@ class _SelectorTile extends StatelessWidget {
             title: title,
             initialValue: selector,
             onlySelector: onlySelector,
-            format: format,
           ),
         );
         if (result != null) onChanged(result);
@@ -394,12 +340,10 @@ class _SelectorEditorPage extends StatefulWidget {
     required this.title,
     required this.initialValue,
     this.onlySelector = false,
-    required this.format,
   });
 
   final String title;
   final SelectorRule initialValue;
-  final DocumentFormat format;
   final bool onlySelector;
 
   @override
@@ -407,6 +351,7 @@ class _SelectorEditorPage extends StatefulWidget {
 }
 
 class _SelectorEditorPageState extends State<_SelectorEditorPage> {
+  late final TextEditingController sourceController;
   late final TextEditingController selectorController;
   late final TextEditingController parameterController;
   late final TextEditingController regexController;
@@ -422,6 +367,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   void initState() {
     super.initState();
     final value = widget.initialValue;
+    sourceController = TextEditingController(text: value.source);
     selectorController = TextEditingController(text: value.selector);
     parameterController = TextEditingController(text: value.parameter);
     regexController = TextEditingController(text: value.regex);
@@ -471,6 +417,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
       ),
       child: RuleFormPage(
         children: [
+          RuleTextField(label: '来源名称', controller: sourceController),
           if (queryType != SelectorQueryType.self)
             RuleTextField(
               label: '选择器',
@@ -520,7 +467,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
     final value = await showCupertinoSelectDialog<SelectorQueryType>(
       context: context,
       selectedValue: queryType,
-      items: ParserConfig(format: widget.format).allowedQueries.map(
+      items: SelectorQueryType.values.map(
         (value) => SelectTileItem(title: _queryTypeLabel(value), value: value),
       ),
     );
@@ -531,16 +478,9 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
     final value = await showCupertinoSelectDialog<SelectorFunctionType>(
       context: context,
       selectedValue: function,
-      items: SelectorFunctionType.values
-          .where(
-            (value) =>
-                widget.format != DocumentFormat.json ||
-                value != SelectorFunctionType.attribute,
-          )
-          .map(
-            (value) =>
-                SelectTileItem(title: _functionLabel(value), value: value),
-          ),
+      items: SelectorFunctionType.values.map(
+        (value) => SelectTileItem(title: _functionLabel(value), value: value),
+      ),
     );
     if (value != null) setState(() => function = value);
   }
@@ -567,6 +507,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   }
 
   void _save() {
+    final name = sourceController.text.trim();
     final script = switch (scriptType) {
       _ScriptType.output => const SelectorScript.output(),
       _ScriptType.replace => SelectorScript.replace(values: replacementValues),
@@ -576,6 +517,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
     };
     Navigator.of(context).pop(
       SelectorRule(
+        source: name.isEmpty ? null : name,
         selector: queryType == SelectorQueryType.self
             ? ''
             : selectorController.text,
@@ -593,6 +535,7 @@ class _SelectorEditorPageState extends State<_SelectorEditorPage> {
   @override
   void dispose() {
     for (final controller in [
+      sourceController,
       selectorController,
       parameterController,
       regexController,
@@ -680,9 +623,7 @@ class _ReplacementEditor extends HookWidget {
 }
 
 class _ExtraSelectorEditor extends HookWidget {
-  const _ExtraSelectorEditor({required this.extra, required this.format});
-
-  final DocumentFormat format;
+  const _ExtraSelectorEditor({required this.extra});
 
   final ExtraSelectorRule extra;
 
@@ -732,7 +673,6 @@ class _ExtraSelectorEditor extends HookWidget {
                 ),
                 _SelectorTile(
                   title: '选择器',
-                  format: format,
                   selector: current.value.selector,
                   onlySelector: false,
                   onChanged: (value) =>

@@ -1,0 +1,180 @@
+import 'package:catweb/data/site_runtime/site_definition.dart';
+
+import 'dart:convert';
+
+import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/models/ffi/result/result.dart';
+import 'package:catweb/data/site_runtime/runtime_contracts.dart';
+import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
+import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/data/site_runtime/site_executor.dart';
+import 'package:catweb/src/rust/frb_generated.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:catweb/data/demo_sites/jmcomic_definition.dart';
+
+void main() {
+  const library = String.fromEnvironment('CATWEB_TEST_RUST_LIBRARY');
+  group(
+    'JM documents',
+    skip: library.isEmpty ? 'build native library' : false,
+    () {
+      setUpAll(
+        () => RustLib.init(externalLibrary: ExternalLibrary.open(library)),
+      );
+      tearDownAll(RustLib.dispose);
+      test(
+        'autocomplete uses additional HTML with explicit main JSON',
+        () async {
+          final result = await const RustParserEngine().parse(
+            ParseJob<AutoCompleteResult>(
+              mainFormat: DocumentFormat.json,
+              endpoint: const EndpointRule(
+                id: 'search',
+                name: 'search',
+                source: EndpointSource.fetch(
+                  parserId: 'search',
+                  main: PageRequestRule(
+                    format: DocumentFormat.json,
+                    request: RequestRule(method: RequestMethod.get, url: '/'),
+                  ),
+                ),
+                config: EndpointConfig.autocomplete(),
+              ),
+              parser: const ParserRule(
+                id: 'search',
+                name: 'search',
+                kind: EndpointKind.autocomplete,
+                config: ParserConfig(
+                  selectors: {
+                    'item': SelectorRule(source: 'suggestions', selector: 'li'),
+                    'title': SelectorRule(queryType: SelectorQueryType.self),
+                    'subtitle': SelectorRule(
+                      source: 'main',
+                      queryType: SelectorQueryType.jsonPath,
+                      selector: 'category',
+                    ),
+                  },
+                ),
+              ),
+              response: RawResponse(
+                statusCode: 200,
+                body: utf8.encode('{"category":"books"}'),
+              ),
+              additional: {
+                'suggestions': (
+                  format: DocumentFormat.html,
+                  isRequired: true,
+                  response: RawResponse(
+                    statusCode: 200,
+                    body: utf8.encode('<ul><li>cat</li></ul>'),
+                  ),
+                  error: null,
+                ),
+              },
+            ),
+            CancellationScope(),
+          );
+          expect(result.data.items!.single.title, 'cat');
+          expect(result.data.items!.single.subtitle, 'books');
+        },
+      );
+
+      test('comments, chapter extra and missing sources', () async {
+        final transport = _Fixture();
+        final executor = DefaultSiteExecutor(
+          site: const SiteCompiler().compile(buildJmcomicDefinition('jm')),
+          transport: transport,
+          parser: const RustParserEngine(),
+          environment: InMemoryEnvironmentStore(),
+        );
+        Future<DetailParserResult> detail(
+          String page,
+          String id, [
+          RequestContext? context,
+        ]) async => (await executor.execute(
+          SiteOperation<DetailParserResult>(
+            endpointId: 'jm-$page',
+            inputs: {'idCode': id},
+            context: context,
+          ),
+          CancellationScope(),
+        )).data;
+        final album = await detail('album', '42');
+        expect(album.title?.raw(), 'A');
+        expect(album.groups.single.target, '81');
+        final c = album.comments!.single;
+        expect(
+          [c.username?.raw(), c.content?.raw(), c.score?.raw(), c.time?.raw()],
+          ['用户甲', '你好', '0', '今天'],
+        );
+        final chapter = await executor.execute(
+          SiteOperation<DetailParserResult>(
+            endpointId: 'jm-chapter',
+            inputs: {'idCode': '81'},
+          ),
+          CancellationScope(),
+        );
+        expect(chapter.data.previews, hasLength(2));
+        expect(transport.templates, 1);
+        expect(chapter.context.environment['extra:scramble_id'], '12345');
+        for (final preview in chapter.data.previews!) {
+          expect(preview.previewImage?.processingContext, isEmpty);
+          expect(jsonDecode(preview.parentData!.content), {
+            'url': preview.previewImage!.url,
+          });
+          final reader = await executor.execute(
+            SiteOperation<ImageReaderResult>(
+              endpointId: 'jm-reader',
+              context: RequestContext({}, preview.parentData),
+            ),
+            CancellationScope(),
+          );
+          expect(reader.data.image?.processingContext, isEmpty);
+          expect(reader.data.image?.url, preview.previewImage?.url);
+        }
+        transport.emptyTemplate = true;
+        final missing = await detail('chapter', '83', chapter.context);
+        expect(missing.envs.single.value, isNull);
+        expect(missing.errors, isNotEmpty);
+        transport.fail = true;
+        expect((await detail('album', '42')).comments, isEmpty);
+        final failed = await executor.execute(
+          SiteOperation<DetailParserResult>(
+            endpointId: 'jm-chapter',
+            inputs: {'idCode': '82'},
+            context: chapter.context,
+          ),
+          CancellationScope(),
+        );
+        expect(failed.context.environment['extra:scramble_id'], isNull);
+        expect(failed.data.previews, hasLength(2));
+      });
+    },
+  );
+}
+
+class _Fixture implements HttpTransport {
+  bool fail = false;
+  bool emptyTemplate = false;
+  int templates = 0;
+  @override
+  Future<RawResponse> send(
+    ResolvedRequest request,
+    CancellationScope cancellation,
+  ) async {
+    if (fail && request.source != 'main') {
+      throw const SiteRuntimeException('offline');
+    }
+    if (request.source == 'template') templates++;
+    final body = switch (request.uri.path) {
+      '/album' => '{"id":"42","name":"A","series":[{"id":"81","name":"第1话"}],"list":[{"content":"错源"}]}',
+      '/forum' => '{"list":[{"nickname":"","username":"用户甲","content":"<b>你好</b>","addtime":"今天","likes":0}]}',
+      '/chapter' => '{"id":"81","name":"第1话","images":["01.jpg","02.jpg"]}',
+      '/chapter_view_template' =>
+        emptyTemplate ? '<html><body>no template</body></html>' : '<html><head><script>var scramble_id = 12345;</script></head></html>',
+      _ => throw StateError(request.uri.path),
+    };
+    return RawResponse(statusCode: 200, body: utf8.encode(body));
+  }
+}

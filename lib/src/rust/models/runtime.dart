@@ -92,6 +92,7 @@ class ProcessorRequest {
   final String bodyType;
   final String target;
   final String? endpointId;
+  final String? source;
   final String? imageVariant;
 
   /// JSON object supplied by the caller, never shared mutable state.
@@ -106,6 +107,7 @@ class ProcessorRequest {
     required this.bodyType,
     required this.target,
     this.endpointId,
+    this.source,
     this.imageVariant,
     required this.contextJson,
     required this.attempt,
@@ -120,6 +122,7 @@ class ProcessorRequest {
       bodyType.hashCode ^
       target.hashCode ^
       endpointId.hashCode ^
+      source.hashCode ^
       imageVariant.hashCode ^
       contextJson.hashCode ^
       attempt.hashCode;
@@ -136,6 +139,7 @@ class ProcessorRequest {
           bodyType == other.bodyType &&
           target == other.target &&
           endpointId == other.endpointId &&
+          source == other.source &&
           imageVariant == other.imageVariant &&
           contextJson == other.contextJson &&
           attempt == other.attempt;

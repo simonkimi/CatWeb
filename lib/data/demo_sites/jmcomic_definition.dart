@@ -60,12 +60,14 @@ return {
     token: \$crypto.md5(ts + '$_tokenSecret'),
     tokenparam: ts + ',$_appVersion'
   },
+  ...(\$request.source === 'template' ? {url: \$request.url + '&v=' + ts} : {}),
   context: {...context, ts}
 };
 ''';
 
 const _responseProcessorScript =
     '''
+if (\$request.source === 'template') return null;
 let envelope;
 try {
   envelope = \$response.json();
@@ -103,7 +105,6 @@ final _listParser = ParserRule(
   name: '本子列表',
   kind: EndpointKind.list,
   config: ParserConfig(
-    format: DocumentFormat.json,
     selectors: {
       ParserSelectorKey.item: _path('content[*]'),
       ParserSelectorKey.idCode: _path('id'),
@@ -209,7 +210,7 @@ const previews = Array.isArray($arg.previews) ? $arg.previews : [];
 for (const item of previews) {
   const url = item && item.previewImage && item.previewImage.url;
   if (!url) continue;
-  item.parentData = {format: 'json', content: JSON.stringify({url: url})};
+  item.parentData = {format: 'json', content: JSON.stringify({url})};
 }
 return $arg;
 ''';
@@ -251,7 +252,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: '$_apiOrigin/',
-    version: '1.0.0',
+    version: '1.1.0',
     description: '禁漫天堂',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
@@ -300,7 +301,6 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '本子',
       kind: EndpointKind.gallery,
       config: ParserConfig(
-        format: DocumentFormat.json,
         selectors: {
           ParserSelectorKey.title: _path('name'),
           ParserSelectorKey.subtitle: _path('author', script: _authorScript),
@@ -321,6 +321,17 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           ),
           ParserSelectorKey.badge: _path('tags[*]'),
           ParserSelectorKey.badgeText: _self(),
+          ParserSelectorKey.comment: _path('list[*]')
+              .copyWith(source: 'comments'),
+          ParserSelectorKey.commentUsername: _self(
+            script: r'''const row=JSON.parse($arg); $setResult(String(row.nickname || row.username || ''));''',
+          ),
+          ParserSelectorKey.commentContent: _path(
+            'content',
+            script: r'''$setResult(String($arg).replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));''',
+          ),
+          ParserSelectorKey.commentTime: _path('addtime'),
+          ParserSelectorKey.commentScore: _path('likes'),
           ParserSelectorKey.group: _path('series[*]'),
           ParserSelectorKey.groupTarget: _path('id'),
           ParserSelectorKey.groupTitle: _path('name'),
@@ -334,13 +345,24 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '章节',
       kind: EndpointKind.gallery,
       config: ParserConfig(
-        format: DocumentFormat.json,
         selectors: {
           ParserSelectorKey.title: _path('name'),
           ParserSelectorKey.thumbnail: _path('images[*]'),
           ParserSelectorKey.thumbnailUrl: _self(script: _chapterUrlScript),
           ParserSelectorKey.success: _path('id'),
         },
+        extras: const [
+          ExtraSelectorRule(
+            id: 'scramble_id',
+            lifetime: VariableLifetime.context,
+            selector: SelectorRule(
+              source: 'template',
+              queryType: SelectorQueryType.xpath,
+              selector: '//script[contains(., "scramble_id")]',
+              regex: r'\bvar\s+scramble_id\s*=\s*([0-9]+)',
+            ),
+          ),
+        ],
         postProcessScript: _chapterParentScript,
       ),
     ),
@@ -349,7 +371,6 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '阅读器',
       kind: EndpointKind.reader,
       config: ParserConfig(
-        format: DocumentFormat.json,
         selectors: {ParserSelectorKey.imageUrl: _path('url')},
       ),
     ),
@@ -360,15 +381,18 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '分类',
       icon: 'home',
       source: EndpointSource.fetch(
-        request: const RequestRule(
-          method: RequestMethod.get,
-          url: '/categories/filter',
-          query: {
-            'page': r'${page??1}',
-            'order': '',
-            'c': r'${c??0}',
-            'o': 'mr',
-          },
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/categories/filter',
+            query: {
+              'page': r'${page??1}',
+              'order': '',
+              'c': r'${c??0}',
+              'o': 'mr',
+            },
+          ),
         ),
         parserId: 'jm-list-parser',
       ),
@@ -383,15 +407,18 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '热门',
       icon: 'flame',
       source: EndpointSource.fetch(
-        request: const RequestRule(
-          method: RequestMethod.get,
-          url: '/categories/filter',
-          query: {
-            'page': r'${page??1}',
-            'order': '',
-            'c': '0',
-            'o': r'${o??mv_t}',
-          },
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/categories/filter',
+            query: {
+              'page': r'${page??1}',
+              'order': '',
+              'c': '0',
+              'o': r'${o??mv_t}',
+            },
+          ),
         ),
         parserId: 'jm-list-parser',
       ),
@@ -406,16 +433,19 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '搜索',
       icon: 'search',
       source: EndpointSource.fetch(
-        request: const RequestRule(
-          method: RequestMethod.get,
-          url: '/search',
-          query: {
-            'main_tag': 0,
-            'search_query': r'${search}',
-            'page': r'${page??1}',
-            'o': 'mr',
-            't': 'a',
-          },
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/search',
+            query: {
+              'main_tag': 0,
+              'search_query': r'${search}',
+              'page': r'${page??1}',
+              'o': 'mr',
+              't': 'a',
+            },
+          ),
         ),
         parserId: 'jm-search-parser',
       ),
@@ -426,12 +456,26 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '本子',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(
-          method: RequestMethod.get,
-          url: '/album',
-          query: {'id': r'${idCode!}'},
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/album',
+            query: {'id': r'${idCode!}'},
+          ),
         ),
         parserId: 'jm-album-parser',
+        additional: {
+          'comments': AdditionalRequestRule(
+            format: DocumentFormat.json,
+            timing: RequestTiming.firstPageOnly,
+            request: RequestRule(
+              method: RequestMethod.get,
+              url: '/forum',
+              query: {'mode': 'all', 'page': 1, 'aid': r'${idCode!}'},
+            ),
+          ),
+        },
       ),
       config: EndpointConfig.gallery(
         pagination: PaginationRule.none(),
@@ -443,12 +487,31 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '章节',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(
-          method: RequestMethod.get,
-          url: '/chapter',
-          query: {'id': r'${idCode!}'},
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/chapter',
+            query: {'id': r'${idCode!}'},
+          ),
         ),
         parserId: 'jm-chapter-parser',
+        additional: {
+          'template': AdditionalRequestRule(
+            format: DocumentFormat.html,
+            request: RequestRule(
+              method: RequestMethod.get,
+              url: '/chapter_view_template',
+              query: {
+                'id': r'${idCode!}',
+                'mode': 'vertical',
+                'page': 0,
+                'app_img_shunt': '1',
+                'express': 'off',
+              },
+            ),
+          ),
+        },
       ),
       config: EndpointConfig.gallery(
         pagination: PaginationRule.none(),

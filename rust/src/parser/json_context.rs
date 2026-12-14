@@ -22,10 +22,10 @@ use crate::{
 /// JSON selection shares field transforms and script transactions with HTML.
 pub(super) struct JsonContext<'d> {
     pub root: &'d Value,
-    runtime: ParserRuntimeContext,
+    pub(super) runtime: ParserRuntimeContext,
     pub results: ResultValues,
     dark: bool,
-    dictionary: Option<Dictionary>,
+    pub(super) dictionary: Option<Dictionary>,
     engine: Engine,
     timing: JsTiming,
     pub errors: Vec<ParseError>,
@@ -125,7 +125,7 @@ impl<'d> JsonContext<'d> {
         let extracted = match values.first() {
             Some(Value::String(value)) => value.clone(),
             Some(Value::Null) if !rule.default_value.is_empty() => rule.default_value.clone(),
-            Some(Value::Null) => return None,
+            Some(Value::Null) if !scope.is_null() => return None,
             Some(value) => value.to_string(),
             None if !rule.default_value.is_empty() => rule.default_value.clone(),
             None => {

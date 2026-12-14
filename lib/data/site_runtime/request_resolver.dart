@@ -40,16 +40,19 @@ final class RequestResolver {
       return true;
     }
     return switch (endpoint.source) {
-      FetchEndpointSource(:final request) =>
-        usesSearch(request.url) ||
-            usesSearch(request.query) ||
-            usesSearch(request.headers) ||
-            switch (request.body) {
-              NoRequestBodyRule() => false,
-              JsonRequestBodyRule(:final value) => usesSearch(value),
-              FormRequestBodyRule(:final fields) => usesSearch(fields),
-              TextRequestBodyRule(:final value) => usesSearch(value),
-            },
+      FetchEndpointSource(:final main, :final additional) =>
+        [main.request, ...additional.values.map((rule) => rule.request)].any(
+          (request) =>
+              usesSearch(request.url) ||
+              usesSearch(request.query) ||
+              usesSearch(request.headers) ||
+              switch (request.body) {
+                NoRequestBodyRule() => false,
+                JsonRequestBodyRule(:final value) => usesSearch(value),
+                FormRequestBodyRule(:final fields) => usesSearch(fields),
+                TextRequestBodyRule(:final value) => usesSearch(value),
+              },
+        ),
       ParentEndpointSource() => false,
       ScriptEndpointSource(:final source) => RegExp(
         r"""\$var\s*\.\s*(?:get|has)\s*\(\s*['"]search['"]\s*,\s*['"](?:default|auto)['"]""",
@@ -77,7 +80,10 @@ final class RequestResolver {
   /// [overrideUri] 用于 continuation URL；[cacheDirective] 用于刷新时覆盖默认缓存策略。
   ResolvedRequest resolve({
     required Uri baseUri,
-    required EndpointRule endpoint,
+    required String endpointId,
+    required String source,
+    required RequestRule request,
+    required EndpointCachePolicy cachePolicy,
     required Map<String, Object?> variables,
     Map<String, Object?> parent = const {},
     Map<String, Object?> environment = const {},
@@ -85,15 +91,6 @@ final class RequestResolver {
     CacheDirective cacheDirective = CacheDirective.normal,
     ProcessorRequestContext? processorContext,
   }) {
-    final source = switch (endpoint.source) {
-      FetchEndpointSource source => source,
-      ScriptEndpointSource() ||
-      ParentEndpointSource() => throw const SiteRuntimeException(
-        'Only fetch endpoints resolve HTTP requests',
-      ),
-    };
-    final request = source.request;
-    final cachePolicy = source.cachePolicy;
     final templateVariables = _TemplateVariables(
       variables,
       parent,
@@ -150,7 +147,8 @@ final class RequestResolver {
       cacheDirective: cacheDirective,
       canRetryAutomatically: request.canRetryAutomatically,
       processorContext: processorContext,
-      endpointId: endpoint.id,
+      endpointId: endpointId,
+      source: source,
     );
   }
 

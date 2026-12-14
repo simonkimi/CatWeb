@@ -56,6 +56,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Map<String, String> dco_decode_Map_String_String_None(dynamic raw);
 
   @protected
+  Map<String, NamedDocument> dco_decode_Map_String_named_document_None(
+    dynamic raw,
+  );
+
+  @protected
   Map<String, ParserScalar> dco_decode_Map_String_parser_scalar_None(
     dynamic raw,
   );
@@ -96,6 +101,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageResult dco_decode_box_autoadd_image_result(dynamic raw);
+
+  @protected
+  ParseDocuments dco_decode_box_autoadd_parse_documents(dynamic raw);
 
   @protected
   ParserConfig dco_decode_box_autoadd_parser_config(dynamic raw);
@@ -200,6 +208,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<(String, NamedDocument)> dco_decode_list_record_string_named_document(
+    dynamic raw,
+  );
+
+  @protected
   List<(String, ParserScalar)> dco_decode_list_record_string_parser_scalar(
     dynamic raw,
   );
@@ -214,6 +227,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TagResult> dco_decode_list_tag_result(dynamic raw);
+
+  @protected
+  NamedDocument dco_decode_named_document(dynamic raw);
 
   @protected
   int? dco_decode_opt_CastedPrimitive_i_64(dynamic raw);
@@ -256,6 +272,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PageScriptOutput dco_decode_page_script_output(dynamic raw);
 
   @protected
+  ParseDocuments dco_decode_parse_documents(dynamic raw);
+
+  @protected
   ParseError dco_decode_parse_error(dynamic raw);
 
   @protected
@@ -281,6 +300,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProcessorResponse dco_decode_processor_response(dynamic raw);
+
+  @protected
+  (String, NamedDocument) dco_decode_record_string_named_document(dynamic raw);
 
   @protected
   (String, ParserScalar) dco_decode_record_string_parser_scalar(dynamic raw);
@@ -351,6 +373,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  Map<String, NamedDocument> sse_decode_Map_String_named_document_None(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Map<String, ParserScalar> sse_decode_Map_String_parser_scalar_None(
     SseDeserializer deserializer,
   );
@@ -399,6 +426,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ImageResult sse_decode_box_autoadd_image_result(SseDeserializer deserializer);
+
+  @protected
+  ParseDocuments sse_decode_box_autoadd_parse_documents(
+    SseDeserializer deserializer,
+  );
 
   @protected
   ParserConfig sse_decode_box_autoadd_parser_config(
@@ -533,6 +565,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<(String, NamedDocument)> sse_decode_list_record_string_named_document(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<(String, ParserScalar)> sse_decode_list_record_string_parser_scalar(
     SseDeserializer deserializer,
   );
@@ -549,6 +586,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<TagResult> sse_decode_list_tag_result(SseDeserializer deserializer);
+
+  @protected
+  NamedDocument sse_decode_named_document(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_CastedPrimitive_i_64(SseDeserializer deserializer);
@@ -597,6 +637,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PageScriptOutput sse_decode_page_script_output(SseDeserializer deserializer);
 
   @protected
+  ParseDocuments sse_decode_parse_documents(SseDeserializer deserializer);
+
+  @protected
   ParseError sse_decode_parse_error(SseDeserializer deserializer);
 
   @protected
@@ -628,6 +671,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProcessorResponse sse_decode_processor_response(SseDeserializer deserializer);
+
+  @protected
+  (String, NamedDocument) sse_decode_record_string_named_document(
+    SseDeserializer deserializer,
+  );
 
   @protected
   (String, ParserScalar) sse_decode_record_string_parser_scalar(
@@ -721,6 +769,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_Map_String_named_document_None(
+    Map<String, NamedDocument> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_Map_String_parser_scalar_None(
     Map<String, ParserScalar> self,
     SseSerializer serializer,
@@ -777,6 +831,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_image_result(
     ImageResult self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_parse_documents(
+    ParseDocuments self,
     SseSerializer serializer,
   );
 
@@ -952,6 +1012,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_record_string_named_document(
+    List<(String, NamedDocument)> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_record_string_parser_scalar(
     List<(String, ParserScalar)> self,
     SseSerializer serializer,
@@ -974,6 +1040,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     List<TagResult> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_named_document(NamedDocument self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_CastedPrimitive_i_64(int? self, SseSerializer serializer);
@@ -1030,6 +1099,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_parse_documents(
+    ParseDocuments self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_parse_error(ParseError self, SseSerializer serializer);
 
   @protected
@@ -1068,6 +1143,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_processor_response(
     ProcessorResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_record_string_named_document(
+    (String, NamedDocument) self,
     SseSerializer serializer,
   );
 

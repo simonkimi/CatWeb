@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:catweb/data/loading/cancellation.dart';
@@ -19,10 +20,13 @@ const _endpoint = EndpointRule(
   name: 'List',
   source: EndpointSource.fetch(
     parserId: 'parser',
-    request: RequestRule(
-      method: RequestMethod.get,
-      url: r'/${idCode!}',
-      query: {'q': r'${?search}'},
+    main: PageRequestRule(
+      format: DocumentFormat.json,
+      request: RequestRule(
+        method: RequestMethod.get,
+        url: r'/${idCode!}',
+        query: {'q': r'${?search}'},
+      ),
     ),
   ),
   config: EndpointConfig.list(
@@ -47,12 +51,140 @@ SiteDefinition _definition([EndpointRule endpoint = _endpoint]) =>
           id: 'parser',
           name: 'Parser',
           kind: EndpointKind.list,
-          config: ParserConfig(format: DocumentFormat.json),
+          config: ParserConfig(),
         ),
       ],
     );
 
 void main() {
+  test('refresh, zero index, jumps and numeric cursors select the appropriate sources', () async {
+    const shared = AdditionalRequestRule(
+      format: DocumentFormat.json,
+      request: RequestRule(method: RequestMethod.get, url: r'/extra/${page!}'),
+    );
+    final endpoint = _endpoint.copyWith(
+      config: const EndpointConfig.list(
+        pagination: PaginationRule.fixed(variable: 'page', initial: 1, step: 1),
+      ),
+      source: (_endpoint.source as FetchEndpointSource).copyWith(
+        additional: {
+          'always': shared,
+          'first': shared.copyWith(
+            isRequired: true,
+            timing: RequestTiming.firstPageOnly,
+          ),
+        },
+      ),
+    );
+    for (final (page, number) in <(PageRequest?, int)>[
+      (null, 1),
+      (const PageRequest.initial(), 1),
+      (PageRequest.index(0), 1),
+      (PageRequest.index(3), 4),
+      (const NextPageRequest(NumberPageCursor(6)), 6),
+    ]) {
+      final transport = _Transport();
+      final parser = _PageParser();
+      final executor = DefaultSiteExecutor(
+        site: const SiteCompiler().compile(_definition(endpoint)),
+        transport: transport,
+        parser: parser,
+        environment: InMemoryEnvironmentStore(),
+      );
+      await executor.execute(
+        SiteOperation<ListParserResult>(
+          endpointId: 'list',
+          inputs: {'idCode': '42'},
+          cacheDirective: CacheDirective.refresh,
+          pageRequest: page,
+          knownPageCount: 10,
+          knownTotalCount: 10,
+          knownCountPerPage: 1,
+        ),
+        CancellationScope(),
+      );
+      expect(transport.requests.map((r) => r.source), [
+        'main',
+        'always',
+        if (number == 1) 'first',
+      ]);
+      expect(transport.requests.last.uri.path, '/extra/$number');
+      expect(
+        transport.requests.every(
+          (r) => r.cacheDirective == CacheDirective.refresh,
+        ),
+        isTrue,
+      );
+      expect(parser.documents['first']!.response != null, number == 1);
+      expect(parser.documents['first']!.error, isNull);
+    }
+  });
+  for (final mode in ['reverse', 'cancel', 'required', 'optional']) {
+    test('concurrent requests $mode', () async {
+      final transport = _BlockedTransport();
+      final parser = _PageParser();
+      const extra = AdditionalRequestRule(
+        request: RequestRule(method: RequestMethod.get, url: '/extra'),
+        format: DocumentFormat.html,
+      );
+      final endpoint = _endpoint.copyWith(
+        source: (_endpoint.source as FetchEndpointSource).copyWith(
+          additional: {
+            'One': extra,
+            'two': extra.copyWith(isRequired: mode == 'required'),
+          },
+        ),
+      );
+      final executor = DefaultSiteExecutor(
+        site: const SiteCompiler().compile(_definition(endpoint)),
+        transport: transport,
+        parser: parser,
+        environment: InMemoryEnvironmentStore(),
+      );
+      final cancellation = CancellationScope();
+      final result = executor.execute(
+        SiteOperation<ListParserResult>(
+          endpointId: 'list',
+          inputs: {'idCode': '42'},
+        ),
+        cancellation,
+      );
+      await transport.started.future;
+      expect(transport.contexts.length, 3);
+      if (mode == 'cancel') {
+        cancellation.cancel();
+        await expectLater(result, throwsA(isA<CancellationException>()));
+      } else {
+        if (mode == 'reverse') {
+          transport.finish('two', 2);
+        } else {
+          transport.gates['two']!.completeError(
+            const SiteRuntimeException('offline'),
+          );
+        }
+        if (mode == 'required') {
+          await expectLater(
+            result,
+            throwsA(predicate((e) => e.toString().contains('source[two]'))),
+          );
+        } else {
+          transport.finish('one', 1);
+          await Future<void>.delayed(Duration.zero);
+          expect(parser.page, 0);
+          transport.finish('main', 0);
+          expect((await result).response.body.single, 0);
+          expect(parser.page, 1);
+          expect(parser.documents['one']!.response!.body.single, 1);
+          expect(
+            parser.documents['two']!.response?.body.single,
+            mode == 'reverse' ? 2 : null,
+          );
+          return;
+        }
+      }
+      expect(parser.page, 0);
+    });
+  }
   test(
     'namespaces and all template modes share the same case insensitive lookup',
     () {
@@ -295,10 +427,13 @@ void main() {
     final body = _endpoint.copyWith(
       source: const EndpointSource.fetch(
         parserId: 'parser',
-        request: RequestRule(
-          method: RequestMethod.post,
-          url: '/',
-          body: RequestBodyRule.json({'query': r'${?search}'}),
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.post,
+            url: '/',
+            body: RequestBodyRule.json({'query': r'${?search}'}),
+          ),
         ),
       ),
     );
@@ -321,7 +456,6 @@ void main() {
       );
       final parser = _definition().parsers.single.copyWith(
         config: const ParserConfig(
-          format: DocumentFormat.json,
           extras: [
             ExtraSelectorRule(id: 'Token'),
             ExtraSelectorRule(id: 'token'),
@@ -339,18 +473,21 @@ void main() {
 
 final class _PageParser implements ParserEngine {
   var page = 0;
+  Map<String, NamedResponse> documents = {};
   @override
   Future<ParsedPayload<T>> parse<T>(
     ParseJob<T> job,
     CancellationScope cancellation,
   ) async {
     page++;
+    documents = job.additional;
     return ParsedPayload(
       data: ListParserResult(
         items: [ListParserResultItem(idCode: page == 1 ? 'A' : 'B')],
         envs: [],
         errors: [],
       ) as T,
+      itemCount: 1,
       continuation: page == 1 ? 'next' : null,
       isLast: page == 2,
       environment: EnvironmentPatch(local: {'extra:token': 'page$page'}),
@@ -388,5 +525,27 @@ final class _Transport implements HttpTransport {
   ) async {
     requests.add(request);
     return RawResponse(statusCode: 200, body: Uint8List.fromList([123, 125]));
+  }
+}
+
+final class _BlockedTransport implements HttpTransport {
+  final started = Completer<void>();
+  final gates = <String, Completer<RawResponse>>{};
+  final contexts = <ProcessorRequestContext>{};
+  void finish(String name, int value) => gates[name]!.complete(
+    RawResponse(statusCode: 200, body: Uint8List.fromList([value])),
+  );
+  @override
+  Future<RawResponse> send(
+    ResolvedRequest request,
+    CancellationScope cancellation,
+  ) {
+    final gate = gates[request.source!] = Completer<RawResponse>();
+    contexts.add(request.processorContext!);
+    cancellation.onCancel((_) {
+      if (!gate.isCompleted) gate.completeError(const CancellationException());
+    });
+    if (gates.length == 3) started.complete();
+    return gate.future;
   }
 }

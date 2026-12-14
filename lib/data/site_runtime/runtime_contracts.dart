@@ -178,6 +178,7 @@ final class ResolvedRequest {
     required this.canRetryAutomatically,
     this.processorContext,
     this.endpointId,
+    this.source,
   }) : headers = Map<String, String>.unmodifiable(headers);
 
   final RequestMethod method;
@@ -188,6 +189,7 @@ final class ResolvedRequest {
   final CacheDirective cacheDirective;
   final bool canRetryAutomatically;
   final String? endpointId;
+  final String? source;
   final ProcessorRequestContext? processorContext;
 }
 
@@ -267,6 +269,10 @@ final class ProcessorRequestContext {
 
   Future<void> commit(EnvironmentPatch patch) async {
     await onCommit(patch);
+    absorb(patch);
+  }
+
+  void absorb(EnvironmentPatch patch) {
     Map<String, Object?> merge(
       Map<String, Object?> old,
       Map<String, Object?> next,
@@ -293,6 +299,13 @@ final class ProcessorRequestContext {
 
 const processorRequestContextKey = 'catweb.processorRequestContext';
 
+typedef NamedResponse = ({
+  DocumentFormat format,
+  bool isRequired,
+  RawResponse? response,
+  String? error,
+});
+
 /// 传递给解析器的一次解析任务。
 final class ParseJob<T> {
   const ParseJob({
@@ -300,10 +313,14 @@ final class ParseJob<T> {
     required this.parser,
     required this.response,
     this.runtime,
+    required this.mainFormat,
     this.isFragment = false,
+    this.additional = const {},
   });
 
+  final DocumentFormat mainFormat;
   final bool isFragment;
+  final Map<String, NamedResponse> additional;
   final EndpointRule endpoint;
   final ParserRule parser;
   final RawResponse response;

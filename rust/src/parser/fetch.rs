@@ -147,6 +147,7 @@ pub(super) fn invoke(
         .into(),
         target: "fetch".into(),
         endpoint_id: network.endpoint_id.clone(),
+        source: None,
         context_json: config.context_json.clone(),
         attempt: 1,
         ..Default::default()

@@ -188,7 +188,7 @@ _ParserRule _$ParserRuleFromJson(Map<String, dynamic> json) => _ParserRule(
     json['kind'] as String,
   ),
   config: json['config'] == null
-      ? const ParserConfig(format: DocumentFormat.html)
+      ? const ParserConfig()
       : ParserConfig.fromJson(json['config'] as Map<String, dynamic>),
 );
 
@@ -254,6 +254,7 @@ Map<String, dynamic> _$JavaScriptSelectorScriptToJson(
 
 _SelectorRule _$SelectorRuleFromJson(Map<String, dynamic> json) =>
     _SelectorRule(
+      source: json['source'] as String?,
       selector: json['selector'] as String? ?? '',
       queryType:
           $enumDecodeNullable(_$SelectorQueryTypeEnumMap, json['queryType']) ??
@@ -275,6 +276,7 @@ _SelectorRule _$SelectorRuleFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$SelectorRuleToJson(_SelectorRule instance) =>
     <String, dynamic>{
+      'source': instance.source,
       'selector': instance.selector,
       'queryType': _$SelectorQueryTypeEnumMap[instance.queryType]!,
       'function': _$SelectorFunctionTypeEnumMap[instance.function]!,
@@ -324,7 +326,6 @@ const _$VariableLifetimeEnumMap = {
 
 _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
     _ParserConfig(
-      format: $enumDecode(_$DocumentFormatEnumMap, json['format']),
       selectors:
           (json['selectors'] as Map<String, dynamic>?)?.map(
             (k, e) =>
@@ -343,38 +344,89 @@ _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
     <String, dynamic>{
-      'format': _$DocumentFormatEnumMap[instance.format]!,
       'selectors': instance.selectors.map((k, e) => MapEntry(k, e.toJson())),
       'extras': instance.extras.map((e) => e.toJson()).toList(),
       'postProcessScript': instance.postProcessScript,
     };
 
-FetchEndpointSource _$FetchEndpointSourceFromJson(Map<String, dynamic> json) =>
-    FetchEndpointSource(
+_PageRequestRule _$PageRequestRuleFromJson(Map<String, dynamic> json) =>
+    _PageRequestRule(
+      format:
+          $enumDecodeNullable(_$DocumentFormatEnumMap, json['format']) ??
+          DocumentFormat.html,
       request: RequestRule.fromJson(json['request'] as Map<String, dynamic>),
-      parserId: json['parserId'] as String,
       cachePolicy:
           $enumDecodeNullable(
             _$EndpointCachePolicyEnumMap,
             json['cachePolicy'],
           ) ??
           EndpointCachePolicy.networkFirst,
+    );
+
+Map<String, dynamic> _$PageRequestRuleToJson(_PageRequestRule instance) =>
+    <String, dynamic>{
+      'format': _$DocumentFormatEnumMap[instance.format]!,
+      'request': instance.request.toJson(),
+      'cachePolicy': _$EndpointCachePolicyEnumMap[instance.cachePolicy]!,
+    };
+
+const _$EndpointCachePolicyEnumMap = {
+  EndpointCachePolicy.networkFirst: 'networkFirst',
+  EndpointCachePolicy.cacheFirst: 'cacheFirst',
+  EndpointCachePolicy.noCache: 'noCache',
+};
+
+_AdditionalRequestRule _$AdditionalRequestRuleFromJson(
+  Map<String, dynamic> json,
+) => _AdditionalRequestRule(
+  request: RequestRule.fromJson(json['request'] as Map<String, dynamic>),
+  cachePolicy:
+      $enumDecodeNullable(_$EndpointCachePolicyEnumMap, json['cachePolicy']) ??
+      EndpointCachePolicy.networkFirst,
+  format: $enumDecode(_$DocumentFormatEnumMap, json['format']),
+  isRequired: json['isRequired'] as bool? ?? false,
+  timing:
+      $enumDecodeNullable(_$RequestTimingEnumMap, json['timing']) ??
+      RequestTiming.everyPage,
+);
+
+Map<String, dynamic> _$AdditionalRequestRuleToJson(
+  _AdditionalRequestRule instance,
+) => <String, dynamic>{
+  'request': instance.request.toJson(),
+  'cachePolicy': _$EndpointCachePolicyEnumMap[instance.cachePolicy]!,
+  'format': _$DocumentFormatEnumMap[instance.format]!,
+  'isRequired': instance.isRequired,
+  'timing': _$RequestTimingEnumMap[instance.timing]!,
+};
+
+const _$RequestTimingEnumMap = {
+  RequestTiming.everyPage: 'everyPage',
+  RequestTiming.firstPageOnly: 'firstPageOnly',
+};
+
+FetchEndpointSource _$FetchEndpointSourceFromJson(Map<String, dynamic> json) =>
+    FetchEndpointSource(
+      main: PageRequestRule.fromJson(json['main'] as Map<String, dynamic>),
+      parserId: json['parserId'] as String,
+      additional:
+          (json['additional'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(
+              k,
+              AdditionalRequestRule.fromJson(e as Map<String, dynamic>),
+            ),
+          ) ??
+          const <String, AdditionalRequestRule>{},
       $type: json['type'] as String?,
     );
 
 Map<String, dynamic> _$FetchEndpointSourceToJson(
   FetchEndpointSource instance,
 ) => <String, dynamic>{
-  'request': instance.request.toJson(),
+  'main': instance.main.toJson(),
   'parserId': instance.parserId,
-  'cachePolicy': _$EndpointCachePolicyEnumMap[instance.cachePolicy]!,
+  'additional': instance.additional.map((k, e) => MapEntry(k, e.toJson())),
   'type': instance.$type,
-};
-
-const _$EndpointCachePolicyEnumMap = {
-  EndpointCachePolicy.networkFirst: 'networkFirst',
-  EndpointCachePolicy.cacheFirst: 'cacheFirst',
-  EndpointCachePolicy.noCache: 'noCache',
 };
 
 ScriptEndpointSource _$ScriptEndpointSourceFromJson(

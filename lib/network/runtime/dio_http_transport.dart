@@ -166,6 +166,7 @@ final class DioHttpTransport implements HttpTransport {
               ..._cacheOptions(request).toExtra(),
               processorAttemptKey: attempt,
               processorEndpointKey: request.endpointId,
+              processorSourceKey: request.source,
               if (request.processorContext != null)
                 processorRequestContextKey: request.processorContext,
             },

@@ -26,20 +26,20 @@ use crate::models::selector::{
 
 /// One parsed document per request. Nodes always retain their original XPath context.
 pub(super) struct HtmlContext {
-    doc: Arc<Document>,
+    pub(super) doc: Arc<Document>,
     pub root: NodeId,
     pub errors: Vec<ParseError>,
-    runtime: ParserRuntimeContext,
+    pub(super) runtime: ParserRuntimeContext,
     pub results: ResultValues,
     dark: bool,
-    dictionary: Option<Dictionary>,
+    pub(super) dictionary: Option<Dictionary>,
     pub environment: ParserEnvironmentPatch,
     started: Instant,
     html_parse: Duration,
     js: JsTiming,
     engine: Engine,
     trace_label: Option<&'static str>,
-    format: DocumentFormat,
+    pub(super) format: DocumentFormat,
     pub sequential: bool,
 }
 
@@ -105,7 +105,7 @@ impl HtmlContext {
         })
     }
 
-    fn worker(
+    pub(super) fn worker(
         doc: Arc<Document>,
         root: NodeId,
         format: DocumentFormat,
@@ -558,7 +558,7 @@ fn parse_html_fragment(content: &str) -> Result<Document, xmloxide::error::Parse
     Ok(subtree_document(&doc, node))
 }
 
-fn worker_count(len: usize) -> usize {
+pub(super) fn worker_count(len: usize) -> usize {
     if len <= 1 {
         return 1;
     }
@@ -734,11 +734,11 @@ fn regex_replace(
         return None;
     };
     if rule.replace.is_empty() {
-        let last = caps
-            .get(caps.len().saturating_sub(1))
-            .map(|m| m.as_str().to_string())
-            .unwrap_or_default();
-        return Some(last);
+        // A capture defaults to ${1}. Without one, keep the whole match.
+        if let Some(captured) = caps.get(1) {
+            return Some(captured.as_str().to_string());
+        }
+        return caps.get(0).map(|matched| matched.as_str().to_string());
     }
 
     let mut replaced = rule.replace.clone();

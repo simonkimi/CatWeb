@@ -18,7 +18,7 @@ import 'runtime_contracts.dart';
 import 'site_definition.dart';
 
 typedef NativeListParser = Future<native_result.ListParserResult> Function({
-  required String html,
+  required native.ParseDocuments documents,
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
   native_dictionary.Dictionary? dictionary,
@@ -26,14 +26,14 @@ typedef NativeListParser = Future<native_result.ListParserResult> Function({
 
 typedef NativeGalleryParser =
     Future<native_result.GalleryParserResult> Function({
-      required String html,
+      required native.ParseDocuments documents,
       required native.ParserConfig config,
       native_runtime.ParserRuntimeContext? runtime,
       native_dictionary.Dictionary? dictionary,
     });
 
 typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
-  required String html,
+  required native.ParseDocuments documents,
   required native.ParserConfig config,
   native_runtime.ParserRuntimeContext? runtime,
   native_dictionary.Dictionary? dictionary,
@@ -41,7 +41,7 @@ typedef NativeReaderParser = Future<native_result.ImageReaderResult> Function({
 
 typedef NativeAutoCompleteParser =
     Future<native_result.AutoCompleteResult> Function({
-      required String html,
+      required native.ParseDocuments documents,
       required native.ParserConfig config,
       native_runtime.ParserRuntimeContext? runtime,
       native_dictionary.Dictionary? dictionary,
@@ -97,7 +97,7 @@ final class RustParserEngine implements ParserEngine {
     if (job.endpoint.kind != job.parser.kind) {
       throw const SiteRuntimeException('Endpoint and parser kinds must match');
     }
-    final config = _config(job.parser.config);
+    final config = _config(job.parser.config, job.mainFormat);
     final runtime =
         (toNativeRuntime(job.runtime) ??
                 native_runtime.ParserRuntimeContext(
@@ -110,13 +110,29 @@ final class RustParserEngine implements ParserEngine {
                   overrides: const {},
                 ))
             .copyWith(isFragment: job.isFragment);
-    final html = job.response.bodyText;
+    final documents = native.ParseDocuments(
+      main: native.DocumentFragment(
+        format: config.format,
+        content: job.response.bodyText,
+      ),
+      additional: job.additional.map(
+        (name, doc) => MapEntry(
+          name,
+          native.NamedDocument(
+            format: native.DocumentFormat.values.byName(doc.format.name),
+            isRequired: doc.isRequired,
+            content: doc.response?.bodyText,
+            error: doc.error,
+          ),
+        ),
+      ),
+    );
     final bytes = job.response.body.length;
     final label = '${job.parser.kind.name}/${job.endpoint.id}';
     if (job.parser.kind == EndpointKind.autocomplete) {
       final result = await _invoke(
         () => autoCompleteParser(
-          html: html,
+          documents: documents,
           config: config,
           runtime: runtime,
           dictionary: dictionary,
@@ -142,7 +158,7 @@ final class RustParserEngine implements ParserEngine {
     if (job.parser.kind == EndpointKind.reader) {
       final result = await _invoke(
         () => readerParser(
-          html: html,
+          documents: documents,
           config: config,
           runtime: runtime,
           dictionary: dictionary,
@@ -168,7 +184,7 @@ final class RustParserEngine implements ParserEngine {
     if (job.parser.kind == EndpointKind.gallery) {
       final result = await _invoke(
         () => galleryParser(
-          html: html,
+          documents: documents,
           config: config,
           runtime: runtime,
           dictionary: dictionary,
@@ -211,7 +227,7 @@ final class RustParserEngine implements ParserEngine {
     }
     final result = await _invoke(
       () => listParser(
-        html: html,
+        documents: documents,
         config: config,
         runtime: runtime,
         dictionary: dictionary,
@@ -458,24 +474,28 @@ Object? fromNativeScalar(native_runtime.ParserScalar value) => switch (value) {
   _ => throw const SiteRuntimeException('解析器返回了非有限变量值'),
 };
 
-native.ParserConfig _config(ParserConfig config) => native.ParserConfig(
-  postProcessScript: config.postProcessScript,
-  format: native.DocumentFormat.values.byName(config.format.name),
-  selectors: config.selectors.map((key, value) => MapEntry(key, _rule(value))),
-  extras: config.extras
-      .map(
-        (extra) => native.ExtraSelectorRule(
-          id: extra.id,
-          lifetime: native_runtime.VariableLifetime.values.byName(
-            extra.lifetime.name,
-          ),
-          selector: _rule(extra.selector),
-        ),
-      )
-      .toList(growable: false),
-);
+native.ParserConfig _config(ParserConfig config, DocumentFormat format) =>
+    native.ParserConfig(
+      postProcessScript: config.postProcessScript,
+      format: native.DocumentFormat.values.byName(format.name),
+      selectors: config.selectors.map(
+        (key, value) => MapEntry(key, _rule(value)),
+      ),
+      extras: config.extras
+          .map(
+            (extra) => native.ExtraSelectorRule(
+              id: extra.id,
+              lifetime: native_runtime.VariableLifetime.values.byName(
+                extra.lifetime.name,
+              ),
+              selector: _rule(extra.selector),
+            ),
+          )
+          .toList(growable: false),
+    );
 
 native.SelectorRule _rule(SelectorRule rule) => native.SelectorRule(
+  source: rule.source,
   selector: rule.selector,
   queryType: switch (rule.queryType) {
     SelectorQueryType.self => native.SelectorQueryType.this_,

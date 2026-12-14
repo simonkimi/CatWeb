@@ -1,3 +1,4 @@
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/app.dart';
 import 'package:catweb/data/controller/db.dart';
@@ -103,7 +104,8 @@ class _SiteManagerList extends StatelessWidget {
             : null,
         title: Text(blueprint?.meta.name ?? 'Invalid site'),
         subtitle: Text(
-          blueprint?.meta.baseUrl ?? '无效规则，仅支持 schemaVersion 7，请手动升级旧规则',
+          blueprint?.meta.baseUrl ??
+              '无效规则，仅支持 schemaVersion ${SiteDefinition.currentSchemaVersion}，请手动升级旧规则',
         ),
         trailing: const Icon(Icons.more_horiz, semanticLabel: '站点详情'),
         onTrailingTap: () => context.to(

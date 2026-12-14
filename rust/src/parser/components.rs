@@ -27,7 +27,21 @@ pub(super) fn extras<C: DocumentContext>(
                 Some(&extra.selector),
                 &format!("extras[{index}].{}", extra.id),
             );
-            context.record_extra(&extra.id, extra.lifetime, &value);
+            // A missing local source must not resurrect a previous page's extra.
+            if value.is_none()
+                && extra.selector.source.is_some()
+                && extra.lifetime == crate::models::runtime::VariableLifetime::Context
+            {
+                let mut patch = crate::models::runtime::ParserEnvironmentPatch::default();
+                patch.write(
+                    format!("extra:{}", extra.id.to_lowercase()),
+                    crate::models::runtime::ParserScalar::Null,
+                    extra.lifetime,
+                );
+                context.apply_environment(patch);
+            } else {
+                context.record_extra(&extra.id, extra.lifetime, &value);
+            }
             EnvResult {
                 id: extra.id.clone(),
                 lifetime: extra.lifetime,

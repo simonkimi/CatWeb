@@ -11,7 +11,10 @@ const _resolver = RequestResolver();
 EndpointRule _endpoint(RequestRule request) => EndpointRule(
   id: 'reader',
   name: 'Reader',
-  source: EndpointSource.fetch(request: request, parserId: 'parser'),
+  source: EndpointSource.fetch(
+    main: PageRequestRule(format: DocumentFormat.json, request: request),
+    parserId: 'parser',
+  ),
   config: const EndpointConfig.reader(),
 );
 
@@ -21,7 +24,10 @@ ResolvedRequest _resolve(
   Map<String, Object?> parent = const {},
 }) => _resolver.resolve(
   baseUri: Uri.parse('https://example.com/'),
-  endpoint: _endpoint(request),
+  endpointId: 'reader',
+  source: 'main',
+  request: request,
+  cachePolicy: EndpointCachePolicy.networkFirst,
   variables: variables,
   parent: parent,
 );
@@ -39,7 +45,7 @@ SiteDefinition _definition(RequestRule request) => SiteDefinition(
       id: 'parser',
       name: 'Parser',
       kind: EndpointKind.reader,
-      config: ParserConfig(format: DocumentFormat.json),
+      config: ParserConfig(),
     ),
   ],
 );

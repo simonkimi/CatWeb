@@ -22,14 +22,14 @@ fn trace(label: &'static str) -> TraceGuard {
 
 /// Parse an HTML, XML or JSON list. FRB runs this task off the Dart UI thread.
 pub fn parse_list(
-    html: String,
+    documents: crate::models::selector::ParseDocuments,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<ListParserResult, ParseError> {
     let _trace = trace("list");
     crate::parser::list_parser_with_dictionary(
-        &html,
+        &documents,
         &config,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
@@ -38,14 +38,14 @@ pub fn parse_list(
 
 /// Parse an HTML, XML or JSON image reader, including all quality variants and metadata.
 pub fn parse_reader(
-    html: String,
+    documents: crate::models::selector::ParseDocuments,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<ImageReaderResult, ParseError> {
     let _trace = trace("reader");
     crate::parser::reader_parser_with_dictionary(
-        &html,
+        &documents,
         &config,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
@@ -54,14 +54,14 @@ pub fn parse_reader(
 
 /// Parse an HTML, XML or JSON gallery, including metadata, previews and comments.
 pub fn parse_gallery(
-    html: String,
+    documents: crate::models::selector::ParseDocuments,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<GalleryParserResult, ParseError> {
     let _trace = trace("gallery");
     crate::parser::gallery_parser_with_dictionary(
-        &html,
+        &documents,
         &config,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|dictionary| (**dictionary).clone()),
@@ -85,14 +85,14 @@ pub fn run_page_script(
 
 /// Parse HTML, XML or JSON autocomplete suggestions using the current selector schema.
 pub fn parse_auto_complete(
-    html: String,
+    documents: crate::models::selector::ParseDocuments,
     config: ParserConfig,
     runtime: Option<ParserRuntimeContext>,
     dictionary: Option<RustOpaque<crate::api::dictionary::Dictionary>>,
 ) -> Result<AutoCompleteResult, ParseError> {
     let _trace = trace("autocomplete");
     crate::parser::autocomplete_parser_with_dictionary(
-        &html,
+        &documents,
         &config,
         runtime.unwrap_or_default(),
         dictionary.as_ref().map(|dictionary| (**dictionary).clone()),

@@ -171,6 +171,7 @@ final class SiteNetworkProcessorRuntime {
       bodyType: type,
       target: target.name,
       endpointId: request.extra[processorEndpointKey] as String?,
+      source: request.extra[processorSourceKey] as String?,
       imageVariant: request.extra[processorVariantKey] as String?,
       contextJson: jsonEncode(request.extra[processorContextKey] ?? const {}),
       attempt: request.extra[processorAttemptKey] as int? ?? 1,

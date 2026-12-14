@@ -2025,7 +2025,7 @@ return $default(_that.id,_that.name,_that.kind,_that.config);case _:
 
 @JsonSerializable(explicitToJson: true)
 class _ParserRule implements ParserRule {
-  const _ParserRule({required this.id, this.name = '', @ParserEndpointKindJsonConverter() required this.kind, this.config = const ParserConfig(format: DocumentFormat.html)});
+  const _ParserRule({required this.id, this.name = '', @ParserEndpointKindJsonConverter() required this.kind, this.config = const ParserConfig()});
   factory _ParserRule.fromJson(Map<String, dynamic> json) => _$ParserRuleFromJson(json);
 
 @override final  String id;
@@ -2769,7 +2769,7 @@ as String,
 /// @nodoc
 mixin _$SelectorRule {
 
- String get selector; SelectorQueryType get queryType; SelectorFunctionType get function; String get parameter; String get regex; String get replace; SelectorScript get script; String get defaultValue;
+ String? get source; String get selector; SelectorQueryType get queryType; SelectorFunctionType get function; String get parameter; String get regex; String get replace; SelectorScript get script; String get defaultValue;
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -2783,20 +2783,20 @@ $SelectorRuleCopyWith<SelectorRule> get copyWith => _$SelectorRuleCopyWithImpl<S
 @override
 bool operator ==(Object other) {
   final _this = this as SelectorRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectorRule&&(identical(other.selector, _this.selector) || other.selector == _this.selector)&&(identical(other.queryType, _this.queryType) || other.queryType == _this.queryType)&&(identical(other.function, _this.function) || other.function == _this.function)&&(identical(other.parameter, _this.parameter) || other.parameter == _this.parameter)&&(identical(other.regex, _this.regex) || other.regex == _this.regex)&&(identical(other.replace, _this.replace) || other.replace == _this.replace)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.defaultValue, _this.defaultValue) || other.defaultValue == _this.defaultValue));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SelectorRule&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.selector, _this.selector) || other.selector == _this.selector)&&(identical(other.queryType, _this.queryType) || other.queryType == _this.queryType)&&(identical(other.function, _this.function) || other.function == _this.function)&&(identical(other.parameter, _this.parameter) || other.parameter == _this.parameter)&&(identical(other.regex, _this.regex) || other.regex == _this.regex)&&(identical(other.replace, _this.replace) || other.replace == _this.replace)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.defaultValue, _this.defaultValue) || other.defaultValue == _this.defaultValue));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SelectorRule;
-  return Object.hash(runtimeType,_this.selector,_this.queryType,_this.function,_this.parameter,_this.regex,_this.replace,_this.script,_this.defaultValue);
+  return Object.hash(runtimeType,_this.source,_this.selector,_this.queryType,_this.function,_this.parameter,_this.regex,_this.replace,_this.script,_this.defaultValue);
 }
 
 @override
 String toString() {
   final _this = this as SelectorRule;
-  return 'SelectorRule(selector: ${_this.selector}, queryType: ${_this.queryType}, function: ${_this.function}, parameter: ${_this.parameter}, regex: ${_this.regex}, replace: ${_this.replace}, script: ${_this.script}, defaultValue: ${_this.defaultValue})';
+  return 'SelectorRule(source: ${_this.source}, selector: ${_this.selector}, queryType: ${_this.queryType}, function: ${_this.function}, parameter: ${_this.parameter}, regex: ${_this.regex}, replace: ${_this.replace}, script: ${_this.script}, defaultValue: ${_this.defaultValue})';
 }
 
 
@@ -2807,7 +2807,7 @@ abstract mixin class $SelectorRuleCopyWith<$Res>  {
   factory $SelectorRuleCopyWith(SelectorRule value, $Res Function(SelectorRule) _then) = _$SelectorRuleCopyWithImpl;
 @useResult
 $Res call({
- String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue
+ String? source, String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue
 });
 
 
@@ -2824,9 +2824,10 @@ class _$SelectorRuleCopyWithImpl<$Res>
 
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? source = freezed,Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,}) {
   return _then(SelectorRule(
-selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as String?,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
 as String,queryType: null == queryType ? _self.queryType : queryType // ignore: cast_nullable_to_non_nullable
 as SelectorQueryType,function: null == function ? _self.function : function // ignore: cast_nullable_to_non_nullable
 as SelectorFunctionType,parameter: null == parameter ? _self.parameter : parameter // ignore: cast_nullable_to_non_nullable
@@ -2925,10 +2926,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? source,  String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SelectorRule() when $default != null:
-return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);case _:
+return $default(_that.source,_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);case _:
   return orElse();
 
 }
@@ -2946,10 +2947,10 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? source,  String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)  $default,) {final _that = this;
 switch (_that) {
 case _SelectorRule():
-return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);}
+return $default(_that.source,_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -2963,10 +2964,10 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? source,  String selector,  SelectorQueryType queryType,  SelectorFunctionType function,  String parameter,  String regex,  String replace,  SelectorScript script,  String defaultValue)?  $default,) {final _that = this;
 switch (_that) {
 case _SelectorRule() when $default != null:
-return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);case _:
+return $default(_that.source,_that.selector,_that.queryType,_that.function,_that.parameter,_that.regex,_that.replace,_that.script,_that.defaultValue);case _:
   return null;
 
 }
@@ -2978,9 +2979,10 @@ return $default(_that.selector,_that.queryType,_that.function,_that.parameter,_t
 
 @JsonSerializable(explicitToJson: true)
 class _SelectorRule extends SelectorRule {
-  const _SelectorRule({this.selector = '', this.queryType = SelectorQueryType.css, this.function = SelectorFunctionType.text, this.parameter = '', this.regex = '', this.replace = '', this.script = const SelectorScript.output(), this.defaultValue = ''}): super._();
+  const _SelectorRule({this.source, this.selector = '', this.queryType = SelectorQueryType.css, this.function = SelectorFunctionType.text, this.parameter = '', this.regex = '', this.replace = '', this.script = const SelectorScript.output(), this.defaultValue = ''}): super._();
   factory _SelectorRule.fromJson(Map<String, dynamic> json) => _$SelectorRuleFromJson(json);
 
+@override final  String? source;
 @override@JsonKey() final  String selector;
 @override@JsonKey() final  SelectorQueryType queryType;
 @override@JsonKey() final  SelectorFunctionType function;
@@ -3003,18 +3005,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SelectorRule&&(identical(other.selector, selector) || other.selector == selector)&&(identical(other.queryType, queryType) || other.queryType == queryType)&&(identical(other.function, function) || other.function == function)&&(identical(other.parameter, parameter) || other.parameter == parameter)&&(identical(other.regex, regex) || other.regex == regex)&&(identical(other.replace, replace) || other.replace == replace)&&(identical(other.script, script) || other.script == script)&&(identical(other.defaultValue, defaultValue) || other.defaultValue == defaultValue));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SelectorRule&&(identical(other.source, source) || other.source == source)&&(identical(other.selector, selector) || other.selector == selector)&&(identical(other.queryType, queryType) || other.queryType == queryType)&&(identical(other.function, function) || other.function == function)&&(identical(other.parameter, parameter) || other.parameter == parameter)&&(identical(other.regex, regex) || other.regex == regex)&&(identical(other.replace, replace) || other.replace == replace)&&(identical(other.script, script) || other.script == script)&&(identical(other.defaultValue, defaultValue) || other.defaultValue == defaultValue));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,selector,queryType,function,parameter,regex,replace,script,defaultValue);
+    return Object.hash(runtimeType,source,selector,queryType,function,parameter,regex,replace,script,defaultValue);
 }
 
 @override
 String toString() {
-    return 'SelectorRule(selector: $selector, queryType: $queryType, function: $function, parameter: $parameter, regex: $regex, replace: $replace, script: $script, defaultValue: $defaultValue)';
+    return 'SelectorRule(source: $source, selector: $selector, queryType: $queryType, function: $function, parameter: $parameter, regex: $regex, replace: $replace, script: $script, defaultValue: $defaultValue)';
 }
 
 
@@ -3025,7 +3027,7 @@ abstract mixin class _$SelectorRuleCopyWith<$Res> implements $SelectorRuleCopyWi
   factory _$SelectorRuleCopyWith(_SelectorRule value, $Res Function(_SelectorRule) _then) = __$SelectorRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue
+ String? source, String selector, SelectorQueryType queryType, SelectorFunctionType function, String parameter, String regex, String replace, SelectorScript script, String defaultValue
 });
 
 
@@ -3042,9 +3044,10 @@ class __$SelectorRuleCopyWithImpl<$Res>
 
 /// Create a copy of SelectorRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? source = freezed,Object? selector = null,Object? queryType = null,Object? function = null,Object? parameter = null,Object? regex = null,Object? replace = null,Object? script = null,Object? defaultValue = null,}) {
   return _then(_SelectorRule(
-selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
+source: freezed == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as String?,selector: null == selector ? _self.selector : selector // ignore: cast_nullable_to_non_nullable
 as String,queryType: null == queryType ? _self.queryType : queryType // ignore: cast_nullable_to_non_nullable
 as SelectorQueryType,function: null == function ? _self.function : function // ignore: cast_nullable_to_non_nullable
 as SelectorFunctionType,parameter: null == parameter ? _self.parameter : parameter // ignore: cast_nullable_to_non_nullable
@@ -3360,7 +3363,7 @@ $SelectorRuleCopyWith<$Res> get selector {
 /// @nodoc
 mixin _$ParserConfig {
 
- DocumentFormat get format; Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras; String get postProcessScript;
+ Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras; String get postProcessScript;
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3374,20 +3377,20 @@ $ParserConfigCopyWith<ParserConfig> get copyWith => _$ParserConfigCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as ParserConfig;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&(identical(other.format, _this.format) || other.format == _this.format)&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.postProcessScript, _this.postProcessScript) || other.postProcessScript == _this.postProcessScript));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.postProcessScript, _this.postProcessScript) || other.postProcessScript == _this.postProcessScript));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ParserConfig;
-  return Object.hash(runtimeType,_this.format,const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras),_this.postProcessScript);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras),_this.postProcessScript);
 }
 
 @override
 String toString() {
   final _this = this as ParserConfig;
-  return 'ParserConfig(format: ${_this.format}, selectors: ${_this.selectors}, extras: ${_this.extras}, postProcessScript: ${_this.postProcessScript})';
+  return 'ParserConfig(selectors: ${_this.selectors}, extras: ${_this.extras}, postProcessScript: ${_this.postProcessScript})';
 }
 
 
@@ -3398,7 +3401,7 @@ abstract mixin class $ParserConfigCopyWith<$Res>  {
   factory $ParserConfigCopyWith(ParserConfig value, $Res Function(ParserConfig) _then) = _$ParserConfigCopyWithImpl;
 @useResult
 $Res call({
- DocumentFormat format, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
+ Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
 });
 
 
@@ -3415,10 +3418,9 @@ class _$ParserConfigCopyWithImpl<$Res>
 
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
   return _then(ParserConfig(
-format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
-as DocumentFormat,selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
+selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
 as Map<String, SelectorRule>,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
 as List<ExtraSelectorRule>,postProcessScript: null == postProcessScript ? _self.postProcessScript : postProcessScript // ignore: cast_nullable_to_non_nullable
 as String,
@@ -3503,10 +3505,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DocumentFormat format,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserConfig() when $default != null:
-return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScript);case _:
+return $default(_that.selectors,_that.extras,_that.postProcessScript);case _:
   return orElse();
 
 }
@@ -3524,10 +3526,10 @@ return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScrip
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DocumentFormat format,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)  $default,) {final _that = this;
 switch (_that) {
 case _ParserConfig():
-return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScript);}
+return $default(_that.selectors,_that.extras,_that.postProcessScript);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -3541,10 +3543,10 @@ return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScrip
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DocumentFormat format,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserConfig() when $default != null:
-return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScript);case _:
+return $default(_that.selectors,_that.extras,_that.postProcessScript);case _:
   return null;
 
 }
@@ -3556,10 +3558,9 @@ return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScrip
 
 @JsonSerializable(explicitToJson: true)
 class _ParserConfig extends ParserConfig {
-  const _ParserConfig({required this.format,  Map<String, SelectorRule> selectors = const <String, SelectorRule>{},  List<ExtraSelectorRule> extras = const <ExtraSelectorRule>[], this.postProcessScript = ''}): _selectors = selectors,_extras = extras,super._();
+  const _ParserConfig({ Map<String, SelectorRule> selectors = const <String, SelectorRule>{},  List<ExtraSelectorRule> extras = const <ExtraSelectorRule>[], this.postProcessScript = ''}): _selectors = selectors,_extras = extras,super._();
   factory _ParserConfig.fromJson(Map<String, dynamic> json) => _$ParserConfigFromJson(json);
 
-@override final  DocumentFormat format;
  final  Map<String, SelectorRule> _selectors;
 @override@JsonKey() Map<String, SelectorRule> get selectors {
   if (_selectors is EqualUnmodifiableMapView) return _selectors;
@@ -3589,18 +3590,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&(identical(other.format, format) || other.format == format)&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.postProcessScript, postProcessScript) || other.postProcessScript == postProcessScript));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.postProcessScript, postProcessScript) || other.postProcessScript == postProcessScript));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,format,const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras),postProcessScript);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras),postProcessScript);
 }
 
 @override
 String toString() {
-    return 'ParserConfig(format: $format, selectors: $selectors, extras: $extras, postProcessScript: $postProcessScript)';
+    return 'ParserConfig(selectors: $selectors, extras: $extras, postProcessScript: $postProcessScript)';
 }
 
 
@@ -3611,7 +3612,7 @@ abstract mixin class _$ParserConfigCopyWith<$Res> implements $ParserConfigCopyWi
   factory _$ParserConfigCopyWith(_ParserConfig value, $Res Function(_ParserConfig) _then) = __$ParserConfigCopyWithImpl;
 @override @useResult
 $Res call({
- DocumentFormat format, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
+ Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
 });
 
 
@@ -3628,10 +3629,9 @@ class __$ParserConfigCopyWithImpl<$Res>
 
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
   return _then(_ParserConfig(
-format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
-as DocumentFormat,selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
+selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
 as Map<String, SelectorRule>,extras: null == extras ? _self._extras : extras // ignore: cast_nullable_to_non_nullable
 as List<ExtraSelectorRule>,postProcessScript: null == postProcessScript ? _self.postProcessScript : postProcessScript // ignore: cast_nullable_to_non_nullable
 as String,
@@ -3639,6 +3639,588 @@ as String,
 }
 
 
+}
+
+
+/// @nodoc
+mixin _$PageRequestRule {
+
+ DocumentFormat get format; RequestRule get request; EndpointCachePolicy get cachePolicy;
+/// Create a copy of PageRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PageRequestRuleCopyWith<PageRequestRule> get copyWith => _$PageRequestRuleCopyWithImpl<PageRequestRule>(this as PageRequestRule, _$identity);
+
+  /// Serializes this PageRequestRule to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PageRequestRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PageRequestRule&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.request, _this.request) || other.request == _this.request)&&(identical(other.cachePolicy, _this.cachePolicy) || other.cachePolicy == _this.cachePolicy));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as PageRequestRule;
+  return Object.hash(runtimeType,_this.format,_this.request,_this.cachePolicy);
+}
+
+@override
+String toString() {
+  final _this = this as PageRequestRule;
+  return 'PageRequestRule(format: ${_this.format}, request: ${_this.request}, cachePolicy: ${_this.cachePolicy})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PageRequestRuleCopyWith<$Res>  {
+  factory $PageRequestRuleCopyWith(PageRequestRule value, $Res Function(PageRequestRule) _then) = _$PageRequestRuleCopyWithImpl;
+@useResult
+$Res call({
+ DocumentFormat format, RequestRule request, EndpointCachePolicy cachePolicy
+});
+
+
+$RequestRuleCopyWith<$Res> get request;
+
+}
+/// @nodoc
+class _$PageRequestRuleCopyWithImpl<$Res>
+    implements $PageRequestRuleCopyWith<$Res> {
+  _$PageRequestRuleCopyWithImpl(this._self, this._then);
+
+  final PageRequestRule _self;
+  final $Res Function(PageRequestRule) _then;
+
+/// Create a copy of PageRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? request = null,Object? cachePolicy = null,}) {
+  return _then(PageRequestRule(
+format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
+as RequestRule,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,
+  ));
+}
+/// Create a copy of PageRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequestRuleCopyWith<$Res> get request {
+  
+  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
+    return _then(_self.copyWith(request: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PageRequestRule].
+extension PageRequestRulePatterns on PageRequestRule {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PageRequestRule value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PageRequestRule() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PageRequestRule value)  $default,){
+final _that = this;
+switch (_that) {
+case _PageRequestRule():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PageRequestRule value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PageRequestRule() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DocumentFormat format,  RequestRule request,  EndpointCachePolicy cachePolicy)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PageRequestRule() when $default != null:
+return $default(_that.format,_that.request,_that.cachePolicy);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DocumentFormat format,  RequestRule request,  EndpointCachePolicy cachePolicy)  $default,) {final _that = this;
+switch (_that) {
+case _PageRequestRule():
+return $default(_that.format,_that.request,_that.cachePolicy);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DocumentFormat format,  RequestRule request,  EndpointCachePolicy cachePolicy)?  $default,) {final _that = this;
+switch (_that) {
+case _PageRequestRule() when $default != null:
+return $default(_that.format,_that.request,_that.cachePolicy);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _PageRequestRule implements PageRequestRule {
+  const _PageRequestRule({this.format = DocumentFormat.html, required this.request, this.cachePolicy = EndpointCachePolicy.networkFirst});
+  factory _PageRequestRule.fromJson(Map<String, dynamic> json) => _$PageRequestRuleFromJson(json);
+
+@override@JsonKey() final  DocumentFormat format;
+@override final  RequestRule request;
+@override@JsonKey() final  EndpointCachePolicy cachePolicy;
+
+/// Create a copy of PageRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PageRequestRuleCopyWith<_PageRequestRule> get copyWith => __$PageRequestRuleCopyWithImpl<_PageRequestRule>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$PageRequestRuleToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PageRequestRule&&(identical(other.format, format) || other.format == format)&&(identical(other.request, request) || other.request == request)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,format,request,cachePolicy);
+}
+
+@override
+String toString() {
+    return 'PageRequestRule(format: $format, request: $request, cachePolicy: $cachePolicy)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PageRequestRuleCopyWith<$Res> implements $PageRequestRuleCopyWith<$Res> {
+  factory _$PageRequestRuleCopyWith(_PageRequestRule value, $Res Function(_PageRequestRule) _then) = __$PageRequestRuleCopyWithImpl;
+@override @useResult
+$Res call({
+ DocumentFormat format, RequestRule request, EndpointCachePolicy cachePolicy
+});
+
+
+@override $RequestRuleCopyWith<$Res> get request;
+
+}
+/// @nodoc
+class __$PageRequestRuleCopyWithImpl<$Res>
+    implements _$PageRequestRuleCopyWith<$Res> {
+  __$PageRequestRuleCopyWithImpl(this._self, this._then);
+
+  final _PageRequestRule _self;
+  final $Res Function(_PageRequestRule) _then;
+
+/// Create a copy of PageRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? request = null,Object? cachePolicy = null,}) {
+  return _then(_PageRequestRule(
+format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
+as RequestRule,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,
+  ));
+}
+
+/// Create a copy of PageRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequestRuleCopyWith<$Res> get request {
+  
+  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
+    return _then(_self.copyWith(request: value));
+  });
+}
+}
+
+
+/// @nodoc
+mixin _$AdditionalRequestRule {
+
+ RequestRule get request; EndpointCachePolicy get cachePolicy; DocumentFormat get format; bool get isRequired; RequestTiming get timing;
+/// Create a copy of AdditionalRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AdditionalRequestRuleCopyWith<AdditionalRequestRule> get copyWith => _$AdditionalRequestRuleCopyWithImpl<AdditionalRequestRule>(this as AdditionalRequestRule, _$identity);
+
+  /// Serializes this AdditionalRequestRule to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AdditionalRequestRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AdditionalRequestRule&&(identical(other.request, _this.request) || other.request == _this.request)&&(identical(other.cachePolicy, _this.cachePolicy) || other.cachePolicy == _this.cachePolicy)&&(identical(other.format, _this.format) || other.format == _this.format)&&(identical(other.isRequired, _this.isRequired) || other.isRequired == _this.isRequired)&&(identical(other.timing, _this.timing) || other.timing == _this.timing));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as AdditionalRequestRule;
+  return Object.hash(runtimeType,_this.request,_this.cachePolicy,_this.format,_this.isRequired,_this.timing);
+}
+
+@override
+String toString() {
+  final _this = this as AdditionalRequestRule;
+  return 'AdditionalRequestRule(request: ${_this.request}, cachePolicy: ${_this.cachePolicy}, format: ${_this.format}, isRequired: ${_this.isRequired}, timing: ${_this.timing})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AdditionalRequestRuleCopyWith<$Res>  {
+  factory $AdditionalRequestRuleCopyWith(AdditionalRequestRule value, $Res Function(AdditionalRequestRule) _then) = _$AdditionalRequestRuleCopyWithImpl;
+@useResult
+$Res call({
+ RequestRule request, EndpointCachePolicy cachePolicy, DocumentFormat format, bool isRequired, RequestTiming timing
+});
+
+
+$RequestRuleCopyWith<$Res> get request;
+
+}
+/// @nodoc
+class _$AdditionalRequestRuleCopyWithImpl<$Res>
+    implements $AdditionalRequestRuleCopyWith<$Res> {
+  _$AdditionalRequestRuleCopyWithImpl(this._self, this._then);
+
+  final AdditionalRequestRule _self;
+  final $Res Function(AdditionalRequestRule) _then;
+
+/// Create a copy of AdditionalRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? request = null,Object? cachePolicy = null,Object? format = null,Object? isRequired = null,Object? timing = null,}) {
+  return _then(AdditionalRequestRule(
+request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
+as RequestRule,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,isRequired: null == isRequired ? _self.isRequired : isRequired // ignore: cast_nullable_to_non_nullable
+as bool,timing: null == timing ? _self.timing : timing // ignore: cast_nullable_to_non_nullable
+as RequestTiming,
+  ));
+}
+/// Create a copy of AdditionalRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequestRuleCopyWith<$Res> get request {
+  
+  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
+    return _then(_self.copyWith(request: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [AdditionalRequestRule].
+extension AdditionalRequestRulePatterns on AdditionalRequestRule {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AdditionalRequestRule value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AdditionalRequestRule() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AdditionalRequestRule value)  $default,){
+final _that = this;
+switch (_that) {
+case _AdditionalRequestRule():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AdditionalRequestRule value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AdditionalRequestRule() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestRule request,  EndpointCachePolicy cachePolicy,  DocumentFormat format,  bool isRequired,  RequestTiming timing)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AdditionalRequestRule() when $default != null:
+return $default(_that.request,_that.cachePolicy,_that.format,_that.isRequired,_that.timing);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestRule request,  EndpointCachePolicy cachePolicy,  DocumentFormat format,  bool isRequired,  RequestTiming timing)  $default,) {final _that = this;
+switch (_that) {
+case _AdditionalRequestRule():
+return $default(_that.request,_that.cachePolicy,_that.format,_that.isRequired,_that.timing);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestRule request,  EndpointCachePolicy cachePolicy,  DocumentFormat format,  bool isRequired,  RequestTiming timing)?  $default,) {final _that = this;
+switch (_that) {
+case _AdditionalRequestRule() when $default != null:
+return $default(_that.request,_that.cachePolicy,_that.format,_that.isRequired,_that.timing);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+@JsonSerializable(explicitToJson: true)
+class _AdditionalRequestRule implements AdditionalRequestRule {
+  const _AdditionalRequestRule({required this.request, this.cachePolicy = EndpointCachePolicy.networkFirst, required this.format, this.isRequired = false, this.timing = RequestTiming.everyPage});
+  factory _AdditionalRequestRule.fromJson(Map<String, dynamic> json) => _$AdditionalRequestRuleFromJson(json);
+
+@override final  RequestRule request;
+@override@JsonKey() final  EndpointCachePolicy cachePolicy;
+@override final  DocumentFormat format;
+@override@JsonKey() final  bool isRequired;
+@override@JsonKey() final  RequestTiming timing;
+
+/// Create a copy of AdditionalRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AdditionalRequestRuleCopyWith<_AdditionalRequestRule> get copyWith => __$AdditionalRequestRuleCopyWithImpl<_AdditionalRequestRule>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$AdditionalRequestRuleToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AdditionalRequestRule&&(identical(other.request, request) || other.request == request)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy)&&(identical(other.format, format) || other.format == format)&&(identical(other.isRequired, isRequired) || other.isRequired == isRequired)&&(identical(other.timing, timing) || other.timing == timing));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,request,cachePolicy,format,isRequired,timing);
+}
+
+@override
+String toString() {
+    return 'AdditionalRequestRule(request: $request, cachePolicy: $cachePolicy, format: $format, isRequired: $isRequired, timing: $timing)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AdditionalRequestRuleCopyWith<$Res> implements $AdditionalRequestRuleCopyWith<$Res> {
+  factory _$AdditionalRequestRuleCopyWith(_AdditionalRequestRule value, $Res Function(_AdditionalRequestRule) _then) = __$AdditionalRequestRuleCopyWithImpl;
+@override @useResult
+$Res call({
+ RequestRule request, EndpointCachePolicy cachePolicy, DocumentFormat format, bool isRequired, RequestTiming timing
+});
+
+
+@override $RequestRuleCopyWith<$Res> get request;
+
+}
+/// @nodoc
+class __$AdditionalRequestRuleCopyWithImpl<$Res>
+    implements _$AdditionalRequestRuleCopyWith<$Res> {
+  __$AdditionalRequestRuleCopyWithImpl(this._self, this._then);
+
+  final _AdditionalRequestRule _self;
+  final $Res Function(_AdditionalRequestRule) _then;
+
+/// Create a copy of AdditionalRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? request = null,Object? cachePolicy = null,Object? format = null,Object? isRequired = null,Object? timing = null,}) {
+  return _then(_AdditionalRequestRule(
+request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
+as RequestRule,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
+as EndpointCachePolicy,format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,isRequired: null == isRequired ? _self.isRequired : isRequired // ignore: cast_nullable_to_non_nullable
+as bool,timing: null == timing ? _self.timing : timing // ignore: cast_nullable_to_non_nullable
+as RequestTiming,
+  ));
+}
+
+/// Create a copy of AdditionalRequestRule
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$RequestRuleCopyWith<$Res> get request {
+  
+  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
+    return _then(_self.copyWith(request: value));
+  });
+}
 }
 
 EndpointSource _$EndpointSourceFromJson(
@@ -3782,10 +4364,10 @@ return parent(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy)?  fetch,TResult Function( String source)?  script,TResult Function( String parserId)?  parent,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)?  fetch,TResult Function( String source)?  script,TResult Function( String parserId)?  parent,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case FetchEndpointSource() when fetch != null:
-return fetch(_that.request,_that.parserId,_that.cachePolicy);case ScriptEndpointSource() when script != null:
+return fetch(_that.main,_that.parserId,_that.additional);case ScriptEndpointSource() when script != null:
 return script(_that.source);case ParentEndpointSource() when parent != null:
 return parent(_that.parserId);case _:
   return orElse();
@@ -3805,10 +4387,10 @@ return parent(_that.parserId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy)  fetch,required TResult Function( String source)  script,required TResult Function( String parserId)  parent,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)  fetch,required TResult Function( String source)  script,required TResult Function( String parserId)  parent,}) {final _that = this;
 switch (_that) {
 case FetchEndpointSource():
-return fetch(_that.request,_that.parserId,_that.cachePolicy);case ScriptEndpointSource():
+return fetch(_that.main,_that.parserId,_that.additional);case ScriptEndpointSource():
 return script(_that.source);case ParentEndpointSource():
 return parent(_that.parserId);}
 }
@@ -3824,10 +4406,10 @@ return parent(_that.parserId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( RequestRule request,  String parserId,  EndpointCachePolicy cachePolicy)?  fetch,TResult? Function( String source)?  script,TResult? Function( String parserId)?  parent,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PageRequestRule main,  String parserId,  Map<String, AdditionalRequestRule> additional)?  fetch,TResult? Function( String source)?  script,TResult? Function( String parserId)?  parent,}) {final _that = this;
 switch (_that) {
 case FetchEndpointSource() when fetch != null:
-return fetch(_that.request,_that.parserId,_that.cachePolicy);case ScriptEndpointSource() when script != null:
+return fetch(_that.main,_that.parserId,_that.additional);case ScriptEndpointSource() when script != null:
 return script(_that.source);case ParentEndpointSource() when parent != null:
 return parent(_that.parserId);case _:
   return null;
@@ -3841,12 +4423,18 @@ return parent(_that.parserId);case _:
 
 @JsonSerializable(explicitToJson: true)
 class FetchEndpointSource extends EndpointSource {
-  const FetchEndpointSource({required this.request, required this.parserId, this.cachePolicy = EndpointCachePolicy.networkFirst,  String? $type}): $type = $type ?? 'fetch',super._();
+  const FetchEndpointSource({required this.main, required this.parserId,  Map<String, AdditionalRequestRule> additional = const <String, AdditionalRequestRule>{},  String? $type}): _additional = additional,$type = $type ?? 'fetch',super._();
   factory FetchEndpointSource.fromJson(Map<String, dynamic> json) => _$FetchEndpointSourceFromJson(json);
 
- final  RequestRule request;
+ final  PageRequestRule main;
  final  String parserId;
-@JsonKey() final  EndpointCachePolicy cachePolicy;
+ final  Map<String, AdditionalRequestRule> _additional;
+@JsonKey() Map<String, AdditionalRequestRule> get additional {
+  if (_additional is EqualUnmodifiableMapView) return _additional;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_additional);
+}
+
 
 @JsonKey(name: 'type')
 final String $type;
@@ -3865,18 +4453,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchEndpointSource&&(identical(other.request, request) || other.request == request)&&(identical(other.parserId, parserId) || other.parserId == parserId)&&(identical(other.cachePolicy, cachePolicy) || other.cachePolicy == cachePolicy));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is FetchEndpointSource&&(identical(other.main, main) || other.main == main)&&(identical(other.parserId, parserId) || other.parserId == parserId)&&const DeepCollectionEquality().equals(other.additional, _additional));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,request,parserId,cachePolicy);
+    return Object.hash(runtimeType,main,parserId,const DeepCollectionEquality().hash(_additional));
 }
 
 @override
 String toString() {
-    return 'EndpointSource.fetch(request: $request, parserId: $parserId, cachePolicy: $cachePolicy)';
+    return 'EndpointSource.fetch(main: $main, parserId: $parserId, additional: $additional)';
 }
 
 
@@ -3887,11 +4475,11 @@ abstract mixin class $FetchEndpointSourceCopyWith<$Res> implements $EndpointSour
   factory $FetchEndpointSourceCopyWith(FetchEndpointSource value, $Res Function(FetchEndpointSource) _then) = _$FetchEndpointSourceCopyWithImpl;
 @useResult
 $Res call({
- RequestRule request, String parserId, EndpointCachePolicy cachePolicy
+ PageRequestRule main, String parserId, Map<String, AdditionalRequestRule> additional
 });
 
 
-$RequestRuleCopyWith<$Res> get request;
+$PageRequestRuleCopyWith<$Res> get main;
 
 }
 /// @nodoc
@@ -3904,12 +4492,12 @@ class _$FetchEndpointSourceCopyWithImpl<$Res>
 
 /// Create a copy of EndpointSource
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? request = null,Object? parserId = null,Object? cachePolicy = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? main = null,Object? parserId = null,Object? additional = null,}) {
   return _then(FetchEndpointSource(
-request: null == request ? _self.request : request // ignore: cast_nullable_to_non_nullable
-as RequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
-as String,cachePolicy: null == cachePolicy ? _self.cachePolicy : cachePolicy // ignore: cast_nullable_to_non_nullable
-as EndpointCachePolicy,
+main: null == main ? _self.main : main // ignore: cast_nullable_to_non_nullable
+as PageRequestRule,parserId: null == parserId ? _self.parserId : parserId // ignore: cast_nullable_to_non_nullable
+as String,additional: null == additional ? _self._additional : additional // ignore: cast_nullable_to_non_nullable
+as Map<String, AdditionalRequestRule>,
   ));
 }
 
@@ -3917,10 +4505,10 @@ as EndpointCachePolicy,
 /// with the given fields replaced by the non-null parameter values.
 @override
 @pragma('vm:prefer-inline')
-$RequestRuleCopyWith<$Res> get request {
+$PageRequestRuleCopyWith<$Res> get main {
   
-  return $RequestRuleCopyWith<$Res>(_self.request, (value) {
-    return _then(_self.copyWith(request: value));
+  return $PageRequestRuleCopyWith<$Res>(_self.main, (value) {
+    return _then(_self.copyWith(main: value));
   });
 }
 }

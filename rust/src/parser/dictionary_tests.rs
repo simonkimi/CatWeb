@@ -430,17 +430,35 @@ fn visible_fields_keep_display_and_machine_fields_discard_it() {
         "comment":{"queryType":"xpath","selector":"."},
         "comment.content":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Comment')"}}
     }})).unwrap();
-    let list = list_parser_with_dictionary("raw", &config, Default::default(), None).unwrap();
+    let list = list_parser_with_dictionary(
+        &super::document_context::test_documents("raw", &config),
+        &config,
+        Default::default(),
+        None,
+    )
+    .unwrap();
     assert_eq!(list.items[0].title.as_ref().unwrap().display(), "Title");
     assert_eq!(list.items[0].id_code.as_deref(), Some("/target"));
     assert_eq!(list.items[0].star, Some(4.5));
-    let gallery = gallery_parser_with_dictionary("raw", &config, Default::default(), None).unwrap();
+    let gallery = gallery_parser_with_dictionary(
+        &super::document_context::test_documents("raw", &config),
+        &config,
+        Default::default(),
+        None,
+    )
+    .unwrap();
     assert_eq!(gallery.title.as_ref().unwrap().display(), "Title");
     assert_eq!(
         gallery.comments[0].content.as_ref().unwrap().display(),
         "Comment"
     );
-    let reader = reader_parser_with_dictionary("raw", &config, Default::default(), None).unwrap();
+    let reader = reader_parser_with_dictionary(
+        &super::document_context::test_documents("raw", &config),
+        &config,
+        Default::default(),
+        None,
+    )
+    .unwrap();
     assert_eq!(reader.image.unwrap().url.as_deref(), Some("/image"));
     assert_eq!(reader.rating.as_ref().unwrap().display(), "Rating");
     assert!(list.errors.is_empty() && gallery.errors.is_empty() && reader.errors.is_empty());

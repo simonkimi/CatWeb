@@ -1,4 +1,5 @@
 mod autocomplete_parser;
+pub use autocomplete_parser::autocomplete_parser_with_dictionary;
 mod components;
 mod context;
 mod document_context;
@@ -8,6 +9,7 @@ mod header_rules;
 mod html_parser;
 mod json_context;
 mod list_parser;
+mod mixed_context;
 mod network_processor;
 mod page_script;
 mod page_tools;
@@ -37,12 +39,18 @@ mod page_tools_tests;
 #[cfg(test)]
 mod script_tests;
 
+#[cfg(test)]
 pub use gallery_parser::gallery_parser;
+#[cfg(test)]
 pub use gallery_parser::gallery_parser_with_runtime;
 pub use html_parser::html_parser;
+#[cfg(test)]
 pub use list_parser::list_parser;
+#[cfg(test)]
 pub use list_parser::list_parser_with_runtime;
+#[cfg(test)]
 pub use reader_parser::reader_parser;
+#[cfg(test)]
 pub use reader_parser::reader_parser_with_runtime;
 
 pub use gallery_parser::gallery_parser_with_dictionary;
@@ -53,9 +61,8 @@ pub use reader_parser::reader_parser_with_dictionary;
 #[cfg(test)]
 mod dictionary_tests;
 
-pub use autocomplete_parser::{
-    autocomplete_parser, autocomplete_parser_with_dictionary, autocomplete_parser_with_runtime,
-};
+#[cfg(test)]
+pub use autocomplete_parser::{autocomplete_parser, autocomplete_parser_with_runtime};
 
 #[cfg(test)]
 mod json_parser_tests;

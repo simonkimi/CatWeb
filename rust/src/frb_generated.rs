@@ -29,7 +29,7 @@
 
 use crate::api::dictionary::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -238,7 +238,8 @@ fn wire__crate__api__parser__parse_auto_complete_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_html = <String>::sse_decode(&mut deserializer);
+            let api_documents =
+                <crate::models::selector::ParseDocuments>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
@@ -251,7 +252,7 @@ fn wire__crate__api__parser__parse_auto_complete_impl(
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
                     let output_ok = crate::api::parser::parse_auto_complete(
-                        api_html,
+                        api_documents,
                         api_config,
                         api_runtime,
                         api_dictionary,
@@ -284,7 +285,8 @@ fn wire__crate__api__parser__parse_gallery_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_html = <String>::sse_decode(&mut deserializer);
+            let api_documents =
+                <crate::models::selector::ParseDocuments>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
@@ -297,7 +299,7 @@ fn wire__crate__api__parser__parse_gallery_impl(
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
                     let output_ok = crate::api::parser::parse_gallery(
-                        api_html,
+                        api_documents,
                         api_config,
                         api_runtime,
                         api_dictionary,
@@ -330,7 +332,8 @@ fn wire__crate__api__parser__parse_list_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_html = <String>::sse_decode(&mut deserializer);
+            let api_documents =
+                <crate::models::selector::ParseDocuments>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
@@ -343,7 +346,7 @@ fn wire__crate__api__parser__parse_list_impl(
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
                     let output_ok = crate::api::parser::parse_list(
-                        api_html,
+                        api_documents,
                         api_config,
                         api_runtime,
                         api_dictionary,
@@ -376,7 +379,8 @@ fn wire__crate__api__parser__parse_reader_impl(
             };
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
-            let api_html = <String>::sse_decode(&mut deserializer);
+            let api_documents =
+                <crate::models::selector::ParseDocuments>::sse_decode(&mut deserializer);
             let api_config = <crate::models::selector::ParserConfig>::sse_decode(&mut deserializer);
             let api_runtime = <Option<crate::models::runtime::ParserRuntimeContext>>::sse_decode(
                 &mut deserializer,
@@ -389,7 +393,7 @@ fn wire__crate__api__parser__parse_reader_impl(
             move |context| {
                 transform_result_sse::<_, crate::errors::ParseError>((move || {
                     let output_ok = crate::api::parser::parse_reader(
-                        api_html,
+                        api_documents,
                         api_config,
                         api_runtime,
                         api_dictionary,
@@ -657,6 +661,15 @@ impl SseDecode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<(String, String)>>::sse_decode(deserializer);
+        return inner.into_iter().collect();
+    }
+}
+
+impl SseDecode for std::collections::HashMap<String, crate::models::selector::NamedDocument> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner =
+            <Vec<(String, crate::models::selector::NamedDocument)>>::sse_decode(deserializer);
         return inner.into_iter().collect();
     }
 }
@@ -1212,6 +1225,18 @@ impl SseDecode for Vec<u8> {
     }
 }
 
+impl SseDecode for Vec<(String, crate::models::selector::NamedDocument)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<(String, crate::models::selector::NamedDocument)>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<(String, crate::models::runtime::ParserScalar)> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1257,6 +1282,22 @@ impl SseDecode for Vec<crate::models::result::TagResult> {
             ans_.push(<crate::models::result::TagResult>::sse_decode(deserializer));
         }
         return ans_;
+    }
+}
+
+impl SseDecode for crate::models::selector::NamedDocument {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_format = <crate::models::selector::DocumentFormat>::sse_decode(deserializer);
+        let mut var_isRequired = <bool>::sse_decode(deserializer);
+        let mut var_content = <Option<String>>::sse_decode(deserializer);
+        let mut var_error = <Option<String>>::sse_decode(deserializer);
+        return crate::models::selector::NamedDocument {
+            format: var_format,
+            is_required: var_isRequired,
+            content: var_content,
+            error: var_error,
+        };
     }
 }
 
@@ -1391,6 +1432,21 @@ impl SseDecode for crate::models::runtime::PageScriptOutput {
         return crate::models::runtime::PageScriptOutput {
             json: var_json,
             environment: var_environment,
+        };
+    }
+}
+
+impl SseDecode for crate::models::selector::ParseDocuments {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_main = <crate::models::selector::DocumentFragment>::sse_decode(deserializer);
+        let mut var_additional = <std::collections::HashMap<
+            String,
+            crate::models::selector::NamedDocument,
+        >>::sse_decode(deserializer);
+        return crate::models::selector::ParseDocuments {
+            main: var_main,
+            additional: var_additional,
         };
     }
 }
@@ -1561,6 +1617,7 @@ impl SseDecode for crate::models::runtime::ProcessorRequest {
         let mut var_bodyType = <String>::sse_decode(deserializer);
         let mut var_target = <String>::sse_decode(deserializer);
         let mut var_endpointId = <Option<String>>::sse_decode(deserializer);
+        let mut var_source = <Option<String>>::sse_decode(deserializer);
         let mut var_imageVariant = <Option<String>>::sse_decode(deserializer);
         let mut var_contextJson = <String>::sse_decode(deserializer);
         let mut var_attempt = <u32>::sse_decode(deserializer);
@@ -1572,6 +1629,7 @@ impl SseDecode for crate::models::runtime::ProcessorRequest {
             body_type: var_bodyType,
             target: var_target,
             endpoint_id: var_endpointId,
+            source: var_source,
             image_variant: var_imageVariant,
             context_json: var_contextJson,
             attempt: var_attempt,
@@ -1592,6 +1650,15 @@ impl SseDecode for crate::models::runtime::ProcessorResponse {
             headers: var_headers,
             body: var_body,
         };
+    }
+}
+
+impl SseDecode for (String, crate::models::selector::NamedDocument) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_field0 = <String>::sse_decode(deserializer);
+        let mut var_field1 = <crate::models::selector::NamedDocument>::sse_decode(deserializer);
+        return (var_field0, var_field1);
     }
 }
 
@@ -1665,6 +1732,7 @@ impl SseDecode for crate::models::selector::SelectorQueryType {
 impl SseDecode for crate::models::selector::SelectorRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_source = <Option<String>>::sse_decode(deserializer);
         let mut var_selector = <String>::sse_decode(deserializer);
         let mut var_queryType =
             <crate::models::selector::SelectorQueryType>::sse_decode(deserializer);
@@ -1676,6 +1744,7 @@ impl SseDecode for crate::models::selector::SelectorRule {
         let mut var_script = <crate::models::selector::SelectorScript>::sse_decode(deserializer);
         let mut var_defaultValue = <String>::sse_decode(deserializer);
         return crate::models::selector::SelectorRule {
+            source: var_source,
             selector: var_selector,
             query_type: var_queryType,
             function: var_function,
@@ -2214,6 +2283,29 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::result::ListParserResultIt
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::selector::NamedDocument {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.format.into_into_dart().into_dart(),
+            self.is_required.into_into_dart().into_dart(),
+            self.content.into_into_dart().into_dart(),
+            self.error.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::selector::NamedDocument
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::NamedDocument>
+    for crate::models::selector::NamedDocument
+{
+    fn into_into_dart(self) -> crate::models::selector::NamedDocument {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::models::runtime::PageScriptOutput {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -2231,6 +2323,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::PageScriptOutput>
     for crate::models::runtime::PageScriptOutput
 {
     fn into_into_dart(self) -> crate::models::runtime::PageScriptOutput {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::models::selector::ParseDocuments {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.main.into_into_dart().into_dart(),
+            self.additional.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::models::selector::ParseDocuments
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::ParseDocuments>
+    for crate::models::selector::ParseDocuments
+{
+    fn into_into_dart(self) -> crate::models::selector::ParseDocuments {
         self
     }
 }
@@ -2414,6 +2527,7 @@ impl flutter_rust_bridge::IntoDart for crate::models::runtime::ProcessorRequest 
             self.body_type.into_into_dart().into_dart(),
             self.target.into_into_dart().into_dart(),
             self.endpoint_id.into_into_dart().into_dart(),
+            self.source.into_into_dart().into_dart(),
             self.image_variant.into_into_dart().into_dart(),
             self.context_json.into_into_dart().into_dart(),
             self.attempt.into_into_dart().into_dart(),
@@ -2525,6 +2639,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::selector::SelectorQueryTyp
 impl flutter_rust_bridge::IntoDart for crate::models::selector::SelectorRule {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.source.into_into_dart().into_dart(),
             self.selector.into_into_dart().into_dart(),
             self.query_type.into_into_dart().into_dart(),
             self.function.into_into_dart().into_dart(),
@@ -2660,6 +2775,16 @@ impl SseEncode for std::collections::HashMap<String, String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<(String, String)>>::sse_encode(self.into_iter().collect(), serializer);
+    }
+}
+
+impl SseEncode for std::collections::HashMap<String, crate::models::selector::NamedDocument> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<(String, crate::models::selector::NamedDocument)>>::sse_encode(
+            self.into_iter().collect(),
+            serializer,
+        );
     }
 }
 
@@ -3060,6 +3185,16 @@ impl SseEncode for Vec<u8> {
     }
 }
 
+impl SseEncode for Vec<(String, crate::models::selector::NamedDocument)> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <(String, crate::models::selector::NamedDocument)>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<(String, crate::models::runtime::ParserScalar)> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -3097,6 +3232,16 @@ impl SseEncode for Vec<crate::models::result::TagResult> {
         for item in self {
             <crate::models::result::TagResult>::sse_encode(item, serializer);
         }
+    }
+}
+
+impl SseEncode for crate::models::selector::NamedDocument {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::models::selector::DocumentFormat>::sse_encode(self.format, serializer);
+        <bool>::sse_encode(self.is_required, serializer);
+        <Option<String>>::sse_encode(self.content, serializer);
+        <Option<String>>::sse_encode(self.error, serializer);
     }
 }
 
@@ -3205,6 +3350,17 @@ impl SseEncode for crate::models::runtime::PageScriptOutput {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.json, serializer);
         <crate::models::runtime::ParserEnvironmentPatch>::sse_encode(self.environment, serializer);
+    }
+}
+
+impl SseEncode for crate::models::selector::ParseDocuments {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::models::selector::DocumentFragment>::sse_encode(self.main, serializer);
+        <std::collections::HashMap<String, crate::models::selector::NamedDocument>>::sse_encode(
+            self.additional,
+            serializer,
+        );
     }
 }
 
@@ -3330,6 +3486,7 @@ impl SseEncode for crate::models::runtime::ProcessorRequest {
         <String>::sse_encode(self.body_type, serializer);
         <String>::sse_encode(self.target, serializer);
         <Option<String>>::sse_encode(self.endpoint_id, serializer);
+        <Option<String>>::sse_encode(self.source, serializer);
         <Option<String>>::sse_encode(self.image_variant, serializer);
         <String>::sse_encode(self.context_json, serializer);
         <u32>::sse_encode(self.attempt, serializer);
@@ -3343,6 +3500,14 @@ impl SseEncode for crate::models::runtime::ProcessorResponse {
         <u16>::sse_encode(self.status, serializer);
         <std::collections::HashMap<String, String>>::sse_encode(self.headers, serializer);
         <Vec<u8>>::sse_encode(self.body, serializer);
+    }
+}
+
+impl SseEncode for (String, crate::models::selector::NamedDocument) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.0, serializer);
+        <crate::models::selector::NamedDocument>::sse_encode(self.1, serializer);
     }
 }
 
@@ -3416,6 +3581,7 @@ impl SseEncode for crate::models::selector::SelectorQueryType {
 impl SseEncode for crate::models::selector::SelectorRule {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.source, serializer);
         <String>::sse_encode(self.selector, serializer);
         <crate::models::selector::SelectorQueryType>::sse_encode(self.query_type, serializer);
         <crate::models::selector::SelectorFunctionType>::sse_encode(self.function, serializer);
@@ -3538,7 +3704,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -3577,7 +3743,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
+    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

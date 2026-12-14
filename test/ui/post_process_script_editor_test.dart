@@ -19,10 +19,7 @@ void main() {
               id: 'list',
               name: '列表规则',
               kind: EndpointKind.list,
-              config: ParserConfig(
-                format: DocumentFormat.html,
-                extras: [ExtraSelectorRule(id: 'token')],
-              ),
+              config: ParserConfig(extras: [ExtraSelectorRule(id: 'token')]),
             ),
           ],
         ),

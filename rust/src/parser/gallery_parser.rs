@@ -12,6 +12,7 @@ use super::{
 };
 
 /// Parse gallery metadata and ordered preview/comment collections from one HTML or JSON document.
+#[cfg(test)]
 pub fn gallery_parser(
     html: &str,
     config: &ParserConfig,
@@ -19,16 +20,22 @@ pub fn gallery_parser(
     gallery_parser_with_runtime(html, config, ParserRuntimeContext::default())
 }
 
+#[cfg(test)]
 pub fn gallery_parser_with_runtime(
     html: &str,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
 ) -> Result<GalleryParserResult, ParseError> {
-    gallery_parser_with_dictionary(html, config, runtime, None)
+    gallery_parser_with_dictionary(
+        &super::document_context::test_documents(html, config),
+        config,
+        runtime,
+        None,
+    )
 }
 
 pub fn gallery_parser_with_dictionary(
-    html: &str,
+    html: &crate::models::selector::ParseDocuments,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,

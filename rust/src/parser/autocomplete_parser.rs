@@ -9,6 +9,7 @@ use crate::{
     },
 };
 
+#[cfg(test)]
 pub fn autocomplete_parser(
     content: &str,
     config: &ParserConfig,
@@ -16,16 +17,22 @@ pub fn autocomplete_parser(
     autocomplete_parser_with_runtime(content, config, ParserRuntimeContext::default())
 }
 
+#[cfg(test)]
 pub fn autocomplete_parser_with_runtime(
     content: &str,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
 ) -> Result<AutoCompleteResult, ParseError> {
-    autocomplete_parser_with_dictionary(content, config, runtime, None)
+    autocomplete_parser_with_dictionary(
+        &super::document_context::test_documents(content, config),
+        config,
+        runtime,
+        None,
+    )
 }
 
 pub fn autocomplete_parser_with_dictionary(
-    content: &str,
+    content: &crate::models::selector::ParseDocuments,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,

@@ -137,6 +137,7 @@ void main() {
         String path = '/data',
         String? pageScript,
         bool cacheable = false,
+        bool paired = false,
         CacheOptions? cache,
       }) {
         final options = SiteOptions(
@@ -153,7 +154,7 @@ void main() {
           ),
         );
         final definition = SiteDefinition(
-          schemaVersion: 7,
+          schemaVersion: SiteDefinition.currentSchemaVersion,
           meta: SiteMeta(id: 'test', name: 'Test', baseUrl: '$origin/'),
           options: options,
           parsers: const [
@@ -162,7 +163,6 @@ void main() {
               name: 'List',
               kind: EndpointKind.list,
               config: ParserConfig(
-                format: DocumentFormat.json,
                 selectors: {
                   ParserSelectorKey.item: SelectorRule(
                     queryType: SelectorQueryType.jsonPath,
@@ -182,12 +182,27 @@ void main() {
               name: 'List',
               source: pageScript == null
                   ? EndpointSource.fetch(
-                      request: RequestRule(
-                        method: RequestMethod.get,
-                        url: path,
+                      additional: {
+                        if (paired)
+                          'Notes': AdditionalRequestRule(
+                            format: DocumentFormat.json,
+                            isRequired: true,
+                            cachePolicy: EndpointCachePolicy.cacheFirst,
+                            request: RequestRule(
+                              method: RequestMethod.get,
+                              url: path,
+                            ),
+                          ),
+                      },
+                      main: PageRequestRule(
+                        format: DocumentFormat.json,
+                        request: RequestRule(
+                          method: RequestMethod.get,
+                          url: path,
+                        ),
+                        cachePolicy: EndpointCachePolicy.cacheFirst,
                       ),
                       parserId: 'list',
-                      cachePolicy: EndpointCachePolicy.cacheFirst,
                     )
                   : EndpointSource.script(source: pageScript),
               config: const EndpointConfig.list(
@@ -231,6 +246,29 @@ void main() {
       }) => s.execute<ListParserResult>(
         SiteOperation(endpointId: 'list', cacheDirective: directive),
         CancellationScope(),
+      );
+      test(
+        'paired processors receive normalized independent sources',
+        () async {
+          final site = session(
+            path: '/plain',
+            paired: true,
+            requestScript: r"""
+ if($request.endpointId!=='list'||$request.target!=='document')throw Error('wrong endpoint');
+ return {headers:{'x-source':$request.source},context:{name:$request.source}};
+ """,
+            responseScript: r"""
+ if($request.endpointId!=='list'||$request.context.name!==$request.source||$request.headers.get('x-source')!==$request.source)throw Error('crossed context');
+ return {kind:'json',value:{items:[{title:$request.source}]}};
+ """,
+          );
+          final result = await load(site);
+          expect(result.data.items!.single.title?.raw(), 'main');
+          expect(
+            requests.map((r) => r.headers['x-source']),
+            unorderedEquals(['main', 'notes']),
+          );
+        },
       );
       test(
         'cancellation during internal fetch prevents commit and outer send',

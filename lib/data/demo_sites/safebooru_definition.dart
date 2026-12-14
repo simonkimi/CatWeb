@@ -33,7 +33,6 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
       name: '图片列表',
       kind: EndpointKind.list,
       config: ParserConfig(
-        format: DocumentFormat.xml,
         selectors: {
           ParserSelectorKey.item: _xml('/posts/post'),
           ParserSelectorKey.idCode: _xml('@id'),
@@ -54,7 +53,6 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
       name: '图片查看器',
       kind: EndpointKind.reader,
       config: ParserConfig(
-        format: DocumentFormat.xml,
         selectors: {
           ParserSelectorKey.imageUrl: _xml('@sample_url'),
           ParserSelectorKey.imageWidth: _dimension('sample_width', 'width'),
@@ -73,17 +71,20 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
       name: '图片',
       icon: 'photo',
       source: EndpointSource.fetch(
-        request: const RequestRule(
-          method: RequestMethod.get,
-          url: '/index.php',
-          query: {
-            'page': 'dapi',
-            's': 'post',
-            'q': 'index',
-            'limit': 50,
-            'pid': r'${pid??0}',
-            'tags': r'${?search}',
-          },
+        main: PageRequestRule(
+          format: DocumentFormat.xml,
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/index.php',
+            query: {
+              'page': 'dapi',
+              's': 'post',
+              'q': 'index',
+              'limit': 50,
+              'pid': r'${pid??0}',
+              'tags': r'${?search}',
+            },
+          ),
         ),
         parserId: 'safebooru-list-parser',
       ),

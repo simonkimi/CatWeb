@@ -45,7 +45,10 @@ void main() {
               id: 'list',
               source: const EndpointSource.fetch(
                 parserId: 'list',
-                request: RequestRule(method: RequestMethod.get, url: '/'),
+                main: PageRequestRule(
+                  format: DocumentFormat.json,
+                  request: RequestRule(method: RequestMethod.get, url: '/'),
+                ),
               ),
               config: EndpointConfig.list(
                 pagination: fixed
@@ -66,7 +69,6 @@ void main() {
               id: 'list',
               kind: EndpointKind.list,
               config: ParserConfig(
-                format: DocumentFormat.json,
                 selectors: const {
                   'item': SelectorRule(
                     queryType: SelectorQueryType.jsonPath,

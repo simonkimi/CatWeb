@@ -5,7 +5,10 @@ use crate::models::selector::ParserConfig;
 
 use super::document_context::{DocumentContext, with_document};
 
-pub fn html_parser(html: &str, config: &ParserConfig) -> Result<HtmlParseResult, ParseError> {
+pub fn html_parser(
+    html: &crate::models::selector::ParseDocuments,
+    config: &ParserConfig,
+) -> Result<HtmlParseResult, ParseError> {
     with_document!(
         html,
         config,
@@ -44,6 +47,7 @@ mod tests {
 
     fn rule(selector: &str) -> SelectorRule {
         SelectorRule {
+            source: None,
             selector: selector.to_string(),
             query_type: SelectorQueryType::Css,
             function: SelectorFunctionType::Text,
@@ -68,7 +72,11 @@ mod tests {
     }
 
     fn parse_ok(html: &str, selectors: Vec<(&str, SelectorRule)>) -> HtmlParseResult {
-        html_parser(html, &config(selectors)).expect("html_parser should succeed")
+        html_parser(
+            &crate::parser::document_context::test_documents(html, &config(selectors.clone())),
+            &config(selectors),
+        )
+        .expect("html_parser should succeed")
     }
 
     #[test]
@@ -113,9 +121,24 @@ mod tests {
     }
 
     #[test]
-    fn regex_uses_last_capture_group() {
+    fn regex_without_replace_uses_first_capture_group() {
         let mut selector = rule(".count");
         selector.regex = r"(\w+) (\d+)".to_string();
+        let parsed = parse_ok(
+            r#"<div class="count">pages 42</div>"#,
+            vec![("count", selector)],
+        );
+        assert_eq!(
+            parsed.values.get("count").map(String::as_str),
+            Some("pages")
+        );
+        assert!(parsed.errors.is_empty());
+    }
+
+    #[test]
+    fn regex_without_replace_or_groups_uses_the_match() {
+        let mut selector = rule(".count");
+        selector.regex = r"\d+".to_string();
         let parsed = parse_ok(
             r#"<div class="count">pages 42</div>"#,
             vec![("count", selector)],
@@ -238,7 +261,10 @@ mod tests {
 
     #[test]
     fn valid_html_returns_ok() {
-        let parsed = html_parser("<p>ok</p>", &config(vec![("t", rule("p"))]));
+        let parsed = html_parser(
+            &crate::parser::document_context::test_documents("<p>ok</p>", &config(vec![])),
+            &config(vec![("t", rule("p"))]),
+        );
         assert!(parsed.is_ok());
     }
 }

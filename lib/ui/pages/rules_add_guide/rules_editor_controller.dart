@@ -94,40 +94,17 @@ class RulesEditorController extends ChangeNotifier {
       parsers[index] = parser;
     }
 
-    var endpoints = definition.endpoints;
-    if (previousId != null && previousId != parser.id) {
-      endpoints = endpoints.map((endpoint) {
-        final source = endpoint.source;
-        return switch (source) {
-          FetchEndpointSource(:final parserId) when parserId == previousId =>
-            endpoint.copyWith(source: source.copyWith(parserId: parser.id)),
-          ParentEndpointSource(:final parserId) when parserId == previousId =>
-            endpoint.copyWith(source: source.copyWith(parserId: parser.id)),
-          _ => endpoint,
-        };
-      }).toList();
-    }
-    definition = definition.copyWith(parsers: parsers, endpoints: endpoints);
+    definition = definition.copyWith(parsers: parsers);
     notifyListeners();
   }
 
-  bool removeParser(ParserRule parser) {
-    if (definition.endpoints.any(
-      (item) => switch (item.source) {
-        FetchEndpointSource(:final parserId) ||
-        ParentEndpointSource(:final parserId) => parserId == parser.id,
-        ScriptEndpointSource() => false,
-      },
-    )) {
-      return false;
-    }
+  void removeParser(ParserRule parser) {
     definition = definition.copyWith(
       parsers: definition.parsers
           .where((item) => item.id != parser.id)
           .toList(),
     );
     notifyListeners();
-    return true;
   }
 
   void upsertEndpoint(EndpointRule endpoint, {String? previousId}) {
@@ -141,12 +118,6 @@ class RulesEditorController extends ChangeNotifier {
       endpoints[index] = endpoint;
     }
 
-    if (previousId != null && previousId != endpoint.id) {
-      for (var i = 0; i < endpoints.length; i++) {
-        endpoints[i] = endpoints[i].retarget(previousId, endpoint.id);
-      }
-    }
-
     definition = definition.copyWith(endpoints: endpoints);
     notifyListeners();
   }
@@ -154,7 +125,6 @@ class RulesEditorController extends ChangeNotifier {
   void removeEndpoint(EndpointRule endpoint) {
     final endpoints = definition.endpoints
         .where((item) => item.id != endpoint.id)
-        .map((item) => item.retarget(endpoint.id, null))
         .toList();
     definition = definition.copyWith(endpoints: endpoints);
     notifyListeners();

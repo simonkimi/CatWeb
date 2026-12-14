@@ -379,7 +379,15 @@ fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
         "a".into(),
         js("$var.set('ordered','yes'); $setResult('first')"),
     );
-    assert_eq!(html_parser("<p/>", &config).unwrap().values["z"], "yes");
+    assert_eq!(
+        html_parser(
+            &super::document_context::test_documents("<p/>", &config),
+            &config
+        )
+        .unwrap()
+        .values["z"],
+        "yes"
+    );
     let mut context = HtmlContext::new("").unwrap();
     let mut rule = js("$var.set('miss',true); $setResult('bad')");
     rule.query_type = SelectorQueryType::Css;

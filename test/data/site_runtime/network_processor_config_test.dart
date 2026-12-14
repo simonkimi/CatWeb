@@ -38,7 +38,7 @@ void main() {
     );
     expect(
       () => const SiteCompiler().compileJson({
-        'schemaVersion': 7,
+        'schemaVersion': SiteDefinition.currentSchemaVersion,
         'options': {'headerScript': 'return {};'},
       }),
       throwsA(

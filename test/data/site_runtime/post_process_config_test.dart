@@ -10,7 +10,7 @@ void main() {
     expect(config.postProcessScript, isEmpty);
   });
 
-  test('Result script survives site export/import and format changes', () {
+  test('Result script survives site export/import and copying', () {
     const script = r'$arg.items = []; return $arg;';
     const definition = SiteDefinition(
       schemaVersion: SiteDefinition.currentSchemaVersion,
@@ -19,10 +19,7 @@ void main() {
         ParserRule(
           id: 'list',
           kind: EndpointKind.list,
-          config: ParserConfig(
-            format: DocumentFormat.html,
-            postProcessScript: script,
-          ),
+          config: ParserConfig(postProcessScript: script),
         ),
       ],
     );
@@ -31,6 +28,6 @@ void main() {
     );
     final config = compiled.parser('list').config;
     expect(config.postProcessScript, script);
-    expect(config.withFormat(DocumentFormat.json).postProcessScript, script);
+    expect(config.copyWith().postProcessScript, script);
   });
 }

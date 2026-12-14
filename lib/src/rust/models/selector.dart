@@ -33,6 +33,52 @@ sealed class ExtraSelectorRule with _$ExtraSelectorRule {
   }) = _ExtraSelectorRule;
 }
 
+class NamedDocument {
+  final DocumentFormat format;
+  final bool isRequired;
+  final String? content;
+  final String? error;
+
+  const NamedDocument({
+    required this.format,
+    required this.isRequired,
+    this.content,
+    this.error,
+  });
+
+  @override
+  int get hashCode =>
+      format.hashCode ^ isRequired.hashCode ^ content.hashCode ^ error.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NamedDocument &&
+          runtimeType == other.runtimeType &&
+          format == other.format &&
+          isRequired == other.isRequired &&
+          content == other.content &&
+          error == other.error;
+}
+
+class ParseDocuments {
+  final DocumentFragment main;
+  final Map<String, NamedDocument> additional;
+
+  const ParseDocuments({required this.main, required this.additional});
+
+  @override
+  int get hashCode => main.hashCode ^ additional.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ParseDocuments &&
+          runtimeType == other.runtimeType &&
+          main == other.main &&
+          additional == other.additional;
+}
+
 @freezed
 sealed class ParserConfig with _$ParserConfig {
   const factory ParserConfig({
@@ -50,6 +96,7 @@ enum SelectorQueryType { this_, css, xpath, jsonPath }
 @freezed
 sealed class SelectorRule with _$SelectorRule {
   const factory SelectorRule({
+    String? source,
     required String selector,
     required SelectorQueryType queryType,
     required SelectorFunctionType function,

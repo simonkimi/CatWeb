@@ -31,10 +31,16 @@ const _endpoint = EndpointRule(
   name: 'Reader',
   source: EndpointSource.fetch(
     parserId: 'parser',
-    request: RequestRule(
-      method: RequestMethod.get,
-      url: r'/post${_p?parent:part}',
-      headers: {'X-Token': r'${?parent:meta.token}', 'X-IdCode': r'${?idcode}'},
+    main: PageRequestRule(
+      format: DocumentFormat.json,
+      request: RequestRule(
+        method: RequestMethod.get,
+        url: r'/post${_p?parent:part}',
+        headers: {
+          'X-Token': r'${?parent:meta.token}',
+          'X-IdCode': r'${?idcode}',
+        },
+      ),
     ),
   ),
   config: EndpointConfig.reader(),
@@ -49,7 +55,7 @@ const _definition = SiteDefinition(
       id: 'parser',
       name: 'Parser',
       kind: EndpointKind.reader,
-      config: ParserConfig(format: DocumentFormat.json),
+      config: ParserConfig(),
     ),
   ],
 );

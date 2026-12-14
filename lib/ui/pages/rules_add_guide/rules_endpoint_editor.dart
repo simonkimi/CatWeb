@@ -1,3 +1,4 @@
+import 'package:catweb/data/site_runtime/selector_sources.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/javascript_editor/editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
@@ -7,7 +8,6 @@ import 'package:catweb/ui/pages/setting_page/widgets/setting_tile.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/icons.dart';
-import 'package:collection/collection.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
@@ -84,10 +84,6 @@ class RulesEndpointList extends StatelessWidget {
       builder: (_) => const _NewEndpointDialog(),
     );
     if (created == null || !context.mounted) return;
-    final editor = context.read<RulesEditorController>();
-    final parser = editor.definition.parsers
-        .where((parser) => parser.kind == created.kind)
-        .firstOrNull;
     final id = '${created.kind.name}-${DateTime.now().microsecondsSinceEpoch}';
     const variablePage = PaginationRule.variable(
       variable: 'page',
@@ -105,12 +101,12 @@ class RulesEndpointList extends StatelessWidget {
     final endpoint = EndpointRule(
       id: id,
       name: created.name,
-      source: parser == null
-          ? const EndpointSource.script(source: '')
-          : EndpointSource.fetch(
-              request: const RequestRule(method: RequestMethod.get, url: '/'),
-              parserId: parser.id,
-            ),
+      source: const EndpointSource.fetch(
+        main: PageRequestRule(
+          request: RequestRule(method: RequestMethod.get, url: '/'),
+        ),
+        parserId: '',
+      ),
       config: config,
     );
     await _openEditor(context, endpoint);
@@ -159,9 +155,13 @@ class RulesEndpointEditorPage extends StatefulWidget {
     required this.endpoint,
     required this.parsers,
     required this.endpoints,
+    this.draft,
+    this.taken = const {},
     super.key,
   });
 
+  final MapEntry<String, AdditionalRequestRule>? draft;
+  final Set<String> taken;
   final EndpointRule? endpoint;
   final List<ParserRule> parsers;
   final List<EndpointRule> endpoints;
@@ -219,10 +219,16 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   void initState() {
     super.initState();
     final endpoint = widget.endpoint;
-    final request = switch (endpoint?.source) {
-      FetchEndpointSource(:final request) => request,
-      _ => null,
-    };
+    if (endpoint?.source case FetchEndpointSource(:final additional)) {
+      requests.addAll(additional);
+    }
+    sourceController.text = widget.draft?.key ?? '';
+    final request =
+        widget.draft?.value.request ??
+        switch (endpoint?.source) {
+          FetchEndpointSource(:final main) => main.request,
+          _ => null,
+        };
     idController = TextEditingController(text: endpoint?.id ?? '');
     nameController = TextEditingController(text: endpoint?.name ?? '');
     urlController = TextEditingController(text: request?.url ?? '');
@@ -247,14 +253,14 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     parserId = switch (endpoint?.source) {
       FetchEndpointSource(:final parserId) ||
       ParentEndpointSource(:final parserId) => parserId,
-      _ =>
-        widget.parsers.where((parser) => parser.kind == kind).firstOrNull?.id ??
-            '',
+      _ => '',
     };
-    cachePolicy = switch (endpoint?.source) {
-      FetchEndpointSource(:final cachePolicy) => cachePolicy,
-      _ => EndpointCachePolicy.networkFirst,
-    };
+    cachePolicy =
+        widget.draft?.value.cachePolicy ??
+        switch (endpoint?.source) {
+          FetchEndpointSource(:final main) => main.cachePolicy,
+          _ => EndpointCachePolicy.networkFirst,
+        };
     idempotent = request?.idempotent ?? false;
     query = Map.of(request?.query ?? const {});
     headers = Map.of(request?.headers ?? const {});
@@ -341,8 +347,160 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     );
   }
 
+  final requests = <String, AdditionalRequestRule>{};
+  final sourceController = TextEditingController();
+  late DocumentFormat documentFormat =
+      widget.draft?.value.format ??
+      switch (widget.endpoint?.source) {
+        FetchEndpointSource(:final main) => main.format,
+        _ => DocumentFormat.html,
+      };
+  late bool mandatory = widget.draft!.value.isRequired;
+  late RequestTiming timing = widget.draft!.value.timing;
+
+  Future<void> _editRequest([
+    MapEntry<String, AdditionalRequestRule>? original,
+  ]) async {
+    final result = await Navigator.of(context)
+        .push<MapEntry<String, AdditionalRequestRule>>(
+          CupertinoPageRoute(
+            builder: (_) => RulesEndpointEditorPage(
+              endpoint: widget.endpoint,
+              parsers: widget.parsers,
+              endpoints: widget.endpoints,
+              taken: {
+                'main',
+                for (final key in requests.keys)
+                  if (key != original?.key) key.toLowerCase(),
+              },
+              draft:
+                  original ??
+                  const MapEntry(
+                    '',
+                    AdditionalRequestRule(
+                      format: DocumentFormat.html,
+                      request: RequestRule(method: RequestMethod.get, url: ''),
+                    ),
+                  ),
+            ),
+          ),
+        );
+    if (result == null || !mounted) return;
+    setState(() {
+      requests.remove(original?.key);
+      if (result.key.isNotEmpty) requests[result.key] = result.value;
+    });
+  }
+
+  List<Widget> _requestFields() => [
+    const RuleSectionTitle('请求'),
+    RuleSelectField(
+      label: '文档格式',
+      value: documentFormat.name.toUpperCase(),
+      onPressed: () => _selectEnum(
+        values: DocumentFormat.values,
+        selected: documentFormat,
+        label: (f) => f.name.toUpperCase(),
+        onSelected: (f) => documentFormat = f,
+      ),
+    ),
+
+    RuleSelectField(
+      label: '请求方法',
+      value: method.name.toUpperCase(),
+      onPressed: () => _selectEnum(
+        values: RequestMethod.values,
+        selected: method,
+        label: (value) => value.name.toUpperCase(),
+        onSelected: (value) => method = value,
+      ),
+    ),
+    RuleTextField(label: 'URL', controller: urlController),
+    RuleSelectField(
+      label: '缓存策略',
+      value: _cacheLabel(cachePolicy),
+      onPressed: () => _selectEnum(
+        values: EndpointCachePolicy.values,
+        selected: cachePolicy,
+        label: _cacheLabel,
+        onSelected: (value) => cachePolicy = value,
+      ),
+    ),
+    RuleSwitchField(
+      label: '允许自动重试非 GET 请求',
+      value: idempotent,
+      onChanged: (value) => setState(() => idempotent = value),
+    ),
+    RuleKeyValueEditor(
+      label: '查询参数',
+      initialValue: query,
+      onChanged: (value) => query = value,
+    ),
+    RuleKeyValueEditor(
+      label: '请求头',
+      initialValue: headers,
+      onChanged: (value) => headers = value,
+    ),
+    const RuleSectionTitle('请求体'),
+    RuleSelectField(
+      label: '请求体类型',
+      value: _bodyLabel(bodyType),
+      onPressed: () => _selectEnum(
+        values: _BodyType.values,
+        selected: bodyType,
+        label: _bodyLabel,
+        onSelected: (value) => bodyType = value,
+      ),
+    ),
+    if (bodyType == _BodyType.form || bodyType == _BodyType.json)
+      RuleKeyValueEditor(
+        key: ValueKey(bodyType),
+        label: bodyType == _BodyType.form ? '表单字段' : '对象字段',
+        initialValue: bodyFields,
+        onChanged: (value) => bodyFields = value,
+      ),
+    if (bodyType == _BodyType.text)
+      RuleTextField(label: '文本内容', controller: bodyTextController, maxLines: 4),
+  ];
+  Widget _additionalPage() => CupertinoPageScaffold(
+    navigationBar: CupertinoNavigationBar(
+      middle: const Text('附加请求'),
+      trailing: CupertinoButton(
+        padding: EdgeInsets.zero,
+        onPressed: _save,
+        child: const Text('完成'),
+      ),
+    ),
+    child: RuleFormPage(
+      children: [
+        RuleTextField(label: '来源名称', controller: sourceController),
+        RuleSwitchField(
+          label: '必需',
+          value: mandatory,
+          onChanged: (v) => setState(() => mandatory = v),
+        ),
+        RuleSwitchField(
+          label: '仅首页',
+          value: timing == RequestTiming.firstPageOnly,
+          onChanged: (v) => setState(
+            () => timing = v
+                ? RequestTiming.firstPageOnly
+                : RequestTiming.everyPage,
+          ),
+        ),
+        ..._requestFields(),
+        if (widget.draft!.key.isNotEmpty)
+          CupertinoButton(
+            onPressed: () =>
+                Navigator.of(context).pop(MapEntry('', widget.draft!.value)),
+            child: const Text('删除附加请求'),
+          ),
+      ],
+    ),
+  );
   @override
   Widget build(BuildContext context) {
+    if (widget.draft != null) return _additionalPage();
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground,
       navigationBar: CupertinoNavigationBar(
@@ -414,79 +572,25 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   ),
                 ),
               ],
-              if (usesParent)
+              if (!usesScript)
                 RuleSelectField(
                   label: '解析器',
                   value: parserId.isEmpty ? '未选择' : parserId,
                   onPressed: _selectParser,
                 ),
               if (usesFetch) ...[
-                const RuleSectionTitle('请求'),
-                RuleSelectField(
-                  label: '请求方法',
-                  value: method.name.toUpperCase(),
-                  onPressed: () => _selectEnum(
-                    values: RequestMethod.values,
-                    selected: method,
-                    label: (value) => value.name.toUpperCase(),
-                    onSelected: (value) => method = value,
+                ..._requestFields(),
+                const RuleSectionTitle('附加请求'),
+                for (final entry in requests.entries)
+                  RuleSelectField(
+                    label: entry.key,
+                    value: entry.value.format.name.toUpperCase(),
+                    onPressed: () => _editRequest(entry),
                   ),
+                CupertinoButton(
+                  onPressed: () => _editRequest(),
+                  child: const Text('添加附加请求'),
                 ),
-                RuleTextField(label: 'URL', controller: urlController),
-                RuleSelectField(
-                  label: '解析器',
-                  value: parserId.isEmpty ? '未选择' : parserId,
-                  onPressed: _selectParser,
-                ),
-                RuleSelectField(
-                  label: '缓存策略',
-                  value: _cacheLabel(cachePolicy),
-                  onPressed: () => _selectEnum(
-                    values: EndpointCachePolicy.values,
-                    selected: cachePolicy,
-                    label: _cacheLabel,
-                    onSelected: (value) => cachePolicy = value,
-                  ),
-                ),
-                RuleSwitchField(
-                  label: '允许自动重试非 GET 请求',
-                  value: idempotent,
-                  onChanged: (value) => setState(() => idempotent = value),
-                ),
-                RuleKeyValueEditor(
-                  label: '查询参数',
-                  initialValue: query,
-                  onChanged: (value) => query = value,
-                ),
-                RuleKeyValueEditor(
-                  label: '请求头',
-                  initialValue: headers,
-                  onChanged: (value) => headers = value,
-                ),
-                const RuleSectionTitle('请求体'),
-                RuleSelectField(
-                  label: '请求体类型',
-                  value: _bodyLabel(bodyType),
-                  onPressed: () => _selectEnum(
-                    values: _BodyType.values,
-                    selected: bodyType,
-                    label: _bodyLabel,
-                    onSelected: (value) => bodyType = value,
-                  ),
-                ),
-                if (bodyType == _BodyType.form || bodyType == _BodyType.json)
-                  RuleKeyValueEditor(
-                    key: ValueKey(bodyType),
-                    label: bodyType == _BodyType.form ? '表单字段' : '对象字段',
-                    initialValue: bodyFields,
-                    onChanged: (value) => bodyFields = value,
-                  ),
-                if (bodyType == _BodyType.text)
-                  RuleTextField(
-                    label: '文本内容',
-                    controller: bodyTextController,
-                    maxLines: 4,
-                  ),
               ],
               if (kind == EndpointKind.list ||
                   kind == EndpointKind.gallery) ...[
@@ -735,19 +839,25 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     final parsers = widget.parsers
         .where((parser) => parser.kind == kind)
         .toList();
-    if (parsers.isEmpty) {
-      await _showError('请先添加对应类型的解析器');
-      return;
-    }
     final selected = await showCupertinoSelectDialog<String>(
       context: context,
       selectedValue: parserId,
       cancelText: '取消',
-      items: parsers.map(
-        (parser) => SelectTileItem(title: parser.id, value: parser.id),
-      ),
+      items: [
+        SelectTileItem(title: '手动填写 ID', value: ''),
+        for (final parser in parsers)
+          SelectTileItem(title: parser.id, value: parser.id),
+      ],
     );
-    if (selected != null) setState(() => parserId = selected);
+    if (!mounted || selected == null) return;
+    final id = selected.isEmpty
+        ? await showCupertinoInputDialog(
+            context,
+            title: '解析器 ID',
+            initialValue: parserId,
+          )
+        : selected;
+    if (mounted && id != null) setState(() => parserId = id.trim());
   }
 
   Future<void> _selectLink(
@@ -797,7 +907,50 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     if (result != null) setState(() => onSelected(result));
   }
 
+  PageRequestRule _request() {
+    final body = switch (bodyType) {
+      _BodyType.none => const RequestBodyRule.none(),
+      _BodyType.form => RequestBodyRule.form(bodyFields),
+      _BodyType.text => RequestBodyRule.text(bodyTextController.text),
+      _BodyType.json => RequestBodyRule.json(bodyFields),
+    };
+    return PageRequestRule(
+      format: documentFormat,
+      cachePolicy: cachePolicy,
+      request: RequestRule(
+        method: method,
+        url: urlController.text.trim(),
+        query: query,
+        headers: headers,
+        body: body,
+        idempotent: idempotent,
+      ),
+    );
+  }
+
   Future<void> _save() async {
+    if (widget.draft != null) {
+      final key = sourceController.text.trim();
+      if (!sourceNamePattern.hasMatch(key) ||
+          widget.taken.contains(key.toLowerCase())) {
+        return _showError('来源名称无效、保留或重复');
+      }
+      if (urlController.text.trim().isEmpty) return _showError('URL 不能为空');
+      Navigator.of(context).pop(
+        MapEntry(
+          key,
+          AdditionalRequestRule(
+            request: _request().request,
+            cachePolicy: cachePolicy,
+            format: documentFormat,
+            timing: timing,
+            isRequired: mandatory,
+          ),
+        ),
+      );
+      return;
+    }
+
     final id = idController.text.trim();
     final name = nameController.text.trim();
     if (id.isEmpty || name.isEmpty) {
@@ -823,17 +976,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       await _showError('页面 ID 已存在');
       return;
     }
-    if (!usesScript && parserId.isEmpty) {
-      await _showError('必须选择解析器');
-      return;
-    }
-
-    final body = switch (bodyType) {
-      _BodyType.none => const RequestBodyRule.none(),
-      _BodyType.form => RequestBodyRule.form(bodyFields),
-      _BodyType.text => RequestBodyRule.text(bodyTextController.text),
-      _BodyType.json => RequestBodyRule.json(bodyFields),
-    };
     final EndpointConfig config;
     switch (kind) {
       case EndpointKind.list:
@@ -878,16 +1020,9 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           : usesScript
           ? EndpointSource.script(source: pageScript)
           : EndpointSource.fetch(
-              request: RequestRule(
-                method: method,
-                url: urlController.text.trim(),
-                query: query,
-                headers: headers,
-                body: body,
-                idempotent: idempotent,
-              ),
+              main: _request(),
               parserId: parserId,
-              cachePolicy: cachePolicy,
+              additional: requests,
             ),
       config: config,
     );
@@ -939,6 +1074,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   @override
   void dispose() {
     for (final controller in [
+      sourceController,
       idController,
       nameController,
       urlController,

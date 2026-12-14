@@ -21,12 +21,12 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 /// Parse an HTML, XML or JSON list. FRB runs this task off the Dart UI thread.
 Future<ListParserResult> parseList({
-  required String html,
+  required ParseDocuments documents,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseList(
-  html: html,
+  documents: documents,
   config: config,
   runtime: runtime,
   dictionary: dictionary,
@@ -34,12 +34,12 @@ Future<ListParserResult> parseList({
 
 /// Parse an HTML, XML or JSON image reader, including all quality variants and metadata.
 Future<ImageReaderResult> parseReader({
-  required String html,
+  required ParseDocuments documents,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseReader(
-  html: html,
+  documents: documents,
   config: config,
   runtime: runtime,
   dictionary: dictionary,
@@ -47,12 +47,12 @@ Future<ImageReaderResult> parseReader({
 
 /// Parse an HTML, XML or JSON gallery, including metadata, previews and comments.
 Future<GalleryParserResult> parseGallery({
-  required String html,
+  required ParseDocuments documents,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseGallery(
-  html: html,
+  documents: documents,
   config: config,
   runtime: runtime,
   dictionary: dictionary,
@@ -73,12 +73,12 @@ Future<PageScriptOutput> runPageScript({
 
 /// Parse HTML, XML or JSON autocomplete suggestions using the current selector schema.
 Future<AutoCompleteResult> parseAutoComplete({
-  required String html,
+  required ParseDocuments documents,
   required ParserConfig config,
   ParserRuntimeContext? runtime,
   Dictionary? dictionary,
 }) => RustLib.instance.api.crateApiParserParseAutoComplete(
-  html: html,
+  documents: documents,
   config: config,
   runtime: runtime,
   dictionary: dictionary,

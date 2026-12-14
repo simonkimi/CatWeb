@@ -5,7 +5,6 @@ const commonRule = ParserRule(
   name: '通用列表',
   kind: EndpointKind.list,
   config: ParserConfig(
-    format: DocumentFormat.html,
     selectors: {
       ParserSelectorKey.item: SelectorRule(
         selector: "//div[@class='gl1t'] | //*[starts-with(@class, 'gl2')]/..",
@@ -128,7 +127,6 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       name: '画廊',
       kind: EndpointKind.gallery,
       config: ParserConfig(
-        format: DocumentFormat.html,
         selectors: {
           ParserSelectorKey.title: SelectorRule(
             selector: '//h1[@id="gj"]/text() | //h1[@id="gn"]/text()',
@@ -274,7 +272,6 @@ $setResult(String(row * column));
       name: '画廊查看器',
       kind: EndpointKind.reader,
       config: ParserConfig(
-        format: DocumentFormat.html,
         selectors: {
           ParserSelectorKey.imageUrl: SelectorRule(
             selector: '#i3 img',
@@ -294,7 +291,6 @@ $setResult(String(row * column));
       name: '自动补全',
       kind: EndpointKind.autocomplete,
       config: ParserConfig(
-        format: DocumentFormat.json,
         selectors: {
           ParserSelectorKey.item: SelectorRule(
             selector: r'tags.*',
@@ -322,13 +318,16 @@ $setResult(String(row * column));
       name: '搜索补全',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(
-          method: RequestMethod.post,
-          url: 'https://api.e-hentai.org/api.php',
-          body: RequestBodyRule.json({
-            'method': 'tagsuggest',
-            'text': r'${search}',
-          }),
+        main: PageRequestRule(
+          format: DocumentFormat.json,
+          request: RequestRule(
+            method: RequestMethod.post,
+            url: 'https://api.e-hentai.org/api.php',
+            body: RequestBodyRule.json({
+              'method': 'tagsuggest',
+              'text': r'${search}',
+            }),
+          ),
         ),
         parserId: 'eh-autocomplete-parser',
       ),
@@ -339,7 +338,12 @@ $setResult(String(row * column));
       name: '图片显示器',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(method: RequestMethod.get, url: r'/s/${idCode!}'),
+        main: PageRequestRule(
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: r'/s/${idCode!}',
+          ),
+        ),
         parserId: 'eh-reader-parser',
       ),
       config: EndpointConfig.reader(),
@@ -349,10 +353,12 @@ $setResult(String(row * column));
       name: '画廊',
       visible: false,
       source: EndpointSource.fetch(
-        request: RequestRule(
-          method: RequestMethod.get,
-          url: r'/g/${idCode!}/',
-          query: {'p': r'${page!}'},
+        main: PageRequestRule(
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: r'/g/${idCode!}/',
+            query: {'p': r'${page!}'},
+          ),
         ),
         parserId: 'eh-gallery-parser',
       ),
@@ -366,10 +372,12 @@ $setResult(String(row * column));
       name: '主页',
       icon: 'home',
       source: EndpointSource.fetch(
-        request: RequestRule(
-          method: RequestMethod.get,
-          url: '/',
-          query: {'f_search': r'${search}'},
+        main: PageRequestRule(
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/',
+            query: {'f_search': r'${search}'},
+          ),
         ),
         parserId: 'eh-list-parser',
       ),
@@ -388,7 +396,9 @@ $setResult(String(row * column));
       name: '热门',
       icon: 'flame',
       source: EndpointSource.fetch(
-        request: RequestRule(method: RequestMethod.get, url: '/popular'),
+        main: PageRequestRule(
+          request: RequestRule(method: RequestMethod.get, url: '/popular'),
+        ),
         parserId: 'eh-list-parser',
       ),
       config: EndpointConfig.list(pagination: _ehNextPage, item: 'eh-gallery'),
@@ -398,7 +408,9 @@ $setResult(String(row * column));
       name: '关注',
       icon: 'eye',
       source: EndpointSource.fetch(
-        request: RequestRule(method: RequestMethod.get, url: '/watched'),
+        main: PageRequestRule(
+          request: RequestRule(method: RequestMethod.get, url: '/watched'),
+        ),
         parserId: 'eh-list-parser',
       ),
       config: EndpointConfig.list(pagination: _ehNextPage, item: 'eh-gallery'),
@@ -408,10 +420,12 @@ $setResult(String(row * column));
       name: '收藏',
       icon: 'heart',
       source: EndpointSource.fetch(
-        request: RequestRule(
-          method: RequestMethod.get,
-          url: '/favorites.php',
-          query: {'favcat': r'${?favcat}'},
+        main: PageRequestRule(
+          request: RequestRule(
+            method: RequestMethod.get,
+            url: '/favorites.php',
+            query: {'favcat': r'${?favcat}'},
+          ),
         ),
         parserId: 'eh-favorites-list-parser',
       ),

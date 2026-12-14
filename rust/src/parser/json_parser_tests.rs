@@ -127,7 +127,7 @@ fn reader_json_variants_and_numeric_failure_roll_back_writes() {
 
 #[test]
 fn generic_json_fields_share_transforms_and_local_diagnostics() {
-    let result = html_parser(r#"{"name":"cat42","values":[1,2]}"#, &config(json!({
+    let result = html_parser(&super::document_context::test_documents(r#"{"name":"cat42","values":[1,2]}"#,&config(json!({}))), &config(json!({
         "name":{"selector":"name","queryType":"jsonPath","regex":"(cat)(42)","replace":"${2}-${1}"},
         "values":{"selector":"values","queryType":"jsonPath","function":"raw"},
         "bad":{"selector":"[[[","queryType":"jsonPath"},
@@ -166,7 +166,12 @@ fn every_parser_rejects_malformed_json_and_preserves_empty_collections() {
         gallery_parser(" {bad", &rules).unwrap().errors,
         reader_parser(" {bad", &rules).unwrap().errors,
         autocomplete_parser(" {bad", &rules).unwrap().errors,
-        html_parser(" {bad", &rules).unwrap().errors,
+        html_parser(
+            &super::document_context::test_documents(" {bad", &rules),
+            &rules,
+        )
+        .unwrap()
+        .errors,
     ] {
         assert!(errors[0].message.contains("invalid JSON"));
     }

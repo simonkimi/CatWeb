@@ -162,28 +162,118 @@ final class DefaultSiteExecutor implements SiteExecutor {
     final RawResponse response;
     final ParsedPayload<T> payload;
     switch (endpoint.source) {
-      case FetchEndpointSource(:final parserId):
+      case FetchEndpointSource(:final parserId, :final main, :final additional):
         final parserRule = site.parser(parserId);
-        final request = resolver.resolve(
-          baseUri: site.baseUri,
-          endpoint: endpoint,
-          variables: defaults,
-          environment: named,
-          parent: operation.context.parent,
-          overrideUri: page.overrideUri,
-          cacheDirective: operation.cacheDirective,
-          processorContext: processorContext,
-        );
+        final group = CancellationScope.linked([cancellation]);
         final allowedHosts = _safeModeHosts(site, safeMode);
-        if (allowedHosts != null) {
-          ensureActiveRequestHost(request.uri, allowedHosts);
+        final first = switch (operation.pageRequest) {
+          null ||
+          InitialPageRequest() ||
+          IndexedPageRequest(pageIndex: 0) => true,
+          _ => false,
+        };
+        final documents = <String, NamedResponse>{};
+        final contexts = <ProcessorRequestContext>[];
+        late RawResponse primary;
+        (Object, StackTrace)? failure;
+        void fail(Object error, StackTrace trace) {
+          failure ??= (error, trace);
+          group.cancel(error);
         }
-        response = await transport.send(request, cancellation);
-        cancellation.throwIfCancelled();
+        Future<void> send(String name, AdditionalRequestRule? rule) async {
+          void record(RawResponse? value, String? error) {
+            if (rule != null) {
+              documents[name] = (
+                format: rule.format,
+                isRequired: rule.isRequired,
+                response: value,
+                error: error,
+              );
+            }
+          }
+
+          if (!first && rule?.timing == RequestTiming.firstPageOnly) {
+            record(null, null);
+            return;
+          }
+          final context = ProcessorRequestContext(
+            runtime: runtime,
+            onCommit: (patch) async {
+              group.throwIfCancelled();
+              try {
+                await variables.commit(patch, group);
+              } catch (e, stack) {
+                if (rule != null) {
+                  fail(e, stack);
+                }
+                rethrow;
+              }
+            },
+          );
+          contexts.add(context);
+          try {
+            group.throwIfCancelled();
+            final request = resolver.resolve(
+              baseUri: site.baseUri,
+              endpointId: endpoint.id,
+              source: name,
+              request: rule?.request ?? main.request,
+              cachePolicy: rule?.cachePolicy ?? main.cachePolicy,
+              variables: defaults,
+              environment: named,
+              parent: operation.context.parent,
+              overrideUri: rule == null ? page.overrideUri : null,
+              cacheDirective: operation.cacheDirective,
+              processorContext: context,
+            );
+            if (allowedHosts != null) {
+              ensureActiveRequestHost(request.uri, allowedHosts);
+            }
+            final result = await transport.send(request, group);
+            if (rule == null) {
+              primary = result;
+            } else {
+              record(result, null);
+            }
+          } catch (e, stack) {
+            if (group.isCancelled) return;
+            if (e is Error || e is CancellationException || rule == null) {
+              fail(e, stack);
+            } else if (rule.isRequired) {
+              fail(
+                SiteRuntimeException(
+                  'source[$name]: request failed (${e.runtimeType})',
+                ),
+                stack,
+              );
+            } else {
+              record(null, 'request failed (${e.runtimeType})');
+            }
+          }
+        }
+        try {
+          await Future.wait([
+            send('main', null),
+            for (final entry in additional.entries)
+              send(entry.key.toLowerCase(), entry.value),
+          ]);
+          cancellation.throwIfCancelled();
+          if (failure case (final error, final trace)) {
+            Error.throwWithStackTrace(error, trace);
+          }
+        } finally {
+          group.unlink();
+        }
+        response = primary;
+        for (final context in contexts) {
+          processorContext.absorb(context.committed);
+        }
         payload = await parser.parse<T>(
           ParseJob<T>(
             endpoint: endpoint,
             parser: parserRule,
+            mainFormat: main.format,
+            additional: documents,
             response: response,
             runtime: processorContext.runtime,
           ),
@@ -192,11 +282,6 @@ final class DefaultSiteExecutor implements SiteExecutor {
       case ParentEndpointSource(:final parserId):
         final rule = site.parser(parserId);
         final fragment = operation.context.parentData;
-        if (fragment != null && fragment.format != rule.config.format) {
-          throw const SiteRuntimeException(
-            'Parent data format does not match parser format',
-          );
-        }
         response = RawResponse(
           statusCode: 200,
           body: Uint8List.fromList(utf8.encode(fragment?.content ?? '')),
@@ -208,6 +293,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
             response: response,
             runtime: runtime,
             isFragment: true,
+            mainFormat: fragment?.format ?? DocumentFormat.html,
           ),
           cancellation,
         );

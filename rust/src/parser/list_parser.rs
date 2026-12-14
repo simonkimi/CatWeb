@@ -12,20 +12,27 @@ use super::{
 };
 
 /// Parse an HTML or JSON list using the selector keys from the current site schema.
+#[cfg(test)]
 pub fn list_parser(html: &str, config: &ParserConfig) -> Result<ListParserResult, ParseError> {
     list_parser_with_runtime(html, config, ParserRuntimeContext::default())
 }
 
+#[cfg(test)]
 pub fn list_parser_with_runtime(
     html: &str,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
 ) -> Result<ListParserResult, ParseError> {
-    list_parser_with_dictionary(html, config, runtime, None)
+    list_parser_with_dictionary(
+        &super::document_context::test_documents(html, config),
+        config,
+        runtime,
+        None,
+    )
 }
 
 pub fn list_parser_with_dictionary(
-    html: &str,
+    html: &crate::models::selector::ParseDocuments,
     config: &ParserConfig,
     runtime: ParserRuntimeContext,
     dictionary: Option<Dictionary>,

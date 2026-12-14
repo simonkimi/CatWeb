@@ -102,7 +102,6 @@ void main() {
               id: 'list',
               kind: EndpointKind.list,
               config: ParserConfig(
-                format: DocumentFormat.json,
                 selectors: {
                   ParserSelectorKey.item: SelectorRule(
                     queryType: SelectorQueryType.jsonPath,
@@ -124,10 +123,13 @@ void main() {
               name: 'List',
               source: pageScript == null
                   ? EndpointSource.fetch(
-                      request: RequestRule(
-                        method: RequestMethod.get,
-                        url: path,
-                        headers: const {'X-Keep': 'request'},
+                      main: PageRequestRule(
+                        format: DocumentFormat.json,
+                        request: RequestRule(
+                          method: RequestMethod.get,
+                          url: path,
+                          headers: const {'X-Keep': 'request'},
+                        ),
                       ),
                       parserId: 'list',
                     )

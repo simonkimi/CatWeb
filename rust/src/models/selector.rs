@@ -42,6 +42,7 @@ pub enum SelectorScript {
 #[serde(default, rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct SelectorRule {
+    pub source: Option<String>,
     pub selector: String,
     pub query_type: SelectorQueryType,
     pub function: SelectorFunctionType,
@@ -134,4 +135,18 @@ pub struct ParserRule {
 pub struct DocumentFragment {
     pub format: DocumentFormat,
     pub content: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct ParseDocuments {
+    pub main: DocumentFragment,
+    pub additional: HashMap<String, NamedDocument>,
+}
+
+#[derive(Debug, Clone)]
+pub struct NamedDocument {
+    pub format: DocumentFormat,
+    pub is_required: bool,
+    pub content: Option<String>,
+    pub error: Option<String>,
 }

@@ -1,3 +1,5 @@
+import 'package:catweb/data/site_runtime/selector_sources.dart';
+
 import 'dart:convert';
 
 import 'package:catweb/data/controller/db.dart';
@@ -228,6 +230,16 @@ class _RulesEditPageState extends State<RulesEditPage> {
         );
       } else {
         await dbService.webDao.replace(old.copyWith(blueprint: serialized));
+      }
+      if (!mounted) return;
+      final warnings = selectorWarnings(definition);
+      if (warnings.isNotEmpty) {
+        await showCupertinoConfirmDialog(
+          context: context,
+          title: '规则已保存',
+          content: warnings.join('\n'),
+          showCancel: false,
+        );
       }
       if (mounted) context.pop();
     } catch (error) {

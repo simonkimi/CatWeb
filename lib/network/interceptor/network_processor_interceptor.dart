@@ -106,6 +106,8 @@ final class NetworkProcessorInterceptor extends Interceptor {
     final identity = processorFingerprint({
       'site': siteId,
       'config': fingerprint,
+      'endpointId': snapshot.endpointId,
+      'source': snapshot.source,
       'url': snapshot.url,
       'method': snapshot.method,
       'body': snapshot.body,

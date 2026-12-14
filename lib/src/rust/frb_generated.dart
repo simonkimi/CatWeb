@@ -106,28 +106,28 @@ abstract class RustLibApi extends BaseApi {
   Future<Dictionary> crateApiDictionaryOpenDictionary({required String path});
 
   Future<AutoCompleteResult> crateApiParserParseAutoComplete({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
   });
 
   Future<GalleryParserResult> crateApiParserParseGallery({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
   });
 
   Future<ListParserResult> crateApiParserParseList({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
   });
 
   Future<ImageReaderResult> crateApiParserParseReader({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
@@ -332,7 +332,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<AutoCompleteResult> crateApiParserParseAutoComplete({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
@@ -341,7 +341,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(html, serializer);
+          sse_encode_box_autoadd_parse_documents(documents, serializer);
           sse_encode_box_autoadd_parser_config(config, serializer);
           sse_encode_opt_box_autoadd_parser_runtime_context(
             runtime,
@@ -363,7 +363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseAutoCompleteConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [documents, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -372,12 +372,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiParserParseAutoCompleteConstMeta =>
       const TaskConstMeta(
         debugName: "parse_auto_complete",
-        argNames: ["html", "config", "runtime", "dictionary"],
+        argNames: ["documents", "config", "runtime", "dictionary"],
       );
 
   @override
   Future<GalleryParserResult> crateApiParserParseGallery({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
@@ -386,7 +386,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(html, serializer);
+          sse_encode_box_autoadd_parse_documents(documents, serializer);
           sse_encode_box_autoadd_parser_config(config, serializer);
           sse_encode_opt_box_autoadd_parser_runtime_context(
             runtime,
@@ -408,7 +408,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseGalleryConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [documents, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -416,12 +416,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseGalleryConstMeta => const TaskConstMeta(
     debugName: "parse_gallery",
-    argNames: ["html", "config", "runtime", "dictionary"],
+    argNames: ["documents", "config", "runtime", "dictionary"],
   );
 
   @override
   Future<ListParserResult> crateApiParserParseList({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
@@ -430,7 +430,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(html, serializer);
+          sse_encode_box_autoadd_parse_documents(documents, serializer);
           sse_encode_box_autoadd_parser_config(config, serializer);
           sse_encode_opt_box_autoadd_parser_runtime_context(
             runtime,
@@ -452,7 +452,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseListConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [documents, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -460,12 +460,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseListConstMeta => const TaskConstMeta(
     debugName: "parse_list",
-    argNames: ["html", "config", "runtime", "dictionary"],
+    argNames: ["documents", "config", "runtime", "dictionary"],
   );
 
   @override
   Future<ImageReaderResult> crateApiParserParseReader({
-    required String html,
+    required ParseDocuments documents,
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
@@ -474,7 +474,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_String(html, serializer);
+          sse_encode_box_autoadd_parse_documents(documents, serializer);
           sse_encode_box_autoadd_parser_config(config, serializer);
           sse_encode_opt_box_autoadd_parser_runtime_context(
             runtime,
@@ -496,7 +496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_parse_error,
         ),
         constMeta: kCrateApiParserParseReaderConstMeta,
-        argValues: [html, config, runtime, dictionary],
+        argValues: [documents, config, runtime, dictionary],
         apiImpl: this,
       ),
     );
@@ -504,7 +504,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiParserParseReaderConstMeta => const TaskConstMeta(
     debugName: "parse_reader",
-    argNames: ["html", "config", "runtime", "dictionary"],
+    argNames: ["documents", "config", "runtime", "dictionary"],
   );
 
   @override
@@ -796,6 +796,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Map<String, NamedDocument> dco_decode_Map_String_named_document_None(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return Map.fromEntries(
+      dco_decode_list_record_string_named_document(raw)
+          .map((e) => MapEntry(e.$1, e.$2)),
+    );
+  }
+
+  @protected
   Map<String, ParserScalar> dco_decode_Map_String_parser_scalar_None(
     dynamic raw,
   ) {
@@ -894,6 +905,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ImageResult dco_decode_box_autoadd_image_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_image_result(raw);
+  }
+
+  @protected
+  ParseDocuments dco_decode_box_autoadd_parse_documents(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_parse_documents(raw);
   }
 
   @protected
@@ -1229,6 +1246,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<(String, NamedDocument)> dco_decode_list_record_string_named_document(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>)
+        .map(dco_decode_record_string_named_document)
+        .toList();
+  }
+
+  @protected
   List<(String, ParserScalar)> dco_decode_list_record_string_parser_scalar(
     dynamic raw,
   ) {
@@ -1258,6 +1285,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<TagResult> dco_decode_list_tag_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_tag_result).toList();
+  }
+
+  @protected
+  NamedDocument dco_decode_named_document(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return NamedDocument(
+      format: dco_decode_document_format(arr[0]),
+      isRequired: dco_decode_bool(arr[1]),
+      content: dco_decode_opt_String(arr[2]),
+      error: dco_decode_opt_String(arr[3]),
+    );
   }
 
   @protected
@@ -1342,6 +1383,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return PageScriptOutput(
       json: dco_decode_String(arr[0]),
       environment: dco_decode_parser_environment_patch(arr[1]),
+    );
+  }
+
+  @protected
+  ParseDocuments dco_decode_parse_documents(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return ParseDocuments(
+      main: dco_decode_document_fragment(arr[0]),
+      additional: dco_decode_Map_String_named_document_None(arr[1]),
     );
   }
 
@@ -1454,8 +1507,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ProcessorRequest dco_decode_processor_request(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return ProcessorRequest(
       url: dco_decode_String(arr[0]),
       method: dco_decode_String(arr[1]),
@@ -1464,9 +1517,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       bodyType: dco_decode_String(arr[4]),
       target: dco_decode_String(arr[5]),
       endpointId: dco_decode_opt_String(arr[6]),
-      imageVariant: dco_decode_opt_String(arr[7]),
-      contextJson: dco_decode_String(arr[8]),
-      attempt: dco_decode_u_32(arr[9]),
+      source: dco_decode_opt_String(arr[7]),
+      imageVariant: dco_decode_opt_String(arr[8]),
+      contextJson: dco_decode_String(arr[9]),
+      attempt: dco_decode_u_32(arr[10]),
     );
   }
 
@@ -1482,6 +1536,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       headers: dco_decode_Map_String_String_None(arr[2]),
       body: dco_decode_list_prim_u_8_strict(arr[3]),
     );
+  }
+
+  @protected
+  (String, NamedDocument) dco_decode_record_string_named_document(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2) {
+      throw Exception('Expected 2 elements, got ${arr.length}');
+    }
+    return (dco_decode_String(arr[0]), dco_decode_named_document(arr[1]));
   }
 
   @protected
@@ -1542,17 +1606,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SelectorRule dco_decode_selector_rule(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 8)
-      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
     return SelectorRule(
-      selector: dco_decode_String(arr[0]),
-      queryType: dco_decode_selector_query_type(arr[1]),
-      function: dco_decode_selector_function_type(arr[2]),
-      parameter: dco_decode_String(arr[3]),
-      regex: dco_decode_String(arr[4]),
-      replace: dco_decode_String(arr[5]),
-      script: dco_decode_selector_script(arr[6]),
-      defaultValue: dco_decode_String(arr[7]),
+      source: dco_decode_opt_String(arr[0]),
+      selector: dco_decode_String(arr[1]),
+      queryType: dco_decode_selector_query_type(arr[2]),
+      function: dco_decode_selector_function_type(arr[3]),
+      parameter: dco_decode_String(arr[4]),
+      regex: dco_decode_String(arr[5]),
+      replace: dco_decode_String(arr[6]),
+      script: dco_decode_selector_script(arr[7]),
+      defaultValue: dco_decode_String(arr[8]),
     );
   }
 
@@ -1678,6 +1743,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Map<String, NamedDocument> sse_decode_Map_String_named_document_None(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_list_record_string_named_document(deserializer);
+    return Map.fromEntries(inner.map((e) => MapEntry(e.$1, e.$2)));
+  }
+
+  @protected
   Map<String, ParserScalar> sse_decode_Map_String_parser_scalar_None(
     SseDeserializer deserializer,
   ) {
@@ -1791,6 +1865,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_image_result(deserializer));
+  }
+
+  @protected
+  ParseDocuments sse_decode_box_autoadd_parse_documents(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_parse_documents(deserializer));
   }
 
   @protected
@@ -2274,6 +2356,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<(String, NamedDocument)> sse_decode_list_record_string_named_document(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <(String, NamedDocument)>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_record_string_named_document(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<(String, ParserScalar)> sse_decode_list_record_string_parser_scalar(
     SseDeserializer deserializer,
   ) {
@@ -2325,6 +2421,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       ans_.add(sse_decode_tag_result(deserializer));
     }
     return ans_;
+  }
+
+  @protected
+  NamedDocument sse_decode_named_document(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_format = sse_decode_document_format(deserializer);
+    var var_isRequired = sse_decode_bool(deserializer);
+    var var_content = sse_decode_opt_String(deserializer);
+    var var_error = sse_decode_opt_String(deserializer);
+    return NamedDocument(
+      format: var_format,
+      isRequired: var_isRequired,
+      content: var_content,
+      error: var_error,
+    );
   }
 
   @protected
@@ -2461,6 +2572,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  ParseDocuments sse_decode_parse_documents(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_main = sse_decode_document_fragment(deserializer);
+    var var_additional = sse_decode_Map_String_named_document_None(
+      deserializer,
+    );
+    return ParseDocuments(main: var_main, additional: var_additional);
+  }
+
+  @protected
   ParseError sse_decode_parse_error(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_code = sse_decode_i_32(deserializer);
@@ -2592,6 +2713,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_bodyType = sse_decode_String(deserializer);
     var var_target = sse_decode_String(deserializer);
     var var_endpointId = sse_decode_opt_String(deserializer);
+    var var_source = sse_decode_opt_String(deserializer);
     var var_imageVariant = sse_decode_opt_String(deserializer);
     var var_contextJson = sse_decode_String(deserializer);
     var var_attempt = sse_decode_u_32(deserializer);
@@ -2603,6 +2725,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       bodyType: var_bodyType,
       target: var_target,
       endpointId: var_endpointId,
+      source: var_source,
       imageVariant: var_imageVariant,
       contextJson: var_contextJson,
       attempt: var_attempt,
@@ -2624,6 +2747,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       headers: var_headers,
       body: var_body,
     );
+  }
+
+  @protected
+  (String, NamedDocument) sse_decode_record_string_named_document(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_field0 = sse_decode_String(deserializer);
+    var var_field1 = sse_decode_named_document(deserializer);
+    return (var_field0, var_field1);
   }
 
   @protected
@@ -2690,6 +2823,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   SelectorRule sse_decode_selector_rule(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_source = sse_decode_opt_String(deserializer);
     var var_selector = sse_decode_String(deserializer);
     var var_queryType = sse_decode_selector_query_type(deserializer);
     var var_function = sse_decode_selector_function_type(deserializer);
@@ -2699,6 +2833,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_script = sse_decode_selector_script(deserializer);
     var var_defaultValue = sse_decode_String(deserializer);
     return SelectorRule(
+      source: var_source,
       selector: var_selector,
       queryType: var_queryType,
       function: var_function,
@@ -2852,6 +2987,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_Map_String_named_document_None(
+    Map<String, NamedDocument> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_record_string_named_document(
+      self.entries.map((e) => (e.key, e.value)).toList(),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_Map_String_parser_scalar_None(
     Map<String, ParserScalar> self,
     SseSerializer serializer,
@@ -2961,6 +3108,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_image_result(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_parse_documents(
+    ParseDocuments self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_parse_documents(self, serializer);
   }
 
   @protected
@@ -3334,6 +3490,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_record_string_named_document(
+    List<(String, NamedDocument)> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_record_string_named_document(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_record_string_parser_scalar(
     List<(String, ParserScalar)> self,
     SseSerializer serializer,
@@ -3379,6 +3547,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     for (final item in self) {
       sse_encode_tag_result(item, serializer);
     }
+  }
+
+  @protected
+  void sse_encode_named_document(NamedDocument self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_document_format(self.format, serializer);
+    sse_encode_bool(self.isRequired, serializer);
+    sse_encode_opt_String(self.content, serializer);
+    sse_encode_opt_String(self.error, serializer);
   }
 
   @protected
@@ -3516,6 +3693,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_parse_documents(
+    ParseDocuments self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_document_fragment(self.main, serializer);
+    sse_encode_Map_String_named_document_None(self.additional, serializer);
+  }
+
+  @protected
   void sse_encode_parse_error(ParseError self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.code, serializer);
@@ -3614,6 +3801,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.bodyType, serializer);
     sse_encode_String(self.target, serializer);
     sse_encode_opt_String(self.endpointId, serializer);
+    sse_encode_opt_String(self.source, serializer);
     sse_encode_opt_String(self.imageVariant, serializer);
     sse_encode_String(self.contextJson, serializer);
     sse_encode_u_32(self.attempt, serializer);
@@ -3629,6 +3817,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_u_16(self.status, serializer);
     sse_encode_Map_String_String_None(self.headers, serializer);
     sse_encode_list_prim_u_8_strict(self.body, serializer);
+  }
+
+  @protected
+  void sse_encode_record_string_named_document(
+    (String, NamedDocument) self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.$1, serializer);
+    sse_encode_named_document(self.$2, serializer);
   }
 
   @protected
@@ -3692,6 +3890,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   @protected
   void sse_encode_selector_rule(SelectorRule self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.source, serializer);
     sse_encode_String(self.selector, serializer);
     sse_encode_selector_query_type(self.queryType, serializer);
     sse_encode_selector_function_type(self.function, serializer);

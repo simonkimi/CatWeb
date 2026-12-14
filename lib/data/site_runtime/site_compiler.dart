@@ -1,6 +1,7 @@
 import 'active_request_hosts.dart';
 import 'request_resolver.dart';
 import 'site_definition.dart';
+import 'selector_sources.dart';
 
 /// 站点定义未通过启用前校验。
 final class SiteCompileException implements Exception {
@@ -59,20 +60,6 @@ final class SiteCompiler {
         throw SiteCompileException([
           'headerScript has been removed. Use requestProcessor.',
         ]);
-      }
-      final parsers = json['parsers'];
-      if (parsers is List) {
-        for (final parser in parsers) {
-          if (parser is! Map ||
-              parser['config'] is! Map ||
-              !DocumentFormat.values.any(
-                (format) => format.name == (parser['config'] as Map)['format'],
-              )) {
-            throw SiteCompileException([
-              'Parser format is required (html, xml or json)',
-            ]);
-          }
-        }
       }
       return compile(SiteDefinition.fromJson(json));
     } on SiteCompileException {
@@ -159,10 +146,10 @@ final class SiteCompiler {
           'extras[$i]': config.extras[i].selector,
       };
       for (final entry in rules.entries) {
-        if (entry.value.isEmpty) continue;
         if ({
               ParserSelectorKey.parentData,
               ParserSelectorKey.thumbnailParentData,
+              ParserSelectorKey.groupParentData,
             }.contains(entry.key) &&
             (entry.value.function != SelectorFunctionType.text ||
                 entry.value.parameter.isNotEmpty ||
@@ -172,17 +159,6 @@ final class SiteCompiler {
                 entry.value.script is! OutputSelectorScript)) {
           errors.add(
             'Parser ${parser.id} ${entry.key}: parent data only accepts a node query',
-          );
-        }
-        if (!config.allowedQueries.contains(entry.value.queryType)) {
-          errors.add(
-            'Parser ${parser.id} ${entry.key}: ${entry.value.queryType.name} is not supported for ${config.format.name}',
-          );
-        }
-        if (config.format == DocumentFormat.json &&
-            entry.value.function == SelectorFunctionType.attribute) {
-          errors.add(
-            'Parser ${parser.id} ${entry.key}: JSON has no attributes',
           );
         }
       }
@@ -198,7 +174,27 @@ final class SiteCompiler {
         endpoints[endpoint.id] = endpoint;
       }
       switch (endpoint.source) {
-        case FetchEndpointSource(:final request, :final parserId):
+        case FetchEndpointSource(
+          :final main,
+          :final additional,
+          :final parserId,
+        ):
+          final names = {'main'};
+          for (final entry in additional.entries) {
+            final name = entry.key;
+            if (!sourceNamePattern.hasMatch(name) ||
+                !names.add(name.toLowerCase())) {
+              errors.add(
+                'Endpoint ${endpoint.id}: invalid or duplicate source $name',
+              );
+            }
+            final label = '${endpoint.id} source $name';
+            if (entry.value.request.url.trim().isEmpty) {
+              errors.add('Endpoint $label has an empty request URL');
+            }
+            _validateRequest(label, entry.value.request, errors);
+          }
+          final request = main.request;
           if (request.url.trim().isEmpty) {
             errors.add('Endpoint ${endpoint.id} has an empty request URL');
           }

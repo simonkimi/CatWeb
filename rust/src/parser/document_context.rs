@@ -280,43 +280,44 @@ pub(super) fn empty_document<T: EmptyDocument>(message: String) -> T {
     ))
 }
 
-// The document lives outside the context so selected JSON nodes can be borrowed.
+#[cfg(test)]
+pub(super) fn test_documents(
+    content: &str,
+    config: &crate::models::selector::ParserConfig,
+) -> crate::models::selector::ParseDocuments {
+    crate::models::selector::ParseDocuments {
+        main: DocumentFragment {
+            format: config.format,
+            content: content.into(),
+        },
+        additional: Default::default(),
+    }
+}
+
 macro_rules! with_document {
-    ($content:expr, $config:expr, $runtime:expr, $dictionary:expr, |$context:ident| $body:expr) => {{
-        let content = $content;
-        super::context::validate_runtime(&$runtime)?;
-        if content.trim().is_empty() {
-            return Ok(super::document_context::empty_document("empty body".into()));
-        }
-        match $config.format {
-            crate::models::selector::DocumentFormat::Json => {
-                let root = match serde_json::from_str(content) {
-                    Ok(root) => root,
-                    Err(error) => {
-                        return Ok(super::document_context::empty_document(format!(
-                            "invalid JSON: {error}"
-                        )));
-                    }
-                };
-                let $context = super::json_context::JsonContext::new(&root, $runtime, $dictionary)?;
-                $body
+    ($docs:expr,$config:expr,$runtime:expr,$dictionary:expr,|$context:ident| $body:expr) => {{
+        let runtime = $runtime;
+        super::context::validate_runtime(&runtime)?;
+        let mut roots = Vec::new();
+        let $context = match super::mixed_context::build(
+            $docs,
+            &mut roots,
+            runtime,
+            $dictionary,
+            $config.has_scripts(),
+        ) {
+            Ok(Some(ctx)) => ctx,
+            Err(e) if e.message.starts_with("document: ") => {
+                return Ok(super::document_context::empty_document(
+                    e.message[10..].into(),
+                ));
             }
-            format => {
-                let mut $context = match super::context::HtmlContext::with_dictionary(
-                    format,
-                    content,
-                    $runtime,
-                    $dictionary,
-                ) {
-                    Ok(context) => context,
-                    Err(error) => {
-                        return Ok(super::document_context::empty_document(error.message));
-                    }
-                };
-                $context.sequential = $config.has_scripts();
-                $body
+            Err(e) => return Err(e),
+            Ok(None) => {
+                return Ok(super::document_context::empty_document("empty body".into()));
             }
-        }
+        };
+        $body
     }};
 }
 pub(super) use with_document;
