@@ -83,7 +83,35 @@ class RulesEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void upsertParser(ParserRule parser, {String? previousId}) {
+  void upsertTransformer(ImageTransformerRule rule) {
+    final rules = {
+      for (final r in definition.imageTransformers) r.id: r,
+      rule.id: rule,
+    };
+    definition = definition.copyWith(imageTransformers: rules.values.toList());
+    notifyListeners();
+  }
+
+  void removeTransformer(String id) {
+    if (definition.parsers.any(
+      (p) => p.config.imageTransforms.containsValue(id),
+    )) {
+      return;
+    }
+    definition = definition.copyWith(
+      imageTransformers: [
+        for (final rule in definition.imageTransformers)
+          if (rule.id != id) rule,
+      ],
+    );
+    notifyListeners();
+  }
+
+  void upsertParser(
+    ParserRule parser, {
+    String? previousId,
+    List<ImageTransformerRule>? transformers,
+  }) {
     final parsers = [...definition.parsers];
     final index = previousId == null
         ? -1
@@ -94,7 +122,10 @@ class RulesEditorController extends ChangeNotifier {
       parsers[index] = parser;
     }
 
-    definition = definition.copyWith(parsers: parsers);
+    definition = definition.copyWith(
+      parsers: parsers,
+      imageTransformers: transformers ?? definition.imageTransformers,
+    );
     notifyListeners();
   }
 

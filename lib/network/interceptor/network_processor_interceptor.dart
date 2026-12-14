@@ -5,6 +5,7 @@ import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/network/runtime/image_transformer.dart';
 import 'package:catweb/network/runtime/network_processor_runtime.dart';
 import 'package:catweb/network/runtime/processor_request_metadata.dart';
 import 'package:catweb/src/rust/models/runtime.dart' as model;
@@ -48,7 +49,7 @@ final class NetworkProcessorInterceptor extends Interceptor {
       runtime.check(request);
       request.extra.putIfAbsent(processorTargetKey, () => defaultTarget);
       final target = request.extra[processorTargetKey] as ProcessorTarget;
-      if (!_applies(target)) {
+      if (!_applies(target) && request.extra[imageTransformKey] == null) {
         handler.next(request);
         return;
       }
@@ -103,7 +104,16 @@ final class NetworkProcessorInterceptor extends Interceptor {
     ProcessorTarget target,
   ) {
     final inherited = request.extra[extraKey] as CacheOptions? ?? cacheOptions;
+    final transform =
+        request.extra[imageTransformKey] as ImageTransformRequest?;
     final identity = processorFingerprint({
+      if (transform != null)
+        'image': [
+          transform.transformer.fingerprint,
+          transform.url,
+          transform.context,
+          inherited.keyBuilder(url: request.uri),
+        ],
       'site': siteId,
       'config': fingerprint,
       'endpointId': snapshot.endpointId,
@@ -139,17 +149,24 @@ final class NetworkProcessorInterceptor extends Interceptor {
       final target =
           request.extra[processorTargetKey] as ProcessorTarget? ??
           defaultTarget;
-      if (_applies(target) && _redirectCodes.contains(response.statusCode)) {
+      final transform =
+          request.extra[imageTransformKey] as ImageTransformRequest?;
+      if ((_applies(target) || transform != null) &&
+          _redirectCodes.contains(response.statusCode)) {
         handler.resolve(await _followRedirect(response));
         return;
       }
-      if (!options.responseProcessor.applies(target)) {
+      final process = options.responseProcessor.applies(target);
+      if (!process && transform == null) {
         handler.next(response);
         return;
       }
+      final marker = transform == null
+          ? fingerprint
+          : '$fingerprint:${transform.transformer.fingerprint}';
       // Cache hits already contain final content and must not be decrypted twice.
       if (response.extra[extraFromNetworkKey] == false) {
-        if (response.headers.value(_marker) != fingerprint) {
+        if (response.headers.value(_marker) != marker) {
           throw StateError('responseProcessor: incompatible cached content');
         }
         handler.next(response);
@@ -157,7 +174,29 @@ final class NetworkProcessorInterceptor extends Interceptor {
       }
       final status = response.statusCode ?? 0;
       if (status >= 200 && status < 300) {
-        await _processResponse(response, status);
+        if (process) await _processResponse(response, status);
+        if (transform != null) {
+          final png = await transform.apply(
+            response.data as List<int>,
+            () => runtime.check(request),
+          );
+          runtime.check(request);
+          if (png != null) {
+            response.data = png;
+            response.headers.set('content-type', 'image/png');
+            for (final header in [
+              'content-length',
+              'content-encoding',
+              'content-md5',
+            ]) {
+              response.headers.removeAll(header);
+            }
+          }
+        }
+        response.headers.set(_marker, marker);
+        // Original validators cannot validate processed cache entries.
+        response.headers.removeAll('etag');
+        response.headers.removeAll('last-modified');
       }
       handler.next(response);
     } catch (error, stack) {
@@ -238,11 +277,7 @@ final class NetworkProcessorInterceptor extends Interceptor {
     response.data = output.body;
     response.headers = Headers.fromMap({
       for (final entry in output.headers.entries) entry.key: [entry.value],
-      _marker: [fingerprint],
     });
-    // Validators for encrypted bytes cannot validate the cached transformed body.
-    response.headers.removeAll('etag');
-    response.headers.removeAll('last-modified');
   }
 
   DioException _error(

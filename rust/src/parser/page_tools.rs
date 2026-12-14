@@ -15,12 +15,17 @@ use crate::models::runtime::ParserCookie;
 use super::{page_script::PageFetch, script::type_error};
 
 /// Utilities are shared by page scripts and network processors, not field engines.
-pub(super) fn install(context: &mut Context) -> JsResult<()> {
+pub(super) fn install_crypto(context: &mut Context) -> JsResult<()> {
     let crypto = ObjectInitializer::new(context)
         .function(NativeFunction::from_fn_ptr(md5), js_string!("md5"), 1)
         .function(NativeFunction::from_fn_ptr(sha), js_string!("sha"), 1)
         .build();
     context.register_global_property(js_string!("$crypto"), crypto, Attribute::all())?;
+    Ok(())
+}
+
+pub(super) fn install(context: &mut Context) -> JsResult<()> {
+    install_crypto(context)?;
     let time = ObjectInitializer::new(context)
         .function(
             NativeFunction::from_fn_ptr(timestamp),

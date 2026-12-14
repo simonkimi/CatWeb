@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+
 import '../controller/settings.dart';
 import '../models/ffi/result/base.dart';
 import '../models/ffi/result/result.dart';
@@ -14,13 +16,20 @@ final class ReaderQualitySelector {
         : result.largerImage;
     if (candidate?.url?.trim().isNotEmpty != true) return false;
     final current = image;
-    // A URL shared by multiple slots already has the highest of their qualities.
+    bool sameImage(ImageResult? other) =>
+        other != null &&
+        other.url == current.url &&
+        other.transformerId == current.transformerId &&
+        const DeepCollectionEquality().equals(
+          other.processingContext,
+          current.processingContext,
+        );
     final currentRank = [
       result.image,
       result.largerImage,
       result.rawImage,
-    ].lastIndexWhere((image) => image?.url == current.url);
-    return target.index > currentRank && candidate!.url != current.url;
+    ].lastIndexWhere(sameImage);
+    return target.index > currentRank && !sameImage(candidate);
   }
 
   ImageResult get image {

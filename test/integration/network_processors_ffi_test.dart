@@ -8,6 +8,7 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/rust_parser_engine.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
+import 'package:catweb/network/runtime/image_transformer.dart';
 import 'package:catweb/network/runtime/site_dio_factory.dart';
 import 'package:catweb/network/runtime/site_session.dart';
 import 'package:catweb/src/rust/api/parser.dart' as native;
@@ -66,7 +67,11 @@ void main() {
           try {
             if (r.uri.path == '/slow') {
               await Future<void>.delayed(const Duration(milliseconds: 150));
-              r.response.write('ready');
+              if (r.uri.query == 'image') {
+                r.response.add(png);
+              } else {
+                r.response.write('ready');
+              }
             } else if (r.uri.path == '/blocked') {
               r.response.statusCode = 302;
               r.response.headers.set(
@@ -79,6 +84,9 @@ void main() {
             } else if (r.uri.path == '/retry' &&
                 requests.where((v) => v.url == '/retry').length == 1) {
               r.response.statusCode = 503;
+            } else if (r.uri.path == '/static.webp') {
+              r.response.headers.contentType = ContentType('image', 'png');
+              r.response.add(png);
             } else if (r.uri.path == '/plain') {
               r.response.headers.contentType = ContentType.json;
               r.response.headers.set('cache-control', 'public,max-age=3600');
@@ -132,6 +140,7 @@ void main() {
       const res =
           r"const key=$request.context.key; if(key !== $request.headers.get('x-key')) throw Error('snapshot mismatch'); const plain=$crypto.aesDecrypt($response.bytes(),{key:$bytes.utf8Encode(key),mode:'ecb',padding:'pkcs7'}); return $request.target==='image'?{kind:'bytes',value:plain,contentType:'image/png'}:{kind:'json',value:JSON.parse($bytes.utf8Decode(plain))};";
       SiteSession session({
+        List<ImageTransformerRule> transformers = const [],
         String requestScript = req,
         String responseScript = res,
         String path = '/data',
@@ -157,6 +166,7 @@ void main() {
           schemaVersion: SiteDefinition.currentSchemaVersion,
           meta: SiteMeta(id: 'test', name: 'Test', baseUrl: '$origin/'),
           options: options,
+          imageTransformers: transformers,
           parsers: const [
             ParserRule(
               id: 'list',
@@ -331,6 +341,125 @@ void main() {
         expect((await load(fetch)).data.items!.single.title!.raw(), 'cat');
         expect(requests, hasLength(2));
       });
+      const copy = ImageTransformerRule(
+        id: 'copy',
+        name: 'Copy',
+        script: r'''
+        if ($image.context.check !== 'yes' || $image.format !== 'png') throw Error('invalid input');
+        return [{sx:0,sy:0,width:1,height:1,dx:0,dy:0}];
+      ''',
+      );
+      Future<Uint8List> transform(
+        SiteSession site,
+        String path, {
+        String? id = 'copy',
+        String check = 'yes',
+      }) async {
+        final handle = site.images.acquire(
+          ImageResourceDescriptor.fromUrl(
+            '$origin/$path',
+            transformerId: id,
+            processingContext: {'check': check},
+          ),
+        );
+        try {
+          return await handle.result;
+        } finally {
+          await handle.release();
+        }
+      }
+
+      test(
+        'image transforms run after decryption with original image context',
+        () async {
+          final site = session(
+            transformers: const [copy],
+            requestScript: req.replaceFirst(r'...$request.context,', ''),
+          );
+          final output = await transform(site, 'image');
+          expect(output, isNot(png));
+          expect(output.take(8), png.take(8));
+        },
+      );
+
+      test(
+        'cancelled image consumers do not publish or cache a result',
+        () async {
+          final site = session(
+            transformers: const [copy],
+            requestScript: '',
+            responseScript: '',
+          );
+          final handle = site.images.acquire(
+            ImageResourceDescriptor.fromUrl(
+              '$origin/slow?image',
+              transformerId: copy.id,
+              processingContext: const {'check': 'yes'},
+            ),
+          );
+          final cancelled = expectLater(
+            handle.result,
+            throwsA(isA<CancellationException>()),
+          );
+          while (requests.isEmpty) {
+            await Future<void>.delayed(const Duration(milliseconds: 1));
+          }
+          await handle.release();
+          await cancelled;
+          expect(await transform(site, 'slow?image'), isNot(png));
+          expect(requests, hasLength(2));
+        },
+      );
+
+      test('standalone transformer caches final bytes and partitions context and script', () async {
+        final cache = CacheOptions(
+          store: MemCacheStore(),
+          policy: CachePolicy.forceCache,
+        );
+        SiteSession withRule(ImageTransformerRule rule) => session(
+          transformers: [rule],
+          requestScript: '',
+          responseScript: '',
+          cache: cache,
+        );
+        final site = withRule(copy);
+        final output = await transform(site, 'static.webp');
+        expect(output, isNot(png));
+        expect(await transform(site, 'static.webp'), output);
+        expect(requests, hasLength(1));
+        expect(await transform(site, 'static.webp', id: null), png);
+        expect(requests, hasLength(2));
+        final failed = site.images.acquire(
+          ImageResourceDescriptor.fromUrl(
+            '$origin/static.webp',
+            transformerId: copy.id,
+            processingContext: const {'check': 'no'},
+          ),
+        );
+        try {
+          await expectLater(
+            failed.result,
+            throwsA(isA<ImageTransformException>()),
+          );
+          failed.retry();
+          await expectLater(
+            failed.result,
+            throwsA(isA<ImageTransformException>()),
+          );
+        } finally {
+          await failed.release();
+        }
+        expect(requests, hasLength(4));
+        final changed = withRule(copy.copyWith(script: 'return null;'));
+        expect(await transform(changed, 'static.webp'), png);
+        expect(requests, hasLength(5));
+        await expectLater(
+          transform(site, 'static.webp', id: 'unknown'),
+          throwsStateError,
+        );
+        expect(requests, hasLength(5));
+      });
+
       test(
         'encrypted image bytes preserve context and the save source',
         () async {

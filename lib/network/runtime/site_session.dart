@@ -99,6 +99,7 @@ final class SiteSession {
       dio: imageDio,
       cacheOptions: imageCacheOptions,
       maxConcurrency: imageConcurrency,
+      transformers: definition.imageTransformers,
       authenticationIdentity: () => processorFingerprint({
         'variables': variables.current,
         'cookies': this.cookieJar is SessionCookieJar

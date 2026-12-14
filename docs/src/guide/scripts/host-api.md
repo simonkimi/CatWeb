@@ -9,6 +9,7 @@
 | 结果 | [结果处理](./post-process.md) |
 | 请求 | [请求处理器](./processors.md) |
 | 响应 | [响应处理器](./processors.md) |
+| 图片 | [图片转换器与 `$image`](./image-transformers.md) |
 
 可以直接使用 `JSON`、`Math`、`Date`。没有 `$json`。变量接口是 `$var`。
 
@@ -165,7 +166,7 @@ $fetch(url, config?)
 
 ## $crypto
 
-`md5` 和 `sha` 可用：整页、请求、响应。
+`md5` 和 `sha` 可用：整页、请求、响应、图片。
 
 ```javascript
 $crypto.md5(text)            // 小写十六进制，UTF-8

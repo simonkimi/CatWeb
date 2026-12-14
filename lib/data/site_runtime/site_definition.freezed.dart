@@ -566,9 +566,279 @@ as String,
 
 
 /// @nodoc
+mixin _$ImageTransformerRule {
+
+ String get id; String get name; String get script;
+/// Create a copy of ImageTransformerRule
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ImageTransformerRuleCopyWith<ImageTransformerRule> get copyWith => _$ImageTransformerRuleCopyWithImpl<ImageTransformerRule>(this as ImageTransformerRule, _$identity);
+
+  /// Serializes this ImageTransformerRule to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ImageTransformerRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ImageTransformerRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.script, _this.script) || other.script == _this.script));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ImageTransformerRule;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.script);
+}
+
+@override
+String toString() {
+  final _this = this as ImageTransformerRule;
+  return 'ImageTransformerRule(id: ${_this.id}, name: ${_this.name}, script: ${_this.script})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ImageTransformerRuleCopyWith<$Res>  {
+  factory $ImageTransformerRuleCopyWith(ImageTransformerRule value, $Res Function(ImageTransformerRule) _then) = _$ImageTransformerRuleCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, String script
+});
+
+
+
+
+}
+/// @nodoc
+class _$ImageTransformerRuleCopyWithImpl<$Res>
+    implements $ImageTransformerRuleCopyWith<$Res> {
+  _$ImageTransformerRuleCopyWithImpl(this._self, this._then);
+
+  final ImageTransformerRule _self;
+  final $Res Function(ImageTransformerRule) _then;
+
+/// Create a copy of ImageTransformerRule
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? script = null,}) {
+  return _then(ImageTransformerRule(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ImageTransformerRule].
+extension ImageTransformerRulePatterns on ImageTransformerRule {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ImageTransformerRule value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ImageTransformerRule() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ImageTransformerRule value)  $default,){
+final _that = this;
+switch (_that) {
+case _ImageTransformerRule():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ImageTransformerRule value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ImageTransformerRule() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String script)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ImageTransformerRule() when $default != null:
+return $default(_that.id,_that.name,_that.script);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String script)  $default,) {final _that = this;
+switch (_that) {
+case _ImageTransformerRule():
+return $default(_that.id,_that.name,_that.script);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String script)?  $default,) {final _that = this;
+switch (_that) {
+case _ImageTransformerRule() when $default != null:
+return $default(_that.id,_that.name,_that.script);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ImageTransformerRule implements ImageTransformerRule {
+  const _ImageTransformerRule({required this.id, required this.name, required this.script});
+  factory _ImageTransformerRule.fromJson(Map<String, dynamic> json) => _$ImageTransformerRuleFromJson(json);
+
+@override final  String id;
+@override final  String name;
+@override final  String script;
+
+/// Create a copy of ImageTransformerRule
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ImageTransformerRuleCopyWith<_ImageTransformerRule> get copyWith => __$ImageTransformerRuleCopyWithImpl<_ImageTransformerRule>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ImageTransformerRuleToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ImageTransformerRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.script, script) || other.script == script));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,script);
+}
+
+@override
+String toString() {
+    return 'ImageTransformerRule(id: $id, name: $name, script: $script)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ImageTransformerRuleCopyWith<$Res> implements $ImageTransformerRuleCopyWith<$Res> {
+  factory _$ImageTransformerRuleCopyWith(_ImageTransformerRule value, $Res Function(_ImageTransformerRule) _then) = __$ImageTransformerRuleCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, String script
+});
+
+
+
+
+}
+/// @nodoc
+class __$ImageTransformerRuleCopyWithImpl<$Res>
+    implements _$ImageTransformerRuleCopyWith<$Res> {
+  __$ImageTransformerRuleCopyWithImpl(this._self, this._then);
+
+  final _ImageTransformerRule _self;
+  final $Res Function(_ImageTransformerRule) _then;
+
+/// Create a copy of ImageTransformerRule
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? script = null,}) {
+  return _then(_ImageTransformerRule(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SiteDefinition {
 
- int get schemaVersion; SiteMeta get meta; SiteUpdate get update; SiteOptions get options; List<ParserRule> get parsers; List<EndpointRule> get endpoints;
+ int get schemaVersion; SiteMeta get meta; SiteUpdate get update; SiteOptions get options; List<ImageTransformerRule> get imageTransformers; List<ParserRule> get parsers; List<EndpointRule> get endpoints;
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -582,20 +852,20 @@ $SiteDefinitionCopyWith<SiteDefinition> get copyWith => _$SiteDefinitionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SiteDefinition;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteDefinition&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.update, _this.update) || other.update == _this.update)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.parsers, _this.parsers)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteDefinition&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.update, _this.update) || other.update == _this.update)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.imageTransformers, _this.imageTransformers)&&const DeepCollectionEquality().equals(other.parsers, _this.parsers)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteDefinition;
-  return Object.hash(runtimeType,_this.schemaVersion,_this.meta,_this.update,_this.options,const DeepCollectionEquality().hash(_this.parsers),const DeepCollectionEquality().hash(_this.endpoints));
+  return Object.hash(runtimeType,_this.schemaVersion,_this.meta,_this.update,_this.options,const DeepCollectionEquality().hash(_this.imageTransformers),const DeepCollectionEquality().hash(_this.parsers),const DeepCollectionEquality().hash(_this.endpoints));
 }
 
 @override
 String toString() {
   final _this = this as SiteDefinition;
-  return 'SiteDefinition(schemaVersion: ${_this.schemaVersion}, meta: ${_this.meta}, update: ${_this.update}, options: ${_this.options}, parsers: ${_this.parsers}, endpoints: ${_this.endpoints})';
+  return 'SiteDefinition(schemaVersion: ${_this.schemaVersion}, meta: ${_this.meta}, update: ${_this.update}, options: ${_this.options}, imageTransformers: ${_this.imageTransformers}, parsers: ${_this.parsers}, endpoints: ${_this.endpoints})';
 }
 
 
@@ -606,7 +876,7 @@ abstract mixin class $SiteDefinitionCopyWith<$Res>  {
   factory $SiteDefinitionCopyWith(SiteDefinition value, $Res Function(SiteDefinition) _then) = _$SiteDefinitionCopyWithImpl;
 @useResult
 $Res call({
- int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ParserRule> parsers, List<EndpointRule> endpoints
+ int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ImageTransformerRule> imageTransformers, List<ParserRule> parsers, List<EndpointRule> endpoints
 });
 
 
@@ -623,13 +893,14 @@ class _$SiteDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? parsers = null,Object? endpoints = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? imageTransformers = null,Object? parsers = null,Object? endpoints = null,}) {
   return _then(SiteDefinition(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
 as SiteMeta,update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
 as SiteUpdate,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
-as SiteOptions,parsers: null == parsers ? _self.parsers : parsers // ignore: cast_nullable_to_non_nullable
+as SiteOptions,imageTransformers: null == imageTransformers ? _self.imageTransformers : imageTransformers // ignore: cast_nullable_to_non_nullable
+as List<ImageTransformerRule>,parsers: null == parsers ? _self.parsers : parsers // ignore: cast_nullable_to_non_nullable
 as List<ParserRule>,endpoints: null == endpoints ? _self.endpoints : endpoints // ignore: cast_nullable_to_non_nullable
 as List<EndpointRule>,
   ));
@@ -740,10 +1011,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteDefinition() when $default != null:
-return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.parsers,_that.endpoints);case _:
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.parsers,_that.endpoints);case _:
   return orElse();
 
 }
@@ -761,10 +1032,10 @@ return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ParserRule> parsers,  List<EndpointRule> endpoints)  $default,) {final _that = this;
 switch (_that) {
 case _SiteDefinition():
-return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.parsers,_that.endpoints);}
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.parsers,_that.endpoints);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -778,10 +1049,10 @@ return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteDefinition() when $default != null:
-return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.parsers,_that.endpoints);case _:
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.parsers,_that.endpoints);case _:
   return null;
 
 }
@@ -793,13 +1064,20 @@ return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.
 
 @JsonSerializable(explicitToJson: true)
 class _SiteDefinition extends SiteDefinition {
-  const _SiteDefinition({this.schemaVersion = 0, this.meta = const SiteMeta(), this.update = const SiteUpdate(), this.options = const SiteOptions(),  List<ParserRule> parsers = const <ParserRule>[],  List<EndpointRule> endpoints = const <EndpointRule>[]}): _parsers = parsers,_endpoints = endpoints,super._();
+  const _SiteDefinition({this.schemaVersion = 0, this.meta = const SiteMeta(), this.update = const SiteUpdate(), this.options = const SiteOptions(),  List<ImageTransformerRule> imageTransformers = const <ImageTransformerRule>[],  List<ParserRule> parsers = const <ParserRule>[],  List<EndpointRule> endpoints = const <EndpointRule>[]}): _imageTransformers = imageTransformers,_parsers = parsers,_endpoints = endpoints,super._();
   factory _SiteDefinition.fromJson(Map<String, dynamic> json) => _$SiteDefinitionFromJson(json);
 
 @override@JsonKey() final  int schemaVersion;
 @override@JsonKey() final  SiteMeta meta;
 @override@JsonKey() final  SiteUpdate update;
 @override@JsonKey() final  SiteOptions options;
+ final  List<ImageTransformerRule> _imageTransformers;
+@override@JsonKey() List<ImageTransformerRule> get imageTransformers {
+  if (_imageTransformers is EqualUnmodifiableListView) return _imageTransformers;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_imageTransformers);
+}
+
  final  List<ParserRule> _parsers;
 @override@JsonKey() List<ParserRule> get parsers {
   if (_parsers is EqualUnmodifiableListView) return _parsers;
@@ -828,18 +1106,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteDefinition&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.update, update) || other.update == update)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.parsers, _parsers)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteDefinition&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.update, update) || other.update == update)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.imageTransformers, _imageTransformers)&&const DeepCollectionEquality().equals(other.parsers, _parsers)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,schemaVersion,meta,update,options,const DeepCollectionEquality().hash(_parsers),const DeepCollectionEquality().hash(_endpoints));
+    return Object.hash(runtimeType,schemaVersion,meta,update,options,const DeepCollectionEquality().hash(_imageTransformers),const DeepCollectionEquality().hash(_parsers),const DeepCollectionEquality().hash(_endpoints));
 }
 
 @override
 String toString() {
-    return 'SiteDefinition(schemaVersion: $schemaVersion, meta: $meta, update: $update, options: $options, parsers: $parsers, endpoints: $endpoints)';
+    return 'SiteDefinition(schemaVersion: $schemaVersion, meta: $meta, update: $update, options: $options, imageTransformers: $imageTransformers, parsers: $parsers, endpoints: $endpoints)';
 }
 
 
@@ -850,7 +1128,7 @@ abstract mixin class _$SiteDefinitionCopyWith<$Res> implements $SiteDefinitionCo
   factory _$SiteDefinitionCopyWith(_SiteDefinition value, $Res Function(_SiteDefinition) _then) = __$SiteDefinitionCopyWithImpl;
 @override @useResult
 $Res call({
- int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ParserRule> parsers, List<EndpointRule> endpoints
+ int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ImageTransformerRule> imageTransformers, List<ParserRule> parsers, List<EndpointRule> endpoints
 });
 
 
@@ -867,13 +1145,14 @@ class __$SiteDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? parsers = null,Object? endpoints = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? imageTransformers = null,Object? parsers = null,Object? endpoints = null,}) {
   return _then(_SiteDefinition(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
 as SiteMeta,update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
 as SiteUpdate,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
-as SiteOptions,parsers: null == parsers ? _self._parsers : parsers // ignore: cast_nullable_to_non_nullable
+as SiteOptions,imageTransformers: null == imageTransformers ? _self._imageTransformers : imageTransformers // ignore: cast_nullable_to_non_nullable
+as List<ImageTransformerRule>,parsers: null == parsers ? _self._parsers : parsers // ignore: cast_nullable_to_non_nullable
 as List<ParserRule>,endpoints: null == endpoints ? _self._endpoints : endpoints // ignore: cast_nullable_to_non_nullable
 as List<EndpointRule>,
   ));
@@ -3363,7 +3642,7 @@ $SelectorRuleCopyWith<$Res> get selector {
 /// @nodoc
 mixin _$ParserConfig {
 
- Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras; String get postProcessScript;
+ Map<String, String> get imageTransforms; Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras; String get postProcessScript;
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3377,20 +3656,20 @@ $ParserConfigCopyWith<ParserConfig> get copyWith => _$ParserConfigCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as ParserConfig;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.postProcessScript, _this.postProcessScript) || other.postProcessScript == _this.postProcessScript));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&const DeepCollectionEquality().equals(other.imageTransforms, _this.imageTransforms)&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.postProcessScript, _this.postProcessScript) || other.postProcessScript == _this.postProcessScript));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as ParserConfig;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras),_this.postProcessScript);
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.imageTransforms),const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras),_this.postProcessScript);
 }
 
 @override
 String toString() {
   final _this = this as ParserConfig;
-  return 'ParserConfig(selectors: ${_this.selectors}, extras: ${_this.extras}, postProcessScript: ${_this.postProcessScript})';
+  return 'ParserConfig(imageTransforms: ${_this.imageTransforms}, selectors: ${_this.selectors}, extras: ${_this.extras}, postProcessScript: ${_this.postProcessScript})';
 }
 
 
@@ -3401,7 +3680,7 @@ abstract mixin class $ParserConfigCopyWith<$Res>  {
   factory $ParserConfigCopyWith(ParserConfig value, $Res Function(ParserConfig) _then) = _$ParserConfigCopyWithImpl;
 @useResult
 $Res call({
- Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
+ Map<String, String> imageTransforms, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
 });
 
 
@@ -3418,9 +3697,10 @@ class _$ParserConfigCopyWithImpl<$Res>
 
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? imageTransforms = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
   return _then(ParserConfig(
-selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
+imageTransforms: null == imageTransforms ? _self.imageTransforms : imageTransforms // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
 as Map<String, SelectorRule>,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
 as List<ExtraSelectorRule>,postProcessScript: null == postProcessScript ? _self.postProcessScript : postProcessScript // ignore: cast_nullable_to_non_nullable
 as String,
@@ -3505,10 +3785,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, String> imageTransforms,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserConfig() when $default != null:
-return $default(_that.selectors,_that.extras,_that.postProcessScript);case _:
+return $default(_that.imageTransforms,_that.selectors,_that.extras,_that.postProcessScript);case _:
   return orElse();
 
 }
@@ -3526,10 +3806,10 @@ return $default(_that.selectors,_that.extras,_that.postProcessScript);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, String> imageTransforms,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)  $default,) {final _that = this;
 switch (_that) {
 case _ParserConfig():
-return $default(_that.selectors,_that.extras,_that.postProcessScript);}
+return $default(_that.imageTransforms,_that.selectors,_that.extras,_that.postProcessScript);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -3543,10 +3823,10 @@ return $default(_that.selectors,_that.extras,_that.postProcessScript);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, String> imageTransforms,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserConfig() when $default != null:
-return $default(_that.selectors,_that.extras,_that.postProcessScript);case _:
+return $default(_that.imageTransforms,_that.selectors,_that.extras,_that.postProcessScript);case _:
   return null;
 
 }
@@ -3558,8 +3838,15 @@ return $default(_that.selectors,_that.extras,_that.postProcessScript);case _:
 
 @JsonSerializable(explicitToJson: true)
 class _ParserConfig extends ParserConfig {
-  const _ParserConfig({ Map<String, SelectorRule> selectors = const <String, SelectorRule>{},  List<ExtraSelectorRule> extras = const <ExtraSelectorRule>[], this.postProcessScript = ''}): _selectors = selectors,_extras = extras,super._();
+  const _ParserConfig({ Map<String, String> imageTransforms = const <String, String>{},  Map<String, SelectorRule> selectors = const <String, SelectorRule>{},  List<ExtraSelectorRule> extras = const <ExtraSelectorRule>[], this.postProcessScript = ''}): _imageTransforms = imageTransforms,_selectors = selectors,_extras = extras,super._();
   factory _ParserConfig.fromJson(Map<String, dynamic> json) => _$ParserConfigFromJson(json);
+
+ final  Map<String, String> _imageTransforms;
+@override@JsonKey() Map<String, String> get imageTransforms {
+  if (_imageTransforms is EqualUnmodifiableMapView) return _imageTransforms;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_imageTransforms);
+}
 
  final  Map<String, SelectorRule> _selectors;
 @override@JsonKey() Map<String, SelectorRule> get selectors {
@@ -3590,18 +3877,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.postProcessScript, postProcessScript) || other.postProcessScript == postProcessScript));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&const DeepCollectionEquality().equals(other.imageTransforms, _imageTransforms)&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.postProcessScript, postProcessScript) || other.postProcessScript == postProcessScript));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras),postProcessScript);
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_imageTransforms),const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras),postProcessScript);
 }
 
 @override
 String toString() {
-    return 'ParserConfig(selectors: $selectors, extras: $extras, postProcessScript: $postProcessScript)';
+    return 'ParserConfig(imageTransforms: $imageTransforms, selectors: $selectors, extras: $extras, postProcessScript: $postProcessScript)';
 }
 
 
@@ -3612,7 +3899,7 @@ abstract mixin class _$ParserConfigCopyWith<$Res> implements $ParserConfigCopyWi
   factory _$ParserConfigCopyWith(_ParserConfig value, $Res Function(_ParserConfig) _then) = __$ParserConfigCopyWithImpl;
 @override @useResult
 $Res call({
- Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
+ Map<String, String> imageTransforms, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
 });
 
 
@@ -3629,9 +3916,10 @@ class __$ParserConfigCopyWithImpl<$Res>
 
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? imageTransforms = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
   return _then(_ParserConfig(
-selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
+imageTransforms: null == imageTransforms ? _self._imageTransforms : imageTransforms // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
 as Map<String, SelectorRule>,extras: null == extras ? _self._extras : extras // ignore: cast_nullable_to_non_nullable
 as List<ExtraSelectorRule>,postProcessScript: null == postProcessScript ? _self.postProcessScript : postProcessScript // ignore: cast_nullable_to_non_nullable
 as String,

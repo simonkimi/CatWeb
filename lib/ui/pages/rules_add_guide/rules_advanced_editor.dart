@@ -8,6 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'rules_image_transformer.dart';
 import 'rules_processor_editor.dart';
 
 class RulesAdvancedEditor extends StatelessWidget {
@@ -95,6 +96,13 @@ class RulesAdvancedEditor extends StatelessWidget {
                 count: 0,
                 emptyText: options.responseProcessor.enabled ? '已启用' : '未启用',
                 child: RulesProcessorEditor(editor: editor, response: true),
+              ),
+              _sheetEntry(
+                context,
+                editor,
+                title: '图片转换器',
+                count: editor.definition.imageTransformers.length,
+                child: ImageTransformerManager(editor: editor),
               ),
               _sheetEntry(
                 context,

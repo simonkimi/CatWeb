@@ -106,6 +106,7 @@ pub(super) fn image<C: DocumentContext>(
         }
     };
     let result = ImageResult {
+        transformer_id: config.image_transforms.get(key).cloned(),
         processing_context,
         url: context.string(
             node,

@@ -40,7 +40,7 @@
 }
 ```
 
-`processingContext` 必须是对象。它会跟着这张图进入响应处理器。
+`processingContext` 必须是对象。它会跟着这张图进入响应处理器和[图片转换器](./image-transformers.md)。使用转换器时，在图片对象上写 `transformerId`。
 
 ## 列表
 

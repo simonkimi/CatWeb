@@ -11,6 +11,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
+import 'rules_image_transformer.dart';
+
 class RulesParserList extends StatelessWidget {
   const RulesParserList({super.key});
 
@@ -76,11 +78,22 @@ class RulesParserList extends StatelessWidget {
     bool isNew = false,
   }) async {
     final editor = context.read<RulesEditorController>();
+    // Stage shared script edits together with the parser until 完成.
+    final transformers = {
+      for (final rule in editor.definition.imageTransformers) rule.id: rule,
+    };
     final result = await Navigator.of(context).push<ParserRule>(
-      CupertinoPageRoute(builder: (_) => _ParserEditorPage(parser: parser)),
+      CupertinoPageRoute(
+        builder: (_) =>
+            _ParserEditorPage(parser: parser, transformers: transformers),
+      ),
     );
     if (result != null) {
-      editor.upsertParser(result, previousId: isNew ? null : parser.id);
+      editor.upsertParser(
+        result,
+        transformers: transformers.values.toList(),
+        previousId: isNew ? null : parser.id,
+      );
     }
   }
 
@@ -117,7 +130,9 @@ class RulesParserList extends StatelessWidget {
 enum _ParserAction { edit, delete }
 
 class _ParserEditorPage extends StatefulWidget {
-  const _ParserEditorPage({required this.parser});
+  const _ParserEditorPage({required this.parser, required this.transformers});
+
+  final Map<String, ImageTransformerRule> transformers;
 
   final ParserRule parser;
 
@@ -165,7 +180,7 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
             hasLeading: false,
             header: SettingGroupTitle(section.title),
             children: [
-              for (final field in section.fields)
+              for (final field in section.fields) ...[
                 _SelectorTile(
                   title: field.label,
                   selector:
@@ -174,11 +189,33 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
                   onlySelector: field.onlySelector,
                   onChanged: (value) => _updateSelector(field.key, value),
                 ),
+                if (field.key.endsWith('.processingContext'))
+                  _transformTile(
+                    field.key.substring(0, field.key.lastIndexOf('.')),
+                  ),
+              ],
             ],
           ),
       ],
     );
   }
+
+  Widget _transformTile(String group) => ImageTransformTile(
+    rules: widget.transformers.values.toList(),
+    id: parser.config.imageTransforms[group],
+    onChanged: (rule) => setState(() {
+      final bindings = {...parser.config.imageTransforms};
+      if (rule == null) {
+        bindings.remove(group);
+      } else {
+        widget.transformers[rule.id] = rule;
+        bindings[group] = rule.id;
+      }
+      parser = parser.copyWith(
+        config: parser.config.copyWith(imageTransforms: bindings),
+      );
+    }),
+  );
 
   Widget _buildExtras() {
     final extras = parser.config.extras;

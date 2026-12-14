@@ -7,6 +7,7 @@ mod fetch;
 mod gallery_parser;
 mod header_rules;
 mod html_parser;
+pub(crate) mod image_transform;
 mod json_context;
 mod list_parser;
 mod mixed_context;

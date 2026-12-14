@@ -128,3 +128,18 @@ Future<PageScriptOutput> runPageScriptWithProcessors({
   endpointId: endpointId,
   onRequestCommit: onRequestCommit,
 );
+
+/// Returns lossless PNG bytes, or None to keep the original encoded image.
+Future<Uint8List?> runImageTransformer({
+  required String source,
+  required List<int> bytes,
+  required String url,
+  required String variant,
+  required String contextJson,
+}) => RustLib.instance.api.crateApiParserRunImageTransformer(
+  source: source,
+  bytes: bytes,
+  url: url,
+  variant: variant,
+  contextJson: contextJson,
+);

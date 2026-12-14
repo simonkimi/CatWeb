@@ -10,6 +10,7 @@ import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
 
+import 'image_transformer.dart';
 import 'processor_request_metadata.dart';
 
 /// 传输层可分类、可判断重试能力的异常。
@@ -335,6 +336,12 @@ final class SiteRuntimeFailureMapper implements LoadFailureMapper {
         error: error,
         stackTrace: stackTrace,
         retryable: retryable,
+      ),
+      ImageTransformException() => LoadFailure(
+        kind: LoadFailureKind.parsing,
+        error: error,
+        stackTrace: stackTrace,
+        retryable: true,
       ),
       ParserUnavailableException() => LoadFailure(
         kind: LoadFailureKind.parsing,

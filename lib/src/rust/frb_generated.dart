@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1957180246;
+  int get rustContentHash => -2066649888;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -131,6 +131,14 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+  });
+
+  Future<Uint8List?> crateApiParserRunImageTransformer({
+    required String source,
+    required List<int> bytes,
+    required String url,
+    required String variant,
+    required String contextJson,
   });
 
   Future<PageScriptOutput> crateApiParserRunPageScript({
@@ -508,6 +516,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Future<Uint8List?> crateApiParserRunImageTransformer({
+    required String source,
+    required List<int> bytes,
+    required String url,
+    required String variant,
+    required String contextJson,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(source, serializer);
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          sse_encode_String(url, serializer);
+          sse_encode_String(variant, serializer);
+          sse_encode_String(contextJson, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiParserRunImageTransformerConstMeta,
+        argValues: [source, bytes, url, variant, contextJson],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiParserRunImageTransformerConstMeta =>
+      const TaskConstMeta(
+        debugName: "run_image_transformer",
+        argNames: ["source", "bytes", "url", "variant", "contextJson"],
+      );
+
+  @override
   Future<PageScriptOutput> crateApiParserRunPageScript({
     required String source,
     ParserRuntimeContext? runtime,
@@ -531,7 +580,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -585,7 +634,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -648,7 +697,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 13,
             port: port_,
           );
         },
@@ -685,7 +734,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -1116,16 +1165,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ImageResult dco_decode_image_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return ImageResult(
       url: dco_decode_opt_String(arr[0]),
-      cacheKey: dco_decode_opt_String(arr[1]),
-      processingContext: dco_decode_opt_String(arr[2]),
-      width: dco_decode_opt_box_autoadd_f_64(arr[3]),
-      height: dco_decode_opt_box_autoadd_f_64(arr[4]),
-      x: dco_decode_opt_box_autoadd_f_64(arr[5]),
-      y: dco_decode_opt_box_autoadd_f_64(arr[6]),
+      transformerId: dco_decode_opt_String(arr[1]),
+      cacheKey: dco_decode_opt_String(arr[2]),
+      processingContext: dco_decode_opt_String(arr[3]),
+      width: dco_decode_opt_box_autoadd_f_64(arr[4]),
+      height: dco_decode_opt_box_autoadd_f_64(arr[5]),
+      x: dco_decode_opt_box_autoadd_f_64(arr[6]),
+      y: dco_decode_opt_box_autoadd_f_64(arr[7]),
     );
   }
 
@@ -1237,6 +1287,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       idCode: dco_decode_opt_String(arr[10]),
       paper: dco_decode_opt_box_autoadd_string_result(arr[11]),
     );
+  }
+
+  @protected
+  List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as List<int>;
   }
 
   @protected
@@ -1375,6 +1431,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_list_prim_u_8_strict(raw);
+  }
+
+  @protected
   PageScriptOutput dco_decode_page_script_output(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -1414,13 +1476,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserConfig dco_decode_parser_config(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4)
-      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return ParserConfig(
       format: dco_decode_document_format(arr[0]),
-      selectors: dco_decode_Map_String_selector_rule_None(arr[1]),
-      extras: dco_decode_list_extra_selector_rule(arr[2]),
-      postProcessScript: dco_decode_String(arr[3]),
+      imageTransforms: dco_decode_Map_String_String_None(arr[1]),
+      selectors: dco_decode_Map_String_selector_rule_None(arr[2]),
+      extras: dco_decode_list_extra_selector_rule(arr[3]),
+      postProcessScript: dco_decode_String(arr[4]),
     );
   }
 
@@ -2137,6 +2200,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ImageResult sse_decode_image_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_url = sse_decode_opt_String(deserializer);
+    var var_transformerId = sse_decode_opt_String(deserializer);
     var var_cacheKey = sse_decode_opt_String(deserializer);
     var var_processingContext = sse_decode_opt_String(deserializer);
     var var_width = sse_decode_opt_box_autoadd_f_64(deserializer);
@@ -2145,6 +2209,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_y = sse_decode_opt_box_autoadd_f_64(deserializer);
     return ImageResult(
       url: var_url,
+      transformerId: var_transformerId,
       cacheKey: var_cacheKey,
       processingContext: var_processingContext,
       width: var_width,
@@ -2346,6 +2411,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       idCode: var_idCode,
       paper: var_paper,
     );
+  }
+
+  @protected
+  List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint8List(len_);
   }
 
   @protected
@@ -2564,6 +2636,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_list_prim_u_8_strict(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PageScriptOutput sse_decode_page_script_output(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_json = sse_decode_String(deserializer);
@@ -2593,11 +2676,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserConfig sse_decode_parser_config(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_format = sse_decode_document_format(deserializer);
+    var var_imageTransforms = sse_decode_Map_String_String_None(deserializer);
     var var_selectors = sse_decode_Map_String_selector_rule_None(deserializer);
     var var_extras = sse_decode_list_extra_selector_rule(deserializer);
     var var_postProcessScript = sse_decode_String(deserializer);
     return ParserConfig(
       format: var_format,
+      imageTransforms: var_imageTransforms,
       selectors: var_selectors,
       extras: var_extras,
       postProcessScript: var_postProcessScript,
@@ -3319,6 +3404,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_image_result(ImageResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_String(self.url, serializer);
+    sse_encode_opt_String(self.transformerId, serializer);
     sse_encode_opt_String(self.cacheKey, serializer);
     sse_encode_opt_String(self.processingContext, serializer);
     sse_encode_opt_box_autoadd_f_64(self.width, serializer);
@@ -3477,6 +3563,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_string_result(self.language, serializer);
     sse_encode_opt_String(self.idCode, serializer);
     sse_encode_opt_box_autoadd_string_result(self.paper, serializer);
+  }
+
+  @protected
+  void sse_encode_list_prim_u_8_loose(
+    List<int> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putUint8List(
+      self is Uint8List ? self : Uint8List.fromList(self),
+    );
   }
 
   @protected
@@ -3683,6 +3781,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_list_prim_u_8_strict(
+    Uint8List? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_list_prim_u_8_strict(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_page_script_output(
     PageScriptOutput self,
     SseSerializer serializer,
@@ -3713,6 +3824,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_parser_config(ParserConfig self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_document_format(self.format, serializer);
+    sse_encode_Map_String_String_None(self.imageTransforms, serializer);
     sse_encode_Map_String_selector_rule_None(self.selectors, serializer);
     sse_encode_list_extra_selector_rule(self.extras, serializer);
     sse_encode_String(self.postProcessScript, serializer);

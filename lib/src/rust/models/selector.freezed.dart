@@ -558,7 +558,7 @@ $SelectorRuleCopyWith<$Res> get selector {
 /// @nodoc
 mixin _$ParserConfig {
 
- DocumentFormat get format; Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras; String get postProcessScript;
+ DocumentFormat get format; Map<String, String> get imageTransforms; Map<String, SelectorRule> get selectors; List<ExtraSelectorRule> get extras; String get postProcessScript;
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -570,20 +570,20 @@ $ParserConfigCopyWith<ParserConfig> get copyWith => _$ParserConfigCopyWithImpl<P
 @override
 bool operator ==(Object other) {
   final _this = this as ParserConfig;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&(identical(other.format, _this.format) || other.format == _this.format)&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.postProcessScript, _this.postProcessScript) || other.postProcessScript == _this.postProcessScript));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserConfig&&(identical(other.format, _this.format) || other.format == _this.format)&&const DeepCollectionEquality().equals(other.imageTransforms, _this.imageTransforms)&&const DeepCollectionEquality().equals(other.selectors, _this.selectors)&&const DeepCollectionEquality().equals(other.extras, _this.extras)&&(identical(other.postProcessScript, _this.postProcessScript) || other.postProcessScript == _this.postProcessScript));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ParserConfig;
-  return Object.hash(runtimeType,_this.format,const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras),_this.postProcessScript);
+  return Object.hash(runtimeType,_this.format,const DeepCollectionEquality().hash(_this.imageTransforms),const DeepCollectionEquality().hash(_this.selectors),const DeepCollectionEquality().hash(_this.extras),_this.postProcessScript);
 }
 
 @override
 String toString() {
   final _this = this as ParserConfig;
-  return 'ParserConfig(format: ${_this.format}, selectors: ${_this.selectors}, extras: ${_this.extras}, postProcessScript: ${_this.postProcessScript})';
+  return 'ParserConfig(format: ${_this.format}, imageTransforms: ${_this.imageTransforms}, selectors: ${_this.selectors}, extras: ${_this.extras}, postProcessScript: ${_this.postProcessScript})';
 }
 
 
@@ -594,7 +594,7 @@ abstract mixin class $ParserConfigCopyWith<$Res>  {
   factory $ParserConfigCopyWith(ParserConfig value, $Res Function(ParserConfig) _then) = _$ParserConfigCopyWithImpl;
 @useResult
 $Res call({
- DocumentFormat format, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
+ DocumentFormat format, Map<String, String> imageTransforms, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
 });
 
 
@@ -611,10 +611,11 @@ class _$ParserConfigCopyWithImpl<$Res>
 
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? format = null,Object? imageTransforms = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
   return _then(ParserConfig(
 format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
-as DocumentFormat,selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,imageTransforms: null == imageTransforms ? _self.imageTransforms : imageTransforms // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,selectors: null == selectors ? _self.selectors : selectors // ignore: cast_nullable_to_non_nullable
 as Map<String, SelectorRule>,extras: null == extras ? _self.extras : extras // ignore: cast_nullable_to_non_nullable
 as List<ExtraSelectorRule>,postProcessScript: null == postProcessScript ? _self.postProcessScript : postProcessScript // ignore: cast_nullable_to_non_nullable
 as String,
@@ -699,10 +700,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DocumentFormat format,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DocumentFormat format,  Map<String, String> imageTransforms,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserConfig() when $default != null:
-return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScript);case _:
+return $default(_that.format,_that.imageTransforms,_that.selectors,_that.extras,_that.postProcessScript);case _:
   return orElse();
 
 }
@@ -720,10 +721,10 @@ return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScrip
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DocumentFormat format,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DocumentFormat format,  Map<String, String> imageTransforms,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)  $default,) {final _that = this;
 switch (_that) {
 case _ParserConfig():
-return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScript);}
+return $default(_that.format,_that.imageTransforms,_that.selectors,_that.extras,_that.postProcessScript);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -737,10 +738,10 @@ return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScrip
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DocumentFormat format,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DocumentFormat format,  Map<String, String> imageTransforms,  Map<String, SelectorRule> selectors,  List<ExtraSelectorRule> extras,  String postProcessScript)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserConfig() when $default != null:
-return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScript);case _:
+return $default(_that.format,_that.imageTransforms,_that.selectors,_that.extras,_that.postProcessScript);case _:
   return null;
 
 }
@@ -752,10 +753,17 @@ return $default(_that.format,_that.selectors,_that.extras,_that.postProcessScrip
 
 
 class _ParserConfig implements ParserConfig {
-  const _ParserConfig({required this.format, required  Map<String, SelectorRule> selectors, required  List<ExtraSelectorRule> extras, required this.postProcessScript}): _selectors = selectors,_extras = extras;
+  const _ParserConfig({required this.format, required  Map<String, String> imageTransforms, required  Map<String, SelectorRule> selectors, required  List<ExtraSelectorRule> extras, required this.postProcessScript}): _imageTransforms = imageTransforms,_selectors = selectors,_extras = extras;
   
 
 @override final  DocumentFormat format;
+ final  Map<String, String> _imageTransforms;
+@override Map<String, String> get imageTransforms {
+  if (_imageTransforms is EqualUnmodifiableMapView) return _imageTransforms;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_imageTransforms);
+}
+
  final  Map<String, SelectorRule> _selectors;
 @override Map<String, SelectorRule> get selectors {
   if (_selectors is EqualUnmodifiableMapView) return _selectors;
@@ -782,18 +790,18 @@ _$ParserConfigCopyWith<_ParserConfig> get copyWith => __$ParserConfigCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&(identical(other.format, format) || other.format == format)&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.postProcessScript, postProcessScript) || other.postProcessScript == postProcessScript));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserConfig&&(identical(other.format, format) || other.format == format)&&const DeepCollectionEquality().equals(other.imageTransforms, _imageTransforms)&&const DeepCollectionEquality().equals(other.selectors, _selectors)&&const DeepCollectionEquality().equals(other.extras, _extras)&&(identical(other.postProcessScript, postProcessScript) || other.postProcessScript == postProcessScript));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,format,const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras),postProcessScript);
+    return Object.hash(runtimeType,format,const DeepCollectionEquality().hash(_imageTransforms),const DeepCollectionEquality().hash(_selectors),const DeepCollectionEquality().hash(_extras),postProcessScript);
 }
 
 @override
 String toString() {
-    return 'ParserConfig(format: $format, selectors: $selectors, extras: $extras, postProcessScript: $postProcessScript)';
+    return 'ParserConfig(format: $format, imageTransforms: $imageTransforms, selectors: $selectors, extras: $extras, postProcessScript: $postProcessScript)';
 }
 
 
@@ -804,7 +812,7 @@ abstract mixin class _$ParserConfigCopyWith<$Res> implements $ParserConfigCopyWi
   factory _$ParserConfigCopyWith(_ParserConfig value, $Res Function(_ParserConfig) _then) = __$ParserConfigCopyWithImpl;
 @override @useResult
 $Res call({
- DocumentFormat format, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
+ DocumentFormat format, Map<String, String> imageTransforms, Map<String, SelectorRule> selectors, List<ExtraSelectorRule> extras, String postProcessScript
 });
 
 
@@ -821,10 +829,11 @@ class __$ParserConfigCopyWithImpl<$Res>
 
 /// Create a copy of ParserConfig
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? format = null,Object? imageTransforms = null,Object? selectors = null,Object? extras = null,Object? postProcessScript = null,}) {
   return _then(_ParserConfig(
 format: null == format ? _self.format : format // ignore: cast_nullable_to_non_nullable
-as DocumentFormat,selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
+as DocumentFormat,imageTransforms: null == imageTransforms ? _self._imageTransforms : imageTransforms // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,selectors: null == selectors ? _self._selectors : selectors // ignore: cast_nullable_to_non_nullable
 as Map<String, SelectorRule>,extras: null == extras ? _self._extras : extras // ignore: cast_nullable_to_non_nullable
 as List<ExtraSelectorRule>,postProcessScript: null == postProcessScript ? _self.postProcessScript : postProcessScript // ignore: cast_nullable_to_non_nullable
 as String,

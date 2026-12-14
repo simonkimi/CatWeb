@@ -476,6 +476,7 @@ Object? fromNativeScalar(native_runtime.ParserScalar value) => switch (value) {
 
 native.ParserConfig _config(ParserConfig config, DocumentFormat format) =>
     native.ParserConfig(
+      imageTransforms: config.imageTransforms,
       postProcessScript: config.postProcessScript,
       format: native.DocumentFormat.values.byName(format.name),
       selectors: config.selectors.map(
@@ -626,6 +627,7 @@ model.ImageReaderResult _readerResult(native_result.ImageReaderResult result) =>
 model.ImageResult? _image(native_result.ImageResult? image) => image == null
     ? null
     : model.ImageResult(
+        transformerId: image.transformerId,
         url: image.url,
         cacheKey: image.cacheKey,
         processingContext: image.processingContext == null

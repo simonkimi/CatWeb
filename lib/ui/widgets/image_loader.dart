@@ -85,6 +85,7 @@ class _ImageLoaderState extends State<ImageLoader> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.repository != widget.repository ||
         oldWidget.model.url != widget.model.url ||
+        oldWidget.model.transformerId != widget.model.transformerId ||
         oldWidget.model.cacheKey != widget.model.cacheKey ||
         oldWidget.model.processingContext != widget.model.processingContext ||
         oldWidget.variant != widget.variant) {

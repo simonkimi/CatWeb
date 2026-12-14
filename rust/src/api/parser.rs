@@ -151,3 +151,21 @@ pub fn run_page_script_with_processors(
         }),
     )
 }
+
+/// Returns lossless PNG bytes, or None to keep the original encoded image.
+pub fn run_image_transformer(
+    source: String,
+    bytes: Vec<u8>,
+    url: String,
+    variant: String,
+    context_json: String,
+) -> Result<Option<Vec<u8>>, ParseError> {
+    crate::parser::image_transform::run(&source, &bytes, &url, &variant, &context_json).map_err(
+        |e| {
+            ParseError::new(
+                crate::errors::CONVERTER_ERROR,
+                format!("imageTransformer: {e}"),
+            )
+        },
+    )
+}

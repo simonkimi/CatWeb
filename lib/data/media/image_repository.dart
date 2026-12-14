@@ -8,6 +8,7 @@ import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/site_runtime/json_values.dart';
 import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/network/runtime/image_transformer.dart';
 import 'package:catweb/network/runtime/processor_request_metadata.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
@@ -20,6 +21,7 @@ final class ImageResourceDescriptor {
   const ImageResourceDescriptor({
     required this.uri,
     required this.cacheIdentity,
+    this.transformerId,
     this.processingContext = const {},
   });
 
@@ -29,6 +31,7 @@ final class ImageResourceDescriptor {
     ImageResourceVariant variant,
   ) => ImageResourceDescriptor.fromUrl(
     image.url ?? '',
+    transformerId: image.transformerId,
     processingContext: image.processingContext,
     cacheKey: variant == ImageResourceVariant.reader
         ? '${image.cacheKey ?? image.url}:${image.url}'
@@ -39,11 +42,13 @@ final class ImageResourceDescriptor {
   factory ImageResourceDescriptor.fromUrl(
     String url, {
     String? cacheKey,
+    String? transformerId,
     Map<String, Object?> processingContext = const {},
   }) {
     if (url.isEmpty) throw StateError('Image URL is empty');
     return ImageResourceDescriptor(
       uri: Uri.parse(url),
+      transformerId: transformerId,
       cacheIdentity: cacheKey ?? url,
       processingContext: freezeJsonMap(
         processingContext,
@@ -52,6 +57,7 @@ final class ImageResourceDescriptor {
     );
   }
 
+  final String? transformerId;
   final Map<String, Object?> processingContext;
   final Uri uri;
   final String cacheIdentity;
@@ -67,6 +73,7 @@ final class ImageResourceKey {
     required this.uri,
     required this.cacheIdentity,
     required this.variant,
+    this.transformerId,
     this.processingContext = const {},
     this.processorIdentity = '',
   });
@@ -75,6 +82,7 @@ final class ImageResourceKey {
   final Uri uri;
   final String cacheIdentity;
   final ImageResourceVariant variant;
+  final String? transformerId;
   final Map<String, Object?> processingContext;
   final String processorIdentity;
   String get processingIdentity => processorFingerprint(processingContext);
@@ -85,6 +93,7 @@ final class ImageResourceKey {
       other.siteId == siteId &&
       other.cacheIdentity == cacheIdentity &&
       other.variant == variant &&
+      other.transformerId == transformerId &&
       other.processingIdentity == processingIdentity &&
       other.processorIdentity == processorIdentity;
 
@@ -93,6 +102,7 @@ final class ImageResourceKey {
     siteId,
     cacheIdentity,
     variant,
+    transformerId,
     processingIdentity,
     processorIdentity,
   );
@@ -107,11 +117,18 @@ final class ImageRepository {
     required Dio dio,
     required CacheOptions cacheOptions,
     required int maxConcurrency,
+    List<ImageTransformerRule> transformers = const [],
     this.processorIdentity = '',
     this.authenticationIdentity,
     LoadFailureMapper failureMapper = const DefaultLoadFailureMapper(),
   }) {
-    _source = DioImageResourceSource(dio: dio, cacheOptions: cacheOptions);
+    _source = DioImageResourceSource(
+      dio: dio,
+      cacheOptions: cacheOptions,
+      transformers: {
+        for (final rule in transformers) rule.id: ImageTransformer(rule),
+      },
+    );
     _loader = ResourceLoader<ImageResourceKey, Uint8List>(
       source: _source,
       maxConcurrency: maxConcurrency,
@@ -151,8 +168,15 @@ final class ImageRepository {
   ) => ImageResourceKey(
     siteId: siteId,
     uri: image.uri,
-    cacheIdentity: image.cacheIdentity,
+    cacheIdentity: image.transformerId == null
+        ? image.cacheIdentity
+        : processorFingerprint([
+            image.cacheIdentity,
+            image.uri.toString(),
+            _source.transformers[image.transformerId]?.fingerprint,
+          ]),
     variant: variant,
+    transformerId: image.transformerId,
     processingContext: image.processingContext,
     processorIdentity:
         '$processorIdentity:${authenticationIdentity?.call() ?? ''}',
@@ -165,7 +189,13 @@ final class ImageRepository {
 /// 使用 Dio 和磁盘缓存实现的图片资源源。
 final class DioImageResourceSource
     implements ResourceSource<ImageResourceKey, Uint8List> {
-  DioImageResourceSource({required this.dio, required this.cacheOptions});
+  DioImageResourceSource({
+    required this.dio,
+    required this.cacheOptions,
+    this.transformers = const {},
+  });
+
+  final Map<String, ImageTransformer> transformers;
 
   final Dio dio;
   final CacheOptions cacheOptions;
@@ -187,6 +217,11 @@ final class DioImageResourceSource
       }),
     );
     try {
+      final id = key.transformerId;
+      final transformer = transformers[id];
+      if (id != null && transformer == null) {
+        throw StateError('Unknown image transformer: $id');
+      }
       final response = await dio.get<Uint8List>(
         key.uri.toString(),
         cancelToken: cancelToken,
@@ -207,6 +242,13 @@ final class DioImageResourceSource
                       '${key.siteId}:${key.variant.name}:${key.cacheIdentity}:${key.processorIdentity}:${key.processingIdentity}',
                 )
                 .toExtra(),
+            if (transformer != null)
+              imageTransformKey: ImageTransformRequest(
+                transformer,
+                key.uri.toString(),
+                key.variant.name,
+                key.processingContext,
+              ),
             processorTargetKey: ProcessorTarget.image,
             processorContextKey: key.processingContext,
             processorVariantKey: key.variant.name,
@@ -226,6 +268,9 @@ final class DioImageResourceSource
       if (cancellation.isCancelled || error.type == DioExceptionType.cancel) {
         throw CancellationException(cancellation.reason);
       }
+      // Preserve transform diagnostics and allow manual retry through the
+      // resource loader, without treating this as a transport retry.
+      if (error.error case final ImageTransformException failure) throw failure;
       rethrow;
     }
   }

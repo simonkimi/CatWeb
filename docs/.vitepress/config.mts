@@ -39,6 +39,7 @@ export default defineConfig({
           { text: '整页脚本', link: '/guide/scripts/page' },
           { text: '结果处理', link: '/guide/scripts/post-process' },
           { text: '脚本函数', link: '/guide/scripts/host-api' },
+          { text: '图片转换器', link: '/guide/scripts/image-transformers' },
           { text: '请求与响应处理器', link: '/guide/scripts/processors' },
           { text: '处理器示例', link: '/guide/scripts/processor-examples' },
         ],

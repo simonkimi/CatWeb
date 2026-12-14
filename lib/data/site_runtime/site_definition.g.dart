@@ -39,6 +39,22 @@ Map<String, dynamic> _$SiteUpdateToJson(_SiteUpdate instance) =>
       'updateURL': instance.updateURL,
     };
 
+_ImageTransformerRule _$ImageTransformerRuleFromJson(
+  Map<String, dynamic> json,
+) => _ImageTransformerRule(
+  id: json['id'] as String,
+  name: json['name'] as String,
+  script: json['script'] as String,
+);
+
+Map<String, dynamic> _$ImageTransformerRuleToJson(
+  _ImageTransformerRule instance,
+) => <String, dynamic>{
+  'id': instance.id,
+  'name': instance.name,
+  'script': instance.script,
+};
+
 _SiteDefinition _$SiteDefinitionFromJson(Map<String, dynamic> json) =>
     _SiteDefinition(
       schemaVersion: (json['schemaVersion'] as num?)?.toInt() ?? 0,
@@ -51,6 +67,13 @@ _SiteDefinition _$SiteDefinitionFromJson(Map<String, dynamic> json) =>
       options: json['options'] == null
           ? const SiteOptions()
           : SiteOptions.fromJson(json['options'] as Map<String, dynamic>),
+      imageTransformers:
+          (json['imageTransformers'] as List<dynamic>?)
+              ?.map(
+                (e) => ImageTransformerRule.fromJson(e as Map<String, dynamic>),
+              )
+              .toList() ??
+          const <ImageTransformerRule>[],
       parsers:
           (json['parsers'] as List<dynamic>?)
               ?.map((e) => ParserRule.fromJson(e as Map<String, dynamic>))
@@ -69,6 +92,9 @@ Map<String, dynamic> _$SiteDefinitionToJson(_SiteDefinition instance) =>
       'meta': instance.meta.toJson(),
       'update': instance.update.toJson(),
       'options': instance.options.toJson(),
+      'imageTransformers': instance.imageTransformers
+          .map((e) => e.toJson())
+          .toList(),
       'parsers': instance.parsers.map((e) => e.toJson()).toList(),
       'endpoints': instance.endpoints.map((e) => e.toJson()).toList(),
     };
@@ -326,6 +352,11 @@ const _$VariableLifetimeEnumMap = {
 
 _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
     _ParserConfig(
+      imageTransforms:
+          (json['imageTransforms'] as Map<String, dynamic>?)?.map(
+            (k, e) => MapEntry(k, e as String),
+          ) ??
+          const <String, String>{},
       selectors:
           (json['selectors'] as Map<String, dynamic>?)?.map(
             (k, e) =>
@@ -344,6 +375,7 @@ _ParserConfig _$ParserConfigFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$ParserConfigToJson(_ParserConfig instance) =>
     <String, dynamic>{
+      'imageTransforms': instance.imageTransforms,
       'selectors': instance.selectors.map((k, e) => MapEntry(k, e.toJson())),
       'extras': instance.extras.map((e) => e.toJson()).toList(),
       'postProcessScript': instance.postProcessScript,

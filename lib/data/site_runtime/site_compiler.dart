@@ -126,8 +126,42 @@ final class SiteCompiler {
       }
     }
 
+    final transformerIds = <String>{};
+    for (final rule in definition.imageTransformers) {
+      if (rule.id.trim().isEmpty ||
+          rule.name.trim().isEmpty ||
+          rule.script.trim().isEmpty) {
+        errors.add('Image transformer requires id, name and script');
+      } else if (!transformerIds.add(rule.id)) {
+        errors.add('Duplicate image transformer: ${rule.id}');
+      }
+    }
     for (final parser in definition.parsers) {
       final config = parser.config;
+      final fields = switch (parser.kind) {
+        EndpointKind.list => const {'preview'},
+        EndpointKind.gallery => const {
+          'cover',
+          'thumbnail',
+          'group',
+          'comment.avatar',
+        },
+        EndpointKind.reader => const {
+          'image',
+          'largerImage',
+          'rawImage',
+          'comment.avatar',
+        },
+        EndpointKind.autocomplete => const <String>{},
+      };
+      for (final entry in config.imageTransforms.entries) {
+        if (!fields.contains(entry.key) ||
+            !transformerIds.contains(entry.value)) {
+          errors.add(
+            'Parser ${parser.id}: invalid image transform ${entry.key} → ${entry.value}',
+          );
+        }
+      }
       final extraIds = <String>{};
       for (final extra in config.extras) {
         if (!RegExp(r'^[a-zA-Z_][\w.-]*$').hasMatch(extra.id)) {

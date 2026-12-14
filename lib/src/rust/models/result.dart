@@ -129,6 +129,7 @@ sealed class ImageReaderResult with _$ImageReaderResult {
 sealed class ImageResult with _$ImageResult {
   const factory ImageResult({
     String? url,
+    String? transformerId,
     String? cacheKey,
     String? processingContext,
     double? width,

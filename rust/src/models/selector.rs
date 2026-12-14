@@ -92,6 +92,7 @@ pub struct ExtraSelectorRule {
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserConfig {
     pub format: DocumentFormat,
+    pub image_transforms: HashMap<String, String>,
     pub selectors: HashMap<String, SelectorRule>,
     pub extras: Vec<ExtraSelectorRule>,
     pub post_process_script: String,

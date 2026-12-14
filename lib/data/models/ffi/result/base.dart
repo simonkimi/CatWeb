@@ -15,6 +15,7 @@ sealed class ImageResult with _$ImageResult {
   const factory ImageResult({
     String? url,
     String? cacheKey,
+    String? transformerId,
     @Default(<String, Object?>{}) Map<String, Object?> processingContext,
     double? width,
     double? height,

@@ -72,6 +72,18 @@ sealed class SiteUpdate with _$SiteUpdate {
       _$SiteUpdateFromJson(json);
 }
 
+@freezed
+sealed class ImageTransformerRule with _$ImageTransformerRule {
+  const factory ImageTransformerRule({
+    required String id,
+    required String name,
+    required String script,
+  }) = _ImageTransformerRule;
+
+  factory ImageTransformerRule.fromJson(Map<String, dynamic> json) =>
+      _$ImageTransformerRuleFromJson(json);
+}
+
 /// 当前 schema 站点的声明式定义。
 ///
 /// 定义本身不执行网络或解析操作，必须先通过 `SiteCompiler` 校验。
@@ -85,6 +97,8 @@ sealed class SiteDefinition with _$SiteDefinition {
     @Default(SiteMeta()) SiteMeta meta,
     @Default(SiteUpdate()) SiteUpdate update,
     @Default(SiteOptions()) SiteOptions options,
+    @Default(<ImageTransformerRule>[])
+    List<ImageTransformerRule> imageTransformers,
     @Default(<ParserRule>[]) List<ParserRule> parsers,
     @Default(<EndpointRule>[]) List<EndpointRule> endpoints,
   }) = _SiteDefinition;
@@ -335,6 +349,7 @@ sealed class ParserConfig with _$ParserConfig {
 
   @JsonSerializable(explicitToJson: true)
   const factory ParserConfig({
+    @Default(<String, String>{}) Map<String, String> imageTransforms,
     @Default(<String, SelectorRule>{}) Map<String, SelectorRule> selectors,
     @Default(<ExtraSelectorRule>[]) List<ExtraSelectorRule> extras,
     @Default('') String postProcessScript,

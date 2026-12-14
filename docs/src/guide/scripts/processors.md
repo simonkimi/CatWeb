@@ -116,6 +116,8 @@ return {kind: 'bytes', value: $response.bytes(), contentType: 'image/png'};
 
 ## 图片
 
+要还原图片内部的条带或网格顺序，在对应选择器上绑定[图片转换器](./image-transformers.md)。若同时配置了图片响应处理器，先解密文件，再进行像素重排。
+
 选择器里的 `processingContext` 必须是 JSON 对象文本。整页脚本可以直接在图片对象上写这个对象。它会跟着图片请求进入处理器，换画质和保存时也还在。
 
 ```json

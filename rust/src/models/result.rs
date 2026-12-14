@@ -10,6 +10,7 @@ use crate::errors::ParseError;
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ImageResult {
     pub url: Option<String>,
+    pub transformer_id: Option<String>,
     pub cache_key: Option<String>,
     #[serde(
         default,

@@ -37,21 +37,16 @@ const _userAgent =
     'AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 '
     'Chrome/91.0.4472.114 Safari/537.36';
 
+/// 16×16 favicon，已从 ICO 转成 PNG。Flutter 不能解码 ICO。
+const _siteIcon =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABxElEQVR42pWTzysEYRjHR5ucpD1IzfAHrJQThdau/WHbFQfLheLkwIWLmdUqyUHa7MVuctDm5LQhBwcHoU1RJLWTtCE5qJnkMKRJj++L0Zj9gcOnZ9959vk+P9734YiorBCqJLhUiR9WJKFKkfh+nB8Vkfdb/8cVCS5XROFBlWp12F2ct8EcsP9JgIHM3QhYRhX7sFcgDSZBXUkBlkUVhVXYF0BWIPzEhFCZLU8APdrhPC8UWICZfAGJX1TyM9KB2ErSgJcig146irQavlfg4Ew9l6sif2vNdBxpoXank4KhEPWGw+T3eeh0qtkQn+dMvVejBc0qsDDURkuJBGmaRrquUzwep+SI2/Affgg878k2DMUOxXuQMQskR1zk8/tJlmXKZrPU4fFQauxb4JpDYNC4e0w/iipm8fvNEMhFG6mn00Uut5sCgQD1dXnpJtpgtHDJ4Z5zOLDST1ggPq7A6uYq7qL1tDHupM0JJ91PO8wtbkFAaAI74A4kMci0Uvr6mHgKla7BtnFf5VcgaB3W9o93EPvxDtizhciFtfwiZIy9MAvUYB5nvwSyWcVAZcFdYA6IjMJuABlgI4Wc+rmRU9ZFYrwDl3lyy/X+sfYAAAAASUVORK5CYII=';
+
 /// 移动端接口只检查 Cookie 是否存在，不校验内容。
 const _cookieValue = 'ipcountry=CN';
 
 const _requestProcessorScript =
     '''
 const ts = String(Math.floor(\$time.timestamp() / 1000));
-if (\$request.target === 'image') {
-  return {
-    headers: {
-      'X-Requested-With': 'com.JMComic3.app',
-      Referer: '$_apiOrigin/',
-      Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
-    }
-  };
-}
 const context = \$request.context && typeof \$request.context === 'object'
   ? \$request.context
   : {};
@@ -205,6 +200,48 @@ const name = \$arg == null ? '' : String(\$arg);
 return '$_cdnOrigin/media/photos/' + encodeURIComponent(String(id)) + '/' + encodeURIComponent(name);
 ''';
 
+const _chapterImageContext = r'''
+const chapterId = Number($var.get('idCode', 'default'));
+const scramble = String($var.get('scramble_id', 'extra') ?? '');
+const name = String($arg).split(/[?#]/)[0];
+return JSON.stringify({
+  chapterId,
+  scrambleId: /^\d+$/.test(scramble) ? Number(scramble) : 220980,
+  filename: name.replace(/\.[^.]*$/, '')
+});
+''';
+
+const _chapterTransform = r'''
+const {width, height, context} = $image;
+const {chapterId, scrambleId, filename} = context;
+if (!Number.isSafeInteger(chapterId) || chapterId <= 0 ||
+    !Number.isSafeInteger(scrambleId) || !filename) {
+  throw Error('缺少章节图片参数');
+}
+if (chapterId < scrambleId || /\.gif(?:[?#]|$)/i.test($image.url)) return null;
+
+let count = 10;
+if (chapterId >= 268850) {
+  const mod = chapterId < 421926 ? 10 : 8;
+  const hash = $crypto.md5(String(chapterId) + filename);
+  count = hash.charCodeAt(hash.length - 1) % mod * 2 + 2;
+}
+const size = Math.floor(height / count);
+if (!size) return null;
+const remainder = height % count;
+const blocks = [];
+let dy = 0;
+for (let i = 0; i < count; i++) {
+  const h = size + (i === 0 ? remainder : 0);
+  blocks.push({
+    sx: 0, sy: height - size * (i + 1) - remainder,
+    width, height: h, dx: 0, dy
+  });
+  dy += h;
+}
+return blocks;
+''';
+
 SelectorRule _self({String script = ''}) => SelectorRule(
   queryType: SelectorQueryType.self,
   script: script.isEmpty
@@ -233,7 +270,7 @@ const _rankingSubpages = [
 
 const _page = PaginationRule.fixed(variable: 'page', initial: 1, step: 1);
 
-/// 禁漫天堂移动端 API。章节图保持服务器返回的条带，封面使用未打乱的专辑图。
+/// 禁漫天堂移动端 API。章节图通过独立转换器还原条带，封面使用未打乱的专辑图。
 SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
   schemaVersion: SiteDefinition.currentSchemaVersion,
   meta: SiteMeta(
@@ -242,13 +279,32 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: '$_apiOrigin/',
-    version: '1.2.0',
+    version: '1.3.0',
     description: '禁漫天堂',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
+  imageTransformers: const [
+    ImageTransformerRule(
+      id: 'jm-unscramble',
+      name: '章节图片还原',
+      script: _chapterTransform,
+    ),
+  ],
   options: SiteOptions(
-    headers: const [
-      DomainValueRule(
+    icon: _siteIcon,
+    headers: [
+      for (final host in _imageHosts)
+        for (final header in const [
+          'X-Requested-With=com.JMComic3.app',
+          'Referer=$_apiOrigin/',
+          'Accept=image/webp,image/png,image/jpeg,image/gif',
+        ])
+          DomainValueRule(
+            mode: DomainMatchMode.exact,
+            pattern: host,
+            value: header,
+          ),
+      const DomainValueRule(
         mode: DomainMatchMode.all,
         value: 'user-agent=$_userAgent',
       ),
@@ -263,11 +319,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     ],
     requestProcessor: const NetworkProcessorOptions(
       enabled: true,
-      targets: [
-        ProcessorTarget.document,
-        ProcessorTarget.fetch,
-        ProcessorTarget.image,
-      ],
+      targets: [ProcessorTarget.document, ProcessorTarget.fetch],
       script: _requestProcessorScript,
     ),
     responseProcessor: const NetworkProcessorOptions(
@@ -334,9 +386,13 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '章节',
       kind: EndpointKind.gallery,
       config: ParserConfig(
+        imageTransforms: const {'thumbnail': 'jm-unscramble'},
         selectors: {
           ParserSelectorKey.title: _path('name'),
           ParserSelectorKey.thumbnail: _path('images[*]'),
+          ParserSelectorKey.thumbnailProcessingContext: _self(
+            script: _chapterImageContext,
+          ),
           ParserSelectorKey.thumbnailUrl: _self(script: _chapterUrlScript),
           ParserSelectorKey.success: _path('id'),
         },

@@ -83,6 +83,7 @@ class ParseDocuments {
 sealed class ParserConfig with _$ParserConfig {
   const factory ParserConfig({
     required DocumentFormat format,
+    required Map<String, String> imageTransforms,
     required Map<String, SelectorRule> selectors,
     required List<ExtraSelectorRule> extras,
     required String postProcessScript,
