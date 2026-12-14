@@ -4,23 +4,23 @@ layout: home
 hero:
   name: CatWeb
   text: 网页采集器文档
-  tagline: 站点规则编写、运行时数据流转与开发说明
+  tagline: 站点规则、页面数据、解析器与脚本
   actions:
     - theme: brand
-      text: 站点运行时 v7
-      link: /site-runtime-v7
+      text: 从功能与概念开始
+      link: /guide/overview
     - theme: alt
-      text: 处理器接口与示例
-      link: /network-processors
+      text: 解析器
+      link: /guide/parsers
     - theme: alt
-      text: GitHub
-      link: https://github.com/simonkimi/CatWeb
+      text: 脚本
+      link: /guide/scripts/
 
 features:
   - title: 重新排版网页
-    details: 把列表、详情、搜索和阅读整理成更适合移动设备的界面。
-  - title: 可导入的站点规则
-    details: 用 v7 规则配置解析格式、请求模板、页面脚本和请求／响应处理器。
-  - title: Dart / Rust 运行时
-    details: 命名空间、变量生命周期和父子页面上下文在两端之间传递。
+    details: 按站点规则请求页面，整理成列表、详情、搜索和阅读器。
+  - title: 页面与解析器分开配置
+    details: 页面决定请求和跳转，解析器决定从 HTML、XML 或 JSON 里取出哪些字段。
+  - title: 五种脚本
+    details: 字段脚本、整页脚本、结果处理，以及请求与响应处理器，各自有固定的入参和返回值。
 ---

@@ -1,5 +1,7 @@
 # 列表、画廊、阅读器与自动补全解析
 
+规则编写、页面数据、解析器和脚本接口以文档站 [docs/src/index.md](../docs/src/index.md) 为准。
+
 Rust 入口为 `parser::list_parser(&str, &ParserConfig)`，Flutter 入口为
 `lib/src/rust/api/parser.dart` 的 `parseList(html: ..., config: ...)`。
 调用 Flutter 接口前需要初始化 `RustLib`。参数和返回值使用 FRB 生成的类型，
@@ -108,12 +110,12 @@ $setResult(prefix + ' / ' + $arg.trim())
 
 ### 变量与数据流转
 
-命名空间、生命周期、字段事务及 Dart/Rust 环境补丁的说明见 [站点运行时文档](../docs/src/site-runtime-v7.md)。
+命名空间、生命周期、字段事务及 Dart/Rust 环境补丁的说明见 [站点规则文档](../docs/src/guide/data-flow.md)。
 
 ## 页面 JavaScript 接口
 
 站点请求处理器通过 `$request` 读取实际请求，返回请求补丁。响应处理器在解码前处理字节，可返回 JSON、文本或 Uint8Array。
-两者共用 `$bytes` 和 `$crypto.aesEncrypt/aesDecrypt`，完整契约见[网络处理器接口](../docs/src/network-processors.md)。
+两者共用 `$bytes` 和 `$crypto.aesEncrypt/aesDecrypt`，完整契约见[请求与响应处理器](../docs/src/guide/scripts/processors.md)。
 请求处理器内部的同步 `$fetch` 使用手动 Header/Cookie，并跳过两个处理器。
 
 整页脚本通过 `runPageScript` 执行，脚本体必须 `return` 一个页面 JSON 对象。
@@ -273,4 +275,4 @@ HTML 仍支持 CSS／XPath；HTML 文档上的 JSONPath 查询会返回字段诊
 `$arg` 是完整业务结果，文本保留 `{rawValue, displayValue}`，附加字段位于 `envs`。
 脚本必须 return 修改后的完整对象；异常或输出类型不合法会返回顶层
 `postProcessScript:` 错误，使整次解析失败，不提交解析变量。
-接口、extra 值同步及示例见[站点运行时文档](../docs/src/site-runtime-v7.md#解析结果处理脚本)。
+接口、extra 值同步及示例见[结果处理脚本](../docs/src/guide/scripts/post-process.md)。

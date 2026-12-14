@@ -6,21 +6,41 @@ export default defineConfig({
   description: '网页采集器文档：站点规则编写与运行时数据流转',
   srcDir: 'src',
   lastUpdated: true,
-  // 正文里指向仓库其他目录的链接，例如 rust/README.md，不在文档站内
-  ignoreDeadLinks: [/\.\.\/rust\/README/],
   themeConfig: {
     nav: [
       { text: '首页', link: '/' },
-      { text: '站点运行时', link: '/site-runtime-v7' },
-      { text: '网络处理器', link: '/network-processors' },
+      { text: '入门', link: '/guide/overview' },
+      { text: '解析器', link: '/guide/parsers' },
+      { text: '脚本', link: '/guide/scripts/' },
     ],
     sidebar: [
       {
-        text: '站点规则',
+        text: '入门',
         items: [
-          { text: '运行时 v7 数据流转', link: '/site-runtime-v7' },
-          { text: '请求与响应处理器', link: '/network-processors' },
-          { text: '处理器示例与调试', link: '/processor-examples' },
+          { text: '功能与概念', link: '/guide/overview' },
+          { text: '页面', link: '/guide/pages' },
+          { text: '页面间数据', link: '/guide/data-flow' },
+          { text: '请求插值', link: '/guide/interpolation' },
+        ],
+      },
+      {
+        text: '解析器',
+        items: [
+          { text: '解析器如何工作', link: '/guide/parsers' },
+          { text: '附加字段', link: '/guide/extras' },
+          { text: '字段一览', link: '/guide/selector-reference' },
+        ],
+      },
+      {
+        text: '脚本',
+        items: [
+          { text: '脚本总览', link: '/guide/scripts/' },
+          { text: '字段脚本', link: '/guide/scripts/field' },
+          { text: '整页脚本', link: '/guide/scripts/page' },
+          { text: '结果处理', link: '/guide/scripts/post-process' },
+          { text: '脚本函数', link: '/guide/scripts/host-api' },
+          { text: '请求与响应处理器', link: '/guide/scripts/processors' },
+          { text: '处理器示例', link: '/guide/scripts/processor-examples' },
         ],
       },
     ],
