@@ -71,18 +71,17 @@ class ImageViewer extends StatelessWidget {
   }
 
   Widget _buildError(Object? error, VoidCallback retry) {
-    return GestureDetector(
-      onTap: retry,
-      child: _buildCenterColumn([
-        _buildIndexText(),
-        const SizedBox(height: 50),
-        Text(
-          '貌似出了点问题: ${error.toString()}',
-          maxLines: 10,
-          style: const TextStyle(color: CupertinoColors.white),
-        ),
-      ]),
-    );
+    return _buildCenterColumn([
+      _buildIndexText(),
+      const SizedBox(height: 24),
+      Text(
+        '图片加载失败：$error',
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: CupertinoColors.white),
+      ),
+      CupertinoButton(onPressed: retry, child: const Text('重试')),
+    ]);
   }
 
   Widget _buildLoading([double? progress]) {

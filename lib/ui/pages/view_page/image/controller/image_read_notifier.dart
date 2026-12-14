@@ -1,194 +1,162 @@
 import 'dart:async';
-
-import 'package:catweb/data/reader/chapter_controller.dart';
-import 'package:catweb/data/reader/reader_source.dart';
-
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/reader/chapter_controller.dart';
+import 'package:catweb/data/reader/reader_layout.dart';
+import 'package:catweb/data/reader/reader_source.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
-import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-class ReaderNotifier extends ChangeNotifier {
-  final ReaderLoaderNotifier imageLoadNotifier;
+import 'reader_load_notifier.dart';
 
+class ReaderNotifier extends ChangeNotifier {
   ReaderNotifier({
     required this.imageLoadNotifier,
     required this.settingService,
     required this.siteSettings,
   }) {
-    final requested = imageLoadNotifier.session.initialIndex;
-    currentPage = count > 0 ? requested.clamp(0, count - 1) : 0;
-    currentPage = _getRealIndex(_getDisplayIndex(currentPage));
-    pageController = PageController(initialPage: _getDisplayIndex(currentPage));
+    currentPage = count == 0
+        ? 0
+        : imageLoadNotifier.session.initialIndex.clamp(0, count - 1);
+    layout = _settingsLayout();
+    pageController = _controller();
     listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
+    _settings = Listenable.merge([
+      settingService.readerDirectory,
+      settingService.displayType,
+      settingService.preloadCount,
+      siteSettings,
+    ])..addListener(_updateSettings);
     _pages = imageLoadNotifier.source.states.listen((_) => notifyListeners());
-    scheduleMicrotask(
-      () => imageLoadNotifier.onIndexChanged(currentPage, true),
-    );
+    scheduleMicrotask(reloadVisible);
   }
 
-  int currentPage = 0;
-  late final StreamSubscription<ReaderSnapshot> _pages;
-  int get count => imageLoadNotifier.source.snapshot.length;
-  ChapterController? get chapters => imageLoadNotifier.session.chapters;
-  bool get atStart => readerDirectory == ReaderDirection.ttb
-      ? _firstVisible == 0
-      : currentPage == 0;
-  bool get atEnd =>
-      !imageLoadNotifier.source.snapshot.hasNext ||
-          imageLoadNotifier.source.snapshot.indexed
-      ? (readerDirectory == ReaderDirection.ttb
-            ? _lastVisible == count - 1
-            : _getDisplayIndex(currentPage) == displayPageCount - 1)
-      : false;
-  int _firstVisible = -1;
-  int _lastVisible = -1;
-
+  final ReaderLoaderNotifier imageLoadNotifier;
+  final SettingService settingService;
+  final ValueListenable<SiteSettings> siteSettings;
   final ItemScrollController listController = ItemScrollController();
   final ItemPositionsListener listPositionsListener =
       ItemPositionsListener.create();
-  late final PageController pageController;
-  final SettingService settingService;
-  final ValueListenable<SiteSettings> siteSettings;
   final PhotoViewController photoViewController = PhotoViewController();
+  late PageController pageController;
+  late final Listenable _settings;
+  late final StreamSubscription<ReaderSnapshot> _pages;
 
-  int _isForwardDirection = 0;
+  late ReaderLayout layout;
+  late int currentPage;
+  int? _lastVisible;
+  bool isForwardDirection = true;
+  bool _disposed = false;
+
+  ChapterController? get chapters => imageLoadNotifier.session.chapters;
+  ReaderSnapshot get snapshot => imageLoadNotifier.source.snapshot;
+  int get count => snapshot.length;
+  ReaderDirection get readerDirectory => layout.direction;
+  int get displayPageCount => layout.displayPageCount(count);
+  int get _displayIndex => layout.displayIndexOf(currentPage);
+  bool get atStart => _displayIndex == 0;
+  bool get atEnd =>
+      (snapshot.indexed || !snapshot.hasNext) &&
+      (readerDirectory == ReaderDirection.ttb
+          ? (_lastVisible ?? currentPage) == count - 1
+          : _displayIndex == displayPageCount - 1);
+
+  ReaderLayout _settingsLayout() => ReaderLayout(
+    siteSettings.value.direction(settingService),
+    settingService.displayType.value,
+  );
+  PageController _controller() =>
+      PageController(initialPage: _displayIndex, keepPage: false);
+
+  void _updateSettings() {
+    final next = _settingsLayout();
+    if (layout.type != next.type || layout.direction != next.direction) {
+      layout = next;
+      _lastVisible = null;
+      final old = pageController;
+      pageController = _controller();
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+    reloadVisible();
+    notifyListeners();
+  }
+
+  void reloadVisible() {
+    if (!_disposed) {
+      unawaited(
+        imageLoadNotifier.onIndexChanged(
+          currentPage,
+          isForwardDirection,
+          lastVisible: _lastVisible,
+        ),
+      );
+    }
+  }
 
   void jumpToPage(int index) {
-    final displayIndex = _getDisplayIndex(index);
+    if (index < 0 || index >= count) return;
     if (pageController.hasClients) {
-      pageController.jumpToPage(displayIndex);
-    }
-    if (listController.isAttached) {
+      final page = layout.displayIndexOf(index);
+      if (page == _displayIndex) {
+        _select(index);
+      } else {
+        pageController.jumpToPage(page);
+      }
+    } else if (listController.isAttached) {
       listController.jumpTo(index: index);
     }
   }
 
   void _syncCurrentPageFromList() {
-    if (!listController.isAttached) return;
-    final positions = listPositionsListener.itemPositions.value;
-    if (positions.isEmpty) return;
-    final visible = positions
+    if (readerDirectory != ReaderDirection.ttb || !listController.isAttached) {
+      return;
+    }
+    final visible = listPositionsListener.itemPositions.value
         .where((p) => p.itemLeadingEdge < 1 && p.itemTrailingEdge > 0)
         .map((p) => p.index);
     if (visible.isEmpty) return;
     final first = visible.reduce(math.min);
     final last = visible.reduce(math.max);
-    if (first == _firstVisible && last == _lastVisible) return;
-    _firstVisible = first;
+    if (first == currentPage && last == _lastVisible) return;
     _lastVisible = last;
-    onPageIndexChanged(first);
+    _select(first);
   }
 
-  void onPageIndexChanged(int index) {
-    final realIndex = _getRealIndex(index);
-    if (realIndex >= count) {
-      return;
-    }
-
-    if ((realIndex - currentPage).abs() == 1) {
-      // 跳页不作为翻页
-      if (realIndex > currentPage) {
-        _isForwardDirection = math.max(2, _isForwardDirection + 1);
-      } else {
-        _isForwardDirection = math.min(-3, _isForwardDirection - 1);
-      }
-    }
-    currentPage = realIndex;
-    imageLoadNotifier.onIndexChanged(realIndex, isForwardDirection);
+  void _select(int index) {
+    if (index != currentPage) isForwardDirection = index > currentPage;
+    currentPage = index;
+    reloadVisible();
     notifyListeners();
   }
 
-  void toNextPage() {
-    final displayIndex = _getDisplayIndex(currentPage);
-
-    if (displayIndex < displayPageCount - 1) {
-      jumpToPage(_getRealIndex(displayIndex + 1));
-    }
+  void onPageIndexChanged(int page) {
+    final indices = layout.imageIndicesOf(page, count);
+    if (indices.isEmpty || indices.contains(currentPage)) return;
+    _select(indices.first);
   }
 
-  void toPreviousPage() {
-    final displayIndex = _getDisplayIndex(currentPage);
-    if (displayIndex - 1 >= 0) {
-      jumpToPage(_getRealIndex(displayIndex - 1));
-      return;
-    }
+  void _move(int delta) {
+    final indices = layout.imageIndicesOf(_displayIndex + delta, count);
+    if (indices.isNotEmpty) jumpToPage(indices.first);
   }
 
-  bool isSingleWidget(int index) {
-    switch (displayType) {
-      case ReaderDisplayType.double: // 普通双面多出一面
-        return count.isOdd && index == displayPageCount - 1;
-      case ReaderDisplayType.doubleCover: // 封面双面的封面和多出的一面
-        return index == 0 || (count.isEven && index == displayPageCount - 1);
-      case ReaderDisplayType.single: // 单面
-        return true;
-    }
-  }
-
-  int _getRealIndex(int index) {
-    if (readerDirectory == ReaderDirection.ttb) {
-      return index;
-    }
-    if (displayType == ReaderDisplayType.single) {
-      return index;
-    } else if (displayType == ReaderDisplayType.double) {
-      return index * 2;
-    } else if (displayType == ReaderDisplayType.doubleCover) {
-      return math.max((index - 1) * 2 + 1, 0);
-    }
-    return 0;
-  }
-
-  int _getDisplayIndex(int index) {
-    if (readerDirectory == ReaderDirection.ttb) {
-      return index;
-    }
-    switch (displayType) {
-      case ReaderDisplayType.double:
-        return index ~/ 2;
-      case ReaderDisplayType.doubleCover:
-        return (index + 1) ~/ 2;
-      case ReaderDisplayType.single:
-        return index;
-    }
-  }
-
-  int get displayPageCount {
-    if (readerDirectory == ReaderDirection.ttb) {
-      return count;
-    }
-    switch (displayType) {
-      case ReaderDisplayType.double:
-        return (count / 2).ceil();
-      case ReaderDisplayType.doubleCover:
-        return 1 + (count / 2).floor();
-      case ReaderDisplayType.single:
-        return count;
-    }
-  }
-
-  ReaderDirection get readerDirectory =>
-      siteSettings.value.direction(settingService);
-
-  ReaderDisplayType get displayType => settingService.displayType.value;
-
-  bool get isForwardDirection => _isForwardDirection >= 0;
+  void toNextPage() => _move(1);
+  void toPreviousPage() => _move(-1);
 
   @override
   void dispose() {
+    _disposed = true;
+    _settings.removeListener(_updateSettings);
     unawaited(_pages.cancel());
     listPositionsListener.itemPositions.removeListener(
       _syncCurrentPageFromList,
     );
-    super.dispose();
     pageController.dispose();
     photoViewController.dispose();
+    super.dispose();
   }
 }

@@ -6,9 +6,10 @@ import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
-import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/reader/image_resolver.dart';
+import 'package:catweb/data/reader/reader_layout.dart';
+import 'package:catweb/data/reader/reader_quality_selector.dart';
 import 'package:catweb/data/reader/reader_session.dart';
 import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
@@ -29,10 +30,10 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       session: session,
       quality: () => settingService.imageQuality.value,
     );
-    _loader = ResourceLoader<int, ImageResult>(
+    _loader = ResourceLoader<int, ReaderQualitySelector>(
       source: _source,
       maxConcurrency: 1,
-      retention: ResourceRetention.memory,
+      retention: ResourceRetention.whileReferenced,
       failureMapper: const _ReaderFailureMapper(),
     );
   }
@@ -42,14 +43,16 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
   final SettingService settingService;
   final ValueListenable<SiteSettings> siteSettings;
   late final _ReaderImageSource _source;
-  late final ResourceLoader<int, ImageResult> _loader;
-  final Map<int, ResourceHandle<int, ImageResult>> _handles = {};
-  final Map<int, StreamSubscription<ResourceSnapshot<ImageResult>>>
+  late final ResourceLoader<int, ReaderQualitySelector> _loader;
+  final Map<int, ResourceHandle<int, ReaderQualitySelector>> _handles = {};
+  final Map<int, StreamSubscription<ResourceSnapshot<ReaderQualitySelector>>>
   _subscriptions = {};
   final Map<int, ResourceSnapshot<ImageResult>> _states = {};
 
-  bool readerIsForward = true;
-  int currentIndex = 0;
+  final _inactive = <int>{};
+  int _window = 0;
+  @visibleForTesting
+  int get inactiveCount => _inactive.length;
   bool _disposed = false;
 
   ResourceSnapshot<ImageResult> stateAt(int index) =>
@@ -71,7 +74,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       // Saving owns a separate reference so page navigation cannot cancel it.
       final metadata = _loader.acquire(index, priority: 0);
       try {
-        selected = await metadata.result;
+        selected = (await metadata.result).image;
       } finally {
         await metadata.release();
       }
@@ -81,11 +84,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       throw StateError('Image is unavailable');
     }
     final handle = session.repository.acquire(
-      ImageResourceDescriptor.fromUrl(
-        selected.url!,
-        processingContext: selected.processingContext,
-        cacheKey: '${selected.cacheKey ?? selected.url}:${selected.url}',
-      ),
+      ImageResourceDescriptor.fromImage(selected, ImageResourceVariant.reader),
       variant: ImageResourceVariant.reader,
     );
     try {
@@ -95,102 +94,148 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     }
   }
 
+  ReaderQualitySelector? _quality(int index) =>
+      switch (_handles[index]?.state) {
+        ResourceSuccess<ReaderQualitySelector>(:final value) => value,
+        _ => null,
+      };
+
   bool canLoadQuality(int index, ImageQuality quality) =>
-      _source.canLoadQuality(index, quality);
+      _quality(index)?.canLoad(quality) ?? false;
 
   void loadQuality(int index, ImageQuality quality) {
-    if (_disposed || !canLoadQuality(index, quality)) return;
-    _source.selectedQualities[index] = quality;
-    _states[index] = ResourceSnapshot.success(_source.selectedImage(index));
+    final choice = _quality(index);
+    if (_disposed || choice == null || !choice.canLoad(quality)) return;
+    choice.selected = quality;
+    _states[index] = ResourceSnapshot.success(choice.image);
     notifyListeners();
   }
 
   void refresh(int index) {
     if (_disposed || !_handles.containsKey(index)) return;
-    _source.refresh(index);
+    _source.refresh(index, _quality(index)?.selected);
     _loader.refresh(index);
   }
 
   ResourceSnapshot<ImageResult> _selectedState(
-    int index,
-    ResourceSnapshot<ImageResult> state,
-  ) => state is ResourceSuccess<ImageResult>
-      ? ResourceSnapshot.success(_source.selectedImage(index))
-      : state;
+    ResourceSnapshot<ReaderQualitySelector> state,
+  ) => switch (state) {
+    ResourceSuccess(:final value) => ResourceSnapshot.success(value.image),
+    ResourceFailure(:final failure) => ResourceSnapshot.failure(failure),
+    ResourceLoading(:final progress) => ResourceSnapshot.loading(progress),
+    ResourceIdle() => const ResourceSnapshot.idle(),
+  };
 
-  Future<void> onIndexChanged(int index, bool isForward) async {
-    if (_disposed) return;
-    readerIsForward = isForward;
-    currentIndex = index;
-    final singlePage =
-        siteSettings.value.direction(settingService) == ReaderDirection.ttb ||
-        settingService.displayType.value == ReaderDisplayType.single ||
-        (settingService.displayType.value == ReaderDisplayType.doubleCover &&
-            index == 0);
-    final visibleCount = singlePage ? 1 : 2;
-    if (isForward) {
-      var guard = 0;
-      while (!_disposed &&
-          source.snapshot.hasNext &&
-          source.snapshot.failure == null &&
-          source.snapshot.loadedCount == source.snapshot.length &&
-          currentIndex + visibleCount + preloadCount >=
-              source.snapshot.length &&
-          guard < 8) {
-        guard++;
-        final loaded = source.snapshot.length;
-        await source.ensureIndex(loaded);
-        if (source.snapshot.length == loaded) break;
-      }
-      if (_disposed) return;
-    }
-    final direction = isForward ? 1 : -1;
-    final requiredIndices = <int>{
-      for (var offset = 0; offset < visibleCount; offset++)
-        if (currentIndex + offset < source.snapshot.length)
-          currentIndex + offset,
-    };
-    for (var distance = 0; distance <= preloadCount; distance++) {
-      final target = currentIndex + direction * distance;
-      if (target >= 0 && target < source.snapshot.length) {
-        requiredIndices.add(target);
+  void _drop(int index) {
+    _inactive.remove(index);
+    _states.remove(index);
+    _source.forget(index);
+    unawaited(_subscriptions.remove(index)?.cancel());
+    unawaited(_handles.remove(index)?.release());
+  }
+
+  void _schedule(Set<int> requiredIndices, List<int> visible) {
+    for (final index in _handles.keys.toList()) {
+      if (requiredIndices.contains(index)) {
+        _inactive.remove(index);
+      } else if (_quality(index) != null) {
+        _inactive.add(index);
+      } else {
+        _drop(index);
       }
     }
-
-    for (final entry in _handles.entries.toList(growable: false)) {
-      if (!requiredIndices.contains(entry.key)) {
-        await _subscriptions.remove(entry.key)?.cancel();
-        await entry.value.release();
-        if (_disposed) return;
-        _handles.remove(entry.key);
-      }
+    while (_inactive.length > 100) {
+      _drop(_inactive.first);
     }
-
     for (final target in requiredIndices) {
-      final distance = (target - currentIndex).abs();
+      final priority = target < visible.first
+          ? visible.first - target
+          : target > visible.last
+          ? target - visible.last
+          : 0;
       final existing = _handles[target];
       if (existing != null) {
-        existing.reprioritize(distance);
+        existing.reprioritize(priority);
         continue;
       }
-      final handle = _loader.acquire(target, priority: distance);
+      final handle = _loader.acquire(target, priority: priority);
       _handles[target] = handle;
-      _states[target] = _selectedState(target, handle.state);
+      _states[target] = _selectedState(handle.state);
       _subscriptions[target] = handle.states.listen((state) {
-        if (_disposed) return;
-        _states[target] = _selectedState(target, state);
+        if (_disposed || _handles[target] != handle) return;
+        _states[target] = _selectedState(state);
         notifyListeners();
       });
     }
-    if (!_disposed) notifyListeners();
+    notifyListeners();
+  }
+
+  Future<void> onIndexChanged(
+    int index,
+    bool isForward, {
+    int? lastVisible,
+  }) async {
+    if (_disposed) return;
+    final generation = ++_window;
+    final layout = ReaderLayout(
+      siteSettings.value.direction(settingService),
+      settingService.displayType.value,
+    );
+    while (!_disposed && generation == _window) {
+      final snapshot = source.snapshot;
+      final visible = layout.imageIndicesOf(
+        layout.displayIndexOf(index),
+        snapshot.length,
+      );
+      if (visible.isEmpty) return;
+      if (lastVisible != null && layout.direction == ReaderDirection.ttb) {
+        for (var i = index + 1; i <= lastVisible && i < snapshot.length; i++) {
+          visible.add(i);
+        }
+      }
+      final requiredIndices = visible.toSet();
+      for (var distance = 1; distance <= preloadCount; distance++) {
+        final target = isForward
+            ? visible.last + distance
+            : visible.first - distance;
+        if (target >= 0 && target < snapshot.length) {
+          requiredIndices.add(target);
+        }
+      }
+      _schedule(requiredIndices, visible);
+      if (snapshot.indexed ||
+          !snapshot.hasNext ||
+          snapshot.failure != null ||
+          visible.last + preloadCount + 1 < snapshot.length) {
+        return;
+      }
+      // 先发出可见图片请求，随后补充顺序分页；过期窗口不会继续追加。
+      await source.ensureIndex(snapshot.length);
+      if (source.snapshot.length == snapshot.length) return;
+    }
+  }
+
+  Future<void> retryPage() async {
+    await source.retry();
+    if (_disposed || source.snapshot.failure != null) return;
+    for (final index in _states.keys.toList()) {
+      if (_states[index] case ResourceFailure(:final failure)
+          when failure.error is _MissingPage) {
+        _handles[index]?.retry();
+      }
+    }
   }
 
   void retry(int index) {
     if (_disposed || !_handles.containsKey(index)) return;
     if (_states[index] case ResourceFailure<ImageResult>(:final failure)
         when failure.retryable) {
-      _source.refresh(index);
-      _handles[index]!.retry();
+      if (failure.error is _MissingPage) {
+        unawaited(retryPage());
+      } else {
+        _source.refresh(index, null);
+        _handles[index]!.retry();
+      }
     }
   }
 
@@ -212,6 +257,10 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
 
 /// Reader pages can temporarily return a failure document or omit image URLs.
 /// Allow the existing manual retry action to fetch and parse the page again.
+final class _MissingPage extends ParserException {
+  const _MissingPage(super.message);
+}
+
 final class _ReaderFailureMapper implements LoadFailureMapper {
   const _ReaderFailureMapper();
 
@@ -230,7 +279,8 @@ final class _ReaderFailureMapper implements LoadFailureMapper {
   }
 }
 
-final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
+final class _ReaderImageSource
+    implements ResourceSource<int, ReaderQualitySelector> {
   _ReaderImageSource({
     required this.source,
     required this.session,
@@ -240,15 +290,14 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
   final ReaderSource source;
   final ReaderSession session;
   final ImageQuality Function() quality;
-  final Set<int> _refreshIndices = {};
-  final Map<int, ImageReaderResult> _results = {};
-  final Map<int, ImageQuality> selectedQualities = {};
-  final Map<int, ImageQuality> _initialQualities = {};
+  final _refresh = <int, ImageQuality>{};
 
-  void refresh(int index) => _refreshIndices.add(index);
+  void refresh(int index, ImageQuality? selected) =>
+      _refresh[index] = selected ?? quality();
+  void forget(int index) => _refresh.remove(index);
 
   @override
-  Future<ResourceLoadResult<ImageResult>> load(
+  Future<ResourceLoadResult<ReaderQualitySelector>> load(
     int index,
     CancellationScope cancellation,
     void Function(ResourceProgress progress) onProgress,
@@ -260,71 +309,26 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
       item = source.itemAt(index);
     }
     if (item == null) {
-      throw StateError('Item $index is unavailable after loading its page');
+      throw _MissingPage(
+        source.snapshot.failure?.displayMessage ?? '无法加载第${index + 1}张图片所在的分页',
+      );
     }
-    final refreshing = _refreshIndices.remove(index);
+    final override = _refresh.remove(index);
+    final refreshing = override != null;
     final result = await ImageResolver(session.executor)
         .resolve(item.target, cancellation, refresh: refreshing);
     cancellation.throwIfCancelled();
-    _results[index] = result;
-    _initialQualities[index] = quality();
-    final selected = selectedImage(index);
+    final choice = ReaderQualitySelector(result, override ?? quality());
+    final selected = choice.image;
     if (refreshing && selected.url?.trim().isNotEmpty == true) {
       session.repository.refresh(
-        ImageResourceDescriptor.fromUrl(
-          selected.url!,
-          processingContext: selected.processingContext,
-          cacheKey: '${selected.cacheKey ?? selected.url}:${selected.url}',
+        ImageResourceDescriptor.fromImage(
+          selected,
+          ImageResourceVariant.reader,
         ),
         variant: ImageResourceVariant.reader,
       );
     }
-    return ResourceLoadResult(selected);
-  }
-
-  ImageResult selectedImage(int index) => _selectImage(
-    _results[index]!,
-    selectedQualities[index] ?? _initialQualities[index]!,
-  );
-
-  bool canLoadQuality(int index, ImageQuality target) {
-    final result = _results[index];
-    if (result == null || target == ImageQuality.defaultQ) return false;
-    final candidate = target == ImageQuality.original
-        ? result.rawImage
-        : result.largerImage;
-    if (candidate?.url?.trim().isNotEmpty != true) return false;
-    final current = selectedImage(index);
-    // A URL shared by multiple slots already has the highest of their qualities.
-    final currentRank = [
-      result.image,
-      result.largerImage,
-      result.rawImage,
-    ].lastIndexWhere((image) => image?.url == current.url);
-    return target.index > currentRank && candidate!.url != current.url;
-  }
-
-  ImageResult _selectImage(ImageReaderResult result, ImageQuality selected) {
-    final candidates = switch (selected) {
-      ImageQuality.original => [
-        result.rawImage,
-        result.largerImage,
-        result.image,
-      ],
-      ImageQuality.larger => [
-        result.largerImage,
-        result.image,
-        result.rawImage,
-      ],
-      ImageQuality.defaultQ => [
-        result.image,
-        result.largerImage,
-        result.rawImage,
-      ],
-    };
-    for (final image in candidates) {
-      if (image?.url?.trim().isNotEmpty == true) return image!;
-    }
-    return const ImageResult();
+    return ResourceLoadResult(choice);
   }
 }

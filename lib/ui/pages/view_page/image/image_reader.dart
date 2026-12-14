@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math';
 import 'dart:ui';
 
 import 'package:bot_toast/bot_toast.dart';
@@ -272,7 +271,7 @@ class _ImageReaderTrailing extends HookWidget {
   }
 }
 
-class _ImageReaderImage extends HookWidget {
+class _ImageReaderImage extends StatelessWidget {
   const _ImageReaderImage({required this.onImageCenterTap});
 
   final VoidCallback onImageCenterTap;
@@ -280,12 +279,7 @@ class _ImageReaderImage extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final readController = context.watch<ReaderNotifier>();
-    final settingService = context.read<SettingService>();
-    final overrides = useValueListenable(
-      context.read<SiteService>().siteSettings,
-    );
-    final globalDirection = useValueListenable(settingService.readerDirectory);
-    final readerDirectory = overrides.readerDirection ?? globalDirection;
+    final readerDirectory = readController.readerDirectory;
 
     return switch (readerDirectory) {
       ReaderDirection.ttb => GestureDetector(
@@ -303,14 +297,19 @@ class _ImageReaderImage extends HookWidget {
         ),
       ),
       ReaderDirection.ltr || ReaderDirection.rtl => PhotoViewGallery.builder(
+        key: ObjectKey(readController.pageController),
         reverse: readerDirectory == ReaderDirection.rtl,
         pageController: readController.pageController,
         onPageChanged: readController.onPageIndexChanged,
         itemCount: readController.displayPageCount,
         builder: (context, index) {
-          return readController.isSingleWidget(index)
-              ? _buildSinglePageImage(context, index)
-              : _buildDoublePageImage(context, index);
+          final images = readController.layout.imageIndicesOf(
+            index,
+            readController.count,
+          );
+          return images.length == 1
+              ? _buildSinglePageImage(context, images.first)
+              : _buildDoublePageImage(context, images);
         },
       ),
     };
@@ -318,16 +317,9 @@ class _ImageReaderImage extends HookWidget {
 
   PhotoViewGalleryPageOptions _buildSinglePageImage(
     BuildContext context,
-    int index,
+    int readIndex,
   ) {
     final controller = context.read<ReaderNotifier>();
-    final settingService = context.read<SettingService>();
-
-    final int readIndex = switch (settingService.displayType.value) {
-      ReaderDisplayType.double => index * 2,
-      ReaderDisplayType.doubleCover => max((index - 1) * 2 + 1, 0),
-      ReaderDisplayType.single => index,
-    };
     return PhotoViewGalleryPageOptions.customChild(
       minScale: 1.0,
       maxScale: 5.0,
@@ -352,15 +344,8 @@ class _ImageReaderImage extends HookWidget {
 
   PhotoViewGalleryPageOptions _buildDoublePageImage(
     BuildContext context,
-    int index,
+    List<int> images,
   ) {
-    final settingService = context.read<SettingService>();
-    final realIndex = switch (settingService.displayType.value) {
-      ReaderDisplayType.double => index * 2,
-      ReaderDisplayType.doubleCover => max((index - 1) * 2 + 1, 0),
-      ReaderDisplayType.single => throw ArgumentError('displayType is single'),
-    };
-
     final notifier = context.read<ReaderNotifier>();
 
     return PhotoViewGalleryPageOptions.customChild(
@@ -376,9 +361,8 @@ class _ImageReaderImage extends HookWidget {
           canZoom: true,
           child: Row(
             children: [
-              // TODO 空检查
-              Expanded(child: ImageViewer(index: realIndex)),
-              Expanded(child: ImageViewer(index: realIndex + 1)),
+              for (final index in images)
+                Expanded(child: ImageViewer(index: index)),
             ],
           ),
         ),

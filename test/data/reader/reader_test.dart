@@ -1,0 +1,318 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/controller/site.dart';
+import 'package:catweb/data/demo_sites/jmcomic_definition.dart';
+import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/loading/paged_loader.dart';
+import 'package:catweb/data/media/image_repository.dart';
+import 'package:catweb/data/models/ffi/result/base.dart';
+import 'package:catweb/data/models/ffi/result/result.dart';
+import 'package:catweb/data/models/gallery_models.dart';
+import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/reader/reader_layout.dart';
+import 'package:catweb/data/reader/reader_quality_selector.dart';
+import 'package:catweb/data/reader/reader_session.dart';
+import 'package:catweb/data/reader/reader_source.dart';
+import 'package:catweb/data/site_runtime/runtime_contracts.dart';
+import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
+import 'package:catweb/data/site_runtime/site_executor.dart';
+import 'package:catweb/data/site_runtime/site_page_source.dart';
+import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
+import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
+import 'package:dio/dio.dart';
+import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'static_source.dart';
+
+class _Site extends Fake implements SiteService {
+  @override
+  final siteSettings = ValueNotifier(const SiteSettings(preloadCount: 0));
+}
+
+class _Executor implements SiteExecutor {
+  @override
+  final site = const SiteCompiler().compile(buildJmcomicDefinition('test'));
+  final calls = <String>[];
+  Completer<void>? block;
+  @override
+  Future<ExecutionResult<T>> execute<T>(
+    SiteOperation<T> operation,
+    CancellationScope cancellation,
+  ) async {
+    final id = operation.context.variables['idcode'].toString();
+    calls.add(id);
+    if (block case final gate?) {
+      block = null;
+      await gate.future;
+    }
+    final data = switch (operation.endpointId) {
+      'jm-album' => const DetailParserResult(
+        groups: [
+          DetailGroupItem(target: 'a'),
+          DetailGroupItem(target: 'b'),
+          DetailGroupItem(target: 'c'),
+        ],
+        envs: [],
+        errors: [],
+      ),
+      'jm-chapter' => DetailParserResult(
+        previews: [
+          for (var i = 0; i < (id == 'b' ? 1 : 2); i++)
+            DetailPreviewItem(target: '$id$i'),
+        ],
+        envs: [],
+        errors: [],
+      ),
+      _ => ImageReaderResult(
+        image: ImageResult(url: 'https://test/$id'),
+        envs: [],
+        errors: [],
+      ),
+    };
+    return ExecutionResult(
+      data: data as T,
+      context: operation.context,
+      response: RawResponse(statusCode: 200, body: Uint8List(0)),
+      isLast: true,
+    );
+  }
+}
+
+void main() {
+  test('所有布局都能往返映射，封面、单数尾页及空集合不越界', () {
+    for (final direction in ReaderDirection.values) {
+      for (final type in ReaderDisplayType.values) {
+        final layout = ReaderLayout(direction, type);
+        for (var n = 0; n < 11; n++) {
+          final images = <int>[];
+          for (var p = 0; p < layout.displayPageCount(n); p++) {
+            final pair = layout.imageIndicesOf(p, n);
+            if (direction == ReaderDirection.ttb ||
+                type == ReaderDisplayType.single ||
+                (type == ReaderDisplayType.doubleCover && p == 0)) {
+              expect(pair, hasLength(1));
+            }
+            for (final i in pair) {
+              expect(layout.displayIndexOf(i), p);
+            }
+            images.addAll(pair);
+          }
+          expect(images, List.generate(n, (i) => i));
+          expect(layout.imageIndicesOf(layout.displayPageCount(n), n), isEmpty);
+        }
+      }
+    }
+  });
+
+  test('画质回退和同地址去重', () {
+    const a = ImageResult(url: 'a');
+    const b = ImageResult(url: 'b');
+    final choice = ReaderQualitySelector(
+      const ImageReaderResult(
+        image: a,
+        largerImage: b,
+        rawImage: b,
+        envs: [],
+        errors: [],
+      ),
+      ImageQuality.defaultQ,
+    );
+    expect(choice.canLoad(ImageQuality.original), isTrue);
+    choice.selected = ImageQuality.larger;
+    expect(choice.canLoad(ImageQuality.original), isFalse);
+    expect(
+      ReaderQualitySelector(
+        const ImageReaderResult(image: a, envs: [], errors: []),
+        ImageQuality.original,
+      ).image,
+      a,
+    );
+  });
+
+  late SettingService settings;
+  late _Executor executor;
+  late ImageRepository repository;
+  late _Site site;
+  late Dio dio;
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    settings = SettingService(await SharedPreferences.getInstance());
+    site = _Site();
+    executor = _Executor();
+    dio = Dio();
+    repository = ImageRepository(
+      siteId: 'test',
+      dio: dio,
+      cacheOptions: CacheOptions(store: MemCacheStore()),
+      maxConcurrency: 1,
+    );
+  });
+  tearDown(() async {
+    await repository.dispose();
+    settings.dispose();
+    site.siteSettings.dispose();
+    dio.close(force: true);
+  });
+
+  Future<ReaderLoaderNotifier> loader() async {
+    final pages = PagedLoader(
+      source: StaticSource([
+        for (var i = 0; i < 105; i++)
+          GalleryItemModel(DetailPreviewItem(target: '$i')),
+      ]),
+    );
+    await pages.loadInitial();
+    final reader = ReaderLoaderNotifier(
+      session: ReaderSession(
+        initialSource: PagedReaderSource(
+          pages,
+          const EndpointRule(
+            id: 'reader',
+            name: 'reader',
+            source: EndpointSource.script(source: 'return {};'),
+            config: EndpointConfig.reader(),
+          ),
+          RequestContext(),
+        ),
+        initialIndex: 0,
+        executor: executor,
+        repository: repository,
+      ),
+      settingService: settings,
+      siteSettings: site.siteSettings,
+    );
+    addTearDown(() async {
+      reader.dispose();
+      await reader.session.dispose();
+    });
+    return reader;
+  }
+
+  test('快速返回已取消的同一下标仍能完成，新请求不受旧结果影响', () async {
+    final reader = await loader();
+    final gate = executor.block = Completer<void>();
+    await reader.onIndexChanged(0, true);
+    await reader.onIndexChanged(2, true);
+    await reader.onIndexChanged(0, false);
+    gate.complete();
+    await Future<void>.delayed(Duration.zero);
+    expect(reader.imageAt(0)?.url, 'https://test/0');
+    expect(reader.imageAt(2), isNull);
+    expect(executor.calls, ['0', '0']);
+  });
+
+  test('阅读器只保留 100 个非活动解析结果，双页同时加载可见图', () async {
+    final reader = await loader();
+    for (var i = 0; i < 105; i++) {
+      await reader.onIndexChanged(i, true);
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(reader.inactiveCount, 100);
+    expect(reader.imageAt(0), isNull);
+    expect(reader.imageAt(104), isNotNull);
+    settings.displayType.value = ReaderDisplayType.double;
+    await reader.onIndexChanged(1, false);
+    await Future<void>.delayed(Duration.zero);
+    expect(reader.imageAt(0), isNotNull);
+    expect(reader.imageAt(1), isNotNull);
+  });
+
+  test('保存独立持有下载任务，翻页不会取消', () async {
+    final reader = await loader();
+    final gate = Completer<void>();
+    final started = Completer<void>();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          started.complete();
+          await gate.future;
+          handler.resolve(
+            Response<Uint8List>(
+              requestOptions: options,
+              statusCode: 200,
+              data: Uint8List.fromList([1, 2]),
+            ),
+          );
+        },
+      ),
+    );
+    await reader.onIndexChanged(0, true);
+    final saving = reader.loadImage(0);
+    await started.future;
+    await reader.onIndexChanged(2, true);
+    gate.complete();
+    final saved = await saving;
+    expect(saved.url, 'https://test/0');
+    expect(saved.bytes, [1, 2]);
+  });
+
+  testWidgets('单页章提供两侧按钮，切章后重置进度，切换布局保留当前图片', (tester) async {
+    final outline = PagedLoader<GalleryEntry>(
+      source: MappedSitePageSource<DetailParserResult, GalleryEntry>(
+        executor: executor,
+        endpointId: 'jm-album',
+        itemsOf: (data, ctx) => GalleryPageModel(data, ctx).groups,
+      ),
+    );
+    await outline.loadInitial();
+    addTearDown(outline.dispose);
+    final session = await ReaderSessionFactory(executor, repository)
+        .openChapter(
+          parent: outline,
+          chapter: executor.site.endpoint('jm-chapter'),
+          context: RequestContext(),
+          index: 1,
+        );
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          handler.reject(DioException(requestOptions: options));
+        },
+      ),
+    );
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<SettingService>.value(value: settings),
+          Provider<SiteService>.value(value: site),
+        ],
+        child: CupertinoApp(home: ImageReader(session: session)),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('上一章'), findsOneWidget);
+    expect(find.text('下一章'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('重试'), findsWidgets);
+    await tester.tapAt(const Offset(400, 140));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 250));
+    await tester.tap(find.text('下一章'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('1 / 2'), findsOneWidget);
+    expect(find.text('下一章'), findsNothing);
+    await tester.tapAt(const Offset(80, 260));
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('2 / 2'), findsOneWidget);
+    settings.displayType.value = ReaderDisplayType.double;
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('2 / 2'), findsOneWidget);
+    expect(find.text('上一章'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+}

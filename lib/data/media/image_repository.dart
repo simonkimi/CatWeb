@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
+import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/site_runtime/json_values.dart';
 import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -21,6 +22,18 @@ final class ImageResourceDescriptor {
     required this.cacheIdentity,
     this.processingContext = const {},
   });
+
+  /// 画质可能共用规则缓存键，阅读图同时按实际地址去重。
+  factory ImageResourceDescriptor.fromImage(
+    ImageResult image,
+    ImageResourceVariant variant,
+  ) => ImageResourceDescriptor.fromUrl(
+    image.url ?? '',
+    processingContext: image.processingContext,
+    cacheKey: variant == ImageResourceVariant.reader
+        ? '${image.cacheKey ?? image.url}:${image.url}'
+        : image.cacheKey,
+  );
 
   /// 从字符串 URL 创建描述；未指定 [cacheKey] 时使用 URL 作为缓存身份。
   factory ImageResourceDescriptor.fromUrl(

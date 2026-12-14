@@ -36,7 +36,9 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     _scrollController = ScrollController()..addListener(_loadVisible);
     _reader = context.read<ReaderNotifier>()..addListener(_revealCurrent);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _revealCurrent();
+      if (!mounted) return;
+      _revealCurrent();
+      _loadVisible();
     });
   }
 

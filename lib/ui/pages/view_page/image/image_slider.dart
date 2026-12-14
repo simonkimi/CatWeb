@@ -15,6 +15,11 @@ class CupertinoImageSlider extends HookWidget {
     final ReaderNotifier controller = context.watch();
 
     final pageCount = controller.count;
+    final snapshot = controller.snapshot;
+    final total = snapshot.totalCount;
+    final label = total == null
+        ? '已加载 ${_grouped(pageCount)}'
+        : _grouped(total);
     final currentDisplay = isChanging.value
         ? changeValue.value
         : controller.currentPage;
@@ -32,10 +37,20 @@ class CupertinoImageSlider extends HookWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          if (snapshot.failure != null)
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: () async {
+                final loader = controller.imageLoadNotifier;
+                await loader.retryPage();
+                if (context.mounted) controller.reloadVisible();
+              },
+              child: const Text('分页加载失败，点击重试'),
+            ),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              '${_grouped(currentDisplay + 1)} / ${_grouped(pageCount)}',
+              '${_grouped(currentDisplay + 1)} / $label',
               style: TextStyle(
                 color: CupertinoColors.white.withValues(
                   alpha: isChanging.value ? 0.92 : 0.6,

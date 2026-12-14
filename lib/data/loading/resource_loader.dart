@@ -103,6 +103,7 @@ final class ResourceLoader<K, T> {
   final LoadFailureMapper failureMapper;
 
   final Map<K, _ResourceEntry<K, T>> _entries = {};
+  final _draining = <Future<T>>{};
   int _runningCount = 0;
   int _sequence = 0;
   int _handleId = 0;
@@ -223,8 +224,8 @@ final class ResourceLoader<K, T> {
         if (entry.handlePriorities.isEmpty &&
             (retention == ResourceRetention.whileReferenced ||
                 entry.state is! ResourceSuccess<T>)) {
+          if (identical(_entries[entry.key], entry)) _entries.remove(entry.key);
           await entry.close();
-          _entries.remove(entry.key);
         }
         _trigger();
       }
@@ -263,13 +264,18 @@ final class ResourceLoader<K, T> {
       return;
     }
     entry.queued = false;
+    // 快速翻回同一页时，新消费者不能附着到已取消的任务上。
+    if (identical(_entries[entry.key], entry)) _entries.remove(entry.key);
     final runningFuture = entry.completer?.future;
     entry.cancellation?.cancel('No resource consumers');
     if (entry.running && runningFuture != null) {
+      _draining.add(runningFuture);
       try {
         await runningFuture;
       } catch (_) {
         // Cancellation is the expected result of releasing the last handle.
+      } finally {
+        _draining.remove(runningFuture);
       }
       return;
     }
@@ -280,7 +286,6 @@ final class ResourceLoader<K, T> {
       );
     }
     await entry.close();
-    _entries.remove(entry.key);
   }
 
   /// 取消所有任务、等待运行中任务退出并释放内部状态流。
@@ -288,7 +293,10 @@ final class ResourceLoader<K, T> {
     if (_disposed) return;
     _disposed = true;
     final entries = _entries.values.toList(growable: false);
-    final running = <Future<void>>[];
+    final running = <Future<void>>[
+      for (final future in _draining)
+        future.then<void>((_) {}, onError: (_, _) {}),
+    ];
     for (final entry in entries) {
       entry.queued = false;
       entry.cancellation?.cancel('ResourceLoader disposed');

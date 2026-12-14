@@ -71,13 +71,8 @@ class _ImageLoaderState extends State<ImageLoader> {
   WidgetBuilder get innerImageBuilder =>
       widget.innerImageBuilder ?? _defaultWidgetBuilder;
 
-  ImageResourceDescriptor get _descriptor => ImageResourceDescriptor.fromUrl(
-    widget.model.url ?? '',
-    processingContext: widget.model.processingContext,
-    cacheKey: widget.variant == ImageResourceVariant.reader
-        ? '${widget.model.cacheKey ?? widget.model.url}:${widget.model.url}'
-        : widget.model.cacheKey,
-  );
+  ImageResourceDescriptor get _descriptor =>
+      ImageResourceDescriptor.fromImage(widget.model, widget.variant);
 
   @override
   void initState() {
