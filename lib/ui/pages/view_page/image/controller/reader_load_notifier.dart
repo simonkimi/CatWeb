@@ -7,64 +7,25 @@ import 'package:catweb/data/loading/resource_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
-import 'package:catweb/data/models/image_with_preview.dart';
 import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/reader/image_resolver.dart';
+import 'package:catweb/data/reader/reader_session.dart';
+import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
-import 'package:catweb/data/site_runtime/site_definition.dart';
-import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
-import 'package:catweb/network/runtime/site_session.dart';
 import 'package:flutter/foundation.dart';
-
-/// 阅读器访问分页预览项所需的最小接口。
-abstract interface class ReaderInfo<T extends ImageWithPreviewModel>
-    implements Listenable {
-  T? itemAt(int index);
-  int get itemCount;
-  int get loadedCount;
-  bool get hasNext;
-  bool get hasFailure;
-  Future<void> loadIndexModel(int index);
-
-  /// 在第一页之前插入内容，返回插入的图片数。普通画廊返回 0。
-  Future<int> loadBeforeStart();
-
-  /// 当前图片所属章节名。没有章节时返回 null。
-  String? chapterTitleAt(int index);
-
-  List<ReaderChapter> get chapters;
-
-  /// 清空已加载图片，从指定章节重新开始，返回新的阅读下标。
-  Future<int> openChapter(int index);
-
-  int? get startReadIndex;
-  ImageRepository get previewRepository;
-}
-
-/// 阅读器目录里的一章。
-final class ReaderChapter {
-  const ReaderChapter({required this.index, required this.title});
-
-  final int index;
-  final String title;
-}
 
 /// 协调阅读页解析请求和预加载资源优先级的控制器。
 ///
 /// 当前页优先级最高；移动方向变化时会重新计算窗口并释放窗口外 handle。
 final class ReaderLoaderNotifier extends ChangeNotifier {
   ReaderLoaderNotifier({
-    required this.readerInfo,
-    required this.endpoint,
-    required this.requestContext,
     required this.session,
     required this.settingService,
     required this.siteSettings,
   }) {
     _source = _ReaderImageSource(
-      readerInfo: readerInfo,
-      endpoint: endpoint,
-      requestContext: requestContext,
+      source: source,
       session: session,
       quality: () => settingService.imageQuality.value,
     );
@@ -76,10 +37,8 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     );
   }
 
-  final ReaderInfo<ImageWithPreviewModel> readerInfo;
-  final EndpointRule endpoint;
-  final RequestContext requestContext;
-  final SiteSession session;
+  final ReaderSession session;
+  late final ReaderSource source = session.source;
   final SettingService settingService;
   final ValueListenable<SiteSettings> siteSettings;
   late final _ReaderImageSource _source;
@@ -121,7 +80,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     if (selected.url?.trim().isNotEmpty != true) {
       throw StateError('Image is unavailable');
     }
-    final handle = readerInfo.previewRepository.acquire(
+    final handle = session.repository.acquire(
       ImageResourceDescriptor.fromUrl(
         selected.url!,
         processingContext: selected.processingContext,
@@ -172,26 +131,28 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     if (isForward) {
       var guard = 0;
       while (!_disposed &&
-          readerInfo.hasNext &&
-          !readerInfo.hasFailure &&
-          readerInfo.loadedCount == readerInfo.itemCount &&
-          currentIndex + visibleCount + preloadCount >= readerInfo.itemCount &&
+          source.snapshot.hasNext &&
+          source.snapshot.failure == null &&
+          source.snapshot.loadedCount == source.snapshot.length &&
+          currentIndex + visibleCount + preloadCount >=
+              source.snapshot.length &&
           guard < 8) {
         guard++;
-        final loaded = readerInfo.itemCount;
-        await readerInfo.loadIndexModel(loaded);
-        if (readerInfo.itemCount == loaded) break;
+        final loaded = source.snapshot.length;
+        await source.ensureIndex(loaded);
+        if (source.snapshot.length == loaded) break;
       }
       if (_disposed) return;
     }
     final direction = isForward ? 1 : -1;
     final requiredIndices = <int>{
       for (var offset = 0; offset < visibleCount; offset++)
-        if (currentIndex + offset < readerInfo.itemCount) currentIndex + offset,
+        if (currentIndex + offset < source.snapshot.length)
+          currentIndex + offset,
     };
     for (var distance = 0; distance <= preloadCount; distance++) {
       final target = currentIndex + direction * distance;
-      if (target >= 0 && target < readerInfo.itemCount) {
+      if (target >= 0 && target < source.snapshot.length) {
         requiredIndices.add(target);
       }
     }
@@ -221,22 +182,6 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
         notifyListeners();
       });
     }
-    if (!_disposed) notifyListeners();
-  }
-
-  Future<void> discardAll() async {
-    if (_disposed) return;
-    for (final subscription in _subscriptions.values) {
-      await subscription.cancel();
-    }
-    _subscriptions.clear();
-    for (final handle in _handles.values) {
-      await handle.release();
-    }
-    _handles.clear();
-    _states.clear();
-    _source.clear();
-    await _loader.forgetAll();
     if (!_disposed) notifyListeners();
   }
 
@@ -287,33 +232,20 @@ final class _ReaderFailureMapper implements LoadFailureMapper {
 
 final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
   _ReaderImageSource({
-    required this.readerInfo,
-    required this.endpoint,
-    required this.requestContext,
+    required this.source,
     required this.session,
     required this.quality,
   });
 
-  final ReaderInfo<ImageWithPreviewModel> readerInfo;
-  final EndpointRule endpoint;
-  final RequestContext requestContext;
-  final SiteSession session;
+  final ReaderSource source;
+  final ReaderSession session;
   final ImageQuality Function() quality;
   final Set<int> _refreshIndices = {};
   final Map<int, ImageReaderResult> _results = {};
-  final Map<int, RequestContext> _contexts = {};
   final Map<int, ImageQuality> selectedQualities = {};
   final Map<int, ImageQuality> _initialQualities = {};
 
   void refresh(int index) => _refreshIndices.add(index);
-
-  void clear() {
-    _refreshIndices.clear();
-    _results.clear();
-    _contexts.clear();
-    selectedQualities.clear();
-    _initialQualities.clear();
-  }
 
   @override
   Future<ResourceLoadResult<ImageResult>> load(
@@ -321,44 +253,24 @@ final class _ReaderImageSource implements ResourceSource<int, ImageResult> {
     CancellationScope cancellation,
     void Function(ResourceProgress progress) onProgress,
   ) async {
-    var item = readerInfo.itemAt(index);
+    var item = source.itemAt(index);
     if (item == null) {
-      await readerInfo.loadIndexModel(index);
+      await source.ensureIndex(index);
       cancellation.throwIfCancelled();
-      item = readerInfo.itemAt(index);
+      item = source.itemAt(index);
     }
     if (item == null) {
       throw StateError('Item $index is unavailable after loading its page');
     }
-    final idCode = item.idCode;
-    final itemContext =
-        (_contexts[index] ?? item.requestContext ?? requestContext).forItem(
-          idCode,
-          item.parentData,
-        );
-    if (endpoint.source is! ParentEndpointSource &&
-        (idCode == null || idCode.isEmpty) &&
-        itemContext.parent.isEmpty) {
-      throw StateError('Item $index has no reader target');
-    }
     final refreshing = _refreshIndices.remove(index);
-    final result = await session.execute<ImageReaderResult>(
-      SiteOperation<ImageReaderResult>(
-        endpointId: endpoint.id,
-        context: itemContext,
-        cacheDirective: refreshing
-            ? CacheDirective.refresh
-            : CacheDirective.normal,
-      ),
-      cancellation,
-    );
+    final result = await ImageResolver(session.executor)
+        .resolve(item.target, cancellation, refresh: refreshing);
     cancellation.throwIfCancelled();
-    _results[index] = result.data;
-    _contexts[index] = result.context;
+    _results[index] = result;
     _initialQualities[index] = quality();
     final selected = selectedImage(index);
     if (refreshing && selected.url?.trim().isNotEmpty == true) {
-      readerInfo.previewRepository.refresh(
+      session.repository.refresh(
         ImageResourceDescriptor.fromUrl(
           selected.url!,
           processingContext: selected.processingContext,

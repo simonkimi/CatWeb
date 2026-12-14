@@ -1,3 +1,7 @@
+import 'package:catweb/data/reader/reader_session.dart';
+
+import '../image/image_reader.dart';
+
 import 'dart:math' as math;
 
 import 'package:bot_toast/bot_toast.dart';
@@ -246,11 +250,20 @@ class SubPageListFragment extends HookWidget {
       BotToast.showText(text: '跳转目标为空');
       return;
     }
-    if (target.kind == EndpointKind.reader) notifier.setStartReadIndex(index);
+    if (target.kind == EndpointKind.reader) {
+      final site = notifier.website.session;
+      final session = ReaderSessionFactory(site.executor, site.images).open(
+        parent: notifier.pageLoader,
+        endpoint: target,
+        context: notifier.requestContext,
+        index: index,
+      );
+      context.to(ImageReader(session: session));
+      return;
+    }
     context.to(
       ViewerPage(
         endpoint: target,
-        fromParams: target.kind == EndpointKind.reader ? notifier : null,
         website: notifier.website,
         requestContext: itemContext,
       ),

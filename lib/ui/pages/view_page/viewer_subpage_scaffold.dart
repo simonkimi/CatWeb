@@ -1,9 +1,6 @@
-import 'package:catweb/data/models/image_with_preview.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
-import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
-import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
 import 'package:catweb/ui/pages/view_page/list/viewer_list.dart';
 import 'package:catweb/ui/pages/view_page/viewer_provider.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -17,13 +14,11 @@ class ViewerPage extends StatelessWidget {
     required this.endpoint,
     required this.website,
     this.requestContext,
-    this.fromParams,
   });
 
   final EndpointRule endpoint;
   final SiteRenderConfigModel website;
   final RequestContext? requestContext;
-  final Object? fromParams;
 
   @override
   Widget build(BuildContext context) {
@@ -48,14 +43,6 @@ class ViewerPage extends StatelessWidget {
         website: website,
         requestContext: context,
       ),
-      EndpointKind.reader
-          when fromParams is ReaderInfo<ImageWithPreviewModel> =>
-        ImageReader(
-          readerInfo: fromParams as ReaderInfo<ImageWithPreviewModel>,
-          endpoint: endpoint,
-          website: website,
-          requestContext: context,
-        ),
       EndpointKind.reader => const _UnsupportedEndpoint(
         message: '阅读端点缺少图片列表上下文',
       ),

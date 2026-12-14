@@ -14,7 +14,7 @@ class CupertinoImageSlider extends HookWidget {
     final changeValue = useState(0);
     final ReaderNotifier controller = context.watch();
 
-    final pageCount = controller.imageLoadNotifier.readerInfo.itemCount;
+    final pageCount = controller.count;
     final currentDisplay = isChanging.value
         ? changeValue.value
         : controller.currentPage;

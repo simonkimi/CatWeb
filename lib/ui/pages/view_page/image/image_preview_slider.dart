@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
@@ -76,13 +77,13 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (!position.hasContentDimensions) return;
-    final info = _reader.imageLoadNotifier.readerInfo;
+    final info = _reader.imageLoadNotifier.source;
     final start = math.max(
       0,
       (position.pixels / ImagePreviewSlider.itemExtent).floor(),
     );
     final end = math.min(
-      info.itemCount,
+      info.snapshot.length,
       ((position.pixels + position.viewportDimension) /
               ImagePreviewSlider.itemExtent)
           .ceil(),
@@ -102,10 +103,10 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     int end,
     int current,
   ) async {
-    final info = _reader.imageLoadNotifier.readerInfo;
+    final info = _reader.imageLoadNotifier.source;
     for (final index in _windowOrder(start, end, current)) {
       if (!mounted || generation != _loadGeneration) return;
-      await info.loadIndexModel(index);
+      await info.ensureIndex(index);
     }
   }
 
@@ -128,7 +129,7 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
   Widget build(BuildContext context) {
     final settingService = context.read<SettingService>();
     final siteSettings = context.read<SiteService>().siteSettings;
-    final info = _reader.imageLoadNotifier.readerInfo;
+    final info = _reader.imageLoadNotifier.source;
 
     return SizedBox(
       height: ImagePreviewSlider.barHeight,
@@ -136,7 +137,7 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
         listenable: Listenable.merge([
           settingService.readerDirectory,
           siteSettings,
-          info,
+          _reader,
         ]),
         builder: (context, _) {
           final direction = siteSettings.value.direction(settingService);
@@ -148,7 +149,7 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
               scrollDirection: Axis.horizontal,
               reverse: direction == ReaderDirection.rtl,
               itemExtent: ImagePreviewSlider.itemExtent,
-              itemCount: info.itemCount,
+              itemCount: info.snapshot.length,
               itemBuilder: (context, index) =>
                   _PreviewThumb(index: index, reader: _reader),
             ),
@@ -214,9 +215,9 @@ class _PreviewBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final info = reader.imageLoadNotifier.readerInfo;
+    final info = reader.imageLoadNotifier.source;
     return ListenableBuilder(
-      listenable: info,
+      listenable: reader,
       builder: (context, _) {
         final item = info.itemAt(index);
         if (item == null) {
@@ -231,8 +232,8 @@ class _PreviewBody extends StatelessWidget {
           );
         }
         return PreviewImage(
-          repository: info.previewRepository,
-          model: item.previewImage,
+          repository: reader.imageLoadNotifier.session.repository,
+          model: item.preview,
           enableHero: false,
         );
       },

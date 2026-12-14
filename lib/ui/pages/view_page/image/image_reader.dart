@@ -1,13 +1,14 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui';
 
+import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/app.dart';
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
-import 'package:catweb/data/models/image_with_preview.dart';
-import 'package:catweb/data/models/site_render_model.dart';
+import 'package:catweb/data/reader/chapter_controller.dart';
+import 'package:catweb/data/reader/reader_session.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
-import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/setting_page/setting_subpage/display_setting.dart';
 import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
@@ -25,21 +26,17 @@ import 'image_viewer.dart';
 import 'image_zoom.dart';
 
 class ImageReader extends HookWidget {
-  const ImageReader({
-    super.key,
-    required this.readerInfo,
-    required this.endpoint,
-    required this.website,
-    required this.requestContext,
-  });
-
-  final ReaderInfo<ImageWithPreviewModel> readerInfo;
-  final EndpointRule endpoint;
-  final SiteRenderConfigModel website;
-  final RequestContext requestContext;
+  const ImageReader({super.key, required this.session});
+  final ReaderSession session;
 
   @override
   Widget build(BuildContext context) {
+    useEffect(
+      () =>
+          () => unawaited(session.dispose()),
+      [session],
+    );
+    useStream(session.chapters?.changes);
     final settingService = context.read<SettingService>();
     final siteSettings = context.read<SiteService>().siteSettings;
     final hideToolbarAniController = useAnimationController(
@@ -71,13 +68,11 @@ class ImageReader extends HookWidget {
     }
 
     return MultiProvider(
+      key: ObjectKey(session.source),
       providers: [
         ChangeNotifierProvider(
           create: (_) => ReaderLoaderNotifier(
-            readerInfo: readerInfo,
-            endpoint: endpoint,
-            requestContext: requestContext,
-            session: website.session,
+            session: session,
             settingService: settingService,
             siteSettings: siteSettings,
           ),
@@ -134,14 +129,15 @@ class _ReaderChapterTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reader = context.watch<ReaderNotifier>();
-    final info = reader.imageLoadNotifier.readerInfo;
-    final title = info.chapterTitleAt(reader.currentPage);
-    final chapters = info.chapters;
-    if (title == null || chapters.isEmpty) return const SizedBox.shrink();
+    final controller = reader.chapters;
+    if (controller == null) return const SizedBox.shrink();
+    final title = controller.currentTitle;
     return CupertinoButton(
       padding: EdgeInsets.zero,
       minimumSize: Size.zero,
-      onPressed: () => _showChapters(context, reader, chapters),
+      onPressed: controller.busy
+          ? null
+          : () => _showChapters(context, controller),
       child: Text(
         title,
         maxLines: 1,
@@ -153,15 +149,14 @@ class _ReaderChapterTitle extends StatelessWidget {
 
   Future<void> _showChapters(
     BuildContext context,
-    ReaderNotifier reader,
-    List<ReaderChapter> chapters,
+    ChapterController controller,
   ) async {
     final selected = await showCupertinoModalPopup<int>(
       context: context,
       builder: (context) => CupertinoActionSheet(
         title: const Text('章节'),
         actions: [
-          for (final chapter in chapters)
+          for (final chapter in controller.chapters)
             CupertinoActionSheetAction(
               onPressed: () => Navigator.of(context).pop(chapter.index),
               child: Text(chapter.title),
@@ -174,7 +169,53 @@ class _ReaderChapterTitle extends StatelessWidget {
       ),
     );
     if (selected == null) return;
-    await reader.openChapter(selected);
+    await _switchChapter(() => controller.openChapter(selected));
+  }
+}
+
+Future<void> _switchChapter(Future<void> Function() action) async {
+  try {
+    await action();
+  } on SiteRuntimeException catch (error) {
+    BotToast.showText(text: error.message);
+  }
+}
+
+class _ChapterNavigation extends HookWidget {
+  const _ChapterNavigation();
+
+  @override
+  Widget build(BuildContext context) {
+    final reader = context.watch<ReaderNotifier>();
+    final chapters = reader.chapters;
+    useStream(chapters?.changes);
+    if (chapters == null) return const SizedBox.shrink();
+    final previous = reader.atStart && chapters.hasPrevious;
+    final next = reader.atEnd && chapters.hasNext;
+    return Row(
+      children: [
+        if (previous)
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            onPressed: chapters.busy
+                ? null
+                : () => _switchChapter(chapters.previousChapter),
+            child: const Text('上一章'),
+          ),
+        const Spacer(),
+        if (chapters.busy)
+          const CupertinoActivityIndicator(color: CupertinoColors.white),
+        const Spacer(),
+        if (next)
+          CupertinoButton(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            onPressed: chapters.busy
+                ? null
+                : () => _switchChapter(chapters.nextChapter),
+            child: const Text('下一章'),
+          ),
+      ],
+    );
   }
 }
 
@@ -385,7 +426,11 @@ class _ImageReaderSlider extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(5, 8, 5, 0),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [ImagePreviewSlider(), CupertinoImageSlider()],
+              children: [
+                _ChapterNavigation(),
+                ImagePreviewSlider(),
+                CupertinoImageSlider(),
+              ],
             ),
           ),
         ),

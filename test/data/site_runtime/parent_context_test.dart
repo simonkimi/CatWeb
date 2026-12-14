@@ -2,12 +2,14 @@ import 'dart:async';
 
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
-import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/models/subpage_models.dart';
+import 'package:catweb/data/reader/reader_session.dart';
+import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/data/site_runtime/request_resolver.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
@@ -20,6 +22,8 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../reader/static_source.dart';
 
 const _fragment = DocumentFragment(
   format: DocumentFormat.json,
@@ -217,7 +221,7 @@ void main() {
       imageCacheOptions: CacheOptions(store: MemCacheStore()),
       imageConcurrency: 1,
     );
-    final info = _ReaderInfo(session.images, [
+    final items = [
       ListItemModel(const ListParserResultItem(parentData: _fragment)),
       ListItemModel(
         const ListParserResultItem(
@@ -228,18 +232,27 @@ void main() {
           ),
         ),
       ),
-    ]);
+    ];
+    final pages = PagedLoader(source: StaticSource(items));
+    await pages.loadInitial();
+    final info = ReaderSession(
+      executor: session.executor,
+      repository: session.images,
+      initialIndex: 0,
+      initialSource: PagedReaderSource(
+        pages,
+        _endpoint,
+        RequestContext({'inherited': 'kept'}, _fragment),
+      ),
+    );
     final reader = ReaderLoaderNotifier(
-      readerInfo: info,
-      endpoint: _endpoint,
-      requestContext: RequestContext({'inherited': 'kept'}, _fragment),
-      session: session,
+      session: info,
       settingService: settings,
       siteSettings: siteSettings,
     );
     addTearDown(() async {
       reader.dispose();
-      info.dispose();
+      await info.dispose();
       siteSettings.dispose();
       settings.dispose();
       await session.dispose();
@@ -313,36 +326,4 @@ final class _Parser implements ParserEngine {
   ) {
     throw UnimplementedError();
   }
-}
-
-final class _ReaderInfo extends ChangeNotifier
-    implements ReaderInfo<ListItemModel> {
-  _ReaderInfo(this.previewRepository, this.items);
-
-  final List<ListItemModel> items;
-
-  @override
-  final ImageRepository previewRepository;
-  @override
-  ListItemModel? itemAt(int index) => items[index];
-  @override
-  int get itemCount => items.length;
-  @override
-  int get loadedCount => items.length;
-  @override
-  bool get hasNext => false;
-  @override
-  bool get hasFailure => false;
-  @override
-  int? get startReadIndex => 0;
-  @override
-  Future<void> loadIndexModel(int index) async {}
-  @override
-  Future<int> loadBeforeStart() async => 0;
-  @override
-  String? chapterTitleAt(int index) => null;
-  @override
-  List<ReaderChapter> get chapters => const [];
-  @override
-  Future<int> openChapter(int index) async => 0;
 }

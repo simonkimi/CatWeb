@@ -11,7 +11,6 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:catweb/data/site_runtime/subpage_variables.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
-import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:catweb/ui/state/paged_loader_notifier.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
@@ -20,8 +19,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 ///
 /// 分页和请求行为由纯 Dart 加载器处理，本类只持有滚动/刷新控件并桥接快照。
 class SubListNotifier extends ChangeNotifier
-    with PagedLoaderNotifier<ListItemModel>
-    implements ReaderInfo<ListItemModel> {
+    with PagedLoaderNotifier<ListItemModel> {
   SubListNotifier({
     required this.endpoint,
     required this.website,
@@ -235,44 +233,6 @@ class SubListNotifier extends ChangeNotifier
   bool get isFullScreenError =>
       loadedItems.isEmpty && pageSnapshot.failure != null;
 
-  @override
-  ListItemModel? itemAt(int index) => pageSnapshot.itemAt(index);
-
-  @override
-  Future<void> loadIndexModel(int index) => loadIndex(index);
-
-  @override
-  Future<int> loadBeforeStart() async => 0;
-
-  @override
-  String? chapterTitleAt(int index) => null;
-
-  @override
-  List<ReaderChapter> get chapters => const [];
-
-  @override
-  Future<int> openChapter(int index) async => 0;
-
-  @override
-  int get itemCount => pageSnapshot.visibleLength;
-
-  @override
-  int get loadedCount => pageSnapshot.loadedCount;
-
-  @override
-  bool get hasNext => pageSnapshot.hasNext;
-
-  @override
-  bool get hasFailure => pageSnapshot.failure != null;
-
-  @override
-  int? get startReadIndex => _startReadIndex;
-
-  int? _startReadIndex;
-
-  void setStartReadIndex(int index) => _startReadIndex = index;
-
-  @override
   ImageRepository get previewRepository => website.imageRepository;
 
   @override

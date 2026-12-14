@@ -1,5 +1,5 @@
-import 'package:catweb/data/loading/resource_loader.dart';
 import 'package:catweb/data/controller/settings.dart';
+import 'package:catweb/data/loading/resource_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
@@ -46,7 +46,7 @@ class ImageViewer extends StatelessWidget {
           child: Text('暂无图片', style: TextStyle(color: CupertinoColors.white)),
         ),
       ResourceSuccess<ImageResult>(:final value) => ImageLoader(
-        repository: loader.readerInfo.previewRepository,
+        repository: loader.session.repository,
         model: value,
         variant: ImageResourceVariant.reader,
         enableHero: false,

@@ -1,11 +1,8 @@
-import 'package:catweb/data/loading/paged_loader.dart';
-import 'package:catweb/data/models/ffi/result/base.dart';
-import 'package:catweb/data/models/ffi/result/result.dart';
-import 'package:catweb/data/models/gallery_models.dart';
-import 'package:catweb/data/site_runtime/site_page_source.dart';
-import 'package:catweb/network/runtime/dio_http_transport.dart';
-
 import 'dart:async';
+
+import 'package:catweb/data/models/ffi/result/base.dart';
+import 'package:catweb/data/models/gallery_models.dart';
+
 import 'dart:math' as math;
 
 import 'package:bot_toast/bot_toast.dart';
@@ -34,7 +31,9 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:provider/provider.dart';
 
 import 'comment_list.dart';
-import 'chapter_reader_info.dart';
+
+import 'package:catweb/data/reader/reader_session.dart';
+
 import 'viewer_gallery_notifier.dart';
 
 class ViewerGalleryFragment extends StatefulWidget {
@@ -176,7 +175,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
             return CupertinoListTile(
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
               title: Text(
-                _chapterLabel(chapter, index),
+                _chapterLabel(chapter as GalleryGroupModel, indices[index]),
                 style: TextStyle(color: FixColor.title.resolveFrom(context)),
               ),
               trailing: const CupertinoListTileChevron(),
@@ -295,7 +294,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
     );
   }
 
-  String _chapterLabel(GalleryItemModel item, int index) {
+  String _chapterLabel(GalleryGroupModel item, int index) {
     final title = item.title?.trim();
     if (title != null && title.isNotEmpty) return title;
     return '第${index + 1}章';
@@ -549,98 +548,47 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
     );
   }
 
-  Future<void> _openReadPage([int? startPage]) async {
-    if (notifier.showsGroups) {
-      await _openChapter(startPage ?? 0);
-      return;
-    }
-    final item = notifier.itemAt(startPage ?? 0);
-    final readerId = switch (widget.endpoint.config) {
-      GalleryEndpointConfig(:final reader) => reader,
-      _ => null,
-    };
-    if (readerId == null) {
-      BotToast.showText(text: '详情端点未配置阅读链接');
-      return;
-    }
-    final itemContext = (item?.requestContext ?? widget.requestContext).forItem(
-      item?.idCode,
-      item?.parentData,
-    );
-    if (widget.website.endpoint(readerId).source is! ParentEndpointSource &&
-        item?.idCode?.trim().isNotEmpty != true &&
-        itemContext.parent.isEmpty) {
-      BotToast.showText(text: '缩略图未配置阅读目标');
-      return;
-    }
-    notifier.setStartReadIndex(startPage);
-    await Navigator.of(context).push(
-      CupertinoPageRoute(
-        builder: (_) => ImageReader(
-          readerInfo: notifier,
-          endpoint: widget.website.endpoint(readerId),
-          website: widget.website,
-          requestContext: itemContext,
-        ),
-      ),
-    );
-  }
+  bool _opening = false;
 
-  Future<void> _openChapter(int groupIndex) async {
-    final groupId = switch (widget.endpoint.config) {
-      GalleryEndpointConfig(:final group) => group,
-      _ => null,
-    };
-    if (groupId == null || notifier.successiveItems.isEmpty) {
-      BotToast.showText(text: '没有章节');
-      return;
-    }
-    final chapterEndpoint = widget.website.endpoint(groupId);
-    final readerId = switch (chapterEndpoint.config) {
-      GalleryEndpointConfig(:final reader) => reader,
-      _ => null,
-    };
-    if (readerId == null || readerId.trim().isEmpty) {
-      BotToast.showText(text: '章节页未配置阅读链接');
-      return;
-    }
-    final index = groupIndex.clamp(0, notifier.successiveItems.length - 1);
-    final info = ChapterReaderInfo(
-      outline: notifier,
-      initialGroupIndex: index,
-      loaderFor: (group) => PagedLoader<GalleryItemModel>(
-        source: MappedSitePageSource<DetailParserResult, GalleryItemModel>(
-          executor: widget.website.session.executor,
-          endpointId: chapterEndpoint.id,
-          context: (group.requestContext ?? widget.requestContext).forItem(
-            group.idCode,
-            group.parentData,
-          ),
-          itemsOf: (payload, context) =>
-              GalleryPageModel(payload, context).items,
-        ),
-        failureMapper: const SiteRuntimeFailureMapper(),
-      ),
-    );
+  Future<void> _openReadPage([int? startPage]) async {
+    if (_opening) return;
+    final config = widget.endpoint.config as GalleryEndpointConfig;
+    final site = widget.website.session;
+    final factory = ReaderSessionFactory(site.executor, site.images);
+    final index = startPage ?? 0;
+    _opening = true;
     try {
-      await info.ensureInitial();
-      if (!mounted) return;
-      if (info.hasFailure || info.itemCount == 0) {
-        BotToast.showText(text: '章节加载失败');
+      final ReaderSession session;
+      if (notifier.showsGroups) {
+        session = await factory.openChapter(
+          parent: notifier.pageLoader,
+          chapter: widget.website.endpoint(config.group!),
+          context: widget.requestContext,
+          index: index,
+        );
+      } else {
+        if (config.reader == null) {
+          BotToast.showText(text: '详情端点未配置阅读链接');
+          return;
+        }
+        session = factory.open(
+          parent: notifier.pageLoader,
+          endpoint: widget.website.endpoint(config.reader!),
+          context: widget.requestContext,
+          index: index,
+        );
+      }
+      if (!mounted) {
+        await session.dispose();
         return;
       }
-      await Navigator.of(context).push(
-        CupertinoPageRoute(
-          builder: (_) => ImageReader(
-            readerInfo: info,
-            endpoint: widget.website.endpoint(readerId),
-            website: widget.website,
-            requestContext: widget.requestContext,
-          ),
-        ),
-      );
+      await Navigator.of(
+        context,
+      ).push(CupertinoPageRoute(builder: (_) => ImageReader(session: session)));
+    } on SiteRuntimeException catch (error) {
+      if (mounted) BotToast.showText(text: error.message);
     } finally {
-      info.dispose();
+      _opening = false;
     }
   }
 

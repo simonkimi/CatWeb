@@ -1,4 +1,5 @@
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
+
 import 'package:catweb/data/site_runtime/site_definition.dart'
     show DocumentFragment;
 import 'package:catweb/data/models/ffi/result/base.dart';
@@ -23,35 +24,34 @@ final class GalleryPageModel {
   final List<GalleryGroupModel> groups;
 }
 
+sealed class GalleryEntry implements ImageWithPreviewModel {}
+
 /// 外层画廊中的一章。
-final class GalleryGroupModel {
+final class GalleryGroupModel extends GalleryEntry {
   GalleryGroupModel(this.group, [this.requestContext]);
 
   final DetailGroupItem group;
+  @override
   final RequestContext? requestContext;
 
   String? get title => group.title?.display();
   int? get imageCount => group.imageCount;
+  @override
   ImageResult? get previewImage => group.previewImage;
-  String? get target => group.target;
+  @override
+  String? get idCode => group.target;
+  @override
   DocumentFragment? get parentData => group.parentData;
 }
 
 /// 图库预览结果的不可变业务适配项。
-final class GalleryItemModel implements ImageWithPreviewModel {
-  GalleryItemModel(
-    this.previewModel, [
-    this.requestContext,
-    this.title,
-    this.imageCount,
-  ]);
+final class GalleryItemModel extends GalleryEntry {
+  GalleryItemModel(this.previewModel, [this.requestContext]);
 
   @override
   final RequestContext? requestContext;
 
   final DetailPreviewItem previewModel;
-  final String? title;
-  final int? imageCount;
 
   @override
   DocumentFragment? get parentData => previewModel.parentData;

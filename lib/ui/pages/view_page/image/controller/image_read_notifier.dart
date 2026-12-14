@@ -1,4 +1,8 @@
 import 'dart:async';
+
+import 'package:catweb/data/reader/chapter_controller.dart';
+import 'package:catweb/data/reader/reader_source.dart';
+
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
@@ -18,20 +22,33 @@ class ReaderNotifier extends ChangeNotifier {
     required this.settingService,
     required this.siteSettings,
   }) {
-    final requested = imageLoadNotifier.readerInfo.startReadIndex ?? 0;
-    final count = imageLoadNotifier.readerInfo.itemCount;
+    final requested = imageLoadNotifier.session.initialIndex;
     currentPage = count > 0 ? requested.clamp(0, count - 1) : 0;
     currentPage = _getRealIndex(_getDisplayIndex(currentPage));
     pageController = PageController(initialPage: _getDisplayIndex(currentPage));
     listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
-    imageLoadNotifier.readerInfo.addListener(notifyListeners);
+    _pages = imageLoadNotifier.source.states.listen((_) => notifyListeners());
     scheduleMicrotask(
       () => imageLoadNotifier.onIndexChanged(currentPage, true),
     );
   }
 
   int currentPage = 0;
-  bool _disposed = false;
+  late final StreamSubscription<ReaderSnapshot> _pages;
+  int get count => imageLoadNotifier.source.snapshot.length;
+  ChapterController? get chapters => imageLoadNotifier.session.chapters;
+  bool get atStart => readerDirectory == ReaderDirection.ttb
+      ? _firstVisible == 0
+      : currentPage == 0;
+  bool get atEnd =>
+      !imageLoadNotifier.source.snapshot.hasNext ||
+          imageLoadNotifier.source.snapshot.indexed
+      ? (readerDirectory == ReaderDirection.ttb
+            ? _lastVisible == count - 1
+            : _getDisplayIndex(currentPage) == displayPageCount - 1)
+      : false;
+  int _firstVisible = -1;
+  int _lastVisible = -1;
 
   final ItemScrollController listController = ItemScrollController();
   final ItemPositionsListener listPositionsListener =
@@ -57,15 +74,21 @@ class ReaderNotifier extends ChangeNotifier {
     if (!listController.isAttached) return;
     final positions = listPositionsListener.itemPositions.value;
     if (positions.isEmpty) return;
-    final index = positions.first.index;
-    if (index != currentPage) {
-      onPageIndexChanged(index);
-    }
+    final visible = positions
+        .where((p) => p.itemLeadingEdge < 1 && p.itemTrailingEdge > 0)
+        .map((p) => p.index);
+    if (visible.isEmpty) return;
+    final first = visible.reduce(math.min);
+    final last = visible.reduce(math.max);
+    if (first == _firstVisible && last == _lastVisible) return;
+    _firstVisible = first;
+    _lastVisible = last;
+    onPageIndexChanged(first);
   }
 
   void onPageIndexChanged(int index) {
     final realIndex = _getRealIndex(index);
-    if (realIndex >= imageLoadNotifier.readerInfo.itemCount) {
+    if (realIndex >= count) {
       return;
     }
 
@@ -96,46 +119,14 @@ class ReaderNotifier extends ChangeNotifier {
       jumpToPage(_getRealIndex(displayIndex - 1));
       return;
     }
-    unawaited(_openPreviousChapter());
-  }
-
-  Future<void> openChapter(int index) async {
-    final page = await imageLoadNotifier.readerInfo.openChapter(index);
-    if (_disposed) return;
-    await imageLoadNotifier.discardAll();
-    if (_disposed) return;
-    currentPage = page;
-    notifyListeners();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_disposed) return;
-      jumpToPage(currentPage);
-      unawaited(imageLoadNotifier.onIndexChanged(currentPage, true));
-    });
-  }
-
-  Future<void> _openPreviousChapter() async {
-    final inserted = await imageLoadNotifier.readerInfo.loadBeforeStart();
-    if (inserted <= 0 || _disposed) return;
-    await imageLoadNotifier.discardAll();
-    if (_disposed) return;
-    currentPage = inserted - 1;
-    notifyListeners();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_disposed) return;
-      jumpToPage(currentPage);
-      unawaited(imageLoadNotifier.onIndexChanged(currentPage, false));
-    });
   }
 
   bool isSingleWidget(int index) {
     switch (displayType) {
       case ReaderDisplayType.double: // 普通双面多出一面
-        return imageLoadNotifier.readerInfo.itemCount.isOdd &&
-            index == displayPageCount - 1;
+        return count.isOdd && index == displayPageCount - 1;
       case ReaderDisplayType.doubleCover: // 封面双面的封面和多出的一面
-        return index == 0 ||
-            (imageLoadNotifier.readerInfo.itemCount.isEven &&
-                index == displayPageCount - 1);
+        return index == 0 || (count.isEven && index == displayPageCount - 1);
       case ReaderDisplayType.single: // 单面
         return true;
     }
@@ -171,15 +162,15 @@ class ReaderNotifier extends ChangeNotifier {
 
   int get displayPageCount {
     if (readerDirectory == ReaderDirection.ttb) {
-      return imageLoadNotifier.readerInfo.itemCount;
+      return count;
     }
     switch (displayType) {
       case ReaderDisplayType.double:
-        return (imageLoadNotifier.readerInfo.itemCount / 2).ceil();
+        return (count / 2).ceil();
       case ReaderDisplayType.doubleCover:
-        return 1 + (imageLoadNotifier.readerInfo.itemCount / 2).floor();
+        return 1 + (count / 2).floor();
       case ReaderDisplayType.single:
-        return imageLoadNotifier.readerInfo.itemCount;
+        return count;
     }
   }
 
@@ -192,8 +183,7 @@ class ReaderNotifier extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
-    imageLoadNotifier.readerInfo.removeListener(notifyListeners);
+    unawaited(_pages.cancel());
     listPositionsListener.itemPositions.removeListener(
       _syncCurrentPageFromList,
     );

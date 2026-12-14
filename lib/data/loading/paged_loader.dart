@@ -344,8 +344,11 @@ final class PagedLoader<T> {
         if (source.pageForItem(index) == null && !_loadedInitial) {
           await _load(const PageRequest.initial(), PagedActivity.initial);
         }
-        if (_disposed || _state.failure != null || _state.itemAt(index) != null)
+        if (_disposed ||
+            _state.failure != null ||
+            _state.itemAt(index) != null) {
           return;
+        }
         final page = source.pageForItem(index);
         if (page == null) {
           throw StateError('固定分页缺少每页数量');
