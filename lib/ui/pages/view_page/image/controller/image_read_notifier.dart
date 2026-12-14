@@ -48,6 +48,7 @@ class ReaderNotifier extends ChangeNotifier {
 
   late ReaderLayout layout;
   late int currentPage;
+  int? _firstVisible;
   int? _lastVisible;
   bool isForwardDirection = true;
   bool _disposed = false;
@@ -58,7 +59,7 @@ class ReaderNotifier extends ChangeNotifier {
   ReaderDirection get readerDirectory => layout.direction;
   int get displayPageCount => layout.displayPageCount(count);
   int get _displayIndex => layout.displayIndexOf(currentPage);
-  bool get atStart => _displayIndex == 0;
+  bool get atStart => (_firstVisible ?? _displayIndex) == 0;
   bool get atEnd =>
       (snapshot.indexed || !snapshot.hasNext) &&
       (readerDirectory == ReaderDirection.ttb
@@ -76,7 +77,7 @@ class ReaderNotifier extends ChangeNotifier {
     final next = _settingsLayout();
     if (layout.type != next.type || layout.direction != next.direction) {
       layout = next;
-      _lastVisible = null;
+      _firstVisible = _lastVisible = null;
       final old = pageController;
       pageController = _controller();
       WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
@@ -89,7 +90,7 @@ class ReaderNotifier extends ChangeNotifier {
     if (!_disposed) {
       unawaited(
         imageLoadNotifier.onIndexChanged(
-          currentPage,
+          _firstVisible ?? currentPage,
           isForwardDirection,
           lastVisible: _lastVisible,
         ),
@@ -101,12 +102,11 @@ class ReaderNotifier extends ChangeNotifier {
     if (index < 0 || index >= count) return;
     if (pageController.hasClients) {
       final page = layout.displayIndexOf(index);
-      if (page == _displayIndex) {
-        _select(index);
-      } else {
-        pageController.jumpToPage(page);
-      }
+      _select(index);
+      pageController.jumpToPage(page);
     } else if (listController.isAttached) {
+      _firstVisible = _lastVisible = null;
+      _select(index);
       listController.jumpTo(index: index);
     }
   }
@@ -121,9 +121,12 @@ class ReaderNotifier extends ChangeNotifier {
     if (visible.isEmpty) return;
     final first = visible.reduce(math.min);
     final last = visible.reduce(math.max);
-    if (first == currentPage && last == _lastVisible) return;
+    if (first == _firstVisible && last == _lastVisible) return;
+    // 纵向末尾可能同时露出前一张，布局切换和跳页要保留指定图片。
+    final keepAnchor = visible.contains(currentPage);
+    _firstVisible = first;
     _lastVisible = last;
-    _select(first);
+    _select(keepAnchor ? currentPage : first);
   }
 
   void _select(int index) {

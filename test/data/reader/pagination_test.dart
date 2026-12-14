@@ -12,7 +12,44 @@ import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'static_source.dart';
+
+class _Sequential extends StaticSource<ListItemModel> {
+  _Sequential() : super([]);
+  @override
+  Future<PageChunk<ListItemModel>> load(
+    PageRequest request,
+    CancellationScope cancellation,
+  ) async {
+    final first = request is InitialPageRequest;
+    return PageChunk(
+      startIndex: first ? 0 : 1,
+      items: [ListItemModel(ListParserResultItem(idCode: first ? 'a' : 'b'))],
+      isLast: !first,
+      nextCursor: first ? const PageCursor.token('next') : null,
+    );
+  }
+}
+
 void main() {
+  test('顺序来源仅允许定位已加载条目，在最后一页确认总数', () async {
+    final pages = PagedLoader(source: _Sequential());
+    await pages.loadInitial();
+    final reader = PagedReaderSource(
+      pages,
+      _Executor().site.endpoint('safebooru-reader'),
+      RequestContext(),
+    );
+    addTearDown(reader.dispose);
+    expect(reader.snapshot.length, 1);
+    expect(reader.snapshot.totalCount, isNull);
+    expect(reader.snapshot.indexed, isFalse);
+    await reader.ensureIndex(1);
+    expect(reader.snapshot.totalCount, 2);
+    expect(reader.snapshot.length, 2);
+    expect(reader.snapshot.hasNext, isFalse);
+  });
+
   test('阅读副本复用条目、搜索输入和分页上下文，远页不回写列表', () async {
     final executor = _Executor();
     var notifications = 0;
@@ -59,6 +96,33 @@ void main() {
     await parent.dispose();
   });
 
+  test('随机页失败后仍可访问另一页，重试只加载失败页', () async {
+    final executor = _Executor();
+    final loader = PagedLoader(
+      source: MappedSitePageSource<ListParserResult, ListItemModel>(
+        executor: executor,
+        endpointId: 'safebooru-posts',
+        itemsOf: (page, ctx) => [
+          for (final item in page.items!) ListItemModel(item, ctx),
+        ],
+      ),
+    );
+    addTearDown(loader.dispose);
+    await loader.loadInitial();
+    executor.failingPage = 100;
+    await loader.ensureIndex(5000);
+    expect(loader.state.failure, isNotNull);
+    await loader.ensureIndex(5001);
+    expect(executor.requests, hasLength(2));
+    await loader.ensureIndex(7000);
+    expect(loader.state.itemAt(7000)?.idCode, '7000');
+    await loader.ensureIndex(5000);
+    executor.failingPage = null;
+    await loader.retry();
+    expect(loader.state.itemAt(5000)?.idCode, '5000');
+    expect(executor.requests.last.pageRequest, PageRequest.index(100));
+  });
+
   test('第 1 和 101 页按展示位置取回的仍是绝对下标', () {
     final snapshot = PagedSnapshot(
       items: {
@@ -81,6 +145,7 @@ class _Executor implements SiteExecutor {
   @override
   final site = const SiteCompiler().compile(buildSafebooruDefinition('test'));
   final requests = <SiteOperation>[];
+  int? failingPage;
   @override
   Future<ExecutionResult<T>> execute<T>(
     SiteOperation<T> operation,
@@ -92,6 +157,7 @@ class _Executor implements SiteExecutor {
       NextPageRequest(cursor: NumberPageCursor(:final value)) => value,
       _ => 0,
     };
+    if (page == failingPage) throw const SiteRuntimeException('offline');
     return ExecutionResult(
       data: ListParserResult(
         items: [

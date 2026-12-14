@@ -43,7 +43,50 @@ class _Outline extends StaticSource<GalleryEntry> {
   }
 }
 
+class _PendingChapter extends StaticSource<GalleryItemModel> {
+  _PendingChapter() : super([]);
+  late final CancellationScope scope;
+
+  @override
+  Future<PageChunk<GalleryItemModel>> load(
+    PageRequest request,
+    CancellationScope cancellation,
+  ) async {
+    scope = cancellation;
+    await cancellation.whenCancelled;
+    cancellation.throwIfCancelled();
+    return super.load(request, cancellation);
+  }
+}
+
 void main() {
+  test('退出阅读器会取消未完成的切章', () async {
+    final outline = PagedLoader(source: _Outline());
+    await outline.loadInitial();
+    final pending = _PendingChapter();
+    final controller = ChapterController(
+      outline,
+      (group) => PagedReaderSource(
+        PagedLoader(
+          source: group.idCode == 'a'
+              ? StaticSource([
+                  GalleryItemModel(const DetailPreviewItem(target: 'first')),
+                ])
+              : pending,
+        ),
+        endpoint,
+        RequestContext(),
+      ),
+    );
+    await controller.openChapter(0);
+    final switching = controller.nextChapter();
+    expect(controller.busy, isTrue);
+    await controller.dispose();
+    await switching;
+    expect(pending.scope.isCancelled, isTrue);
+    expect(controller.currentChapterIndex, 0);
+  });
+
   test('仅加载当前章，翻页不跨章；切章按需加载目录，失败保留旧章，重复点击只执行一次', () async {
     final outline = PagedLoader(source: _Outline());
     await outline.loadInitial();

@@ -345,16 +345,19 @@ final class PagedLoader<T> {
           await _load(const PageRequest.initial(), PagedActivity.initial);
         }
         if (_disposed ||
-            _state.failure != null ||
-            _state.itemAt(index) != null) {
+            _state.itemAt(index) != null ||
+            (!_loadedInitial && _state.failure != null)) {
           return;
         }
         final page = source.pageForItem(index);
         if (page == null) {
           throw StateError('固定分页缺少每页数量');
         }
+        // 同一失败页等待显式重试，不阻塞其他随机页。
+        final request = PageRequest.index(page);
+        if (_failedRequest == request) return;
         await _load(
-          PageRequest.index(page),
+          request,
           PagedActivity.randomAccess,
           updateContinuation: false,
         );

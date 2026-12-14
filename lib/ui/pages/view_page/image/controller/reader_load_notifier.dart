@@ -18,7 +18,7 @@ import 'package:flutter/foundation.dart';
 
 /// 协调阅读页解析请求和预加载资源优先级的控制器。
 ///
-/// 当前页优先级最高；移动方向变化时会重新计算窗口并释放窗口外 handle。
+/// 可见页优先，移出窗口时取消未完成的解析，保留最近 100 项成功结果。
 final class ReaderLoaderNotifier extends ChangeNotifier {
   ReaderLoaderNotifier({
     required this.session,
@@ -304,7 +304,11 @@ final class _ReaderImageSource
   ) async {
     var item = source.itemAt(index);
     if (item == null) {
-      await source.ensureIndex(index);
+      // 缩略图可能仍需要同一分页。只停止本次等待，释放解析队列给新落点。
+      await Future.any<void>([
+        source.ensureIndex(index),
+        cancellation.whenCancelled.then<void>((_) {}),
+      ]);
       cancellation.throwIfCancelled();
       item = source.itemAt(index);
     }

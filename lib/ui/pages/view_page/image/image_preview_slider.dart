@@ -30,6 +30,7 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
   int? _windowStart;
   int? _windowEnd;
   int _loadGeneration = 0;
+  int? _revealed;
 
   @override
   void initState() {
@@ -54,6 +55,9 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (!position.hasContentDimensions) return;
+    // 分页状态变化也会通知监听器，不能把正在浏览缩略图的用户拉回去。
+    if (_revealed == _reader.currentPage) return;
+    _revealed = _reader.currentPage;
     final target = _stripOffset(
       index: _reader.currentPage,
       forward: _reader.isForwardDirection,
@@ -96,7 +100,8 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
     _windowEnd = end;
     final current = _reader.currentPage;
     final generation = ++_loadGeneration;
-    unawaited(_loadWindow(generation, start, end, current));
+    // 等滚动布局完成后再触发可能同步发布快照的分页请求。
+    scheduleMicrotask(() => _loadWindow(generation, start, end, current));
   }
 
   /// 当前下标先取回，再向后、再向前。同一页的后续下标会立刻返回，所以实际按页串行。
@@ -108,7 +113,11 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
   ) async {
     final info = _reader.imageLoadNotifier.source;
     for (final index in _windowOrder(start, end, current)) {
-      if (!mounted || generation != _loadGeneration) return;
+      if (!mounted ||
+          generation != _loadGeneration ||
+          info.snapshot.failure != null) {
+        return;
+      }
       await info.ensureIndex(index);
     }
   }

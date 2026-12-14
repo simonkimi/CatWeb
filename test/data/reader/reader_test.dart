@@ -350,6 +350,15 @@ void main() {
     expect(find.text('2 / 2'), findsOneWidget);
     expect(find.text('上一章'), findsOneWidget);
     await tester.pump(const Duration(milliseconds: 50));
+    settings.readerDirectory.value = ReaderDirection.ttb;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('下一章'), findsNothing);
+    expect(find.text('2 / 2'), findsOneWidget);
+    settings.readerDirectory.value = ReaderDirection.ltr;
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('2 / 2'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 50));
   });
