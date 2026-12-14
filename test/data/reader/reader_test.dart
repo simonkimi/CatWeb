@@ -23,6 +23,10 @@ import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
+import 'package:catweb/ui/pages/view_page/image/image_viewer.dart';
+import 'package:catweb/ui/widgets/image_loader.dart';
+import 'package:catweb/ui/widgets/list_extended_card.dart';
+import 'package:catweb/utils/void_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
@@ -162,6 +166,135 @@ void main() {
     settings.dispose();
     site.siteSettings.dispose();
     dio.close(force: true);
+  });
+
+  testWidgets('横版列表封面加载后保持高度，新数据使用已解码比例，真实尺寸优先', (tester) async {
+    final bytes = Uint8List.fromList(voidImageData);
+    final gate = Completer<void>();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          await gate.future;
+          handler.resolve(
+            Response<Uint8List>(
+              requestOptions: options,
+              statusCode: 200,
+              data: bytes,
+            ),
+          );
+        },
+      ),
+    );
+    const url = 'https://test/preview';
+    const image = ImageResult(url: url);
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<SettingService>.value(value: settings),
+          Provider<SiteService>.value(value: site),
+        ],
+        child: CupertinoApp(
+          home: Center(
+            child: ListExtendedCard(
+              model: const ListParserResultItem(previewImage: image),
+              onTap: () {},
+              defaultAspectRatio: 16 / 9,
+              repository: repository,
+            ),
+          ),
+        ),
+      ),
+    );
+    final cover = find.byType(ImageCover);
+    expect(tester.getSize(cover), const Size(110, 110 * 9 / 16));
+    await tester.runAsync(
+      () => precacheImage(MemoryImage(bytes), tester.element(cover)),
+    );
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(tester.getSize(cover), const Size(110, 110 * 9 / 16));
+    expect(repository.aspectRatioFor(image, 16 / 9), 16 / 9);
+    expect(repository.aspectRatioFor(image.copyWith(), 16 / 9), 1);
+    expect(
+      repository.aspectRatioFor(
+        image.copyWith(width: 500, height: 200),
+        16 / 9,
+      ),
+      2.5,
+    );
+    expect(
+      repository.aspectRatioFor(
+        image,
+        null,
+        variant: ImageResourceVariant.reader,
+      ),
+      3 / 4,
+    );
+  });
+
+  testWidgets('纵向阅读器按页面比例占位，解码后完整显示，并在重建时沿用真实比例', (tester) async {
+    final bytes = Uint8List.fromList(voidImageData);
+    final gate = Completer<void>();
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          await gate.future;
+          handler.resolve(
+            Response<Uint8List>(
+              requestOptions: options,
+              statusCode: 200,
+              data: bytes,
+            ),
+          );
+        },
+      ),
+    );
+    settings.readerDirectory.value = ReaderDirection.ttb;
+    const image = ImageResult(url: 'https://test/reader');
+    final pages = PagedLoader(
+      source: StaticSource([
+        GalleryItemModel(const DetailPreviewItem(previewImage: image)),
+      ]),
+    );
+    await pages.loadInitial();
+    final session = ReaderSession(
+      initialSource: PagedReaderSource(
+        pages,
+        executor.site.endpoint('jm-reader'),
+        RequestContext(),
+      ),
+      initialIndex: 0,
+      executor: executor,
+      repository: repository,
+    );
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<SettingService>.value(value: settings),
+          Provider<SiteService>.value(value: site),
+        ],
+        child: CupertinoApp(home: ImageReader(session: session)),
+      ),
+    );
+    final viewer = find.byType(ImageViewer);
+    await tester.pump();
+    expect(tester.getSize(viewer).aspectRatio, closeTo(2 / 3, 0.001));
+    await tester.runAsync(
+      () => precacheImage(MemoryImage(bytes), tester.element(viewer)),
+    );
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(tester.getSize(viewer).aspectRatio, 1);
+    expect(
+      repository.aspectRatioFor(
+        image,
+        2 / 3,
+        variant: ImageResourceVariant.reader,
+      ),
+      1,
+    );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
   });
 
   Future<ReaderLoaderNotifier> loader() async {

@@ -1,18 +1,14 @@
-import 'dart:typed_data';
-
 import 'package:catweb/data/media/image_repository.dart';
-import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/widgets/badge.dart';
-import 'package:catweb/ui/widgets/dark_image.dart';
 import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:extended_image/extended_image.dart';
 
 class WaterfallCard extends StatelessWidget {
   const WaterfallCard({
     super.key,
+    this.defaultAspectRatio,
     required this.model,
     required this.repository,
     required this.onTap,
@@ -20,6 +16,7 @@ class WaterfallCard extends StatelessWidget {
 
   final ListParserResultItem model;
   final ImageRepository repository;
+  final double? defaultAspectRatio;
   final VoidCallback onTap;
 
   @override
@@ -33,12 +30,11 @@ class WaterfallCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AspectRatio(
-            aspectRatio: _coverAspectRatio(model.previewImage),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: _buildCover(),
-            ),
+          ImageCover(
+            enableHero: false,
+            model: model.previewImage,
+            repository: repository,
+            defaultAspectRatio: defaultAspectRatio,
           ),
           if (title != null && title.isNotEmpty) ...[
             const SizedBox(height: 4),
@@ -78,65 +74,4 @@ class WaterfallCard extends StatelessWidget {
       ),
     );
   }
-
-  Widget _buildCover() {
-    final image = model.previewImage;
-    if (image == null || image.url?.trim().isNotEmpty != true) {
-      return const ColoredBox(
-        color: CupertinoColors.systemGrey5,
-        child: Center(
-          child: Icon(CupertinoIcons.photo, color: CupertinoColors.systemGrey),
-        ),
-      );
-    }
-    return ImageLoader(
-      repository: repository,
-      model: image,
-      imageWidgetBuilder: (context, child) => SizedBox.expand(child: child),
-      imageBuilder: (context, bytes) => _coverImage(image, bytes),
-    );
-  }
-}
-
-const _fallbackAspectRatio = 3 / 4;
-
-double _coverAspectRatio(ImageResult? image) {
-  final width = image?.width;
-  final height = image?.height;
-  if (width == null || height == null || width <= 0 || height <= 0) {
-    return _fallbackAspectRatio;
-  }
-  return width / height;
-}
-
-Widget _coverImage(ImageResult image, Uint8List bytes) {
-  final width = image.width;
-  final height = image.height;
-  if (width == null || height == null || width <= 0 || height <= 0) {
-    return DarkWidget(child: Image.memory(bytes, fit: BoxFit.cover));
-  }
-  final cropped = image.x != null || image.y != null;
-  return DarkWidget(
-    child: ExtendedImage(
-      image: MemoryImage(bytes),
-      fit: BoxFit.cover,
-      loadStateChanged: (state) {
-        if (state.extendedImageLoadState != LoadState.completed) return null;
-        return FittedBox(
-          fit: BoxFit.cover,
-          clipBehavior: Clip.hardEdge,
-          child: ExtendedRawImage(
-            image: state.extendedImageInfo?.image,
-            width: width,
-            height: height,
-            fit: BoxFit.fill,
-            sourceRect: cropped
-                ? Rect.fromLTWH(image.x ?? 0, image.y ?? 0, width, height)
-                : null,
-            scale: cropped ? 0.2 : 1,
-          ),
-        );
-      },
-    ),
-  );
 }

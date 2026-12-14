@@ -441,6 +441,13 @@ sealed class EndpointRule with _$EndpointRule {
     AutocompleteEndpointConfig() => EndpointKind.autocomplete,
   };
 
+  double? get defaultAspectRatio => switch (config) {
+    ListEndpointConfig(:final defaultAspectRatio) ||
+    GalleryEndpointConfig(:final defaultAspectRatio) ||
+    ReaderEndpointConfig(:final defaultAspectRatio) => defaultAspectRatio,
+    AutocompleteEndpointConfig() => null,
+  };
+
   /// 阅读器和自动补全没有分页，这里返回 [PaginationRule.none]。
   PaginationRule get pagination => switch (config) {
     ListEndpointConfig(:final pagination) => pagination,
@@ -474,6 +481,7 @@ sealed class EndpointConfig with _$EndpointConfig {
 
   @JsonSerializable(explicitToJson: true)
   const factory EndpointConfig.list({
+    @JsonKey(includeIfNull: false) double? defaultAspectRatio,
     required PaginationRule pagination,
     @JsonKey(includeIfNull: false) String? item,
     @JsonKey(includeIfNull: false) String? autocomplete,
@@ -485,12 +493,15 @@ sealed class EndpointConfig with _$EndpointConfig {
 
   @JsonSerializable(explicitToJson: true)
   const factory EndpointConfig.gallery({
+    @JsonKey(includeIfNull: false) double? defaultAspectRatio,
     required PaginationRule pagination,
     @JsonKey(includeIfNull: false) String? reader,
     @JsonKey(includeIfNull: false) String? group,
   }) = GalleryEndpointConfig;
 
-  const factory EndpointConfig.reader() = ReaderEndpointConfig;
+  const factory EndpointConfig.reader({
+    @JsonKey(includeIfNull: false) double? defaultAspectRatio,
+  }) = ReaderEndpointConfig;
 
   const factory EndpointConfig.autocomplete({@Default(2000) int timeout}) =
       AutocompleteEndpointConfig;

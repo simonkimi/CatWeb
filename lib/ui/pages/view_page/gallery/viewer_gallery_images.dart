@@ -1,5 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
-import 'package:catweb/ui/widgets/preview_image.dart';
+import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:catweb/ui/widgets/load_more_footer.dart';
 import 'package:catweb/ui/widgets/simple_sliver.dart';
 import 'package:catweb/ui/theme/colors.dart';
@@ -25,6 +27,34 @@ class ViewerGalleryImages extends StatelessWidget {
         .toList();
     final indices = notifier.loadedPreviewIndices;
 
+    Widget thumbnail(int index) {
+      if (index >= successiveItems.length) return const SizedBox.shrink();
+      return GestureDetector(
+        onTap: () => onOpenPage(indices[index]),
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            children: [
+              ImageCover(
+                repository: notifier.imageRepository,
+                model: successiveItems[index].previewImage,
+                defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
+              ),
+              const SizedBox(height: 5),
+              Text(
+                (indices[index] + 1).toString(),
+                style: TextStyle(
+                  height: 1,
+                  fontSize: 14,
+                  color: FixColor.title.resolveFrom(context),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return CupertinoPageScaffold(
       child: CupertinoAppBar(
         leading: const CupertinoBackLeading(),
@@ -41,50 +71,24 @@ class ViewerGalleryImages extends StatelessWidget {
             child: CustomScrollView(
               slivers: [
                 SliverPullToRefresh(onRefresh: notifier.refresh),
-                SliverGrid(
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 150,
-                    childAspectRatio: 0.65,
-                  ),
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    return GestureDetector(
-                      onTap: () => onOpenPage(indices[index]),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Column(
-                          children: [
-                            Expanded(
-                              child: PreviewImage(
-                                repository: notifier.imageRepository,
-                                model: successiveItems[index].previewImage,
-                                imageWidgetBuilder: (context, child) {
-                                  return FittedBox(
-                                    fit: BoxFit.contain,
-                                    child: child,
-                                  );
-                                },
-                                innerImageBuilder: (context, child) {
-                                  return ClipRRect(
-                                    borderRadius: BorderRadius.circular(5),
-                                    child: child,
-                                  );
-                                },
-                              ),
-                            ),
-                            const SizedBox(height: 5),
-                            Text(
-                              (indices[index] + 1).toString(),
-                              style: TextStyle(
-                                height: 1,
-                                fontSize: 14,
-                                color: FixColor.title.resolveFrom(context),
-                              ),
-                            ),
-                          ],
-                        ),
+                SliverLayoutBuilder(
+                  builder: (context, constraints) {
+                    // 同一行按最高的缩略图排版，横竖图混排时仍按页码从左到右阅读。
+                    final columns = math.max(
+                      1,
+                      (constraints.crossAxisExtent / 150).ceil(),
+                    );
+                    return SliverList.builder(
+                      itemCount: (successiveItems.length / columns).ceil(),
+                      itemBuilder: (context, row) => Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var col = 0; col < columns; col++)
+                            Expanded(child: thumbnail(row * columns + col)),
+                        ],
                       ),
                     );
-                  }, childCount: successiveItems.length),
+                  },
                 ),
               ],
             ),

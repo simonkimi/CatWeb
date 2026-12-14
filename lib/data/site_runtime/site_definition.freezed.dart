@@ -5463,12 +5463,12 @@ return autocomplete(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)?  gallery,TResult Function()?  reader,TResult Function( int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio,  PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio,  PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)?  gallery,TResult Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio)?  reader,TResult Function( int timeout)?  autocomplete,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig() when list != null:
-return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig() when gallery != null:
-return gallery(_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig() when reader != null:
-return reader();case AutocompleteEndpointConfig() when autocomplete != null:
+return list(_that.defaultAspectRatio,_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig() when gallery != null:
+return gallery(_that.defaultAspectRatio,_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig() when reader != null:
+return reader(_that.defaultAspectRatio);case AutocompleteEndpointConfig() when autocomplete != null:
 return autocomplete(_that.timeout);case _:
   return orElse();
 
@@ -5487,12 +5487,12 @@ return autocomplete(_that.timeout);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)  list,required TResult Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)  gallery,required TResult Function()  reader,required TResult Function( int timeout)  autocomplete,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio,  PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)  list,required TResult Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio,  PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)  gallery,required TResult Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio)  reader,required TResult Function( int timeout)  autocomplete,}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig():
-return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig():
-return gallery(_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig():
-return reader();case AutocompleteEndpointConfig():
+return list(_that.defaultAspectRatio,_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig():
+return gallery(_that.defaultAspectRatio,_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig():
+return reader(_that.defaultAspectRatio);case AutocompleteEndpointConfig():
 return autocomplete(_that.timeout);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -5507,12 +5507,12 @@ return autocomplete(_that.timeout);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult? Function( PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)?  gallery,TResult? Function()?  reader,TResult? Function( int timeout)?  autocomplete,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio,  PaginationRule pagination, @JsonKey(includeIfNull: false)  String? item, @JsonKey(includeIfNull: false)  String? autocomplete,  List<EndpointSubpage> subpages,  List<EndpointFilter> filters,  SelectorScript filterScript,  ListDisplayStyle displayStyle)?  list,TResult? Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio,  PaginationRule pagination, @JsonKey(includeIfNull: false)  String? reader, @JsonKey(includeIfNull: false)  String? group)?  gallery,TResult? Function(@JsonKey(includeIfNull: false)  double? defaultAspectRatio)?  reader,TResult? Function( int timeout)?  autocomplete,}) {final _that = this;
 switch (_that) {
 case ListEndpointConfig() when list != null:
-return list(_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig() when gallery != null:
-return gallery(_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig() when reader != null:
-return reader();case AutocompleteEndpointConfig() when autocomplete != null:
+return list(_that.defaultAspectRatio,_that.pagination,_that.item,_that.autocomplete,_that.subpages,_that.filters,_that.filterScript,_that.displayStyle);case GalleryEndpointConfig() when gallery != null:
+return gallery(_that.defaultAspectRatio,_that.pagination,_that.reader,_that.group);case ReaderEndpointConfig() when reader != null:
+return reader(_that.defaultAspectRatio);case AutocompleteEndpointConfig() when autocomplete != null:
 return autocomplete(_that.timeout);case _:
   return null;
 
@@ -5525,9 +5525,10 @@ return autocomplete(_that.timeout);case _:
 
 @JsonSerializable(explicitToJson: true)
 class ListEndpointConfig extends EndpointConfig {
-  const ListEndpointConfig({required this.pagination, @JsonKey(includeIfNull: false) this.item, @JsonKey(includeIfNull: false) this.autocomplete,  List<EndpointSubpage> subpages = const <EndpointSubpage>[],  List<EndpointFilter> filters = const <EndpointFilter>[], this.filterScript = const SelectorScript.output(), this.displayStyle = ListDisplayStyle.normal,  String? $type}): _subpages = subpages,_filters = filters,$type = $type ?? 'list',super._();
+  const ListEndpointConfig({@JsonKey(includeIfNull: false) this.defaultAspectRatio, required this.pagination, @JsonKey(includeIfNull: false) this.item, @JsonKey(includeIfNull: false) this.autocomplete,  List<EndpointSubpage> subpages = const <EndpointSubpage>[],  List<EndpointFilter> filters = const <EndpointFilter>[], this.filterScript = const SelectorScript.output(), this.displayStyle = ListDisplayStyle.normal,  String? $type}): _subpages = subpages,_filters = filters,$type = $type ?? 'list',super._();
   factory ListEndpointConfig.fromJson(Map<String, dynamic> json) => _$ListEndpointConfigFromJson(json);
 
+@JsonKey(includeIfNull: false) final  double? defaultAspectRatio;
  final  PaginationRule pagination;
 @JsonKey(includeIfNull: false) final  String? item;
 @JsonKey(includeIfNull: false) final  String? autocomplete;
@@ -5565,18 +5566,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ListEndpointConfig&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.item, item) || other.item == item)&&(identical(other.autocomplete, autocomplete) || other.autocomplete == autocomplete)&&const DeepCollectionEquality().equals(other.subpages, _subpages)&&const DeepCollectionEquality().equals(other.filters, _filters)&&(identical(other.filterScript, filterScript) || other.filterScript == filterScript)&&(identical(other.displayStyle, displayStyle) || other.displayStyle == displayStyle));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ListEndpointConfig&&(identical(other.defaultAspectRatio, defaultAspectRatio) || other.defaultAspectRatio == defaultAspectRatio)&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.item, item) || other.item == item)&&(identical(other.autocomplete, autocomplete) || other.autocomplete == autocomplete)&&const DeepCollectionEquality().equals(other.subpages, _subpages)&&const DeepCollectionEquality().equals(other.filters, _filters)&&(identical(other.filterScript, filterScript) || other.filterScript == filterScript)&&(identical(other.displayStyle, displayStyle) || other.displayStyle == displayStyle));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pagination,item,autocomplete,const DeepCollectionEquality().hash(_subpages),const DeepCollectionEquality().hash(_filters),filterScript,displayStyle);
+    return Object.hash(runtimeType,defaultAspectRatio,pagination,item,autocomplete,const DeepCollectionEquality().hash(_subpages),const DeepCollectionEquality().hash(_filters),filterScript,displayStyle);
 }
 
 @override
 String toString() {
-    return 'EndpointConfig.list(pagination: $pagination, item: $item, autocomplete: $autocomplete, subpages: $subpages, filters: $filters, filterScript: $filterScript, displayStyle: $displayStyle)';
+    return 'EndpointConfig.list(defaultAspectRatio: $defaultAspectRatio, pagination: $pagination, item: $item, autocomplete: $autocomplete, subpages: $subpages, filters: $filters, filterScript: $filterScript, displayStyle: $displayStyle)';
 }
 
 
@@ -5587,7 +5588,7 @@ abstract mixin class $ListEndpointConfigCopyWith<$Res> implements $EndpointConfi
   factory $ListEndpointConfigCopyWith(ListEndpointConfig value, $Res Function(ListEndpointConfig) _then) = _$ListEndpointConfigCopyWithImpl;
 @useResult
 $Res call({
- PaginationRule pagination,@JsonKey(includeIfNull: false) String? item,@JsonKey(includeIfNull: false) String? autocomplete, List<EndpointSubpage> subpages, List<EndpointFilter> filters, SelectorScript filterScript, ListDisplayStyle displayStyle
+@JsonKey(includeIfNull: false) double? defaultAspectRatio, PaginationRule pagination,@JsonKey(includeIfNull: false) String? item,@JsonKey(includeIfNull: false) String? autocomplete, List<EndpointSubpage> subpages, List<EndpointFilter> filters, SelectorScript filterScript, ListDisplayStyle displayStyle
 });
 
 
@@ -5604,9 +5605,10 @@ class _$ListEndpointConfigCopyWithImpl<$Res>
 
 /// Create a copy of EndpointConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? pagination = null,Object? item = freezed,Object? autocomplete = freezed,Object? subpages = null,Object? filters = null,Object? filterScript = null,Object? displayStyle = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? defaultAspectRatio = freezed,Object? pagination = null,Object? item = freezed,Object? autocomplete = freezed,Object? subpages = null,Object? filters = null,Object? filterScript = null,Object? displayStyle = null,}) {
   return _then(ListEndpointConfig(
-pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
+defaultAspectRatio: freezed == defaultAspectRatio ? _self.defaultAspectRatio : defaultAspectRatio // ignore: cast_nullable_to_non_nullable
+as double?,pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
 as PaginationRule,item: freezed == item ? _self.item : item // ignore: cast_nullable_to_non_nullable
 as String?,autocomplete: freezed == autocomplete ? _self.autocomplete : autocomplete // ignore: cast_nullable_to_non_nullable
 as String?,subpages: null == subpages ? _self._subpages : subpages // ignore: cast_nullable_to_non_nullable
@@ -5642,9 +5644,10 @@ $SelectorScriptCopyWith<$Res> get filterScript {
 
 @JsonSerializable(explicitToJson: true)
 class GalleryEndpointConfig extends EndpointConfig {
-  const GalleryEndpointConfig({required this.pagination, @JsonKey(includeIfNull: false) this.reader, @JsonKey(includeIfNull: false) this.group,  String? $type}): $type = $type ?? 'gallery',super._();
+  const GalleryEndpointConfig({@JsonKey(includeIfNull: false) this.defaultAspectRatio, required this.pagination, @JsonKey(includeIfNull: false) this.reader, @JsonKey(includeIfNull: false) this.group,  String? $type}): $type = $type ?? 'gallery',super._();
   factory GalleryEndpointConfig.fromJson(Map<String, dynamic> json) => _$GalleryEndpointConfigFromJson(json);
 
+@JsonKey(includeIfNull: false) final  double? defaultAspectRatio;
  final  PaginationRule pagination;
 @JsonKey(includeIfNull: false) final  String? reader;
 @JsonKey(includeIfNull: false) final  String? group;
@@ -5666,18 +5669,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryEndpointConfig&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.reader, reader) || other.reader == reader)&&(identical(other.group, group) || other.group == group));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is GalleryEndpointConfig&&(identical(other.defaultAspectRatio, defaultAspectRatio) || other.defaultAspectRatio == defaultAspectRatio)&&(identical(other.pagination, pagination) || other.pagination == pagination)&&(identical(other.reader, reader) || other.reader == reader)&&(identical(other.group, group) || other.group == group));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pagination,reader,group);
+    return Object.hash(runtimeType,defaultAspectRatio,pagination,reader,group);
 }
 
 @override
 String toString() {
-    return 'EndpointConfig.gallery(pagination: $pagination, reader: $reader, group: $group)';
+    return 'EndpointConfig.gallery(defaultAspectRatio: $defaultAspectRatio, pagination: $pagination, reader: $reader, group: $group)';
 }
 
 
@@ -5688,7 +5691,7 @@ abstract mixin class $GalleryEndpointConfigCopyWith<$Res> implements $EndpointCo
   factory $GalleryEndpointConfigCopyWith(GalleryEndpointConfig value, $Res Function(GalleryEndpointConfig) _then) = _$GalleryEndpointConfigCopyWithImpl;
 @useResult
 $Res call({
- PaginationRule pagination,@JsonKey(includeIfNull: false) String? reader,@JsonKey(includeIfNull: false) String? group
+@JsonKey(includeIfNull: false) double? defaultAspectRatio, PaginationRule pagination,@JsonKey(includeIfNull: false) String? reader,@JsonKey(includeIfNull: false) String? group
 });
 
 
@@ -5705,9 +5708,10 @@ class _$GalleryEndpointConfigCopyWithImpl<$Res>
 
 /// Create a copy of EndpointConfig
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? pagination = null,Object? reader = freezed,Object? group = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? defaultAspectRatio = freezed,Object? pagination = null,Object? reader = freezed,Object? group = freezed,}) {
   return _then(GalleryEndpointConfig(
-pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
+defaultAspectRatio: freezed == defaultAspectRatio ? _self.defaultAspectRatio : defaultAspectRatio // ignore: cast_nullable_to_non_nullable
+as double?,pagination: null == pagination ? _self.pagination : pagination // ignore: cast_nullable_to_non_nullable
 as PaginationRule,reader: freezed == reader ? _self.reader : reader // ignore: cast_nullable_to_non_nullable
 as String?,group: freezed == group ? _self.group : group // ignore: cast_nullable_to_non_nullable
 as String?,
@@ -5730,15 +5734,20 @@ $PaginationRuleCopyWith<$Res> get pagination {
 @JsonSerializable()
 
 class ReaderEndpointConfig extends EndpointConfig {
-  const ReaderEndpointConfig({ String? $type}): $type = $type ?? 'reader',super._();
+  const ReaderEndpointConfig({@JsonKey(includeIfNull: false) this.defaultAspectRatio,  String? $type}): $type = $type ?? 'reader',super._();
   factory ReaderEndpointConfig.fromJson(Map<String, dynamic> json) => _$ReaderEndpointConfigFromJson(json);
 
-
+@JsonKey(includeIfNull: false) final  double? defaultAspectRatio;
 
 @JsonKey(name: 'type')
 final String $type;
 
 
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ReaderEndpointConfigCopyWith<ReaderEndpointConfig> get copyWith => _$ReaderEndpointConfigCopyWithImpl<ReaderEndpointConfig>(this, _$identity);
 
 @override
 Map<String, dynamic> toJson() {
@@ -5747,23 +5756,54 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReaderEndpointConfig);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ReaderEndpointConfig&&(identical(other.defaultAspectRatio, defaultAspectRatio) || other.defaultAspectRatio == defaultAspectRatio));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => runtimeType.hashCode;
+int get hashCode {
+    return Object.hash(runtimeType,defaultAspectRatio);
+}
 
 @override
 String toString() {
-    return 'EndpointConfig.reader()';
+    return 'EndpointConfig.reader(defaultAspectRatio: $defaultAspectRatio)';
 }
 
 
 }
 
+/// @nodoc
+abstract mixin class $ReaderEndpointConfigCopyWith<$Res> implements $EndpointConfigCopyWith<$Res> {
+  factory $ReaderEndpointConfigCopyWith(ReaderEndpointConfig value, $Res Function(ReaderEndpointConfig) _then) = _$ReaderEndpointConfigCopyWithImpl;
+@useResult
+$Res call({
+@JsonKey(includeIfNull: false) double? defaultAspectRatio
+});
 
 
+
+
+}
+/// @nodoc
+class _$ReaderEndpointConfigCopyWithImpl<$Res>
+    implements $ReaderEndpointConfigCopyWith<$Res> {
+  _$ReaderEndpointConfigCopyWithImpl(this._self, this._then);
+
+  final ReaderEndpointConfig _self;
+  final $Res Function(ReaderEndpointConfig) _then;
+
+/// Create a copy of EndpointConfig
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? defaultAspectRatio = freezed,}) {
+  return _then(ReaderEndpointConfig(
+defaultAspectRatio: freezed == defaultAspectRatio ? _self.defaultAspectRatio : defaultAspectRatio // ignore: cast_nullable_to_non_nullable
+as double?,
+  ));
+}
+
+
+}
 
 /// @nodoc
 @JsonSerializable()

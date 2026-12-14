@@ -514,6 +514,7 @@ Map<String, dynamic> _$EndpointRuleToJson(_EndpointRule instance) =>
 ListEndpointConfig _$ListEndpointConfigFromJson(
   Map<String, dynamic> json,
 ) => ListEndpointConfig(
+  defaultAspectRatio: (json['defaultAspectRatio'] as num?)?.toDouble(),
   pagination: PaginationRule.fromJson(
     json['pagination'] as Map<String, dynamic>,
   ),
@@ -540,6 +541,7 @@ ListEndpointConfig _$ListEndpointConfigFromJson(
 
 Map<String, dynamic> _$ListEndpointConfigToJson(ListEndpointConfig instance) =>
     <String, dynamic>{
+      'defaultAspectRatio': ?instance.defaultAspectRatio,
       'pagination': instance.pagination.toJson(),
       'item': ?instance.item,
       'autocomplete': ?instance.autocomplete,
@@ -558,6 +560,7 @@ const _$ListDisplayStyleEnumMap = {
 GalleryEndpointConfig _$GalleryEndpointConfigFromJson(
   Map<String, dynamic> json,
 ) => GalleryEndpointConfig(
+  defaultAspectRatio: (json['defaultAspectRatio'] as num?)?.toDouble(),
   pagination: PaginationRule.fromJson(
     json['pagination'] as Map<String, dynamic>,
   ),
@@ -569,6 +572,7 @@ GalleryEndpointConfig _$GalleryEndpointConfigFromJson(
 Map<String, dynamic> _$GalleryEndpointConfigToJson(
   GalleryEndpointConfig instance,
 ) => <String, dynamic>{
+  'defaultAspectRatio': ?instance.defaultAspectRatio,
   'pagination': instance.pagination.toJson(),
   'reader': ?instance.reader,
   'group': ?instance.group,
@@ -577,11 +581,17 @@ Map<String, dynamic> _$GalleryEndpointConfigToJson(
 
 ReaderEndpointConfig _$ReaderEndpointConfigFromJson(
   Map<String, dynamic> json,
-) => ReaderEndpointConfig($type: json['type'] as String?);
+) => ReaderEndpointConfig(
+  defaultAspectRatio: (json['defaultAspectRatio'] as num?)?.toDouble(),
+  $type: json['type'] as String?,
+);
 
 Map<String, dynamic> _$ReaderEndpointConfigToJson(
   ReaderEndpointConfig instance,
-) => <String, dynamic>{'type': instance.$type};
+) => <String, dynamic>{
+  'defaultAspectRatio': ?instance.defaultAspectRatio,
+  'type': instance.$type,
+};
 
 AutocompleteEndpointConfig _$AutocompleteEndpointConfigFromJson(
   Map<String, dynamic> json,

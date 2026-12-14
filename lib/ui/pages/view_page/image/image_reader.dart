@@ -287,12 +287,16 @@ class _ImageReaderImage extends StatelessWidget {
         onTap: () {},
         onTapUp: (detail) => _onImageTap(context, detail),
         child: ScrollablePositionedList.builder(
+          physics: readController.scrollAnchor.physics,
           itemScrollController: readController.listController,
           itemCount: readController.displayPageCount,
           itemPositionsListener: readController.listPositionsListener,
           initialScrollIndex: readController.currentPage,
           itemBuilder: (context, index) {
-            return ImageViewer(index: index);
+            return readController.scrollAnchor.track(
+              index,
+              ImageViewer(index: index, vertical: true),
+            );
           },
         ),
       ),

@@ -11,6 +11,7 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 class ListExtendedCard extends StatelessWidget {
   const ListExtendedCard({
     super.key,
+    this.defaultAspectRatio,
     required this.model,
     required this.onTap,
     required this.repository,
@@ -19,6 +20,7 @@ class ListExtendedCard extends StatelessWidget {
   final ListParserResultItem model;
   final VoidCallback onTap;
   final ImageRepository repository;
+  final double? defaultAspectRatio;
 
   @override
   Widget build(BuildContext context) {
@@ -29,7 +31,7 @@ class ListExtendedCard extends StatelessWidget {
         child: Row(
           children: [
             if (model.previewImage?.url?.isNotEmpty == true) ...[
-              _buildLeftImage(),
+              _buildLeftImage(context),
               const SizedBox(width: 3),
             ],
             _buildRightInfo(context),
@@ -88,44 +90,28 @@ class ListExtendedCard extends StatelessWidget {
     );
   }
 
-  Widget _buildLeftImage() {
-    final child = ImageLoader(
-      model: model.previewImage!,
-      repository: repository,
-      innerImageBuilder: (context, child) {
-        return Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(5),
-            boxShadow: [
-              BoxShadow(
-                color: context.isDarkMode
-                    ? CupertinoColors.white.withValues(alpha: 0.2)
-                    : CupertinoColors.black.withValues(alpha: 0.1),
-                blurRadius: 10,
-                spreadRadius: 1,
-                offset: const Offset(1, 1),
-              ),
-            ],
-          ),
-          child: child,
-        );
-      },
-    );
-
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxHeight: 160, minHeight: 140),
-      child: SizedBox(
-        width: 110,
-        child:
-            model.previewImage!.width != null &&
-                model.previewImage!.height != null
-            ? AspectRatio(
-                aspectRatio:
-                    model.previewImage!.width! / model.previewImage!.height!,
-                child: child,
-              )
-            : child,
+  Widget _buildLeftImage(BuildContext context) {
+    return SizedBox(
+      width: 110,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(5),
+          boxShadow: [
+            BoxShadow(
+              color: context.isDarkMode
+                  ? CupertinoColors.white.withValues(alpha: 0.2)
+                  : CupertinoColors.black.withValues(alpha: 0.1),
+              blurRadius: 10,
+              spreadRadius: 1,
+              offset: const Offset(1, 1),
+            ),
+          ],
+        ),
+        child: ImageCover(
+          model: model.previewImage,
+          repository: repository,
+          defaultAspectRatio: defaultAspectRatio,
+        ),
       ),
     );
   }

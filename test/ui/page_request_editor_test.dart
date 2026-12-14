@@ -22,6 +22,12 @@ void main() {
         ),
       ),
     );
+    expect(find.text('2:3'), findsOneWidget);
+    await tester.tap(find.text('2:3'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('16:9'));
+    await tester.pumpAndSettle();
+    expect(find.text('16:9'), findsOneWidget);
     expect(find.text('直接使用条目图片'), findsOneWidget);
     expect(find.text('解析器'), findsNothing);
     expect(find.text('URL'), findsNothing);
@@ -77,6 +83,19 @@ void main() {
           .controller;
       await tap('open');
       expect(url().text, '/album');
+      await tap('3:4');
+      await tap('自定义');
+      final inputs = find.descendant(
+        of: find.byType(CupertinoAlertDialog),
+        matching: find.byType(CupertinoTextField),
+      );
+      await tester.enterText(inputs.first, '7');
+      await tester.enterText(inputs.last, '0');
+      await tap('确定');
+      expect(find.text('请输入有效的正数'), findsOneWidget);
+      await tester.enterText(inputs.last, '5');
+      await tap('确定');
+      expect(find.text('7:5'), findsOneWidget);
       await tap('comments');
       expect(url().text, '/forum');
       url().text = '/discard';
@@ -88,6 +107,7 @@ void main() {
       await tap('完成');
       expect(url().text, '/album');
       await tap('完成');
+      expect(page.defaultAspectRatio, 7 / 5);
       expect(
         (page.source as FetchEndpointSource)
             .additional['comments']!

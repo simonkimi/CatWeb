@@ -143,6 +143,47 @@ final class ImageRepository {
   late final DioImageResourceSource _source;
   late final ResourceLoader<ImageResourceKey, Uint8List> _loader;
 
+  // 同一条预览数据滚出屏幕后再创建组件，仍沿用首次排版的比例。
+  final _previewRatios = Expando<({double? cached})>();
+  final _decodedRatios = <ImageResourceKey, double>{};
+
+  double aspectRatioFor(
+    ImageResult? image,
+    double? fallback, {
+    ImageResourceVariant variant = ImageResourceVariant.preview,
+  }) {
+    final defaultRatio = fallback ?? 3 / 4;
+    if (image == null) return defaultRatio;
+    final declared = image.declaredAspectRatio;
+    if (declared != null) return declared;
+    if (image.url?.trim().isNotEmpty != true) return defaultRatio;
+    double? cached() =>
+        _decodedRatios[_keyFor(
+          ImageResourceDescriptor.fromImage(image, variant),
+          variant,
+        )];
+    if (variant == ImageResourceVariant.reader) return cached() ?? defaultRatio;
+    final snapshot = _previewRatios[image] ??= (cached: cached());
+    return snapshot.cached ?? defaultRatio;
+  }
+
+  void rememberAspectRatio(
+    ImageResult image,
+    ImageResourceVariant variant,
+    double ratio,
+  ) {
+    if (!ratio.isFinite || ratio <= 0) return;
+    final key = _keyFor(
+      ImageResourceDescriptor.fromImage(image, variant),
+      variant,
+    );
+    _decodedRatios.remove(key);
+    _decodedRatios[key] = ratio;
+    if (_decodedRatios.length > 1000) {
+      _decodedRatios.remove(_decodedRatios.keys.first);
+    }
+  }
+
   /// 获取图片资源；返回的 handle 必须由调用方释放。
   ResourceHandle<ImageResourceKey, Uint8List> acquire(
     ImageResourceDescriptor image, {
@@ -273,5 +314,15 @@ final class DioImageResourceSource
       if (error.error case final ImageTransformException failure) throw failure;
       rethrow;
     }
+  }
+}
+
+extension ImageDimensions on ImageResult {
+  double? get declaredAspectRatio {
+    final w = width;
+    final h = height;
+    if (w == null || h == null || w <= 0 || h <= 0) return null;
+    final ratio = w / h;
+    return ratio.isFinite && ratio > 0 ? ratio : null;
   }
 }

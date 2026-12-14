@@ -266,6 +266,12 @@ final class SiteCompiler {
           'Endpoint ${endpoint.id} parent source requires no pagination',
         );
       }
+      final ratio = endpoint.defaultAspectRatio;
+      if (ratio != null && (!ratio.isFinite || ratio <= 0)) {
+        errors.add(
+          'Endpoint ${endpoint.id} defaultAspectRatio must be finite and positive',
+        );
+      }
       _validatePagination(endpoint, errors);
     }
 

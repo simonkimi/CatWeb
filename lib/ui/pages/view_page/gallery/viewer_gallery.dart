@@ -22,7 +22,6 @@ import 'package:catweb/ui/widgets/description.dart';
 import 'package:catweb/ui/widgets/icon_text.dart';
 import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
-import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:catweb/ui/widgets/simple_sliver.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
@@ -207,21 +206,10 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
                 onTap: () => _openReadPage(indices[index]),
                 child: Padding(
                   padding: const EdgeInsets.only(right: 5),
-                  child: AspectRatio(
-                    aspectRatio: 200 / 282,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(5),
-                      child: PreviewImage(
-                        repository: notifier.imageRepository,
-                        model: item.previewImage,
-                        innerImageBuilder: (context, child) {
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(5),
-                            child: child,
-                          );
-                        },
-                      ),
-                    ),
+                  child: ImageCover(
+                    repository: notifier.imageRepository,
+                    model: item.previewImage,
+                    defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
                   ),
                 ),
               );
@@ -397,28 +385,24 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       padding: const EdgeInsets.only(right: 15),
       child: SizedBox(
         width: 140,
-        child: ImageLoader(
-          repository: notifier.imageRepository,
-          model: coverImage!,
-          innerImageBuilder: (context, child) {
-            return Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5),
-                boxShadow: [
-                  BoxShadow(
-                    color: CupertinoColors.opaqueSeparator.withValues(
-                      alpha: 0.2,
-                    ),
-                    offset: const Offset(2, 2),
-                    blurRadius: 2,
-                    spreadRadius: 0,
-                  ),
-                ],
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(5),
+            boxShadow: [
+              BoxShadow(
+                color: CupertinoColors.opaqueSeparator.withValues(alpha: 0.2),
+                offset: const Offset(2, 2),
+                blurRadius: 2,
+                spreadRadius: 0,
               ),
-              child: child,
-            );
-          },
+            ],
+          ),
+          child: ImageCover(
+            repository: notifier.imageRepository,
+            model: coverImage,
+            defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
+          ),
         ),
       ),
     );

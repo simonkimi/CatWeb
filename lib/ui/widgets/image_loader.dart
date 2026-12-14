@@ -221,3 +221,129 @@ Widget _defaultLoadingBuilder(BuildContext context, double? progress) {
     child: SizedBox(width: 24, height: 24, child: CupertinoActivityIndicator()),
   );
 }
+
+/// 预览图的占位、失败和完成状态共用外框。
+class ImageCover extends StatelessWidget {
+  const ImageCover({
+    super.key,
+    required this.repository,
+    required this.model,
+    this.defaultAspectRatio,
+    this.enableHero = true,
+  });
+
+  final ImageRepository repository;
+  final ImageResult? model;
+  final double? defaultAspectRatio;
+  final bool enableHero;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = model;
+    return AspectRatio(
+      aspectRatio: repository.aspectRatioFor(image, defaultAspectRatio),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: image == null || image.url?.trim().isNotEmpty != true
+            ? const ColoredBox(
+                color: CupertinoColors.systemGrey5,
+                child: Center(
+                  child: Icon(
+                    CupertinoIcons.photo,
+                    color: CupertinoColors.systemGrey,
+                  ),
+                ),
+              )
+            : ImageLoader(
+                repository: repository,
+                model: image,
+                errorBuilder: (_, error, retry) => GestureDetector(
+                  onTap: retry,
+                  behavior: HitTestBehavior.opaque,
+                  child: const Center(child: Icon(CupertinoIcons.refresh)),
+                ),
+                imageWidgetBuilder: (_, child) => enableHero
+                    ? Hero(tag: image.cacheKey ?? image.url!, child: child)
+                    : child,
+                imageBuilder: (_, bytes) => FittedImage(
+                  repository: repository,
+                  model: image,
+                  bytes: bytes,
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// 封面填满已有外框，纵向阅读图在解码后按原比例撑开。
+class FittedImage extends StatelessWidget {
+  const FittedImage({
+    super.key,
+    required this.repository,
+    required this.model,
+    required this.bytes,
+    this.readerFrame,
+  });
+  final ImageRepository repository;
+  final ImageResult model;
+  final Uint8List bytes;
+  final Widget Function(Widget)? readerFrame;
+
+  @override
+  Widget build(BuildContext context) {
+    final reader = readerFrame != null;
+    final fit = reader ? BoxFit.contain : BoxFit.cover;
+    return DarkWidget(
+      child: ExtendedImage(
+        image: MemoryImage(bytes),
+        fit: fit,
+        loadStateChanged: (state) {
+          final image = state.extendedImageInfo?.image;
+          if (state.extendedImageLoadState == LoadState.loading) {
+            return readerFrame?.call(const CupertinoActivityIndicator());
+          }
+          if (image == null) {
+            return readerFrame?.call(
+              CupertinoButton(
+                onPressed: state.reLoadImage,
+                child: const Text('解码失败，点击重试'),
+              ),
+            );
+          }
+          final declared = model.declaredAspectRatio;
+          final cropped =
+              declared != null && (model.x != null || model.y != null);
+          final ratio = cropped ? declared : image.width / image.height;
+          if (declared == null) {
+            repository.rememberAspectRatio(
+              model,
+              reader
+                  ? ImageResourceVariant.reader
+                  : ImageResourceVariant.preview,
+              ratio,
+            );
+          }
+          final child = FittedBox(
+            fit: fit,
+            clipBehavior: Clip.hardEdge,
+            child: ExtendedRawImage(
+              image: image,
+              width: cropped ? model.width : image.width.toDouble(),
+              height: cropped ? model.height : image.height.toDouble(),
+              sourceRect: cropped
+                  ? Rect.fromLTWH(
+                      model.x ?? 0,
+                      model.y ?? 0,
+                      model.width!,
+                      model.height!,
+                    )
+                  : null,
+            ),
+          );
+          return reader ? AspectRatio(aspectRatio: ratio, child: child) : child;
+        },
+      ),
+    );
+  }
+}

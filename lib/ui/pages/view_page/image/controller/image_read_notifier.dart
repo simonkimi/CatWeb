@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+import '../reader_scroll_anchor.dart';
 import 'reader_load_notifier.dart';
 
 class ReaderNotifier extends ChangeNotifier {
@@ -41,6 +42,15 @@ class ReaderNotifier extends ChangeNotifier {
   final ItemScrollController listController = ItemScrollController();
   final ItemPositionsListener listPositionsListener =
       ItemPositionsListener.create();
+  late final scrollAnchor = ReaderScrollAnchor(
+    listPositionsListener,
+    // 仅图片重排时列表不会自动更新可见范围，需重新计算预加载窗口。
+    onResize: () {
+      if (!_disposed && readerDirectory == ReaderDirection.ttb) {
+        notifyListeners();
+      }
+    },
+  );
   final PhotoViewController photoViewController = PhotoViewController();
   late PageController pageController;
   late final Listenable _settings;

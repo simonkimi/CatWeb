@@ -279,7 +279,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: '$_apiOrigin/',
-    version: '1.3.0',
+    version: '1.3.1',
     description: '禁漫天堂',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
@@ -433,6 +433,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
         parserId: 'jm-list-parser',
       ),
       config: const EndpointConfig.list(
+        defaultAspectRatio: 3 / 4,
         pagination: _page,
         item: 'jm-album',
         subpages: _categorySubpages,
@@ -459,6 +460,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
         parserId: 'jm-list-parser',
       ),
       config: const EndpointConfig.list(
+        defaultAspectRatio: 3 / 4,
         pagination: _page,
         item: 'jm-album',
         subpages: _rankingSubpages,
@@ -485,7 +487,11 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
         ),
         parserId: 'jm-search-parser',
       ),
-      config: const EndpointConfig.list(pagination: _page, item: 'jm-album'),
+      config: const EndpointConfig.list(
+        defaultAspectRatio: 3 / 4,
+        pagination: _page,
+        item: 'jm-album',
+      ),
     ),
     const EndpointRule(
       id: 'jm-album',
@@ -514,6 +520,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
         },
       ),
       config: EndpointConfig.gallery(
+        defaultAspectRatio: 3 / 4,
         pagination: PaginationRule.none(),
         group: 'jm-chapter',
       ),
@@ -550,6 +557,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
         },
       ),
       config: EndpointConfig.gallery(
+        defaultAspectRatio: 3 / 4,
         pagination: PaginationRule.none(),
         reader: 'jm-reader',
       ),
@@ -559,7 +567,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       name: '阅读器',
       visible: false,
       source: EndpointSource.directImage(),
-      config: EndpointConfig.reader(),
+      config: EndpointConfig.reader(defaultAspectRatio: 2 / 3),
     ),
   ],
 );

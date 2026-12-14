@@ -214,6 +214,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   String? readerLink;
   String? groupLink;
   late ListDisplayStyle displayStyle;
+  double? defaultAspectRatio;
 
   @override
   void initState() {
@@ -292,6 +293,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
 
     var autocompleteTimeout = 2000;
     displayStyle = ListDisplayStyle.normal;
+    defaultAspectRatio = endpoint?.defaultAspectRatio;
     final PaginationRule pagination;
     switch (endpoint?.config) {
       case ListEndpointConfig config:
@@ -567,17 +569,25 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   value: pageScript.trim().isEmpty ? '未填写' : '已填写',
                   onPressed: _editPageScript,
                 ),
-              if (kind == EndpointKind.list) ...[
+              if (kind != EndpointKind.autocomplete) ...[
                 const RuleSectionTitle('展示'),
-                RuleSelectField(
-                  label: '展示风格',
-                  value: _displayStyleLabel(displayStyle),
-                  onPressed: () => _selectEnum(
-                    values: ListDisplayStyle.values,
-                    selected: displayStyle,
-                    label: _displayStyleLabel,
-                    onSelected: (value) => displayStyle = value,
+                if (kind == EndpointKind.list)
+                  RuleSelectField(
+                    label: '展示风格',
+                    value: _displayStyleLabel(displayStyle),
+                    onPressed: () => _selectEnum(
+                      values: ListDisplayStyle.values,
+                      selected: displayStyle,
+                      label: _displayStyleLabel,
+                      onSelected: (value) => displayStyle = value,
+                    ),
                   ),
+                RuleSelectField(
+                  label: '默认图片比例',
+                  value:
+                      _ratios[defaultAspectRatio] ??
+                      _customRatioLabel(defaultAspectRatio!),
+                  onPressed: _selectAspectRatio,
                 ),
               ],
               if (usesFetch || usesParent)
@@ -898,6 +908,55 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     }
   }
 
+  static final _ratios = <double?, String>{
+    null: '自动',
+    1: '1:1',
+    3 / 4: '3:4',
+    2 / 3: '2:3',
+    9 / 16: '9:16',
+    4 / 3: '4:3',
+    3 / 2: '3:2',
+    16 / 9: '16:9',
+  };
+
+  String _customRatioLabel(double ratio) {
+    for (var h = 1; h <= 100; h++) {
+      final w = ratio * h;
+      if (w.isFinite && w > 0 && w == w.roundToDouble()) {
+        return '${w.toInt()}:$h';
+      }
+    }
+    return '${ratio.toStringAsPrecision(5)}:1';
+  }
+
+  Future<void> _selectAspectRatio() async {
+    final selected = await showCupertinoSelectDialog<String>(
+      context: context,
+      title: '默认图片比例',
+      message: '图片缺少尺寸时，按宽高比预留空间。自动使用 3:4。',
+      cancelText: '取消',
+      selectedValue: _ratios[defaultAspectRatio] ?? '自定义',
+      items: [
+        ..._ratios.values,
+        '自定义',
+      ].map((label) => SelectTileItem(title: label, value: label)),
+    );
+    if (selected == null || !mounted) return;
+    if (selected == '自定义') {
+      final ratio = await showCupertinoDialog<double>(
+        context: context,
+        builder: (_) => const _AspectRatioDialog(),
+      );
+      if (mounted && ratio != null) setState(() => defaultAspectRatio = ratio);
+    } else {
+      setState(
+        () => defaultAspectRatio = _ratios.entries
+            .firstWhere((e) => e.value == selected)
+            .key,
+      );
+    }
+  }
+
   Future<void> _selectEnum<T>({
     required List<T> values,
     required T selected,
@@ -997,17 +1056,19 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           filters: filters,
           filterScript: filterScript,
           displayStyle: displayStyle,
+          defaultAspectRatio: defaultAspectRatio,
         );
       case EndpointKind.gallery:
         final pagination = _buildPagination();
         if (pagination == null) return;
         config = EndpointConfig.gallery(
           pagination: pagination,
+          defaultAspectRatio: defaultAspectRatio,
           reader: readerLink,
           group: groupLink,
         );
       case EndpointKind.reader:
-        config = const EndpointConfig.reader();
+        config = EndpointConfig.reader(defaultAspectRatio: defaultAspectRatio);
       case EndpointKind.autocomplete:
         final autocompleteTimeout = int.tryParse(
           autocompleteTimeoutController.text,
@@ -1328,3 +1389,62 @@ String _sourceLabel(_SourceType type) => switch (type) {
   _SourceType.parent => '父页面数据',
   _SourceType.directImage => '直接使用条目图片',
 };
+
+class _AspectRatioDialog extends HookWidget {
+  const _AspectRatioDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = useTextEditingController();
+    final height = useTextEditingController();
+    final invalid = useState(false);
+    return CupertinoAlertDialog(
+      title: const Text('自定义图片比例'),
+      content: Column(
+        children: [
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              for (final field in [(width, '宽'), (height, '高')]) ...[
+                if (field.$1 == height) const Text(' : '),
+                Expanded(
+                  child: CupertinoTextField(
+                    controller: field.$1,
+                    placeholder: field.$2,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          if (invalid.value)
+            const Text(
+              '请输入有效的正数',
+              style: TextStyle(color: CupertinoColors.systemRed),
+            ),
+        ],
+      ),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('取消'),
+        ),
+        CupertinoDialogAction(
+          onPressed: () {
+            final w = double.tryParse(width.text) ?? 0;
+            final h = double.tryParse(height.text) ?? 0;
+            final ratio = w / h;
+            if (w <= 0 || h <= 0 || !ratio.isFinite || ratio <= 0) {
+              invalid.value = true;
+              return;
+            }
+            Navigator.pop(context, ratio);
+          },
+          child: const Text('确定'),
+        ),
+      ],
+    );
+  }
+}

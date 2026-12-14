@@ -185,6 +185,7 @@ class SubPageListFragment extends HookWidget {
           child: ListExtendedCard(
             model: entry.value.previewModel,
             repository: notifier.previewRepository,
+            defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
             onTap: () => _openItem(context, notifier, entry.value, entry.key),
           ),
         );
@@ -216,6 +217,7 @@ class SubPageListFragment extends HookWidget {
               return WaterfallCard(
                 model: entry.value.previewModel,
                 repository: notifier.previewRepository,
+                defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
                 onTap: () =>
                     _openItem(context, notifier, entry.value, entry.key),
               );
