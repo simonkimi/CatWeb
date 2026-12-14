@@ -208,6 +208,11 @@ final class PagedSnapshot<T> {
   /// 返回绝对 [index] 处已加载的项目；稀疏页尚未加载时返回 `null`。
   T? itemAt(int index) => items[index];
 
+  /// 展示顺序与绝对下标一起保存，避免将稀疏页的展示位置用于跳转。
+  late final List<MapEntry<int, T>> orderedEntries = List.unmodifiable(
+    items.entries.toList()..sort((a, b) => a.key.compareTo(b.key)),
+  );
+
   /// 当前实际驻留在内存中的项目数。
   int get loadedCount => items.length;
 

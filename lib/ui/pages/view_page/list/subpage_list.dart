@@ -166,28 +166,32 @@ class SubPageListFragment extends HookWidget {
       ListEndpointConfig(:final displayStyle) => displayStyle,
       _ => ListDisplayStyle.normal,
     };
+    final entries = notifier.pageSnapshot.orderedEntries;
     if (style == ListDisplayStyle.waterfall) {
-      return _buildWaterfall(notifier);
+      return _buildWaterfall(notifier, entries);
     }
     return SliverList(
       delegate: SliverChildBuilderDelegate((context, index) {
         if (index.isOdd) {
           return const ImageListDivider();
         }
-        final ListItemModel model = notifier.loadedItems.elementAt(index ~/ 2);
+        final entry = entries[index ~/ 2];
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 5),
           child: ListExtendedCard(
-            model: model.previewModel,
+            model: entry.value.previewModel,
             repository: notifier.previewRepository,
-            onTap: () => _openItem(context, notifier, model, index ~/ 2),
+            onTap: () => _openItem(context, notifier, entry.value, entry.key),
           ),
         );
-      }, childCount: math.max(0, notifier.pageSnapshot.loadedCount * 2 - 1)),
+      }, childCount: math.max(0, entries.length * 2 - 1)),
     );
   }
 
-  Widget _buildWaterfall(SubListNotifier notifier) {
+  Widget _buildWaterfall(
+    SubListNotifier notifier,
+    List<MapEntry<int, ListItemModel>> entries,
+  ) {
     return SliverPadding(
       padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
       sliver: SliverLayoutBuilder(
@@ -204,13 +208,14 @@ class SubPageListFragment extends HookWidget {
               crossAxisSpacing: spacing,
             ),
             delegate: SliverChildBuilderDelegate((context, index) {
-              final ListItemModel model = notifier.loadedItems.elementAt(index);
+              final entry = entries[index];
               return WaterfallCard(
-                model: model.previewModel,
+                model: entry.value.previewModel,
                 repository: notifier.previewRepository,
-                onTap: () => _openItem(context, notifier, model, index),
+                onTap: () =>
+                    _openItem(context, notifier, entry.value, entry.key),
               );
-            }, childCount: notifier.pageSnapshot.loadedCount),
+            }, childCount: entries.length),
           );
         },
       ),
