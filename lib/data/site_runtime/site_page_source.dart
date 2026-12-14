@@ -32,12 +32,13 @@ final class SitePageSource<T> extends MappedSitePageSource<List<T>, T> {
 /// 该类型把声明式 endpoint 适配为 [PageSource]，并在内部保存 continuation 对应的
 /// 局部上下文和绝对起始索引。固定分页的每页数量在首页解析后才知道。
 final class MappedSitePageSource<P, T>
-    implements PageSource<T>, RefreshablePageSource {
+    implements ForkablePageSource<T>, RefreshablePageSource {
   MappedSitePageSource({
     required this.executor,
     required this.endpointId,
     required this.itemsOf,
     this.onPayload,
+    this.onContext,
     RequestContext? context,
     Map<String, Object?> inputs = const {},
   }) : _initialContext = context ?? RequestContext(),
@@ -47,6 +48,7 @@ final class MappedSitePageSource<P, T>
   final String endpointId;
   final PageItemsDecoder<P, T> itemsOf;
   final PagePayloadListener<P>? onPayload;
+  final void Function(RequestContext)? onContext;
   final RequestContext _initialContext;
   Map<String, Object?> _inputs;
   final Map<PageCursor, RequestContext> _cursorContexts = {};
@@ -56,6 +58,21 @@ final class MappedSitePageSource<P, T>
   int? _pageCount;
   bool _refreshPending = false;
   bool _windowReset = false;
+
+  @override
+  MappedSitePageSource<P, T> fork() =>
+      MappedSitePageSource<P, T>(
+          executor: executor,
+          endpointId: endpointId,
+          itemsOf: itemsOf,
+          context: _initialContext,
+          inputs: _inputs,
+        )
+        .._countPerPage = _countPerPage
+        .._totalCount = _totalCount
+        .._pageCount = _pageCount
+        .._cursorContexts.addAll(_cursorContexts)
+        .._cursorStartIndices.addAll(_cursorStartIndices);
 
   @override
   PaginationCapabilities get capabilities {
@@ -142,6 +159,7 @@ final class MappedSitePageSource<P, T>
     _totalCount ??= result.totalCount;
     _pageCount ??= result.pageCount;
     final items = List<T>.unmodifiable(itemsOf(result.data, result.context));
+    onContext?.call(result.context);
     onPayload?.call(result.data);
     final startIndex = _startIndex(
       endpoint.pagination,

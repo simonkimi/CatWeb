@@ -174,6 +174,11 @@ abstract interface class PageSource<T> {
   );
 }
 
+/// 复制成功分页所需的游标与请求参数，不复制 UI 回调。
+abstract interface class ForkablePageSource<T> implements PageSource<T> {
+  PageSource<T> fork();
+}
+
 /// 可感知强制刷新的页面数据源。
 abstract interface class RefreshablePageSource {
   /// 通知数据源下一次初始页请求属于刷新，应绕过普通缓存策略。
@@ -269,6 +274,30 @@ final class PagedLoader<T> {
   bool _loadedInitial = false;
   bool _disposed = false;
 
+  /// 共享不可变条目，后续分页、失败、取消和刷新独立进行。
+  PagedLoader<T> fork() {
+    _checkNotDisposed();
+    final original = source;
+    if (original is! ForkablePageSource<T>) {
+      throw UnsupportedError('Page source cannot fork');
+    }
+    return PagedLoader<T>(
+        source: original.fork(),
+        failureMapper: failureMapper,
+        maxConsecutiveEmptyPages: maxConsecutiveEmptyPages,
+      )
+      .._loadedInitial = _loadedInitial
+      .._nextCursor = _nextCursor
+      .._consecutiveEmptyPages = _consecutiveEmptyPages
+      .._seenCursors.addAll(_seenCursors)
+      .._state = PagedSnapshot(
+        items: _state.items,
+        totalCount: _state.totalCount,
+        hasNext: _state.hasNext,
+        activity: PagedActivity.idle,
+      );
+  }
+
   /// 当前同步可读的最新快照。
   PagedSnapshot<T> get state => _state;
 
@@ -307,7 +336,7 @@ final class PagedLoader<T> {
     if (index < 0) throw RangeError.index(index, const []);
     if (_state.itemAt(index) != null) return;
     if (_state.totalCount case final count? when index >= count) {
-      throw RangeError.index(index, List<Object?>.filled(count, null));
+      throw RangeError.range(index, 0, count - 1, 'index');
     }
 
     switch (source.capabilities) {
@@ -315,7 +344,8 @@ final class PagedLoader<T> {
         if (source.pageForItem(index) == null && !_loadedInitial) {
           await _load(const PageRequest.initial(), PagedActivity.initial);
         }
-        if (_state.failure != null || _state.itemAt(index) != null) return;
+        if (_disposed || _state.failure != null || _state.itemAt(index) != null)
+          return;
         final page = source.pageForItem(index);
         if (page == null) {
           throw StateError('固定分页缺少每页数量');
@@ -326,7 +356,7 @@ final class PagedLoader<T> {
           updateContinuation: false,
         );
       case SequentialPaginationCapabilities():
-        while (_state.itemAt(index) == null && _state.hasNext) {
+        while (!_disposed && _state.itemAt(index) == null && _state.hasNext) {
           await loadNext();
           if (_state.failure != null) break;
         }

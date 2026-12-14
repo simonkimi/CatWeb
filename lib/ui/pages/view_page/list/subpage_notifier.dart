@@ -34,10 +34,12 @@ class SubListNotifier extends ChangeNotifier
       endpointId: endpoint.id,
       context: requestContext,
       itemsOf: (payload, context) {
-        _latestContext = context;
         return (payload.items ?? const [])
             .map((item) => ListItemModel(item, context))
             .toList(growable: false);
+      },
+      onContext: (context) {
+        _latestContext = context;
       },
     );
     _updateInputs();
