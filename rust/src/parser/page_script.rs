@@ -47,8 +47,6 @@ pub(super) fn create_context(
         patch: ParserEnvironmentPatch::default(),
         display_set: false,
         display_value: None,
-        result_set: false,
-        result: String::new(),
         diagnostics: Vec::new(),
     }));
     context.insert_data(Host {

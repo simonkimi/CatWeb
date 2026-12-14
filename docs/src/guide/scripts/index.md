@@ -2,7 +2,7 @@
 
 脚本按函数体书写，同步执行，不支持 `async` / `await`。可以直接使用 `JSON`、`Math`、`Date`。没有名为 `$json` 的函数。
 
-要交出结果，字段脚本用 `return` 或 `$setResult`，其余脚本用 `return`。
+要交出结果，一律 `return`。
 
 ## 五种脚本
 
@@ -22,7 +22,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `$arg` | 提取后的字符串 | | 完整结果对象 | | |
 | `$root` / `$scope` / `$self` | HTML 节点；JSON 字段里为空 | | HTML 有根节点；JSON 只有 `$root` | | |
-| `$setResult` / `$setDisplay` | 有 | | | | |
+| `$setDisplay` | 有 | | | | |
 | `$css` / `$xpath` / `$parseHtml` | `$css`、`$xpath` | 有 | `$css`、`$xpath` | 有 | |
 | `$var` / `$dict` / `$isDark` | 有 | 有 | 有 | 有 | |
 | `$fetch` | | 有，会走两个处理器 | | 有，不走处理器 | |

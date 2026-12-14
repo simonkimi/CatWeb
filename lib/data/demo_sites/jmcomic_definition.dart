@@ -116,7 +116,7 @@ final _listParser = ParserRule(
       ParserSelectorKey.badgeText: _path('title'),
       ParserSelectorKey.previewUrl: _path(
         'id',
-        script: "\$setResult('$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg')",
+        script: "return '$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg'",
       ),
       ParserSelectorKey.totalCount: _path(
         'total',
@@ -131,7 +131,7 @@ final _listParser = ParserRule(
       ParserSelectorKey.countPerPage: _path(
         'total',
         defaultValue: '$_pageSize',
-        script: "\$setResult('$_pageSize')",
+        script: "return '$_pageSize'",
       ),
       ParserSelectorKey.success: _path('content'),
     },
@@ -140,14 +140,14 @@ final _listParser = ParserRule(
 
 const _intScript = r'''
 const n = parseInt($arg, 10);
-$setResult(Number.isFinite(n) ? String(n) : '0');
+return Number.isFinite(n) ? String(n) : '0';
 ''';
 
 const _pageCountScript =
     '''
 const n = parseInt(\$arg, 10);
 const total = Number.isFinite(n) ? n : 0;
-\$setResult(String(Math.ceil(total / $_pageSize)));
+return String(Math.ceil(total / $_pageSize));
 ''';
 
 const _searchRedirectScript =
@@ -175,17 +175,17 @@ try {
   const parsed = JSON.parse(raw);
   if (Array.isArray(parsed)) authors = parsed.filter(Boolean).join(', ');
 } catch (e) {}
-$setResult(authors);
+return authors;
 ''';
 
 const _uploadTimeScript = r'''
 const n = parseInt($arg, 10);
 if (!Number.isFinite(n) || n <= 0) {
-  $setResult('');
+  return '';
 } else {
   const d = new Date(n * 1000);
   const p = (value) => String(value).padStart(2, '0');
-  $setResult(d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()));
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
 }
 ''';
 
@@ -202,7 +202,7 @@ const _chapterUrlScript =
     '''
 const id = \$var.get('idCode', 'default');
 const name = \$arg == null ? '' : String(\$arg);
-\$setResult('$_cdnOrigin/media/photos/' + encodeURIComponent(String(id)) + '/' + encodeURIComponent(name));
+return '$_cdnOrigin/media/photos/' + encodeURIComponent(String(id)) + '/' + encodeURIComponent(name);
 ''';
 
 const _chapterParentScript = r'''
@@ -317,18 +317,18 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           ParserSelectorKey.coverUrl: _path(
             'id',
             script:
-                "\$setResult('$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg')",
+                "return '$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg'",
           ),
           ParserSelectorKey.badge: _path('tags[*]'),
           ParserSelectorKey.badgeText: _self(),
           ParserSelectorKey.comment: _path('list[*]')
               .copyWith(source: 'comments'),
           ParserSelectorKey.commentUsername: _self(
-            script: r'''const row=JSON.parse($arg); $setResult(String(row.nickname || row.username || ''));''',
+            script: r'''const row=JSON.parse($arg); return String(row.nickname || row.username || '');''',
           ),
           ParserSelectorKey.commentContent: _path(
             'content',
-            script: r'''$setResult(String($arg).replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&'));''',
+            script: r'''return String($arg).replace(/<br\s*\/?\s*>/gi,'\n').replace(/<[^>]*>/g,'').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');''',
           ),
           ParserSelectorKey.commentTime: _path('addtime'),
           ParserSelectorKey.commentScore: _path('likes'),

@@ -69,8 +69,8 @@ fn json_go_style_paths_and_existing_object_scripts_work() {
         " \n{\"tags\":[{\"ns\":\"female\",\"tn\":\"cat\",\"mns\":\"女性\",\"mtn\":\"猫\"}]}",
         &json_config(json!({
             "item": {"selector": "tags.*", "queryType": "jsonPath"},
-            "title": {"script": {"type": "javaScript", "source": "const item=JSON.parse($arg);$setResult(item.ns+':'+item.tn)"}},
-            "subtitle": {"script": {"type": "javaScript", "source": "const item=JSON.parse($arg);$setResult(item.mns+':'+item.mtn)"}},
+            "title": {"script": {"type": "javaScript", "source": "const item=JSON.parse($arg);return item.ns+':'+item.tn"}},
+            "subtitle": {"script": {"type": "javaScript", "source": "const item=JSON.parse($arg);return item.mns+':'+item.mtn"}},
             "complete": {"selector": "tn", "queryType": "jsonPath"}
         })),
     ).unwrap();

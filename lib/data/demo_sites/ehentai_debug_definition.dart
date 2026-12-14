@@ -44,11 +44,11 @@ const commonRule = ParserRule(
           source: r'''
 const m = $arg.match(/background-position:-?(\d+)px -?(\d+)px/);
 if (!m) {
-  $setResult('');
+  return '';
 } else {
   const x = Number(m[1]);
   const y = Number(m[2]);
-  $setResult(5 - x / 16 - (y - 1) / 40);
+  return 5 - x / 16 - (y - 1) / 40;
 }
 ''',
         ),
@@ -165,7 +165,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
 const raw = $arg.replace(/:\s*$/, '').trim();
 const hit = $dict.search('translate', 'rows:' + raw, {field: 'key', mode: 'exact', limit: 1})[0];
 if (hit) $setDisplay(hit.display);
-$setResult(raw);
+return raw;
 """,
             ),
           ),
@@ -198,21 +198,21 @@ $setResult(raw);
             selector: '(.//img/@data-src | .//img[not(@data-src)]/@src | .//div[contains(@style,"url(")]/@style)[1]',
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r'''const m=$arg.match(/url\(\s*['\"]?([^'\")]+)['\"]?\s*\)/);$setResult(m?m[1]:$arg)''',
+              source: r'''const m=$arg.match(/url\(\s*['\"]?([^'\")]+)['\"]?\s*\)/);return m?m[1]:$arg''',
             ),
           ),
           ParserSelectorKey.thumbnailWidth: SelectorRule(
             selector: '(.//img/@width | .//img/@style | .//div[contains(@style,"url(")]/@style)[1]',
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/width:\s*(\d+(?:\.\d+)?)px/);$setResult(m?m[1]:$arg)',
+              source: r'const m=$arg.match(/width:\s*(\d+(?:\.\d+)?)px/);return m?m[1]:$arg',
             ),
           ),
           ParserSelectorKey.thumbnailHeight: SelectorRule(
             selector: '(.//img/@height | .//img/@style | .//div[contains(@style,"url(")]/@style)[1]',
             queryType: SelectorQueryType.xpath,
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/height:\s*(\d+(?:\.\d+)?)px/);$setResult(m?m[1]:$arg)',
+              source: r'const m=$arg.match(/height:\s*(\d+(?:\.\d+)?)px/);return m?m[1]:$arg',
             ),
           ),
           ParserSelectorKey.thumbnailX: SelectorRule(
@@ -220,7 +220,7 @@ $setResult(raw);
             queryType: SelectorQueryType.xpath,
             defaultValue: '0',
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);$setResult(m?String(-Number(m[1])):"0")',
+              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);return m?String(-Number(m[1])):"0"',
             ),
           ),
           ParserSelectorKey.thumbnailY: SelectorRule(
@@ -228,7 +228,7 @@ $setResult(raw);
             queryType: SelectorQueryType.xpath,
             defaultValue: '0',
             script: SelectorScript.javaScript(
-              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);$setResult(m?String(-Number(m[2])):"0")',
+              source: r'const m=$arg.match(/(?:\)|background-position:)\s*(-?\d+(?:\.\d+)?)px\s+(-?\d+(?:\.\d+)?)(?:px)?/);return m?String(-Number(m[2])):"0"',
             ),
           ),
           ParserSelectorKey.coverUrl: SelectorRule(
@@ -247,7 +247,7 @@ $setResult(raw);
 const parts = $arg.split('|');
 const row = parseInt(parts[0], 10);
 const column = parts[1] == 'L' ? 5 : 10;
-$setResult(String(row * column));
+return String(row * column);
 ''',
             ),
           ),
@@ -299,13 +299,13 @@ $setResult(String(row * column));
           ParserSelectorKey.title: SelectorRule(
             queryType: SelectorQueryType.self,
             script: SelectorScript.javaScript(
-              source: r'const item=JSON.parse($arg);$setResult(item.ns+":"+item.tn)',
+              source: r'const item=JSON.parse($arg);return item.ns+":"+item.tn',
             ),
           ),
           ParserSelectorKey.subtitle: SelectorRule(
             queryType: SelectorQueryType.self,
             script: SelectorScript.javaScript(
-              source: r'const item=JSON.parse($arg);$setResult(item.mns+":"+item.mtn)',
+              source: r'const item=JSON.parse($arg);return item.mns+":"+item.mtn',
             ),
           ),
         },
@@ -387,7 +387,7 @@ $setResult(String(row * column));
         autocomplete: 'eh-autocomplete',
         filters: _ehHomeFilters,
         filterScript: SelectorScript.javaScript(
-          source: r'var a=JSON.parse($arg),r=0,i=0,o=["misc","doujinshi","manga","artistcg","gamecg","imageset","cosplay","asianporn","nonh","western"];for(var s in o)r+=a["b_"+o[s]]?0:1<<i,i+=1;var e=["advsearch=1"];for(var s in 0!=r&&e.push("f_cats="+r),a)-1!=s.indexOf("f")&&a[s]&&e.push(s+"=on");$setResult(e.join("&"))',
+          source: r'var a=JSON.parse($arg),r=0,i=0,o=["misc","doujinshi","manga","artistcg","gamecg","imageset","cosplay","asianporn","nonh","western"];for(var s in o)r+=a["b_"+o[s]]?0:1<<i,i+=1;var e=["advsearch=1"];for(var s in 0!=r&&e.push("f_cats="+r),a)-1!=s.indexOf("f")&&a[s]&&e.push(s+"=on");return e.join("&")',
         ),
       ),
     ),
@@ -471,7 +471,7 @@ const dark = {
 };
 const colors = $isDark() ? dark : light;
 const matched = ($self.attr('class') || '').match(/\bct[0-9a]\b/);
-$setResult(matched ? colors[matched[0]] || '' : '')
+return matched ? colors[matched[0]] || '' : ''
 ''',
   ),
 );
@@ -487,7 +487,7 @@ if (matched) {
   const hit = $dict.search('translate', 'reclass:' + matched[1], {field: 'key', mode: 'exact', limit: 1})[0];
   if (hit) $setDisplay(hit.display);
 }
-$setResult($arg.trim());
+return $arg.trim();
 ''',
   ),
 );
@@ -500,7 +500,7 @@ const name = $arg.trim().toLowerCase();
 const key = title || (name ? 'language:' + name : '');
 const hit = $dict.search('translate', key, {field: 'key', mode: 'exact', limit: 1})[0];
 if (hit) $setDisplay(hit.display);
-$setResult($arg.trim());
+return $arg.trim();
 ''',
 );
 
@@ -512,7 +512,7 @@ const _ehListBadgeText = SelectorRule(
 const key = ($self.attr('title') || '').trim();
 const hit = $dict.search('translate', key, {field: 'key', mode: 'exact', limit: 1})[0];
 if (hit) $setDisplay(hit.display);
-$setResult($arg.trim());
+return $arg.trim();
 ''',
   ),
 );
@@ -528,7 +528,7 @@ const raw = (path.split('/tag/')[1] || '').split(/[?#]/)[0];
 const key = decodeURIComponent(raw.replace(/\+/g, ' '));
 const hit = $dict.search('translate', key, {field: 'key', mode: 'exact', limit: 1})[0];
 if (hit) $setDisplay(hit.display);
-$setResult($arg.trim());
+return $arg.trim();
 ''',
   ),
 );

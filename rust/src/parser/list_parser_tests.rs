@@ -451,8 +451,8 @@ fn replacement_tables_match_the_entire_value_and_misses_use_defaults() {
 fn javascript_globals_persist_within_an_item_and_reset_between_parses() {
     let config = config(json!({
         "item": {"selector": "li"},
-        "title": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "globalThis.count = (globalThis.count || 0) + 1; $setResult($arg + ':' + count)"}},
-        "subtitle": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "$setResult(typeof count)"}},
+        "title": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "globalThis.count = (globalThis.count || 0) + 1; return $arg + ':' + count"}},
+        "subtitle": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "return typeof count"}},
         "language": {"queryType": "xpath", "selector": ".", "script": {"type": "javaScript", "source": "throw 'fail'"}, "defaultValue": "fallback"}
     }));
     for _ in 0..2 {

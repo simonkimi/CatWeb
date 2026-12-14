@@ -4,7 +4,7 @@
 
 数据来源是「脚本」的页面不执行它。页面是空的或无法解析时也不执行。
 
-能用的查询和变量函数与字段脚本相同：`$css`、`$xpath`、`$var`、`$dict`、`$isDark`。没有 `$fetch`、`$crypto`、`$time`、`$cookieStore`。`$setResult` 和 `$setDisplay` 不决定这份脚本的结果。
+能用的查询和变量函数与字段脚本相同：`$css`、`$xpath`、`$var`、`$dict`、`$isDark`。没有 `$fetch`、`$crypto`、`$time`、`$cookieStore`。`$setDisplay` 不决定这份脚本的结果。
 
 ## 传入什么
 

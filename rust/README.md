@@ -76,8 +76,8 @@ cargo fmt --manifest-path rust/Cargo.toml
 
 ## 字段 JavaScript 接口
 
-`SelectorScript.javaScript(source: ...)` 作为函数体执行。用 `$setResult(value)` 或
-`return value` 设置原文；返回值按 JavaScript 的 `toString` 转换为字段字符串，随后才进行
+`SelectorScript.javaScript(source: ...)` 作为函数体执行。用 `return value`
+设置原文；返回值按 JavaScript 的 `toString` 转换为字段字符串，随后才进行
 目标字段的数值转换。多步逻辑可以直接写多条语句。
 
 | 接口 | 含义 |
@@ -105,7 +105,7 @@ selector 未命中且没有默认值时，不执行 JS；未命中但提供默�
 const prefix = $css($root, 'h1')[0]?.text() ?? '';
 const link = $css($self, 'a')[0];
 $var.set('lastLink', link?.attr('href') ?? '');
-$setResult(prefix + ' / ' + $arg.trim())
+return prefix + ' / ' + $arg.trim()
 ```
 
 ### 变量与数据流转
@@ -125,7 +125,7 @@ Boa 标准 JavaScript 内置对象（如 `Date`、`JSON`、`Math`）可直接使
 - 两种脚本均有 `$css(node, selector)`、`$xpath(node, expression)`、`$var.get/has/set`、`$dict.search` 和 `$isDark()`。
 - 页面脚本另有同步 `$fetch(url, config?)`、`$parseHtml(html)`、`$crypto`、`$time` 和 `$cookieStore`。
 - `$parseHtml` 返回解析后的根节点，节点方法与字段脚本相同：`css/xpath/text/html/attr/parent/children`。
-- `$arg/$root/$scope/$self/$setResult/$setDisplay` 属于字段脚本；页面脚本通过 `return` 提交对象。
+- `$arg/$root/$scope/$self/$setDisplay` 属于字段脚本；页面脚本通过 `return` 提交对象。
 - `$fetch` 返回 `{data, status, headers}`；被站点安全模式拦截时返回 `null`，请求错误抛出 JS 异常。
 
 ### 摘要
@@ -226,7 +226,7 @@ content／time／score，标签和徽章 text／category，以及所有结果的
 
 `$setDisplay(string|null|undefined)` 只设置当前字段显示值，空白、null、undefined 清空，
 多次设置以最后一次为准。函数返回 undefined，不结束脚本；仅设置显示值时保留 `$arg`。
-可用 `$setResult(...)` 或 `return ...` 显式设置原文。地址、ID、颜色、数值和 extras
+可用 `return ...` 显式设置原文。地址、ID、颜色、数值和 extras
 在字段结束时丢弃显示值。脚本异常、结果字符串转换或数值转换失败时，显示值和变量
 写入一起回滚；默认值只填原文。引擎不自动查词典，显示值由脚本决定。
 
@@ -258,7 +258,7 @@ JSON 字符串直接传给后续转换，数字、布尔、null、对象和数�
 
 JSON 字段使用 jsonPath／self 查询，不支持 CSS、XPath 和 attribute 提取。
 正则、替换、默认值、脚本、变量事务与 HTML 共用同一处理管线。
-JSON 脚本保留 `$arg/$var/$dict/$isDark/$setResult/$setDisplay`，
+JSON 脚本保留 `$arg/$var/$dict/$isDark/$setDisplay`，
 DOM 专用 `$root/$scope/$self` 为 null；DOM 查询函数不能用于 JSON 值。
 条目显示值不保留，脚本需要翻译标题时应直接返回所需字符串。
 JSONPath 同样适用于列表、画廊详情、阅读器和通用字段解析，包括图片、标签、徽章、评论、分页和 extras。

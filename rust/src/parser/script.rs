@@ -38,8 +38,6 @@ pub(super) struct FieldVariables {
     pub(super) patch: ParserEnvironmentPatch,
     pub(super) display_set: bool,
     pub(super) display_value: Option<String>,
-    pub(super) result_set: bool,
-    pub(super) result: String,
     pub(super) diagnostics: Vec<String>,
 }
 
@@ -269,19 +267,6 @@ fn read_variable(args: &[JsValue], context: &mut Context, has: bool) -> JsResult
         .unwrap_or_else(|| Ok(JsValue::undefined()))
 }
 
-fn set_result(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
-    let value = args.first().cloned().unwrap_or(JsValue::undefined());
-    let text = value.to_string(context)?.to_std_string_escaped();
-    let mut variables = context
-        .get_data::<Host>()
-        .expect("script host installed")
-        .variables
-        .borrow_mut();
-    variables.result_set = true;
-    variables.result = text;
-    Ok(JsValue::undefined())
-}
-
 fn set_variable(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResult<JsValue> {
     let name = string_arg(args, 0)?;
     static KEY_PATTERN: std::sync::LazyLock<regex::Regex> =
@@ -494,14 +479,12 @@ impl Engine {
         )?;
         record(&mut timing.exec, || -> JsResult<_> {
             let context = self.context.as_mut().expect("engine installed");
-            let captured = {
-                let vars = variables.borrow();
-                vars.result_set.then(|| vars.result.clone())
-            };
             // Conversion can execute user code and is part of the transaction.
-            let result = if let Some(text) = captured {
-                text
-            } else if value.is_undefined() && variables.borrow().display_set {
+            let keep_arg = value.is_undefined() && {
+                let vars = variables.borrow();
+                vars.display_set
+            };
+            let result = if keep_arg {
                 arg.to_owned()
             } else {
                 value.to_string(context)?.to_std_string_escaped()
@@ -555,8 +538,6 @@ impl Engine {
             patch: ParserEnvironmentPatch::default(),
             display_set: false,
             display_value: None,
-            result_set: false,
-            result: String::new(),
             diagnostics: Vec::new(),
         }));
         let function = self.function(source, timing)?;
@@ -641,11 +622,6 @@ impl Engine {
                         .dark
                         .into())
                 }),
-            )?;
-            context.register_global_builtin_callable(
-                js_string!("$setResult"),
-                1,
-                NativeFunction::from_fn_ptr(set_result),
             )?;
             context.register_global_builtin_callable(
                 js_string!("$setDisplay"),

@@ -29,17 +29,14 @@ JSON 字段没有 DOM。`$root`、`$scope`、`$self` 都是 `null`。`$css` 和 
 
 ## 返回值
 
-原文用下面任一方式给出，再按字段类型转成字符串或数字：
-
-- `return` 一个值。对象和数字会按 JavaScript 的 `toString` 变成字段文本。
-- `$setResult(value)`。它优先于 `return`。
+原文用 `return` 给出，再按字段类型转成字符串或数字。对象和数字会按 JavaScript 的 `toString` 变成字段文本。
 
 `$setDisplay(text)` 只设置显示文本，不结束脚本，也不代替原文。只调用了 `$setDisplay`、没有 `return` 时，原文保持 `$arg`。地址、ID、颜色、数字和附加字段会丢掉显示值。哪些项能另设显示，见 [字段一览](../selector-reference.md#哪些文字可以另设显示)。
 
 ```javascript
 const title = $css($scope, 'a')[0];
 $setDisplay($dict.search('rows', $arg, { field: 'key', mode: 'exact' })[0]?.display);
-$setResult(title ? title.attr('href') : $arg);
+return title ? title.attr('href') : $arg;
 ```
 
 脚本抛错，或结果无法转成该字段要求的数字时，这一字段失败。默认值只填原文。同一次写入的 `$var` 和显示值一起回滚，后面的字段看不到它们。

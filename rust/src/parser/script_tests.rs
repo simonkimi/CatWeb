@@ -42,13 +42,13 @@ fn nodes_keep_document_scope_and_support_traversal() {
     let config: ParserConfig = serde_json::from_value(json!({"selectors": {
         "item": {"selector": "li"},
         "title": {"selector": "a", "script": {"type": "javaScript", "source": r#"
-            $setResult([ $css($root, 'h1')[0].text(), $scope.attr('id'), $self.attr('href'),
+            return [ $css($root, 'h1')[0].text(), $scope.attr('id'), $self.attr('href'),
               $self.parent().attr('id'), $self.children()[0].text(),
               $scope.css('a')[0].html(), $scope.xpath('.//a/@href')[0],
               $xpath($scope, 'count(.//a)'), $xpath($scope, 'boolean(.//a)'),
               $xpath($scope, 'string(.//a)'), $self.attr('missing'),
               $css($scope, '.missing').length, $xpath($scope, '//h1')[0].text()
-            ].join('|'))
+            ].join('|')
         "#}}
     }}))
     .unwrap();
@@ -75,17 +75,17 @@ fn xpath_selection_supplies_owner_text_node_or_null() {
     for (selector, source, expected) in [
         (
             "//a/@href",
-            "$setResult($self.attr('href') + ':' + $arg)",
+            "return $self.attr('href') + ':' + $arg",
             "/target:/target",
         ),
         (
             "//a/text()",
-            "$setResult($self.parent().attr('href') + ':' + $self.text())",
+            "return $self.parent().attr('href') + ':' + $self.text()",
             "/target:Text",
         ),
         (
             "string(//a)",
-            "$setResult(String($self === null) + ':' + $arg)",
+            "return String($self === null) + ':' + $arg",
             "true:Text",
         ),
     ] {
@@ -121,7 +121,7 @@ fn invalid_query_arguments_and_selectors_are_field_errors() {
             .all(|error| error.message.starts_with("field:"))
     );
     assert_eq!(
-        string(&mut context, &js("$setResult($css($root, 'h1')[0].text())")),
+        string(&mut context, &js("return $css($root, 'h1')[0].text()")),
         Some("Page".into())
     );
 }
@@ -183,11 +183,11 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
     let mut context = HtmlContext::new("<p>Page</p>").unwrap();
     string(
         &mut context,
-        &js("$var.set('keep', 'before', 'global'); $setResult('ok')"),
+        &js("$var.set('keep', 'before', 'global'); return 'ok'"),
     );
     for source in [
         "$var.set('keep','bad','global'); $var.set('leak',1); throw 'boom'",
-        "$var.set('leak',1); $setResult({ toString() { $var.set('keep','bad','global'); throw 'conversion'; } })",
+        "$var.set('leak',1); return { toString() { $var.set('keep','bad','global'); throw 'conversion'; } }",
         "$var.set('leak',1); $css(null, 'p')",
         "function (",
     ] {
@@ -198,7 +198,7 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
     assert_eq!(
         string(
             &mut context,
-            &js("$var.set('after', true); $setResult($var.get('keep') + ':' + $var.has('leak'))")
+            &js("$var.set('after', true); return $var.get('keep') + ':' + $var.has('leak')")
         )
         .as_deref(),
         Some("before:false")
@@ -215,7 +215,7 @@ fn failing_fields_discard_only_their_writes_including_to_string_writes() {
 #[test]
 fn numeric_conversion_failure_rolls_back_even_with_numeric_default() {
     let mut context = HtmlContext::new("").unwrap();
-    let mut rule = js("$var.set('leak',1); $setResult('not-a-number')");
+    let mut rule = js("$var.set('leak',1); return 'not-a-number'");
     rule.default_value = "7".into();
     assert_eq!(context.integer(context.root, Some(&rule), "count"), Some(7));
     assert_eq!(
@@ -223,7 +223,7 @@ fn numeric_conversion_failure_rolls_back_even_with_numeric_default() {
         Some(7.0)
     );
     assert!(context.environment.local.is_empty());
-    let good = js("$setResult({toString() { $var.set('converted',true); return '3.5'; }})");
+    let good = js("return {toString() { $var.set('converted',true); return '3.5'; }}");
     assert_eq!(
         context.double(context.root, Some(&good), "score"),
         Some(3.5)
@@ -254,9 +254,7 @@ fn invalid_variable_values_and_scopes_can_be_caught_by_script() {
     assert_eq!(
         string(
             &mut context,
-            &js(
-                "try { $css(null, 'p'); } catch(e) { $var.set('handled', true); } $setResult('ok')"
-            )
+            &js("try { $css(null, 'p'); } catch(e) { $var.set('handled', true); } return 'ok'")
         )
         .as_deref(),
         Some("ok")
@@ -272,13 +270,13 @@ fn extras_keep_their_position_and_share_writes_with_later_fields() {
     let config: ParserConfig = serde_json::from_value(json!({
         "selectors": {
             "item": {"selector":"li"},
-            "nextPage": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$var.set('token','before'); $setResult($var.has('extracted', 'extra') + ':' + $var.get('token'))"}},
-            "title": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($var.get('extracted', 'extra') + ':' + $var.get('token'))"}},
-            "subtitle": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$var.set('token','after'); $setResult('ok')"}}
+            "nextPage": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$var.set('token','before'); return $var.has('extracted', 'extra') + ':' + $var.get('token')"}},
+            "title": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"return $var.get('extracted', 'extra') + ':' + $var.get('token')"}},
+            "subtitle": {"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$var.set('token','after'); return 'ok'"}}
         },
         "extras": [
             {"id":"token","selector":{"selector":"#token"}},
-            {"id":"extracted","selector":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setResult($var.get('token') + ':extra')"}}}
+            {"id":"extracted","selector":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"return $var.get('token') + ':extra'"}}}
         ]
     })).unwrap();
     for _ in 0..2 {
@@ -307,11 +305,11 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
     let mut config = ParserConfig::default();
     config.selectors.insert(
         "title".into(),
-        js("globalThis.hidden = 1; $var.set('value', 3, 'global'); $setResult('title')"),
+        js("globalThis.hidden = 1; $var.set('value', 3, 'global'); return 'title'"),
     );
     config.selectors.insert(
         "subtitle".into(),
-        js("$setResult(typeof hidden + ':' + $var.get('value'))"),
+        js("return typeof hidden + ':' + $var.get('value')"),
     );
     let gallery = gallery_parser_with_runtime("<p/>", &config, Default::default()).unwrap();
     assert_eq!(
@@ -324,7 +322,7 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
     );
     config.selectors.insert(
         "source".into(),
-        js("$var.set('value', 4, 'global'); $setResult('source')"),
+        js("$var.set('value', 4, 'global'); return 'source'"),
     );
     let reader = reader_parser_with_runtime("<p/>", &config, Default::default()).unwrap();
     assert_eq!(
@@ -335,7 +333,7 @@ fn all_parsers_return_successful_patches_and_default_contexts_stay_isolated() {
     assert_eq!(
         string(
             &mut fresh,
-            &js("$setResult(typeof hidden + ':' + $var.has('value'))")
+            &js("return typeof hidden + ':' + $var.has('value')")
         )
         .as_deref(),
         Some("undefined:false")
@@ -348,7 +346,7 @@ fn is_dark_comes_from_the_parse_snapshot() {
     assert_eq!(
         string(
             &mut light,
-            &js("$setResult($isDark() + ':' + $var.has('\\u0001dark'))")
+            &js("return $isDark() + ':' + $var.has('\\u0001dark')")
         )
         .as_deref(),
         Some("false:false")
@@ -362,7 +360,7 @@ fn is_dark_comes_from_the_parse_snapshot() {
     assert_eq!(
         string(
             &mut dark,
-            &js("$setResult(($isDark() ? 'dark' : 'light') + ':' + $var.has('\\u0001dark'))")
+            &js("return ($isDark() ? 'dark' : 'light') + ':' + $var.has('\\u0001dark')")
         )
         .as_deref(),
         Some("dark:false")
@@ -374,11 +372,10 @@ fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
     let mut config = ParserConfig::default();
     config
         .selectors
-        .insert("z".into(), js("$setResult($var.get('ordered'))"));
-    config.selectors.insert(
-        "a".into(),
-        js("$var.set('ordered','yes'); $setResult('first')"),
-    );
+        .insert("z".into(), js("return $var.get('ordered')"));
+    config
+        .selectors
+        .insert("a".into(), js("$var.set('ordered','yes'); return 'first'"));
     assert_eq!(
         html_parser(
             &super::document_context::test_documents("<p/>", &config),
@@ -389,7 +386,7 @@ fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
         "yes"
     );
     let mut context = HtmlContext::new("").unwrap();
-    let mut rule = js("$var.set('miss',true); $setResult('bad')");
+    let mut rule = js("$var.set('miss',true); return 'bad'");
     rule.query_type = SelectorQueryType::Css;
     rule.selector = ".missing".into();
     assert_eq!(string(&mut context, &rule), None);
@@ -397,17 +394,13 @@ fn generic_parser_runs_fields_in_key_order_and_misses_do_not_execute_scripts() {
 }
 
 #[test]
-fn const_bindings_are_per_call_and_the_last_result_wins() {
+fn const_bindings_are_per_call() {
     let mut context = HtmlContext::new("").unwrap();
-    let rule = js("const label = 'same'; $setResult(label)");
+    let rule = js("const label = 'same'; return label");
     assert_eq!(string(&mut context, &rule).as_deref(), Some("same"));
     assert_eq!(string(&mut context, &rule).as_deref(), Some("same"));
     assert_eq!(
-        string(
-            &mut context,
-            &js("const label = 'other'; $setResult('first'); $setResult(label)")
-        )
-        .as_deref(),
+        string(&mut context, &js("const label = 'other'; return label")).as_deref(),
         Some("other")
     );
 }

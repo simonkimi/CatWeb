@@ -153,4 +153,4 @@ return {
 
 整页脚本拥有 `$css`、`$xpath`、`$parseHtml`、`$fetch`、`$var`、`$dict`、`$isDark`、`$crypto.md5` / `sha`、`$time`、`$cookieStore`。
 
-没有 `$arg`、`$setResult`、`$setDisplay`、`$bytes`，也没有 AES。AES 和字节工具只在 [请求与响应处理器](./processors.md) 里。函数说明见 [脚本函数](./host-api.md)。
+没有 `$arg`、`$setDisplay`、`$bytes`，也没有 AES。AES 和字节工具只在 [请求与响应处理器](./processors.md) 里。函数说明见 [脚本函数](./host-api.md)。

@@ -105,7 +105,7 @@ fn empty_values_are_stored_while_blank_keys_are_skipped() {
     assert_eq!(
         eval(
             &mut ctx,
-            "$setResult(JSON.stringify($dict.search('rows','empty',{field:'key',mode:'exact'})))"
+            "return JSON.stringify($dict.search('rows','empty',{field:'key',mode:'exact'}))"
         )
         .raw(),
         r#"[{"raw":"empty","display":""}]"#
@@ -298,7 +298,7 @@ fn script_search_defaults_limits_and_duplicate_union() {
             eval(
                 &mut ctx,
                 &format!(
-                    "$setResult($dict.search('custom',' KEY ', {opts}).length)",
+                    "return $dict.search('custom',' KEY ', {opts}).length",
                     opts = if options.is_empty() {
                         "undefined"
                     } else {
@@ -313,7 +313,7 @@ fn script_search_defaults_limits_and_duplicate_union() {
     assert_eq!(
         eval(
             &mut ctx,
-            "$setResult(JSON.stringify($dict.search('custom', 'key00', {mode:'exact'})))"
+            "return JSON.stringify($dict.search('custom', 'key00', {mode:'exact'}))"
         )
         .raw(),
         r#"[{"raw":"key00","display":"key00"}]"#
@@ -325,11 +325,11 @@ fn script_search_defaults_limits_and_duplicate_union() {
 fn missing_dictionary_always_returns_empty_and_loaded_dictionary_validates_arguments() {
     let mut ctx = HtmlContext::new("raw").unwrap();
     assert_eq!(
-        eval(&mut ctx, "$setResult($dict.search('absent','x').length)").raw(),
+        eval(&mut ctx, "return $dict.search('absent','x').length").raw(),
         "0"
     );
     assert_eq!(
-        eval(&mut ctx, "$setResult($dict.search(null,42,null).length)").raw(),
+        eval(&mut ctx, "return $dict.search(null,42,null).length").raw(),
         "0"
     );
     let (_dir, dictionary) = fixture();
@@ -390,7 +390,7 @@ fn display_values_keep_raw_clear_and_last_write_wins() {
             assert!(value.display_value.is_none());
         }
     }
-    let value = eval(&mut ctx, "$setDisplay('display'); $setResult('changed')");
+    let value = eval(&mut ctx, "$setDisplay('display'); return 'changed'");
     assert_eq!(value.raw(), "changed");
     assert_eq!(value.display(), "display");
     assert!(ctx.errors.is_empty(), "{:?}", ctx.errors);
@@ -401,7 +401,6 @@ fn display_and_variable_writes_roll_back_on_all_failure_stages() {
     let mut ctx = HtmlContext::new("raw").unwrap();
     for source in [
         "$var.set('leak',1); $setDisplay('bad'); throw 'fail'",
-        "$var.set('leak',1); $setDisplay('bad'); $setResult({toString(){throw 'fail'}})",
         "$var.set('leak',1); $setDisplay('bad'); return {toString(){throw 'fail'}}",
         "$var.set('leak',1); $setDisplay(42)",
     ] {
@@ -411,12 +410,12 @@ fn display_and_variable_writes_roll_back_on_all_failure_stages() {
         assert_eq!(value.raw(), "fallback");
         assert_eq!(value.display_value, None);
     }
-    let mut rule = rule("$var.set('leak',1); $setDisplay('bad'); $setResult('invalid')");
+    let mut rule = rule("$var.set('leak',1); $setDisplay('bad'); return 'invalid'");
     rule.default_value = "7".into();
     assert_eq!(ctx.integer(ctx.root, Some(&rule), "number"), Some(7));
     assert!(ctx.environment.local.is_empty());
-    assert_eq!(ctx.errors.len(), 5);
-    assert_eq!(eval(&mut ctx, "$setResult($arg)").display_value, None);
+    assert_eq!(ctx.errors.len(), 4);
+    assert_eq!(eval(&mut ctx, "return $arg").display_value, None);
 }
 
 #[test]
@@ -424,9 +423,9 @@ fn visible_fields_keep_display_and_machine_fields_discard_it() {
     let config: ParserConfig = serde_json::from_value(json!({"selectors":{
         "item":{"queryType":"xpath","selector":"."},
         "title":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Title')"}},
-        "idCode":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('wrong'); $setResult('/target')"}},
-        "image.url":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('wrong'); $setResult('/image')"}},
-        "rating":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Rating'); $setResult('4.5')"}},
+        "idCode":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('wrong'); return '/target'"}},
+        "image.url":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('wrong'); return '/image'"}},
+        "rating":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Rating'); return '4.5'"}},
         "comment":{"queryType":"xpath","selector":"."},
         "comment.content":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"$setDisplay('Comment')"}}
     }})).unwrap();

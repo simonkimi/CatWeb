@@ -59,7 +59,7 @@ fn page_fields_images_tags_and_extras_are_structured() {
             "title": {"selector": "h1"}, "subtitle": {"selector": "h2"},
             "language": {"selector": "#lang"}, "uploadTime": {"selector": "time"},
             "description": {"selector": "p", "function": "raw"},
-            "rating": {"selector": "#rating", "script": {"type": "javaScript", "source": "$setResult(Number($arg)/2)"}},
+            "rating": {"selector": "#rating", "script": {"type": "javaScript", "source": "return Number($arg)/2"}},
             "imageCount": {"selector": "#count", "regex": "\\d+"},
             "pageCount": {"selector": "#pages"}, "countPerPage": {"selector": "#size"},
             "cover.url": {"selector": "img", "function": "attribute", "parameter": "data-src,src"},
@@ -278,7 +278,7 @@ fn comment_scripts_keep_order_and_default_tag_text_is_unchanged() {
         "<article>A</article><article>B</article><i>Tag</i>",
         json!({
             "comment":{"selector":"article"},
-            "comment.content":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"globalThis.n=(globalThis.n||0)+1;$setResult($arg+n)"}},
+            "comment.content":{"queryType":"xpath","selector":".","script":{"type":"javaScript","source":"globalThis.n=(globalThis.n||0)+1;return $arg+n"}},
             "comment.score":{"queryType":"xpath","selector":".","script":{"type":"replace","values":{"A":"+1","B":"-1"}}},
             "badge":{"selector":"i"},"badge.text":{}
         }),

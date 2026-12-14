@@ -59,12 +59,11 @@ $isDark()  // boolean
 
 返回这次解析或这次脚本开始时，界面是否为深色。它不是 `$var` 里的一个键。
 
-## $setResult 与 $setDisplay
+## $setDisplay
 
-只在字段脚本里决定字段的值。
+只在字段脚本里设置显示文本。原文用 `return` 给出。
 
 ```javascript
-$setResult(value)                 // 原文。优先于 return
 $setDisplay(text | null | undefined)  // 显示文本。返回 undefined，不结束脚本
 ```
 
