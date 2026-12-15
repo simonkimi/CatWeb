@@ -51,7 +51,7 @@ return $arg;
 | 详情页的每页图片数 | 结果处理里是 `countPerPage`。页面脚本返回详情时写成 `countPrePage` |
 | 图片、大图、原图 | `image`、`largerImage`、`rawImage` |
 | [图片转换器](./image-transformers.md) | `transformerId`，本站的转换器 ID |
-| 图片处理参数（JSON） | `processingContext`，是对象 |
+| 图片处理参数 | `processingContext`，是对象 |
 | 补全页的标题、副标题、补全内容 | `title`、`subtitle`、`complete`，是普通字符串 |
 | 附加字段 | `envs`。只能改其中的 `value` |
 

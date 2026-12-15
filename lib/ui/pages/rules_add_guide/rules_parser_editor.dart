@@ -772,7 +772,7 @@ const _listSections = [
     _SelectorField(ParserSelectorKey.previewHeight, '封面高度'),
     _SelectorField(ParserSelectorKey.previewX, '封面 X 偏移'),
     _SelectorField(ParserSelectorKey.previewY, '封面 Y 偏移'),
-    _SelectorField(ParserSelectorKey.previewProcessingContext, '图片处理参数（JSON）'),
+    _SelectorField(ParserSelectorKey.previewProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('标签', [
     _SelectorField(ParserSelectorKey.tag, '标签选择器', onlySelector: true),
@@ -817,7 +817,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.coverHeight, '封面高度'),
     _SelectorField(ParserSelectorKey.coverX, '封面 X 偏移'),
     _SelectorField(ParserSelectorKey.coverY, '封面 Y 偏移'),
-    _SelectorField(ParserSelectorKey.coverProcessingContext, '图片处理参数（JSON）'),
+    _SelectorField(ParserSelectorKey.coverProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('标签', [
     _SelectorField(ParserSelectorKey.tag, '标签选择器', onlySelector: true),
@@ -845,7 +845,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
     _SelectorField(
       ParserSelectorKey.commentAvatarProcessingContext,
-      '图片处理参数（JSON）',
+      '图片处理参数',
     ),
   ]),
   _SelectorSection('缩略图', [
@@ -864,7 +864,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.thumbnailY, '缩略图 Y 偏移'),
     _SelectorField(
       ParserSelectorKey.thumbnailProcessingContext,
-      '图片处理参数（JSON）',
+      '图片处理参数',
     ),
   ]),
   _SelectorSection('章节', [
@@ -883,7 +883,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.groupHeight, '封面高度'),
     _SelectorField(ParserSelectorKey.groupX, '封面 X 偏移'),
     _SelectorField(ParserSelectorKey.groupY, '封面 Y 偏移'),
-    _SelectorField(ParserSelectorKey.groupProcessingContext, '图片处理参数（JSON）'),
+    _SelectorField(ParserSelectorKey.groupProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('元数据', [
     _SelectorField(ParserSelectorKey.nextPage, '下一页'),
@@ -900,7 +900,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.imageHeight, '图片高度'),
     _SelectorField(ParserSelectorKey.imageX, '图片 X 偏移'),
     _SelectorField(ParserSelectorKey.imageY, '图片 Y 偏移'),
-    _SelectorField(ParserSelectorKey.imageProcessingContext, '图片处理参数（JSON）'),
+    _SelectorField(ParserSelectorKey.imageProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('大图', [
     _SelectorField(ParserSelectorKey.largerImageUrl, '大图地址'),
@@ -911,7 +911,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.largerImageY, '大图 Y 偏移'),
     _SelectorField(
       ParserSelectorKey.largerImageProcessingContext,
-      '图片处理参数（JSON）',
+      '图片处理参数',
     ),
   ]),
   _SelectorSection('原图', [
@@ -921,7 +921,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.rawImageHeight, '原图高度'),
     _SelectorField(ParserSelectorKey.rawImageX, '原图 X 偏移'),
     _SelectorField(ParserSelectorKey.rawImageY, '原图 Y 偏移'),
-    _SelectorField(ParserSelectorKey.rawImageProcessingContext, '图片处理参数（JSON）'),
+    _SelectorField(ParserSelectorKey.rawImageProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('图片信息', [
     _SelectorField(ParserSelectorKey.rating, '级别'),
@@ -955,7 +955,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
     _SelectorField(
       ParserSelectorKey.commentAvatarProcessingContext,
-      '图片处理参数（JSON）',
+      '图片处理参数',
     ),
   ]),
   _SelectorSection('标志位', [

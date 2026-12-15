@@ -62,9 +62,16 @@ class ImageTransformTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = rules.where((r) => r.id == id).firstOrNull;
-    return CupertinoListTile(
+    return CupertinoListTile.notched(
       title: const Text('图片转换器'),
-      additionalInfo: Text(current?.name ?? '无'),
+      additionalInfo: Text(
+        current?.name ?? '无',
+        style: TextStyle(
+          color: current == null
+              ? CupertinoColors.tertiaryLabel.resolveFrom(context)
+              : CupertinoColors.secondaryLabel.resolveFrom(context),
+        ),
+      ),
       trailing: const CupertinoListTileChevron(),
       onTap: () async {
         final selected = await showCupertinoSelectDialog<Object>(
