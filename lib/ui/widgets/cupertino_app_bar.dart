@@ -25,8 +25,10 @@ class CupertinoBackLeading extends StatelessWidget {
       onPressed: onPressed ?? () => Navigator.of(context).pop(),
       minimumSize: Size(0, 0),
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(CupertinoIcons.back, color: color),
+          // Matches CupertinoNavigationBar's back chevron, which is 30pt.
+          Icon(CupertinoIcons.back, size: 30, color: color),
           if (title != null) Text(title!),
         ],
       ),

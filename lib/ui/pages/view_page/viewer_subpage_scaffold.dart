@@ -2,6 +2,7 @@ import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/view_page/list/viewer_list.dart';
+import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:catweb/ui/pages/view_page/viewer_provider.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
@@ -61,10 +62,8 @@ class _UnsupportedEndpoint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
     navigationBar: CupertinoNavigationBar(
-      leading: CupertinoButton(
-        padding: EdgeInsets.zero,
+      leading: CupertinoBackLeading(
         onPressed: () => Navigator.of(context).maybePop(),
-        child: const Icon(CupertinoIcons.back),
       ),
     ),
     child: Center(child: Text(message)),

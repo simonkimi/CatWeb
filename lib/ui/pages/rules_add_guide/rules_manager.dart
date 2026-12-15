@@ -8,6 +8,7 @@ import 'package:catweb/ui/pages/rules_add_guide/rule_import_flow.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/pages/setting_page/setting_page.dart';
 import 'package:catweb/ui/pages/site_config/site_details_page.dart';
+import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:catweb/ui/widgets/cupertino_list_tile.dart';
 import 'package:catweb/ui/widgets/site_icon.dart';
 import 'package:catweb/utils/widget.dart';
@@ -137,11 +138,8 @@ class _SiteManagerList extends StatelessWidget {
 
   CupertinoNavigationBar _buildAppbar() => CupertinoNavigationBar(
     padding: const EdgeInsetsDirectional.only(start: 10),
-    leading: CupertinoButton(
+    leading: CupertinoBackLeading(
       onPressed: () => parentNavigator.pop(),
-      padding: EdgeInsets.zero,
-      minimumSize: Size.zero,
-      child: const Icon(CupertinoIcons.back),
     ),
     middle: const Text('站点管理'),
     transitionBetweenRoutes: false,

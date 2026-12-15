@@ -12,6 +12,7 @@ import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_endpoint_editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_parser_editor.dart';
+import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/tab_bar.dart';
 import 'package:catweb/utils/context_helper.dart';
@@ -80,13 +81,10 @@ class _RulesEditPageState extends State<RulesEditPage> {
         child: CupertinoPageScaffold(
           backgroundColor: CupertinoColors.systemGroupedBackground,
           navigationBar: CupertinoNavigationBar(
-            leading: CupertinoButton(
-              padding: EdgeInsets.zero,
-              minimumSize: Size.zero,
+            leading: CupertinoBackLeading(
               onPressed: () async {
                 if (await _confirmExit() && context.mounted) context.pop();
               },
-              child: const Icon(CupertinoIcons.back),
             ),
             middle: Text(I.of(context).rule_edit),
             trailing: CupertinoButton(

@@ -277,6 +277,8 @@ class _SideNavigationTileState extends State<_SideNavigationTile> {
         ? CupertinoColors.systemFill.resolveFrom(context)
         : const Color(0x00000000);
     final icon = widget.icon;
+    // iPadOS sidebar body is 17pt regular; the compact rail uses the tab caption.
+    // Selection changes color and background only.
     final label = Text(
       widget.label,
       maxLines: widget.extended ? 1 : 2,
@@ -284,8 +286,9 @@ class _SideNavigationTileState extends State<_SideNavigationTile> {
       textAlign: widget.extended ? TextAlign.start : TextAlign.center,
       style: TextStyle(
         color: color,
-        fontSize: widget.extended ? 14 : 11,
-        fontWeight: widget.selected ? FontWeight.w600 : FontWeight.w400,
+        fontSize: widget.extended ? 17 : 11,
+        height: widget.extended ? 22 / 17 : 13 / 11,
+        fontWeight: FontWeight.w400,
       ),
     );
 
@@ -301,8 +304,8 @@ class _SideNavigationTileState extends State<_SideNavigationTile> {
           curve: Curves.easeOut,
           margin: const EdgeInsets.symmetric(vertical: 2),
           padding: EdgeInsets.symmetric(
-            horizontal: widget.extended ? 12 : 4,
-            vertical: widget.extended ? 10 : 8,
+            horizontal: widget.extended ? 10 : 4,
+            vertical: widget.extended ? 7 : 8,
           ),
           decoration: BoxDecoration(
             color: background,
@@ -313,8 +316,8 @@ class _SideNavigationTileState extends State<_SideNavigationTile> {
               : widget.extended
               ? Row(
                   children: [
-                    Icon(icon, size: 20, color: color),
-                    const SizedBox(width: 12),
+                    Icon(icon, size: 22, color: color),
+                    const SizedBox(width: 8),
                     Expanded(child: label),
                   ],
                 )

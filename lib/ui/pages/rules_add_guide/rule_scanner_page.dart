@@ -1,3 +1,4 @@
+import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -27,12 +28,7 @@ class RuleScannerPage extends HookWidget {
     return CupertinoPageScaffold(
       navigationBar: CupertinoNavigationBar(
         middle: const Text('扫描规则'),
-        leading: CupertinoButton(
-          padding: EdgeInsets.zero,
-          minimumSize: Size.zero,
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Icon(CupertinoIcons.back),
-        ),
+        leading: const CupertinoBackLeading(),
       ),
       child: MobileScanner(onDetect: onDetect),
     );

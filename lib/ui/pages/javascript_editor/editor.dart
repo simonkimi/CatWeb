@@ -1,5 +1,6 @@
 import 'package:catweb/data/constant.dart';
 import 'package:catweb/i18n.dart';
+import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -56,14 +57,7 @@ class _JavaScriptEditorState extends State<JavaScriptEditor> {
 
   CupertinoNavigationBar _buildAppbar(BuildContext context) {
     return CupertinoNavigationBar(
-      leading: CupertinoButton(
-        onPressed: () {
-          Navigator.of(context).pop();
-        },
-        padding: EdgeInsets.zero,
-        minimumSize: Size(0, 0),
-        child: const Icon(CupertinoIcons.back),
-      ),
+      leading: const CupertinoBackLeading(),
       middle: Text(I.of(context).script),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
