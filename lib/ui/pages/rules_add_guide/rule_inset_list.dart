@@ -1,3 +1,4 @@
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_swipe_action_cell/core/cell.dart';
 
@@ -78,7 +79,7 @@ class RuleInsetTile extends StatelessWidget {
       padding: padding,
       leadingToTitle: 16,
       leading: leading,
-      title: title,
+      title: DefaultTextStyle(style: iosListBodyStyle(context), child: title),
       subtitle: subtitle,
       trailing: trailing,
       onTap: onTap,
@@ -110,7 +111,7 @@ class RuleSwipeRow extends StatelessWidget {
           widthSpace: 72,
           performsFirstActionWithFullSwipe: true,
           color: CupertinoColors.systemRed.resolveFrom(context),
-          style: const TextStyle(color: CupertinoColors.white, fontSize: 15),
+          style: const TextStyle(color: CupertinoColors.white, fontSize: 17),
           onTap: (handler) async {
             await handler(false);
             onDelete();

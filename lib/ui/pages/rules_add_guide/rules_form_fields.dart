@@ -1,3 +1,4 @@
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -30,13 +31,7 @@ class RuleFormPage extends StatelessWidget {
         CupertinoListSection.insetGrouped(
           header: title == null
               ? null
-              : DefaultTextStyle(
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                  ),
-                  child: Text(title),
-                ),
+              : SettingGroupTitle(title, inset: SettingGroupTitle.baseRowInset),
           margin: const EdgeInsetsDirectional.fromSTEB(20, 0, 20, 10),
           clipBehavior: Clip.none,
           hasLeading: false,
@@ -94,14 +89,7 @@ class RuleSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(top: 16, bottom: 6),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: CupertinoColors.secondaryLabel.resolveFrom(context),
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
+      child: Text(text, style: iosSectionHeaderStyle(context)),
     );
   }
 }
@@ -132,6 +120,7 @@ class RuleTextField extends StatelessWidget {
   Widget build(BuildContext context) {
     if (RuleGroupedForm.contains(context)) {
       final multiline = maxLines > 1;
+      final body = iosListBodyStyle(context);
       return Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           20,
@@ -148,13 +137,14 @@ class RuleTextField extends StatelessWidget {
               width: 112,
               child: Padding(
                 padding: EdgeInsets.only(top: multiline ? 8 : 0),
-                child: Text(label),
+                child: Text(label, style: body),
               ),
             ),
             Expanded(
               child: CupertinoTextField.borderless(
                 controller: controller,
                 placeholder: placeholder,
+                style: body,
                 keyboardType: keyboardType,
                 minLines: minLines,
                 maxLines: maxLines,
@@ -172,7 +162,7 @@ class RuleTextField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13)),
+          Text(label, style: iosSectionHeaderStyle(context)),
           const SizedBox(height: 5),
           CupertinoTextField(
             controller: controller,
@@ -205,7 +195,7 @@ class RuleSelectField extends StatelessWidget {
   Widget build(BuildContext context) {
     if (RuleGroupedForm.contains(context)) {
       return CupertinoListTile(
-        title: Text(label),
+        title: Text(label, style: iosListBodyStyle(context)),
         additionalInfo: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 220),
           child: Text(value, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -219,7 +209,7 @@ class RuleSelectField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 13)),
+          Text(label, style: iosSectionHeaderStyle(context)),
           const SizedBox(height: 5),
           CupertinoButton(
             color: CupertinoColors.systemGrey6.resolveFrom(context),
@@ -227,15 +217,7 @@ class RuleSelectField extends StatelessWidget {
             onPressed: onPressed,
             child: Row(
               children: [
-                Expanded(
-                  child: Text(
-                    value,
-                    style: TextStyle(
-                      color: CupertinoColors.label.resolveFrom(context),
-                      fontSize: 15,
-                    ),
-                  ),
-                ),
+                Expanded(child: Text(value, style: iosListBodyStyle(context))),
                 const Icon(CupertinoIcons.chevron_down, size: 16),
               ],
             ),
@@ -262,7 +244,7 @@ class RuleSwitchField extends StatelessWidget {
   Widget build(BuildContext context) {
     if (RuleGroupedForm.contains(context)) {
       return CupertinoListTile(
-        title: Text(label),
+        title: Text(label, style: iosListBodyStyle(context)),
         trailing: CupertinoSwitch(value: value, onChanged: onChanged),
       );
     }
@@ -270,7 +252,7 @@ class RuleSwitchField extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Expanded(child: Text(label, style: const TextStyle(fontSize: 15))),
+          Expanded(child: Text(label, style: iosListBodyStyle(context))),
           CupertinoSwitch(value: value, onChanged: onChanged),
         ],
       ),
@@ -318,14 +300,7 @@ class RuleKeyValueEditor extends HookWidget {
         hasLeading: false,
         dividerMargin: 50,
         additionalDividerMargin: 0,
-        header: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w400,
-            color: CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
-        ),
+        header: SettingGroupTitle(label, inset: SettingGroupTitle.baseRowInset),
         children: [
           for (final entry in entries.value)
             _KeyValueRow(
@@ -587,7 +562,7 @@ class _RuleDeletableRowState extends State<RuleDeletableRow>
                                   '删除',
                                   style: TextStyle(
                                     color: CupertinoColors.white,
-                                    fontSize: 16,
+                                    fontSize: 17,
                                   ),
                                 ),
                               ),

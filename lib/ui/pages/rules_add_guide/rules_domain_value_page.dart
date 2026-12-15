@@ -1,6 +1,7 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -60,14 +61,7 @@ class DomainValueRulesSection extends HookWidget {
         additionalDividerMargin: 0,
         header: header == null
             ? null
-            : Text(
-                header!,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w400,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
-              ),
+            : SettingGroupTitle(header!, inset: SettingGroupTitle.baseRowInset),
         children: [
           for (final draft in drafts.value)
             _RuleRow(
@@ -145,7 +139,7 @@ class _RuleRow extends HookWidget {
                 _modeLabel(draft.mode),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(color: accent, fontSize: 15),
+                style: iosListBodyStyle(context).copyWith(color: accent),
               ),
             ),
           ),

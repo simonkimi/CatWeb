@@ -627,13 +627,9 @@ class _ReplacementEditor extends HookWidget {
 
     return CupertinoListSection.insetGrouped(
       hasLeading: false,
-      header: Text(
+      header: const SettingGroupTitle(
         '替换表',
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w400,
-          color: CupertinoColors.secondaryLabel.resolveFrom(context),
-        ),
+        inset: SettingGroupTitle.baseRowInset,
       ),
       children: [
         for (final entry in values.value.entries)
@@ -843,10 +839,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.commentAvatarHeight, '头像高度'),
     _SelectorField(ParserSelectorKey.commentAvatarX, '头像 X 偏移'),
     _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
-    _SelectorField(
-      ParserSelectorKey.commentAvatarProcessingContext,
-      '图片处理参数',
-    ),
+    _SelectorField(ParserSelectorKey.commentAvatarProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('缩略图', [
     _SelectorField(ParserSelectorKey.thumbnail, '缩略图选择器', onlySelector: true),
@@ -862,10 +855,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.thumbnailHeight, '缩略图高度'),
     _SelectorField(ParserSelectorKey.thumbnailX, '缩略图 X 偏移'),
     _SelectorField(ParserSelectorKey.thumbnailY, '缩略图 Y 偏移'),
-    _SelectorField(
-      ParserSelectorKey.thumbnailProcessingContext,
-      '图片处理参数',
-    ),
+    _SelectorField(ParserSelectorKey.thumbnailProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('章节', [
     _SelectorField(ParserSelectorKey.group, '章节选择器', onlySelector: true),
@@ -909,10 +899,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.largerImageHeight, '大图高度'),
     _SelectorField(ParserSelectorKey.largerImageX, '大图 X 偏移'),
     _SelectorField(ParserSelectorKey.largerImageY, '大图 Y 偏移'),
-    _SelectorField(
-      ParserSelectorKey.largerImageProcessingContext,
-      '图片处理参数',
-    ),
+    _SelectorField(ParserSelectorKey.largerImageProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('原图', [
     _SelectorField(ParserSelectorKey.rawImageUrl, '原图地址'),
@@ -953,10 +940,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.commentAvatarHeight, '头像高度'),
     _SelectorField(ParserSelectorKey.commentAvatarX, '头像 X 偏移'),
     _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
-    _SelectorField(
-      ParserSelectorKey.commentAvatarProcessingContext,
-      '图片处理参数',
-    ),
+    _SelectorField(ParserSelectorKey.commentAvatarProcessingContext, '图片处理参数'),
   ]),
   _SelectorSection('标志位', [
     _SelectorField(ParserSelectorKey.success, '请求成功'),

@@ -66,19 +66,27 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
                   for (final group in definition.options.mirrorGroups)
                     CupertinoListSection.insetGrouped(
                       hasLeading: false,
-                      header: Text(
-                        '镜像组 · ${group.name.isEmpty ? group.id : "${group.name} (${group.id})"}',
+                      header: SettingGroupTitle(
+                        '镜像组 · ${group.id}',
+                        inset: SettingGroupTitle.baseRowInset,
                       ),
                       children: [
                         for (final origin in group.origins)
                           CupertinoListTile(
-                            title: Text(origin, maxLines: null),
+                            title: Text(
+                              origin,
+                              maxLines: null,
+                              style: iosListBodyStyle(context),
+                            ),
                           ),
                       ],
                     ),
                   CupertinoListSection.insetGrouped(
                     hasLeading: false,
-                    header: const SettingGroupTitle('基础信息'),
+                    header: const SettingGroupTitle(
+                      '基础信息',
+                      inset: SettingGroupTitle.baseRowInset,
+                    ),
                     footer: _description(meta.description),
                     children: [
                       _row('名称', meta.name),
@@ -125,7 +133,10 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
     final report = _risk;
     return CupertinoListSection.insetGrouped(
       hasLeading: false,
-      header: const SettingGroupTitle('风险'),
+      header: const SettingGroupTitle(
+        '风险',
+        inset: SettingGroupTitle.baseRowInset,
+      ),
       children: [
         if (report == null)
           const CupertinoListTile(
@@ -134,14 +145,17 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
           )
         else ...[
           CupertinoListTile(
-            title: const Text('等级'),
+            title: Text('等级', style: iosListBodyStyle(context)),
             additionalInfo: Text(
               report.level.label,
-              style: TextStyle(color: _riskColor(report.level)),
+              style: iosListBodyStyle(context)
+                  .copyWith(color: _riskColor(report.level)),
             ),
           ),
           for (final reason in report.reasons)
-            CupertinoListTile(title: Text(reason.message)),
+            CupertinoListTile(
+              title: Text(reason.message, style: iosListBodyStyle(context)),
+            ),
         ],
       ],
     );
@@ -158,7 +172,7 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   Widget _row(String label, String value) {
     final text = value.trim().isEmpty ? '无' : value.trim();
     return CupertinoListTile(
-      title: Text(label),
+      title: Text(label, style: iosListBodyStyle(context)),
       additionalInfo: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
     );
   }
@@ -166,14 +180,7 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   Widget? _description(String description) {
     final text = description.trim();
     if (text.isEmpty) return null;
-    return Text(
-      text,
-      style: TextStyle(
-        color: CupertinoColors.secondaryLabel.resolveFrom(context),
-        fontSize: 13,
-        fontWeight: FontWeight.normal,
-      ),
-    );
+    return SettingGroupTitle(text, inset: SettingGroupTitle.baseRowInset);
   }
 
   Future<void> _import() async {

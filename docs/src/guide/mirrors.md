@@ -8,8 +8,7 @@
 
 | 字段 | 示例 | 说明 |
 | --- | --- | --- |
-| 标识符 | `api` | 用字母或下划线开头，后面可用字母、数字、点、短横线和下划线。全站唯一，忽略大小写 |
-| 名称 | 接口线路 | 选填，留空时显示标识符 |
+| 标识符 | `api` | 用字母或下划线开头，后面可用字母、数字、点、短横线和下划线。全站唯一，忽略大小写。编辑器和 `${mirror:api}` 都使用它 |
 | 探测路径 | `/health` | 默认为 `/`，选用无需登录且不改变数据的轻量路径 |
 | 镜像地址 | `api.example.com`、`https://api2.example.com:8443` | 每次添加一个。省略协议时用 HTTPS。地址只能包含协议、主机和端口 |
 
@@ -24,12 +23,12 @@
 | 镜像组 | URL | 可能发出的请求 |
 | --- | --- | --- |
 | 默认 | `/list` | `https://www.example.com/list` |
-| 接口线路 | `/books/${idCode!}` | `https://api2.example.com:8443/books/42` |
-| 接口线路 | `https://other.example.com/list` | `https://other.example.com/list` |
+| `api` | `/books/${idCode!}` | `https://api2.example.com:8443/books/42` |
+| `api` | `https://other.example.com/list` | `https://other.example.com/list` |
 
 变量填完后，自带域名的地址始终保留原域名，包括 `//other.example.com/list`。即使地址刚好属于镜像组，也不会自动换线。相对的下一页 URL 继承主请求的选择，完整的下一页 URL 保留自身域名。
 
-页面 URL 用选择框指定镜像组。手写的 `${mirror:组名}` 用在图片地址和请求头，不用于页面 URL、独立查询参数、请求体或 Cookie 规则。
+页面 URL 用选择框指定镜像组。手写的 `${mirror:标识符}` 用在图片地址和请求头，不用于页面 URL、独立查询参数、请求体或 Cookie 规则。
 
 ## 图片地址怎么填
 

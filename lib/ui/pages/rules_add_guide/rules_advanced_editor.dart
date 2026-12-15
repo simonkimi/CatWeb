@@ -4,6 +4,7 @@ import 'package:catweb/ui/pages/rules_add_guide/rules_domain_value_page.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/modal_sheet.dart';
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -24,11 +25,14 @@ class RulesAdvancedEditor extends StatelessWidget {
       child: ListView(
         children: [
           CupertinoListSection.insetGrouped(
-            header: const Text('标志'),
+            header: const SettingGroupTitle(
+              '标志',
+              inset: SettingGroupTitle.baseRowInset,
+            ),
             hasLeading: false,
             children: [
               CupertinoListTile(
-                title: const Text('忽略证书错误'),
+                title: Text('忽略证书错误', style: iosListBodyStyle(context)),
                 trailing: CupertinoSwitch(
                   value: options.ignoreCertificate,
                   onChanged: (value) => editor.updateOptions(
@@ -39,7 +43,7 @@ class RulesAdvancedEditor extends StatelessWidget {
                 ),
               ),
               CupertinoListTile(
-                title: const Text('禁用安全模式'),
+                title: Text('禁用安全模式', style: iosListBodyStyle(context)),
                 trailing: CupertinoSwitch(
                   value: options.disableSafeMode,
                   onChanged: (value) => editor.updateOptions(
@@ -48,7 +52,7 @@ class RulesAdvancedEditor extends StatelessWidget {
                 ),
               ),
               CupertinoListTile(
-                title: const Text('缓存'),
+                title: Text('缓存', style: iosListBodyStyle(context)),
                 additionalInfo: Text(_cacheLabel(options)),
                 trailing: const CupertinoListTileChevron(),
                 onTap: () => _editCache(context, editor),
@@ -143,7 +147,7 @@ Widget _sheetEntry(
   String? emptyText,
 }) {
   return CupertinoListTile(
-    title: Text(title),
+    title: Text(title, style: iosListBodyStyle(context)),
     additionalInfo: Text(count == 0 ? (emptyText ?? '未设置') : '$count 项'),
     trailing: const CupertinoListTileChevron(),
     onTap: () => showCupertinoModalSheet<void>(

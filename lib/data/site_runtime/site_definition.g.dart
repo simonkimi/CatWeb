@@ -153,7 +153,6 @@ const _$ProcessorTargetEnumMap = {
 
 _MirrorGroup _$MirrorGroupFromJson(Map<String, dynamic> json) => _MirrorGroup(
   id: json['id'] as String,
-  name: json['name'] as String? ?? '',
   origins: (json['origins'] as List<dynamic>).map((e) => e as String).toList(),
   probePath: json['probePath'] as String? ?? '/',
 );
@@ -161,7 +160,6 @@ _MirrorGroup _$MirrorGroupFromJson(Map<String, dynamic> json) => _MirrorGroup(
 Map<String, dynamic> _$MirrorGroupToJson(_MirrorGroup instance) =>
     <String, dynamic>{
       'id': instance.id,
-      'name': instance.name,
       'origins': instance.origins,
       'probePath': instance.probePath,
     };

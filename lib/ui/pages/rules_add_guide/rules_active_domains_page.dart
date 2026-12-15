@@ -1,5 +1,6 @@
 import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_form_fields.dart';
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -49,7 +50,10 @@ class ActiveDomainsSection extends HookWidget {
     return RuleDeleteGroup(
       child: CupertinoListSection.insetGrouped(
         hasLeading: false,
-        footer: const Text('站点地址和所有镜像组中的域名已默认允许，无需重复添加。'),
+        footer: const SettingGroupTitle(
+          '站点地址和所有镜像组中的域名已默认允许，无需重复添加。',
+          inset: SettingGroupTitle.baseRowInset,
+        ),
         dividerMargin: 50,
         additionalDividerMargin: 0,
         children: [

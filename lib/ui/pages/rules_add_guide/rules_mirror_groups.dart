@@ -1,15 +1,13 @@
 import 'package:catweb/data/site_runtime/mirror_rules.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
+import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'rule_inset_list.dart';
 import 'rules_editor_controller.dart';
 import 'rules_form_fields.dart';
-
-String mirrorLabel(MirrorGroup group) =>
-    group.name.isEmpty ? group.id : '${group.name} (${group.id})';
 
 class RulesMirrorGroups extends StatelessWidget {
   const RulesMirrorGroups({super.key});
@@ -52,7 +50,7 @@ class RulesMirrorGroups extends StatelessWidget {
             rowKey: ValueKey(group.id),
             onDelete: () => save([...groups]..remove(group)),
             child: RuleInsetTile(
-              title: Text(mirrorLabel(group)),
+              title: Text(group.id),
               subtitle: Text('${group.origins.length} 个地址'),
               onTap: () => open(group),
             ),
@@ -72,7 +70,6 @@ class _GroupEditor extends StatefulWidget {
 
 class _GroupEditorState extends State<_GroupEditor> {
   late final id = TextEditingController(text: widget.original?.id);
-  late final name = TextEditingController(text: widget.original?.name);
   late final path = TextEditingController(
     text: widget.original?.probePath ?? '/',
   );
@@ -81,7 +78,6 @@ class _GroupEditorState extends State<_GroupEditor> {
   @override
   void dispose() {
     id.dispose();
-    name.dispose();
     path.dispose();
     super.dispose();
   }
@@ -130,7 +126,6 @@ class _GroupEditorState extends State<_GroupEditor> {
       final result = normalizeGroup(
         MirrorGroup(
           id: id.text.trim(),
-          name: name.text.trim(),
           origins: origins,
           probePath: path.text.trim().isEmpty ? '/' : path.text.trim(),
         ),
@@ -155,10 +150,9 @@ class _GroupEditorState extends State<_GroupEditor> {
       child: RuleFormPage(
         children: [
           RuleTextField(label: '标识符', controller: id, placeholder: 'api'),
-          RuleTextField(label: '名称', controller: name, placeholder: '可选'),
           RuleTextField(label: '探测路径', controller: path, placeholder: '/'),
           RuleInsetSection(
-            header: const Text('镜像地址'),
+            header: const SettingGroupTitle('镜像地址'),
             addLabel: '添加地址',
             onAdd: () => edit(),
             children: [

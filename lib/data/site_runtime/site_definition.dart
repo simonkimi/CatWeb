@@ -214,7 +214,6 @@ sealed class NetworkProcessorOptions with _$NetworkProcessorOptions {
 sealed class MirrorGroup with _$MirrorGroup {
   const factory MirrorGroup({
     required String id,
-    @Default('') String name,
     required List<String> origins,
     @Default('/') String probePath,
   }) = _MirrorGroup;

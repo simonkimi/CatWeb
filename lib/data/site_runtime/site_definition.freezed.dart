@@ -1745,7 +1745,7 @@ as bool,
 /// @nodoc
 mixin _$MirrorGroup {
 
- String get id; String get name; List<String> get origins; String get probePath;
+ String get id; List<String> get origins; String get probePath;
 /// Create a copy of MirrorGroup
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1759,20 +1759,20 @@ $MirrorGroupCopyWith<MirrorGroup> get copyWith => _$MirrorGroupCopyWithImpl<Mirr
 @override
 bool operator ==(Object other) {
   final _this = this as MirrorGroup;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorGroup&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.origins, _this.origins)&&(identical(other.probePath, _this.probePath) || other.probePath == _this.probePath));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorGroup&&(identical(other.id, _this.id) || other.id == _this.id)&&const DeepCollectionEquality().equals(other.origins, _this.origins)&&(identical(other.probePath, _this.probePath) || other.probePath == _this.probePath));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MirrorGroup;
-  return Object.hash(runtimeType,_this.id,_this.name,const DeepCollectionEquality().hash(_this.origins),_this.probePath);
+  return Object.hash(runtimeType,_this.id,const DeepCollectionEquality().hash(_this.origins),_this.probePath);
 }
 
 @override
 String toString() {
   final _this = this as MirrorGroup;
-  return 'MirrorGroup(id: ${_this.id}, name: ${_this.name}, origins: ${_this.origins}, probePath: ${_this.probePath})';
+  return 'MirrorGroup(id: ${_this.id}, origins: ${_this.origins}, probePath: ${_this.probePath})';
 }
 
 
@@ -1783,7 +1783,7 @@ abstract mixin class $MirrorGroupCopyWith<$Res>  {
   factory $MirrorGroupCopyWith(MirrorGroup value, $Res Function(MirrorGroup) _then) = _$MirrorGroupCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, List<String> origins, String probePath
+ String id, List<String> origins, String probePath
 });
 
 
@@ -1800,10 +1800,9 @@ class _$MirrorGroupCopyWithImpl<$Res>
 
 /// Create a copy of MirrorGroup
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? origins = null,Object? probePath = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? origins = null,Object? probePath = null,}) {
   return _then(MirrorGroup(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,origins: null == origins ? _self.origins : origins // ignore: cast_nullable_to_non_nullable
 as List<String>,probePath: null == probePath ? _self.probePath : probePath // ignore: cast_nullable_to_non_nullable
 as String,
@@ -1888,10 +1887,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  List<String> origins,  String probePath)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  List<String> origins,  String probePath)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MirrorGroup() when $default != null:
-return $default(_that.id,_that.name,_that.origins,_that.probePath);case _:
+return $default(_that.id,_that.origins,_that.probePath);case _:
   return orElse();
 
 }
@@ -1909,10 +1908,10 @@ return $default(_that.id,_that.name,_that.origins,_that.probePath);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  List<String> origins,  String probePath)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  List<String> origins,  String probePath)  $default,) {final _that = this;
 switch (_that) {
 case _MirrorGroup():
-return $default(_that.id,_that.name,_that.origins,_that.probePath);}
+return $default(_that.id,_that.origins,_that.probePath);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1926,10 +1925,10 @@ return $default(_that.id,_that.name,_that.origins,_that.probePath);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  List<String> origins,  String probePath)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  List<String> origins,  String probePath)?  $default,) {final _that = this;
 switch (_that) {
 case _MirrorGroup() when $default != null:
-return $default(_that.id,_that.name,_that.origins,_that.probePath);case _:
+return $default(_that.id,_that.origins,_that.probePath);case _:
   return null;
 
 }
@@ -1941,11 +1940,10 @@ return $default(_that.id,_that.name,_that.origins,_that.probePath);case _:
 @JsonSerializable()
 
 class _MirrorGroup implements MirrorGroup {
-  const _MirrorGroup({required this.id, this.name = '', required  List<String> origins, this.probePath = '/'}): _origins = origins;
+  const _MirrorGroup({required this.id, required  List<String> origins, this.probePath = '/'}): _origins = origins;
   factory _MirrorGroup.fromJson(Map<String, dynamic> json) => _$MirrorGroupFromJson(json);
 
 @override final  String id;
-@override@JsonKey() final  String name;
  final  List<String> _origins;
 @override List<String> get origins {
   if (_origins is EqualUnmodifiableListView) return _origins;
@@ -1968,18 +1966,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorGroup&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.origins, _origins)&&(identical(other.probePath, probePath) || other.probePath == probePath));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorGroup&&(identical(other.id, id) || other.id == id)&&const DeepCollectionEquality().equals(other.origins, _origins)&&(identical(other.probePath, probePath) || other.probePath == probePath));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_origins),probePath);
+    return Object.hash(runtimeType,id,const DeepCollectionEquality().hash(_origins),probePath);
 }
 
 @override
 String toString() {
-    return 'MirrorGroup(id: $id, name: $name, origins: $origins, probePath: $probePath)';
+    return 'MirrorGroup(id: $id, origins: $origins, probePath: $probePath)';
 }
 
 
@@ -1990,7 +1988,7 @@ abstract mixin class _$MirrorGroupCopyWith<$Res> implements $MirrorGroupCopyWith
   factory _$MirrorGroupCopyWith(_MirrorGroup value, $Res Function(_MirrorGroup) _then) = __$MirrorGroupCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, List<String> origins, String probePath
+ String id, List<String> origins, String probePath
 });
 
 
@@ -2007,10 +2005,9 @@ class __$MirrorGroupCopyWithImpl<$Res>
 
 /// Create a copy of MirrorGroup
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? origins = null,Object? probePath = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? origins = null,Object? probePath = null,}) {
   return _then(_MirrorGroup(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,origins: null == origins ? _self._origins : origins // ignore: cast_nullable_to_non_nullable
 as List<String>,probePath: null == probePath ? _self.probePath : probePath // ignore: cast_nullable_to_non_nullable
 as String,

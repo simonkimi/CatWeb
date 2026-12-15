@@ -105,8 +105,8 @@ void main() {
       await tester.pumpAndSettle();
       await tap('comments');
       expect(url().text, '/forum');
-      await tap('接口线路 (api)');
-      await tap('图片线路 (cdn)');
+      await tap('api');
+      await tap('cdn');
       expect(url().text, '/forum');
       url().text = '/edited';
       await tap('完成');

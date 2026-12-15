@@ -332,7 +332,6 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     mirrorGroups: [
       MirrorGroup(
         id: 'api',
-        name: '接口线路',
         origins: [
           _apiOrigin,
           for (final host in _otherApiHosts) 'https://$host',
@@ -340,7 +339,6 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       ),
       MirrorGroup(
         id: 'cdn',
-        name: '图片线路',
         origins: [for (final host in _imageHosts) 'https://$host'],
       ),
     ],

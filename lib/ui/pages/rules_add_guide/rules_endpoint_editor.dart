@@ -12,8 +12,6 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
-import 'rules_mirror_groups.dart';
-
 enum _EndpointAction { edit, delete }
 
 class _NewEndpoint {
@@ -209,7 +207,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   String _mirrorLabel(String id) {
     if (id.isEmpty) return '默认';
     final group = _group(id);
-    return group == null ? '已失效 ($id)' : mirrorLabel(group);
+    return group == null ? '已失效 ($id)' : group.id;
   }
 
   late String parserId;
