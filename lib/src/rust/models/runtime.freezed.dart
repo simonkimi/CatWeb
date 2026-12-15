@@ -1122,7 +1122,7 @@ as List<ParserCookie>,
 /// @nodoc
 mixin _$ParserRuntimeContext {
 
- bool get isFragment; bool get dark; String get parentJson; Map<String, ParserScalar> get scope; Map<String, ParserScalar> get global; Map<String, ParserScalar> get local; Map<String, ParserScalar> get overrides;
+ Map<String, String> get mirrors; bool get isFragment; bool get dark; String get parentJson; Map<String, ParserScalar> get scope; Map<String, ParserScalar> get global; Map<String, ParserScalar> get local; Map<String, ParserScalar> get overrides;
 /// Create a copy of ParserRuntimeContext
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1134,20 +1134,20 @@ $ParserRuntimeContextCopyWith<ParserRuntimeContext> get copyWith => _$ParserRunt
 @override
 bool operator ==(Object other) {
   final _this = this as ParserRuntimeContext;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserRuntimeContext&&(identical(other.isFragment, _this.isFragment) || other.isFragment == _this.isFragment)&&(identical(other.dark, _this.dark) || other.dark == _this.dark)&&(identical(other.parentJson, _this.parentJson) || other.parentJson == _this.parentJson)&&const DeepCollectionEquality().equals(other.scope, _this.scope)&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local)&&const DeepCollectionEquality().equals(other.overrides, _this.overrides));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ParserRuntimeContext&&const DeepCollectionEquality().equals(other.mirrors, _this.mirrors)&&(identical(other.isFragment, _this.isFragment) || other.isFragment == _this.isFragment)&&(identical(other.dark, _this.dark) || other.dark == _this.dark)&&(identical(other.parentJson, _this.parentJson) || other.parentJson == _this.parentJson)&&const DeepCollectionEquality().equals(other.scope, _this.scope)&&const DeepCollectionEquality().equals(other.global, _this.global)&&const DeepCollectionEquality().equals(other.local, _this.local)&&const DeepCollectionEquality().equals(other.overrides, _this.overrides));
 }
 
 
 @override
 int get hashCode {
   final _this = this as ParserRuntimeContext;
-  return Object.hash(runtimeType,_this.isFragment,_this.dark,_this.parentJson,const DeepCollectionEquality().hash(_this.scope),const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local),const DeepCollectionEquality().hash(_this.overrides));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.mirrors),_this.isFragment,_this.dark,_this.parentJson,const DeepCollectionEquality().hash(_this.scope),const DeepCollectionEquality().hash(_this.global),const DeepCollectionEquality().hash(_this.local),const DeepCollectionEquality().hash(_this.overrides));
 }
 
 @override
 String toString() {
   final _this = this as ParserRuntimeContext;
-  return 'ParserRuntimeContext(isFragment: ${_this.isFragment}, dark: ${_this.dark}, parentJson: ${_this.parentJson}, scope: ${_this.scope}, global: ${_this.global}, local: ${_this.local}, overrides: ${_this.overrides})';
+  return 'ParserRuntimeContext(mirrors: ${_this.mirrors}, isFragment: ${_this.isFragment}, dark: ${_this.dark}, parentJson: ${_this.parentJson}, scope: ${_this.scope}, global: ${_this.global}, local: ${_this.local}, overrides: ${_this.overrides})';
 }
 
 
@@ -1158,7 +1158,7 @@ abstract mixin class $ParserRuntimeContextCopyWith<$Res>  {
   factory $ParserRuntimeContextCopyWith(ParserRuntimeContext value, $Res Function(ParserRuntimeContext) _then) = _$ParserRuntimeContextCopyWithImpl;
 @useResult
 $Res call({
- bool isFragment, bool dark, String parentJson, Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
+ Map<String, String> mirrors, bool isFragment, bool dark, String parentJson, Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
 });
 
 
@@ -1175,9 +1175,10 @@ class _$ParserRuntimeContextCopyWithImpl<$Res>
 
 /// Create a copy of ParserRuntimeContext
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? isFragment = null,Object? dark = null,Object? parentJson = null,Object? scope = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mirrors = null,Object? isFragment = null,Object? dark = null,Object? parentJson = null,Object? scope = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
   return _then(ParserRuntimeContext(
-isFragment: null == isFragment ? _self.isFragment : isFragment // ignore: cast_nullable_to_non_nullable
+mirrors: null == mirrors ? _self.mirrors : mirrors // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,isFragment: null == isFragment ? _self.isFragment : isFragment // ignore: cast_nullable_to_non_nullable
 as bool,dark: null == dark ? _self.dark : dark // ignore: cast_nullable_to_non_nullable
 as bool,parentJson: null == parentJson ? _self.parentJson : parentJson // ignore: cast_nullable_to_non_nullable
 as String,scope: null == scope ? _self.scope : scope // ignore: cast_nullable_to_non_nullable
@@ -1266,10 +1267,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( Map<String, String> mirrors,  bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _ParserRuntimeContext() when $default != null:
-return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);case _:
+return $default(_that.mirrors,_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);case _:
   return orElse();
 
 }
@@ -1287,10 +1288,10 @@ return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.g
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( Map<String, String> mirrors,  bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)  $default,) {final _that = this;
 switch (_that) {
 case _ParserRuntimeContext():
-return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);}
+return $default(_that.mirrors,_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1304,10 +1305,10 @@ return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.g
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( Map<String, String> mirrors,  bool isFragment,  bool dark,  String parentJson,  Map<String, ParserScalar> scope,  Map<String, ParserScalar> global,  Map<String, ParserScalar> local,  Map<String, ParserScalar> overrides)?  $default,) {final _that = this;
 switch (_that) {
 case _ParserRuntimeContext() when $default != null:
-return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);case _:
+return $default(_that.mirrors,_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.global,_that.local,_that.overrides);case _:
   return null;
 
 }
@@ -1319,8 +1320,15 @@ return $default(_that.isFragment,_that.dark,_that.parentJson,_that.scope,_that.g
 
 
 class _ParserRuntimeContext implements ParserRuntimeContext {
-  const _ParserRuntimeContext({required this.isFragment, required this.dark, required this.parentJson, required  Map<String, ParserScalar> scope, required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local, required  Map<String, ParserScalar> overrides}): _scope = scope,_global = global,_local = local,_overrides = overrides;
+  const _ParserRuntimeContext({required  Map<String, String> mirrors, required this.isFragment, required this.dark, required this.parentJson, required  Map<String, ParserScalar> scope, required  Map<String, ParserScalar> global, required  Map<String, ParserScalar> local, required  Map<String, ParserScalar> overrides}): _mirrors = mirrors,_scope = scope,_global = global,_local = local,_overrides = overrides;
   
+
+ final  Map<String, String> _mirrors;
+@override Map<String, String> get mirrors {
+  if (_mirrors is EqualUnmodifiableMapView) return _mirrors;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(_mirrors);
+}
 
 @override final  bool isFragment;
 @override final  bool dark;
@@ -1364,18 +1372,18 @@ _$ParserRuntimeContextCopyWith<_ParserRuntimeContext> get copyWith => __$ParserR
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserRuntimeContext&&(identical(other.isFragment, isFragment) || other.isFragment == isFragment)&&(identical(other.dark, dark) || other.dark == dark)&&(identical(other.parentJson, parentJson) || other.parentJson == parentJson)&&const DeepCollectionEquality().equals(other.scope, _scope)&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local)&&const DeepCollectionEquality().equals(other.overrides, _overrides));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ParserRuntimeContext&&const DeepCollectionEquality().equals(other.mirrors, _mirrors)&&(identical(other.isFragment, isFragment) || other.isFragment == isFragment)&&(identical(other.dark, dark) || other.dark == dark)&&(identical(other.parentJson, parentJson) || other.parentJson == parentJson)&&const DeepCollectionEquality().equals(other.scope, _scope)&&const DeepCollectionEquality().equals(other.global, _global)&&const DeepCollectionEquality().equals(other.local, _local)&&const DeepCollectionEquality().equals(other.overrides, _overrides));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,isFragment,dark,parentJson,const DeepCollectionEquality().hash(_scope),const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local),const DeepCollectionEquality().hash(_overrides));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_mirrors),isFragment,dark,parentJson,const DeepCollectionEquality().hash(_scope),const DeepCollectionEquality().hash(_global),const DeepCollectionEquality().hash(_local),const DeepCollectionEquality().hash(_overrides));
 }
 
 @override
 String toString() {
-    return 'ParserRuntimeContext(isFragment: $isFragment, dark: $dark, parentJson: $parentJson, scope: $scope, global: $global, local: $local, overrides: $overrides)';
+    return 'ParserRuntimeContext(mirrors: $mirrors, isFragment: $isFragment, dark: $dark, parentJson: $parentJson, scope: $scope, global: $global, local: $local, overrides: $overrides)';
 }
 
 
@@ -1386,7 +1394,7 @@ abstract mixin class _$ParserRuntimeContextCopyWith<$Res> implements $ParserRunt
   factory _$ParserRuntimeContextCopyWith(_ParserRuntimeContext value, $Res Function(_ParserRuntimeContext) _then) = __$ParserRuntimeContextCopyWithImpl;
 @override @useResult
 $Res call({
- bool isFragment, bool dark, String parentJson, Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
+ Map<String, String> mirrors, bool isFragment, bool dark, String parentJson, Map<String, ParserScalar> scope, Map<String, ParserScalar> global, Map<String, ParserScalar> local, Map<String, ParserScalar> overrides
 });
 
 
@@ -1403,9 +1411,10 @@ class __$ParserRuntimeContextCopyWithImpl<$Res>
 
 /// Create a copy of ParserRuntimeContext
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? isFragment = null,Object? dark = null,Object? parentJson = null,Object? scope = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mirrors = null,Object? isFragment = null,Object? dark = null,Object? parentJson = null,Object? scope = null,Object? global = null,Object? local = null,Object? overrides = null,}) {
   return _then(_ParserRuntimeContext(
-isFragment: null == isFragment ? _self.isFragment : isFragment // ignore: cast_nullable_to_non_nullable
+mirrors: null == mirrors ? _self._mirrors : mirrors // ignore: cast_nullable_to_non_nullable
+as Map<String, String>,isFragment: null == isFragment ? _self.isFragment : isFragment // ignore: cast_nullable_to_non_nullable
 as bool,dark: null == dark ? _self.dark : dark // ignore: cast_nullable_to_non_nullable
 as bool,parentJson: null == parentJson ? _self.parentJson : parentJson // ignore: cast_nullable_to_non_nullable
 as String,scope: null == scope ? _self._scope : scope // ignore: cast_nullable_to_non_nullable

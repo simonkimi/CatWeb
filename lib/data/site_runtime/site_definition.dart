@@ -211,9 +211,24 @@ sealed class NetworkProcessorOptions with _$NetworkProcessorOptions {
 }
 
 @freezed
+sealed class MirrorGroup with _$MirrorGroup {
+  const factory MirrorGroup({
+    required String id,
+    @Default('') String name,
+    required List<String> origins,
+    @Default('/') String probePath,
+  }) = _MirrorGroup;
+
+  factory MirrorGroup.fromJson(Map<String, dynamic> json) =>
+      _$MirrorGroupFromJson(json);
+}
+
+@freezed
 sealed class SiteOptions with _$SiteOptions {
   @JsonSerializable(explicitToJson: true)
   const factory SiteOptions({
+    @Default(<MirrorGroup>[]) List<MirrorGroup> mirrorGroups,
+
     /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
     @Default('') String icon,
     @Default(false) bool ignoreCertificate,
@@ -551,6 +566,7 @@ sealed class RequestRule with _$RequestRule {
   @JsonSerializable(explicitToJson: true)
   const factory RequestRule({
     required RequestMethod method,
+    @JsonKey(includeIfNull: false) String? mirrorGroup,
     required String url,
     @FrozenJsonMapConverter() @Default(<String, Object?>{}) JsonMap query,
     @FrozenJsonMapConverter() @Default(<String, Object?>{}) JsonMap headers,

@@ -36,21 +36,24 @@ final class ImageTransformRequest {
   // this lock must not allocate a decoded image.
   static final _decode = Lock();
 
-  Future<Uint8List?> apply(List<int> bytes, void Function() check) =>
-      _decode.synchronized(() async {
-        check();
-        try {
-          return await native.runImageTransformer(
-            source: transformer.script,
-            bytes: bytes,
-            url: url,
-            variant: variant,
-            contextJson: jsonEncode(context),
-          );
-        } on native_error.ParseError catch (error) {
-          throw ImageTransformException(error.message);
-        }
-      });
+  Future<Uint8List?> apply(
+    List<int> bytes,
+    void Function() check, {
+    String? actualUrl,
+  }) => _decode.synchronized(() async {
+    check();
+    try {
+      return await native.runImageTransformer(
+        source: transformer.script,
+        bytes: bytes,
+        url: actualUrl ?? url,
+        variant: variant,
+        contextJson: jsonEncode(context),
+      );
+    } on native_error.ParseError catch (error) {
+      throw ImageTransformException(error.message);
+    }
+  });
 }
 
 final class ImageTransformException implements Exception {

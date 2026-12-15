@@ -1,4 +1,5 @@
 import 'active_request_hosts.dart';
+import 'mirror_rules.dart';
 import 'request_resolver.dart';
 import 'selector_sources.dart';
 import 'site_definition.dart';
@@ -28,6 +29,19 @@ final class CompiledSite {
 
   final SiteDefinition definition;
   final Uri baseUri;
+  late final Set<String> trustedHosts = Set.unmodifiable(
+    activeRequestHosts(
+      baseUri: baseUri,
+      extraDomains: [
+        ...definition.options.activeDomains,
+        for (final group in definition.options.mirrorGroups) ...group.origins,
+      ],
+    ),
+  );
+  late final Map<String, String> defaultMirrors = {
+    for (final group in definition.options.mirrorGroups)
+      group.id.toLowerCase(): group.origins.first,
+  };
   final Map<String, EndpointRule> endpoints;
   final Map<String, ParserRule> parsers;
 
@@ -78,6 +92,7 @@ final class SiteCompiler {
   /// 校验并编译已经构造的 [definition]。
   CompiledSite compile(SiteDefinition definition) {
     final errors = <String>[];
+    definition = compileMirrors(definition, errors);
     for (final entry in {
       'requestProcessor': definition.options.requestProcessor,
       'responseProcessor': definition.options.responseProcessor,
@@ -416,7 +431,9 @@ final class SiteCompiler {
         errors.add('Endpoint $endpointId has an empty header name');
       }
       _validateTemplateValue(
-        entry.value,
+        entry.value is String
+            ? (entry.value as String).replaceAll(mirrorToken, '')
+            : entry.value,
         'headers.${entry.key}',
         endpointId,
         errors,

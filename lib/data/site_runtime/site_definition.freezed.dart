@@ -1743,9 +1743,288 @@ as bool,
 
 
 /// @nodoc
+mixin _$MirrorGroup {
+
+ String get id; String get name; List<String> get origins; String get probePath;
+/// Create a copy of MirrorGroup
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$MirrorGroupCopyWith<MirrorGroup> get copyWith => _$MirrorGroupCopyWithImpl<MirrorGroup>(this as MirrorGroup, _$identity);
+
+  /// Serializes this MirrorGroup to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as MirrorGroup;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MirrorGroup&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&const DeepCollectionEquality().equals(other.origins, _this.origins)&&(identical(other.probePath, _this.probePath) || other.probePath == _this.probePath));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as MirrorGroup;
+  return Object.hash(runtimeType,_this.id,_this.name,const DeepCollectionEquality().hash(_this.origins),_this.probePath);
+}
+
+@override
+String toString() {
+  final _this = this as MirrorGroup;
+  return 'MirrorGroup(id: ${_this.id}, name: ${_this.name}, origins: ${_this.origins}, probePath: ${_this.probePath})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $MirrorGroupCopyWith<$Res>  {
+  factory $MirrorGroupCopyWith(MirrorGroup value, $Res Function(MirrorGroup) _then) = _$MirrorGroupCopyWithImpl;
+@useResult
+$Res call({
+ String id, String name, List<String> origins, String probePath
+});
+
+
+
+
+}
+/// @nodoc
+class _$MirrorGroupCopyWithImpl<$Res>
+    implements $MirrorGroupCopyWith<$Res> {
+  _$MirrorGroupCopyWithImpl(this._self, this._then);
+
+  final MirrorGroup _self;
+  final $Res Function(MirrorGroup) _then;
+
+/// Create a copy of MirrorGroup
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? origins = null,Object? probePath = null,}) {
+  return _then(MirrorGroup(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,origins: null == origins ? _self.origins : origins // ignore: cast_nullable_to_non_nullable
+as List<String>,probePath: null == probePath ? _self.probePath : probePath // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [MirrorGroup].
+extension MirrorGroupPatterns on MirrorGroup {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _MirrorGroup value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _MirrorGroup() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _MirrorGroup value)  $default,){
+final _that = this;
+switch (_that) {
+case _MirrorGroup():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _MirrorGroup value)?  $default,){
+final _that = this;
+switch (_that) {
+case _MirrorGroup() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  List<String> origins,  String probePath)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _MirrorGroup() when $default != null:
+return $default(_that.id,_that.name,_that.origins,_that.probePath);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  List<String> origins,  String probePath)  $default,) {final _that = this;
+switch (_that) {
+case _MirrorGroup():
+return $default(_that.id,_that.name,_that.origins,_that.probePath);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  List<String> origins,  String probePath)?  $default,) {final _that = this;
+switch (_that) {
+case _MirrorGroup() when $default != null:
+return $default(_that.id,_that.name,_that.origins,_that.probePath);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _MirrorGroup implements MirrorGroup {
+  const _MirrorGroup({required this.id, this.name = '', required  List<String> origins, this.probePath = '/'}): _origins = origins;
+  factory _MirrorGroup.fromJson(Map<String, dynamic> json) => _$MirrorGroupFromJson(json);
+
+@override final  String id;
+@override@JsonKey() final  String name;
+ final  List<String> _origins;
+@override List<String> get origins {
+  if (_origins is EqualUnmodifiableListView) return _origins;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_origins);
+}
+
+@override@JsonKey() final  String probePath;
+
+/// Create a copy of MirrorGroup
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$MirrorGroupCopyWith<_MirrorGroup> get copyWith => __$MirrorGroupCopyWithImpl<_MirrorGroup>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$MirrorGroupToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MirrorGroup&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&const DeepCollectionEquality().equals(other.origins, _origins)&&(identical(other.probePath, probePath) || other.probePath == probePath));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,name,const DeepCollectionEquality().hash(_origins),probePath);
+}
+
+@override
+String toString() {
+    return 'MirrorGroup(id: $id, name: $name, origins: $origins, probePath: $probePath)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$MirrorGroupCopyWith<$Res> implements $MirrorGroupCopyWith<$Res> {
+  factory _$MirrorGroupCopyWith(_MirrorGroup value, $Res Function(_MirrorGroup) _then) = __$MirrorGroupCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String name, List<String> origins, String probePath
+});
+
+
+
+
+}
+/// @nodoc
+class __$MirrorGroupCopyWithImpl<$Res>
+    implements _$MirrorGroupCopyWith<$Res> {
+  __$MirrorGroupCopyWithImpl(this._self, this._then);
+
+  final _MirrorGroup _self;
+  final $Res Function(_MirrorGroup) _then;
+
+/// Create a copy of MirrorGroup
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? origins = null,Object? probePath = null,}) {
+  return _then(_MirrorGroup(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,origins: null == origins ? _self._origins : origins // ignore: cast_nullable_to_non_nullable
+as List<String>,probePath: null == probePath ? _self.probePath : probePath // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$SiteOptions {
 
-/// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
+ List<MirrorGroup> get mirrorGroups;/// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
  String get icon; bool get ignoreCertificate;/// 导入规则时把站点安全模式默认关掉。导入后仍可在网站设置里打开。
  bool get disableSafeMode; SiteCacheMode get cacheMode;/// [cacheMode] 为 [SiteCacheMode.days] 时的保留天数。
  int get cacheDays; List<DomainValueRule> get headers; NetworkProcessorOptions get requestProcessor; NetworkProcessorOptions get responseProcessor; List<DomainValueRule> get cookies;/// 安全模式下，除站点地址外还允许页面请求和 `$fetch` 访问的主机。
@@ -1763,20 +2042,20 @@ $SiteOptionsCopyWith<SiteOptions> get copyWith => _$SiteOptionsCopyWithImpl<Site
 @override
 bool operator ==(Object other) {
   final _this = this as SiteOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.ignoreCertificate, _this.ignoreCertificate) || other.ignoreCertificate == _this.ignoreCertificate)&&(identical(other.disableSafeMode, _this.disableSafeMode) || other.disableSafeMode == _this.disableSafeMode)&&(identical(other.cacheMode, _this.cacheMode) || other.cacheMode == _this.cacheMode)&&(identical(other.cacheDays, _this.cacheDays) || other.cacheDays == _this.cacheDays)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.requestProcessor, _this.requestProcessor) || other.requestProcessor == _this.requestProcessor)&&(identical(other.responseProcessor, _this.responseProcessor) || other.responseProcessor == _this.responseProcessor)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteOptions&&const DeepCollectionEquality().equals(other.mirrorGroups, _this.mirrorGroups)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.ignoreCertificate, _this.ignoreCertificate) || other.ignoreCertificate == _this.ignoreCertificate)&&(identical(other.disableSafeMode, _this.disableSafeMode) || other.disableSafeMode == _this.disableSafeMode)&&(identical(other.cacheMode, _this.cacheMode) || other.cacheMode == _this.cacheMode)&&(identical(other.cacheDays, _this.cacheDays) || other.cacheDays == _this.cacheDays)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.requestProcessor, _this.requestProcessor) || other.requestProcessor == _this.requestProcessor)&&(identical(other.responseProcessor, _this.responseProcessor) || other.responseProcessor == _this.responseProcessor)&&const DeepCollectionEquality().equals(other.cookies, _this.cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _this.activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteOptions;
-  return Object.hash(runtimeType,_this.icon,_this.ignoreCertificate,_this.disableSafeMode,_this.cacheMode,_this.cacheDays,const DeepCollectionEquality().hash(_this.headers),_this.requestProcessor,_this.responseProcessor,const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.mirrorGroups),_this.icon,_this.ignoreCertificate,_this.disableSafeMode,_this.cacheMode,_this.cacheDays,const DeepCollectionEquality().hash(_this.headers),_this.requestProcessor,_this.responseProcessor,const DeepCollectionEquality().hash(_this.cookies),const DeepCollectionEquality().hash(_this.activeDomains));
 }
 
 @override
 String toString() {
   final _this = this as SiteOptions;
-  return 'SiteOptions(icon: ${_this.icon}, ignoreCertificate: ${_this.ignoreCertificate}, disableSafeMode: ${_this.disableSafeMode}, cacheMode: ${_this.cacheMode}, cacheDays: ${_this.cacheDays}, headers: ${_this.headers}, requestProcessor: ${_this.requestProcessor}, responseProcessor: ${_this.responseProcessor}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
+  return 'SiteOptions(mirrorGroups: ${_this.mirrorGroups}, icon: ${_this.icon}, ignoreCertificate: ${_this.ignoreCertificate}, disableSafeMode: ${_this.disableSafeMode}, cacheMode: ${_this.cacheMode}, cacheDays: ${_this.cacheDays}, headers: ${_this.headers}, requestProcessor: ${_this.requestProcessor}, responseProcessor: ${_this.responseProcessor}, cookies: ${_this.cookies}, activeDomains: ${_this.activeDomains})';
 }
 
 
@@ -1787,7 +2066,7 @@ abstract mixin class $SiteOptionsCopyWith<$Res>  {
   factory $SiteOptionsCopyWith(SiteOptions value, $Res Function(SiteOptions) _then) = _$SiteOptionsCopyWithImpl;
 @useResult
 $Res call({
- String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, NetworkProcessorOptions requestProcessor, NetworkProcessorOptions responseProcessor, List<DomainValueRule> cookies, List<String> activeDomains
+ List<MirrorGroup> mirrorGroups, String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, NetworkProcessorOptions requestProcessor, NetworkProcessorOptions responseProcessor, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
@@ -1804,9 +2083,10 @@ class _$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? requestProcessor = null,Object? responseProcessor = null,Object? cookies = null,Object? activeDomains = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? mirrorGroups = null,Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? requestProcessor = null,Object? responseProcessor = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(SiteOptions(
-icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+mirrorGroups: null == mirrorGroups ? _self.mirrorGroups : mirrorGroups // ignore: cast_nullable_to_non_nullable
+as List<MirrorGroup>,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,ignoreCertificate: null == ignoreCertificate ? _self.ignoreCertificate : ignoreCertificate // ignore: cast_nullable_to_non_nullable
 as bool,disableSafeMode: null == disableSafeMode ? _self.disableSafeMode : disableSafeMode // ignore: cast_nullable_to_non_nullable
 as bool,cacheMode: null == cacheMode ? _self.cacheMode : cacheMode // ignore: cast_nullable_to_non_nullable
@@ -1916,10 +2196,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<MirrorGroup> mirrorGroups,  String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);case _:
+return $default(_that.mirrorGroups,_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);case _:
   return orElse();
 
 }
@@ -1937,10 +2217,10 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<MirrorGroup> mirrorGroups,  String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions():
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);}
+return $default(_that.mirrorGroups,_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1954,10 +2234,10 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<MirrorGroup> mirrorGroups,  String icon,  bool ignoreCertificate,  bool disableSafeMode,  SiteCacheMode cacheMode,  int cacheDays,  List<DomainValueRule> headers,  NetworkProcessorOptions requestProcessor,  NetworkProcessorOptions responseProcessor,  List<DomainValueRule> cookies,  List<String> activeDomains)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteOptions() when $default != null:
-return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);case _:
+return $default(_that.mirrorGroups,_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.cacheMode,_that.cacheDays,_that.headers,_that.requestProcessor,_that.responseProcessor,_that.cookies,_that.activeDomains);case _:
   return null;
 
 }
@@ -1969,8 +2249,15 @@ return $default(_that.icon,_that.ignoreCertificate,_that.disableSafeMode,_that.c
 
 @JsonSerializable(explicitToJson: true)
 class _SiteOptions implements SiteOptions {
-  const _SiteOptions({this.icon = '', this.ignoreCertificate = false, this.disableSafeMode = false, this.cacheMode = SiteCacheMode.standard, this.cacheDays = 1,  List<DomainValueRule> headers = const <DomainValueRule>[], this.requestProcessor = const NetworkProcessorOptions(), this.responseProcessor = const NetworkProcessorOptions(),  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _headers = headers,_cookies = cookies,_activeDomains = activeDomains;
+  const _SiteOptions({ List<MirrorGroup> mirrorGroups = const <MirrorGroup>[], this.icon = '', this.ignoreCertificate = false, this.disableSafeMode = false, this.cacheMode = SiteCacheMode.standard, this.cacheDays = 1,  List<DomainValueRule> headers = const <DomainValueRule>[], this.requestProcessor = const NetworkProcessorOptions(), this.responseProcessor = const NetworkProcessorOptions(),  List<DomainValueRule> cookies = const <DomainValueRule>[],  List<String> activeDomains = const <String>[]}): _mirrorGroups = mirrorGroups,_headers = headers,_cookies = cookies,_activeDomains = activeDomains;
   factory _SiteOptions.fromJson(Map<String, dynamic> json) => _$SiteOptionsFromJson(json);
+
+ final  List<MirrorGroup> _mirrorGroups;
+@override@JsonKey() List<MirrorGroup> get mirrorGroups {
+  if (_mirrorGroups is EqualUnmodifiableListView) return _mirrorGroups;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_mirrorGroups);
+}
 
 /// 站点图标：HTTP(S) 图片链接或 data:image/...;base64,...。
 @override@JsonKey() final  String icon;
@@ -2019,18 +2306,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.ignoreCertificate, ignoreCertificate) || other.ignoreCertificate == ignoreCertificate)&&(identical(other.disableSafeMode, disableSafeMode) || other.disableSafeMode == disableSafeMode)&&(identical(other.cacheMode, cacheMode) || other.cacheMode == cacheMode)&&(identical(other.cacheDays, cacheDays) || other.cacheDays == cacheDays)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.requestProcessor, requestProcessor) || other.requestProcessor == requestProcessor)&&(identical(other.responseProcessor, responseProcessor) || other.responseProcessor == responseProcessor)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteOptions&&const DeepCollectionEquality().equals(other.mirrorGroups, _mirrorGroups)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.ignoreCertificate, ignoreCertificate) || other.ignoreCertificate == ignoreCertificate)&&(identical(other.disableSafeMode, disableSafeMode) || other.disableSafeMode == disableSafeMode)&&(identical(other.cacheMode, cacheMode) || other.cacheMode == cacheMode)&&(identical(other.cacheDays, cacheDays) || other.cacheDays == cacheDays)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.requestProcessor, requestProcessor) || other.requestProcessor == requestProcessor)&&(identical(other.responseProcessor, responseProcessor) || other.responseProcessor == responseProcessor)&&const DeepCollectionEquality().equals(other.cookies, _cookies)&&const DeepCollectionEquality().equals(other.activeDomains, _activeDomains));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,icon,ignoreCertificate,disableSafeMode,cacheMode,cacheDays,const DeepCollectionEquality().hash(_headers),requestProcessor,responseProcessor,const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_mirrorGroups),icon,ignoreCertificate,disableSafeMode,cacheMode,cacheDays,const DeepCollectionEquality().hash(_headers),requestProcessor,responseProcessor,const DeepCollectionEquality().hash(_cookies),const DeepCollectionEquality().hash(_activeDomains));
 }
 
 @override
 String toString() {
-    return 'SiteOptions(icon: $icon, ignoreCertificate: $ignoreCertificate, disableSafeMode: $disableSafeMode, cacheMode: $cacheMode, cacheDays: $cacheDays, headers: $headers, requestProcessor: $requestProcessor, responseProcessor: $responseProcessor, cookies: $cookies, activeDomains: $activeDomains)';
+    return 'SiteOptions(mirrorGroups: $mirrorGroups, icon: $icon, ignoreCertificate: $ignoreCertificate, disableSafeMode: $disableSafeMode, cacheMode: $cacheMode, cacheDays: $cacheDays, headers: $headers, requestProcessor: $requestProcessor, responseProcessor: $responseProcessor, cookies: $cookies, activeDomains: $activeDomains)';
 }
 
 
@@ -2041,7 +2328,7 @@ abstract mixin class _$SiteOptionsCopyWith<$Res> implements $SiteOptionsCopyWith
   factory _$SiteOptionsCopyWith(_SiteOptions value, $Res Function(_SiteOptions) _then) = __$SiteOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, NetworkProcessorOptions requestProcessor, NetworkProcessorOptions responseProcessor, List<DomainValueRule> cookies, List<String> activeDomains
+ List<MirrorGroup> mirrorGroups, String icon, bool ignoreCertificate, bool disableSafeMode, SiteCacheMode cacheMode, int cacheDays, List<DomainValueRule> headers, NetworkProcessorOptions requestProcessor, NetworkProcessorOptions responseProcessor, List<DomainValueRule> cookies, List<String> activeDomains
 });
 
 
@@ -2058,9 +2345,10 @@ class __$SiteOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SiteOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? requestProcessor = null,Object? responseProcessor = null,Object? cookies = null,Object? activeDomains = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? mirrorGroups = null,Object? icon = null,Object? ignoreCertificate = null,Object? disableSafeMode = null,Object? cacheMode = null,Object? cacheDays = null,Object? headers = null,Object? requestProcessor = null,Object? responseProcessor = null,Object? cookies = null,Object? activeDomains = null,}) {
   return _then(_SiteOptions(
-icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+mirrorGroups: null == mirrorGroups ? _self._mirrorGroups : mirrorGroups // ignore: cast_nullable_to_non_nullable
+as List<MirrorGroup>,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,ignoreCertificate: null == ignoreCertificate ? _self.ignoreCertificate : ignoreCertificate // ignore: cast_nullable_to_non_nullable
 as bool,disableSafeMode: null == disableSafeMode ? _self.disableSafeMode : disableSafeMode // ignore: cast_nullable_to_non_nullable
 as bool,cacheMode: null == cacheMode ? _self.cacheMode : cacheMode // ignore: cast_nullable_to_non_nullable
@@ -6427,7 +6715,7 @@ as String,
 /// @nodoc
 mixin _$RequestRule {
 
- RequestMethod get method; String get url;@FrozenJsonMapConverter() JsonMap get query;@FrozenJsonMapConverter() JsonMap get headers; RequestBodyRule get body; bool get idempotent;
+ RequestMethod get method;@JsonKey(includeIfNull: false) String? get mirrorGroup; String get url;@FrozenJsonMapConverter() JsonMap get query;@FrozenJsonMapConverter() JsonMap get headers; RequestBodyRule get body; bool get idempotent;
 /// Create a copy of RequestRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -6441,20 +6729,20 @@ $RequestRuleCopyWith<RequestRule> get copyWith => _$RequestRuleCopyWithImpl<Requ
 @override
 bool operator ==(Object other) {
   final _this = this as RequestRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RequestRule&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.url, _this.url) || other.url == _this.url)&&const DeepCollectionEquality().equals(other.query, _this.query)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.idempotent, _this.idempotent) || other.idempotent == _this.idempotent));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RequestRule&&(identical(other.method, _this.method) || other.method == _this.method)&&(identical(other.mirrorGroup, _this.mirrorGroup) || other.mirrorGroup == _this.mirrorGroup)&&(identical(other.url, _this.url) || other.url == _this.url)&&const DeepCollectionEquality().equals(other.query, _this.query)&&const DeepCollectionEquality().equals(other.headers, _this.headers)&&(identical(other.body, _this.body) || other.body == _this.body)&&(identical(other.idempotent, _this.idempotent) || other.idempotent == _this.idempotent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as RequestRule;
-  return Object.hash(runtimeType,_this.method,_this.url,const DeepCollectionEquality().hash(_this.query),const DeepCollectionEquality().hash(_this.headers),_this.body,_this.idempotent);
+  return Object.hash(runtimeType,_this.method,_this.mirrorGroup,_this.url,const DeepCollectionEquality().hash(_this.query),const DeepCollectionEquality().hash(_this.headers),_this.body,_this.idempotent);
 }
 
 @override
 String toString() {
   final _this = this as RequestRule;
-  return 'RequestRule(method: ${_this.method}, url: ${_this.url}, query: ${_this.query}, headers: ${_this.headers}, body: ${_this.body}, idempotent: ${_this.idempotent})';
+  return 'RequestRule(method: ${_this.method}, mirrorGroup: ${_this.mirrorGroup}, url: ${_this.url}, query: ${_this.query}, headers: ${_this.headers}, body: ${_this.body}, idempotent: ${_this.idempotent})';
 }
 
 
@@ -6465,7 +6753,7 @@ abstract mixin class $RequestRuleCopyWith<$Res>  {
   factory $RequestRuleCopyWith(RequestRule value, $Res Function(RequestRule) _then) = _$RequestRuleCopyWithImpl;
 @useResult
 $Res call({
- RequestMethod method, String url,@FrozenJsonMapConverter() JsonMap query,@FrozenJsonMapConverter() JsonMap headers, RequestBodyRule body, bool idempotent
+ RequestMethod method,@JsonKey(includeIfNull: false) String? mirrorGroup, String url,@FrozenJsonMapConverter() JsonMap query,@FrozenJsonMapConverter() JsonMap headers, RequestBodyRule body, bool idempotent
 });
 
 
@@ -6482,10 +6770,11 @@ class _$RequestRuleCopyWithImpl<$Res>
 
 /// Create a copy of RequestRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? method = null,Object? url = null,Object? query = null,Object? headers = null,Object? body = null,Object? idempotent = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? method = null,Object? mirrorGroup = freezed,Object? url = null,Object? query = null,Object? headers = null,Object? body = null,Object? idempotent = null,}) {
   return _then(RequestRule(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
-as RequestMethod,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as RequestMethod,mirrorGroup: freezed == mirrorGroup ? _self.mirrorGroup : mirrorGroup // ignore: cast_nullable_to_non_nullable
+as String?,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as JsonMap,headers: null == headers ? _self.headers : headers // ignore: cast_nullable_to_non_nullable
 as JsonMap,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable
@@ -6581,10 +6870,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestMethod method,  String url, @FrozenJsonMapConverter()  JsonMap query, @FrozenJsonMapConverter()  JsonMap headers,  RequestBodyRule body,  bool idempotent)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( RequestMethod method, @JsonKey(includeIfNull: false)  String? mirrorGroup,  String url, @FrozenJsonMapConverter()  JsonMap query, @FrozenJsonMapConverter()  JsonMap headers,  RequestBodyRule body,  bool idempotent)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _RequestRule() when $default != null:
-return $default(_that.method,_that.url,_that.query,_that.headers,_that.body,_that.idempotent);case _:
+return $default(_that.method,_that.mirrorGroup,_that.url,_that.query,_that.headers,_that.body,_that.idempotent);case _:
   return orElse();
 
 }
@@ -6602,10 +6891,10 @@ return $default(_that.method,_that.url,_that.query,_that.headers,_that.body,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestMethod method,  String url, @FrozenJsonMapConverter()  JsonMap query, @FrozenJsonMapConverter()  JsonMap headers,  RequestBodyRule body,  bool idempotent)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( RequestMethod method, @JsonKey(includeIfNull: false)  String? mirrorGroup,  String url, @FrozenJsonMapConverter()  JsonMap query, @FrozenJsonMapConverter()  JsonMap headers,  RequestBodyRule body,  bool idempotent)  $default,) {final _that = this;
 switch (_that) {
 case _RequestRule():
-return $default(_that.method,_that.url,_that.query,_that.headers,_that.body,_that.idempotent);}
+return $default(_that.method,_that.mirrorGroup,_that.url,_that.query,_that.headers,_that.body,_that.idempotent);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -6619,10 +6908,10 @@ return $default(_that.method,_that.url,_that.query,_that.headers,_that.body,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestMethod method,  String url, @FrozenJsonMapConverter()  JsonMap query, @FrozenJsonMapConverter()  JsonMap headers,  RequestBodyRule body,  bool idempotent)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( RequestMethod method, @JsonKey(includeIfNull: false)  String? mirrorGroup,  String url, @FrozenJsonMapConverter()  JsonMap query, @FrozenJsonMapConverter()  JsonMap headers,  RequestBodyRule body,  bool idempotent)?  $default,) {final _that = this;
 switch (_that) {
 case _RequestRule() when $default != null:
-return $default(_that.method,_that.url,_that.query,_that.headers,_that.body,_that.idempotent);case _:
+return $default(_that.method,_that.mirrorGroup,_that.url,_that.query,_that.headers,_that.body,_that.idempotent);case _:
   return null;
 
 }
@@ -6634,10 +6923,11 @@ return $default(_that.method,_that.url,_that.query,_that.headers,_that.body,_tha
 
 @JsonSerializable(explicitToJson: true)
 class _RequestRule extends RequestRule {
-  const _RequestRule({required this.method, required this.url, @FrozenJsonMapConverter()  JsonMap query = const <String, Object?>{}, @FrozenJsonMapConverter()  JsonMap headers = const <String, Object?>{}, this.body = const RequestBodyRule.none(), this.idempotent = false}): _query = query,_headers = headers,super._();
+  const _RequestRule({required this.method, @JsonKey(includeIfNull: false) this.mirrorGroup, required this.url, @FrozenJsonMapConverter()  JsonMap query = const <String, Object?>{}, @FrozenJsonMapConverter()  JsonMap headers = const <String, Object?>{}, this.body = const RequestBodyRule.none(), this.idempotent = false}): _query = query,_headers = headers,super._();
   factory _RequestRule.fromJson(Map<String, dynamic> json) => _$RequestRuleFromJson(json);
 
 @override final  RequestMethod method;
+@override@JsonKey(includeIfNull: false) final  String? mirrorGroup;
 @override final  String url;
  final  JsonMap _query;
 @override@JsonKey()@FrozenJsonMapConverter() JsonMap get query {
@@ -6669,18 +6959,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequestRule&&(identical(other.method, method) || other.method == method)&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other.query, _query)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.body, body) || other.body == body)&&(identical(other.idempotent, idempotent) || other.idempotent == idempotent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RequestRule&&(identical(other.method, method) || other.method == method)&&(identical(other.mirrorGroup, mirrorGroup) || other.mirrorGroup == mirrorGroup)&&(identical(other.url, url) || other.url == url)&&const DeepCollectionEquality().equals(other.query, _query)&&const DeepCollectionEquality().equals(other.headers, _headers)&&(identical(other.body, body) || other.body == body)&&(identical(other.idempotent, idempotent) || other.idempotent == idempotent));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,method,url,const DeepCollectionEquality().hash(_query),const DeepCollectionEquality().hash(_headers),body,idempotent);
+    return Object.hash(runtimeType,method,mirrorGroup,url,const DeepCollectionEquality().hash(_query),const DeepCollectionEquality().hash(_headers),body,idempotent);
 }
 
 @override
 String toString() {
-    return 'RequestRule(method: $method, url: $url, query: $query, headers: $headers, body: $body, idempotent: $idempotent)';
+    return 'RequestRule(method: $method, mirrorGroup: $mirrorGroup, url: $url, query: $query, headers: $headers, body: $body, idempotent: $idempotent)';
 }
 
 
@@ -6691,7 +6981,7 @@ abstract mixin class _$RequestRuleCopyWith<$Res> implements $RequestRuleCopyWith
   factory _$RequestRuleCopyWith(_RequestRule value, $Res Function(_RequestRule) _then) = __$RequestRuleCopyWithImpl;
 @override @useResult
 $Res call({
- RequestMethod method, String url,@FrozenJsonMapConverter() JsonMap query,@FrozenJsonMapConverter() JsonMap headers, RequestBodyRule body, bool idempotent
+ RequestMethod method,@JsonKey(includeIfNull: false) String? mirrorGroup, String url,@FrozenJsonMapConverter() JsonMap query,@FrozenJsonMapConverter() JsonMap headers, RequestBodyRule body, bool idempotent
 });
 
 
@@ -6708,10 +6998,11 @@ class __$RequestRuleCopyWithImpl<$Res>
 
 /// Create a copy of RequestRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? method = null,Object? url = null,Object? query = null,Object? headers = null,Object? body = null,Object? idempotent = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? method = null,Object? mirrorGroup = freezed,Object? url = null,Object? query = null,Object? headers = null,Object? body = null,Object? idempotent = null,}) {
   return _then(_RequestRule(
 method: null == method ? _self.method : method // ignore: cast_nullable_to_non_nullable
-as RequestMethod,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
+as RequestMethod,mirrorGroup: freezed == mirrorGroup ? _self.mirrorGroup : mirrorGroup // ignore: cast_nullable_to_non_nullable
+as String?,url: null == url ? _self.url : url // ignore: cast_nullable_to_non_nullable
 as String,query: null == query ? _self._query : query // ignore: cast_nullable_to_non_nullable
 as JsonMap,headers: null == headers ? _self._headers : headers // ignore: cast_nullable_to_non_nullable
 as JsonMap,body: null == body ? _self.body : body // ignore: cast_nullable_to_non_nullable

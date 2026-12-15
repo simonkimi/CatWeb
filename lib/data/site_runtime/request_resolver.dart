@@ -87,6 +87,7 @@ final class RequestResolver {
     required Map<String, Object?> variables,
     Map<String, Object?> parent = const {},
     Map<String, Object?> environment = const {},
+    Map<String, String> mirrors = const {},
     Uri? overrideUri,
     CacheDirective cacheDirective = CacheDirective.normal,
     ProcessorRequestContext? processorContext,
@@ -96,15 +97,24 @@ final class RequestResolver {
       parent,
       environment,
     );
-    final resolvedUrl =
+    final input =
         overrideUri ??
-        baseUri.resolve(
+        Uri.parse(
           _resolveText(
             request.url,
             templateVariables,
             location: _TemplateLocation.url,
           ),
         );
+    final group = input.hasAuthority || input.hasScheme
+        ? null
+        : request.mirrorGroup?.toLowerCase();
+    final base = group == null
+        ? baseUri
+        : Uri.parse(
+            mirrors[group] ?? (throw SiteRuntimeException('未知镜像组 $group')),
+          );
+    final resolvedUrl = base.resolveUri(input);
     final query = <String, List<String>>{
       for (final entry in resolvedUrl.queryParametersAll.entries)
         entry.key: List<String>.of(entry.value),
@@ -130,6 +140,7 @@ final class RequestResolver {
 
     final encodedQuery = _encodeQuery(query);
     return ResolvedRequest(
+      mirrorGroup: group,
       method: request.method,
       // Uri.replace(query: null) 会保留旧 query，传空串又会保留 `?`。
       uri: Uri(

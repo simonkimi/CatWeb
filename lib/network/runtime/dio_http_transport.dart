@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/site_runtime/active_request_hosts.dart';
+import 'package:catweb/data/site_runtime/mirror_rules.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -11,6 +12,7 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:flutter/foundation.dart';
 
 import 'image_transformer.dart';
+import 'mirror_router.dart';
 import 'processor_request_metadata.dart';
 
 /// 传输层可分类、可判断重试能力的异常。
@@ -41,9 +43,11 @@ final class DioHttpTransport implements HttpTransport {
     required this.cacheOptions,
     this.retryPolicy = const TransportRetryPolicy(),
     this.allowedHosts,
+    this.mirrors,
   });
 
   final Dio dio;
+  final MirrorRouter? mirrors;
   final CacheOptions cacheOptions;
   final TransportRetryPolicy retryPolicy;
 
@@ -57,13 +61,38 @@ final class DioHttpTransport implements HttpTransport {
   ) async {
     final watch = Stopwatch()..start();
     var attempts = 0;
+    var uri = request.uri;
+    final tried = <String>{};
+    final router = mirrors;
+    final id = request.mirrorGroup;
+    if (router != null && router.hasGroups) {
+      await router.wait(headerGroups(request.headers.values), cancellation);
+    }
     try {
       for (var attempt = 1; ; attempt++) {
         attempts = attempt;
         try {
-          final response = await _sendOnce(request, cancellation, attempt);
-          _logNetwork(
+          final route = id == null
+              ? null
+              : await router?.choose(id, tried, cancellation);
+          if (route != null) {
+            final origin = Uri.parse(route.origin);
+            uri = request.uri.replace(
+              scheme: origin.scheme,
+              host: origin.host,
+              port: origin.port,
+            );
+          }
+          final response = await _sendOnce(
+            uri,
             request,
+            cancellation,
+            attempt,
+            route,
+          );
+          _logNetwork(
+            uri,
+            request.method,
             watch.elapsedMilliseconds,
             attempts: attempts,
             bytes: response.body.length,
@@ -73,7 +102,8 @@ final class DioHttpTransport implements HttpTransport {
         } on TransportException catch (error) {
           if (!error.retryable || attempt >= retryPolicy.maxAttempts) {
             _logNetwork(
-              request,
+              uri,
+              request.method,
               watch.elapsedMilliseconds,
               attempts: attempts,
               statusCode: error.statusCode,
@@ -87,7 +117,8 @@ final class DioHttpTransport implements HttpTransport {
     } catch (error) {
       if (error is! TransportException) {
         _logNetwork(
-          request,
+          uri,
+          request.method,
           watch.elapsedMilliseconds,
           attempts: attempts,
           error: error.toString(),
@@ -98,7 +129,8 @@ final class DioHttpTransport implements HttpTransport {
   }
 
   void _logNetwork(
-    ResolvedRequest request,
+    Uri uri,
+    RequestMethod requestMethod,
     int elapsedMs, {
     required int attempts,
     int? bytes,
@@ -106,24 +138,26 @@ final class DioHttpTransport implements HttpTransport {
     String? error,
   }) {
     if (!kDebugMode) return;
-    final method = request.method.name.toUpperCase();
+    final method = requestMethod.name.toUpperCase();
     final retry = attempts > 1 ? ' attempts=$attempts' : '';
     final status = statusCode == null ? '' : ' $statusCode';
     if (error != null) {
       debugPrint(
-        '[load] network ${elapsedMs}ms $method ${request.uri}$status failed$retry',
+        '[load] network ${elapsedMs}ms $method $uri$status failed$retry',
       );
       return;
     }
     debugPrint(
-      '[load] network ${elapsedMs}ms $method ${request.uri}$status ${bytes ?? 0}B$retry',
+      '[load] network ${elapsedMs}ms $method $uri$status ${bytes ?? 0}B$retry',
     );
   }
 
   Future<RawResponse> _sendOnce(
+    Uri uri,
     ResolvedRequest request,
     CancellationScope cancellation,
     int attempt,
+    MirrorRoute? route,
   ) async {
     cancellation.throwIfCancelled();
     final cancelToken = CancelToken();
@@ -146,9 +180,11 @@ final class DioHttpTransport implements HttpTransport {
       TextResolvedRequestBody() => Headers.textPlainContentType,
     };
     var method = request.method.name.toUpperCase();
-    var uri = request.uri;
+    final selected = mirrors?.snapshot(route) ?? const <String, String>{};
     final restrict = allowedHosts != null;
-    Map<String, dynamic> headers = request.headers;
+    Map<String, dynamic> headers = request.headers.map(
+      (k, v) => MapEntry(k, expandMirrors(v, selected)),
+    );
 
     try {
       for (var redirect = 0; ; redirect++) {
@@ -165,6 +201,7 @@ final class DioHttpTransport implements HttpTransport {
             followRedirects: restrict ? false : null,
             extra: {
               ..._cacheOptions(request).toExtra(),
+              if (route != null) mirrorSnapshotKey: {route.id: route.origin},
               processorAttemptKey: attempt,
               processorEndpointKey: request.endpointId,
               processorSourceKey: request.source,
@@ -215,13 +252,26 @@ final class DioHttpTransport implements HttpTransport {
           }
           continue;
         }
+        if (route != null &&
+            response.extra[extraFromNetworkKey] != false &&
+            response.realUri.origin == route.origin) {
+          if (statusCode >= 200 && statusCode < 300) {
+            mirrors!.report(route, success: true);
+          } else if (mirrorFailureCodes.contains(statusCode) &&
+              _canRetry(request, response.requestOptions)) {
+            mirrors!.report(route, success: false);
+          }
+        }
         if (statusCode < 200 || statusCode >= 300) {
           throw TransportException(
             message: 'HTTP $statusCode for $uri',
             statusCode: statusCode,
             retryable:
                 _canRetry(request, response.requestOptions) &&
-                (statusCode == 429 || statusCode >= 500),
+                (route != null
+                    ? response.realUri.origin == route.origin &&
+                          mirrorFailureCodes.contains(statusCode)
+                    : (statusCode == 429 || statusCode >= 500)),
           );
         }
         return RawResponse(
@@ -234,10 +284,18 @@ final class DioHttpTransport implements HttpTransport {
       if (cancellation.isCancelled || error.type == DioExceptionType.cancel) {
         throw CancellationException(cancellation.reason);
       }
+      final retryable =
+          _canRetry(request, error.requestOptions) &&
+          (route == null
+              ? _isRetryable(error)
+              : error.requestOptions.uri.origin == route.origin &&
+                    mirrorNetworkFailure(error));
+      if (route != null && retryable) {
+        mirrors!.report(route, success: false);
+      }
       throw TransportException(
         message: error.message ?? 'Network request failed',
-        retryable:
-            _canRetry(request, error.requestOptions) && _isRetryable(error),
+        retryable: retryable,
         statusCode: error.response?.statusCode,
         cause: error,
       );

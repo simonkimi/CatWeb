@@ -6,9 +6,11 @@ import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/resource_loader.dart';
 import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/site_runtime/json_values.dart';
+import 'package:catweb/data/site_runtime/mirror_rules.dart';
 import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/network/runtime/image_transformer.dart';
+import 'package:catweb/network/runtime/mirror_router.dart';
 import 'package:catweb/network/runtime/processor_request_metadata.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
@@ -20,6 +22,7 @@ enum ImageResourceVariant { preview, reader }
 final class ImageResourceDescriptor {
   const ImageResourceDescriptor({
     required this.uri,
+    this.mirrorTemplate,
     required this.cacheIdentity,
     this.transformerId,
     this.processingContext = const {},
@@ -46,8 +49,10 @@ final class ImageResourceDescriptor {
     Map<String, Object?> processingContext = const {},
   }) {
     if (url.isEmpty) throw StateError('Image URL is empty');
+    final mirror = mirrorStart.hasMatch(url);
     return ImageResourceDescriptor(
-      uri: Uri.parse(url),
+      uri: mirror ? null : Uri.parse(url),
+      mirrorTemplate: mirror ? url : null,
       transformerId: transformerId,
       cacheIdentity: cacheKey ?? url,
       processingContext: freezeJsonMap(
@@ -59,7 +64,8 @@ final class ImageResourceDescriptor {
 
   final String? transformerId;
   final Map<String, Object?> processingContext;
-  final Uri uri;
+  final Uri? uri;
+  final String? mirrorTemplate;
   final String cacheIdentity;
 }
 
@@ -71,6 +77,7 @@ final class ImageResourceKey {
   const ImageResourceKey({
     required this.siteId,
     required this.uri,
+    this.mirrorTemplate,
     required this.cacheIdentity,
     required this.variant,
     this.transformerId,
@@ -79,7 +86,8 @@ final class ImageResourceKey {
   });
 
   final String siteId;
-  final Uri uri;
+  final Uri? uri;
+  final String? mirrorTemplate;
   final String cacheIdentity;
   final ImageResourceVariant variant;
   final String? transformerId;
@@ -117,12 +125,14 @@ final class ImageRepository {
     required Dio dio,
     required CacheOptions cacheOptions,
     required int maxConcurrency,
+    MirrorRouter? mirrors,
     List<ImageTransformerRule> transformers = const [],
     this.processorIdentity = '',
     this.authenticationIdentity,
     LoadFailureMapper failureMapper = const DefaultLoadFailureMapper(),
   }) {
     _source = DioImageResourceSource(
+      mirrors: mirrors,
       dio: dio,
       cacheOptions: cacheOptions,
       transformers: {
@@ -209,11 +219,12 @@ final class ImageRepository {
   ) => ImageResourceKey(
     siteId: siteId,
     uri: image.uri,
+    mirrorTemplate: image.mirrorTemplate,
     cacheIdentity: image.transformerId == null
         ? image.cacheIdentity
         : processorFingerprint([
             image.cacheIdentity,
-            image.uri.toString(),
+            image.mirrorTemplate ?? image.uri.toString(),
             _source.transformers[image.transformerId]?.fingerprint,
           ]),
     variant: variant,
@@ -230,7 +241,9 @@ final class ImageRepository {
 /// 使用 Dio 和磁盘缓存实现的图片资源源。
 final class DioImageResourceSource
     implements ResourceSource<ImageResourceKey, Uint8List> {
+  final MirrorRouter? mirrors;
   DioImageResourceSource({
+    this.mirrors,
     required this.dio,
     required this.cacheOptions,
     this.transformers = const {},
@@ -263,48 +276,96 @@ final class DioImageResourceSource
       if (id != null && transformer == null) {
         throw StateError('Unknown image transformer: $id');
       }
-      final response = await dio.get<Uint8List>(
-        key.uri.toString(),
-        cancelToken: cancelToken,
-        onReceiveProgress: (loaded, total) {
-          onProgress(
-            ResourceProgress(loaded: loaded, total: total > 0 ? total : null),
-          );
-        },
-        options: Options(
-          responseType: ResponseType.bytes,
-          extra: {
-            ...cacheOptions
-                .copyWith(
-                  policy: _refreshKeys.remove(key)
-                      ? CachePolicy.refreshForceCache
-                      : CachePolicy.forceCache,
-                  keyBuilder: ({headers, required url, body}) =>
-                      '${key.siteId}:${key.variant.name}:${key.cacheIdentity}:${key.processorIdentity}:${key.processingIdentity}',
-                )
-                .toExtra(),
-            if (transformer != null)
-              imageTransformKey: ImageTransformRequest(
-                transformer,
-                key.uri.toString(),
-                key.variant.name,
-                key.processingContext,
-              ),
-            processorTargetKey: ProcessorTarget.image,
-            processorContextKey: key.processingContext,
-            processorVariantKey: key.variant.name,
-          },
-        ),
-      );
-      cancellation.throwIfCancelled();
-      final bytes = response.data;
-      if (bytes == null || bytes.isEmpty) {
-        throw StateError('Image response is empty: ${key.uri}');
+      final refresh = _refreshKeys.remove(key);
+      final template = key.mirrorTemplate;
+      String? group;
+      String path = '';
+      if (template != null) {
+        final match = mirrorToken.matchAsPrefix(template);
+        if (match == null || mirrors == null) {
+          throw const FormatException('图片镜像地址无效');
+        }
+        path = template.substring(match.end);
+        if (!isMirrorPath(path) || mirrorStart.hasMatch(path)) {
+          throw const FormatException('图片镜像地址无效');
+        }
+        group = match[1]!;
       }
-      return ResourceLoadResult(
-        bytes,
-        fromCache: response.extra[extraFromNetworkKey] == false,
-      );
+      final tried = <String>{};
+      for (var attempt = 1; ; attempt++) {
+        cancellation.throwIfCancelled();
+        final route = group == null
+            ? null
+            : await mirrors!.choose(group, tried, cancellation);
+        final url = route == null
+            ? key.uri!.toString()
+            : Uri.parse(route.origin + path).toString();
+        final prefix = route == null ? '' : '${route.origin}:';
+        try {
+          final response = await dio.get<Uint8List>(
+            url,
+            cancelToken: cancelToken,
+            onReceiveProgress: (loaded, total) {
+              onProgress(
+                ResourceProgress(
+                  loaded: loaded,
+                  total: total > 0 ? total : null,
+                ),
+              );
+            },
+            options: Options(
+              responseType: ResponseType.bytes,
+              extra: {
+                ...cacheOptions
+                    .copyWith(
+                      policy: refresh
+                          ? CachePolicy.refreshForceCache
+                          : CachePolicy.forceCache,
+                      keyBuilder: ({headers, required url, body}) =>
+                          '$prefix${key.siteId}:${key.variant.name}:${key.cacheIdentity}:${key.processorIdentity}:${key.processingIdentity}',
+                    )
+                    .toExtra(),
+                if (transformer != null)
+                  imageTransformKey: ImageTransformRequest(
+                    transformer,
+                    url,
+                    key.variant.name,
+                    key.processingContext,
+                  ),
+                if (route != null) mirrorSnapshotKey: {route.id: route.origin},
+                processorAttemptKey: attempt,
+                processorTargetKey: ProcessorTarget.image,
+                processorContextKey: key.processingContext,
+                processorVariantKey: key.variant.name,
+              },
+            ),
+          );
+          cancellation.throwIfCancelled();
+          final bytes = response.data;
+          if (bytes == null || bytes.isEmpty) {
+            throw StateError('Image response is empty: $url');
+          }
+          if (route != null &&
+              response.extra[extraFromNetworkKey] != false &&
+              response.realUri.origin == route.origin) {
+            mirrors!.report(route, success: true);
+          }
+          return ResourceLoadResult(
+            bytes,
+            fromCache: response.extra[extraFromNetworkKey] == false,
+          );
+        } on DioException catch (error) {
+          if (route == null ||
+              cancellation.isCancelled ||
+              !mirrorNetworkFailure(error) ||
+              error.requestOptions.method != 'GET' ||
+              error.requestOptions.uri.origin != route.origin) {
+            rethrow;
+          }
+          mirrors!.report(route, success: false);
+          if (attempt >= 3) rethrow;
+        }
+      }
     } on DioException catch (error) {
       if (cancellation.isCancelled || error.type == DioExceptionType.cancel) {
         throw CancellationException(cancellation.reason);

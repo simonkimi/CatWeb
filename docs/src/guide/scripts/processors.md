@@ -36,6 +36,8 @@ flowchart TD
 
 ## 请求处理器
 
+选择[镜像组](../mirrors.md)后，`$request.url` 是本次尝试的实际地址。请求处理器可用 `$mirror.get('api')` 读取当前线路。换线时重新计算请求头中的镜像占位符，再执行请求处理器。
+
 同步函数体。能用 `$request`、`$var`、`$dict`、`$time`、`$crypto`（含 AES）、`$bytes`、`$cookieStore` 和 `$fetch`，以及 `$css`、`$xpath`、`$parseHtml`、`$isDark`。
 
 `$request` 是冻结快照，改请求只能靠返回值：

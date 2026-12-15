@@ -217,3 +217,45 @@ fn gallery_comment_scripts_read_completed_preview_results() {
     assert!(result.errors.is_empty(), "{:?}", result.errors);
     assert_eq!(result.comments[0].content.as_ref().unwrap().raw(), "B");
 }
+
+#[test]
+fn mirror_snapshot_is_read_only_and_shared_by_field_result_and_page_scripts() {
+    let runtime = ParserRuntimeContext {
+        mirrors: [("Api".into(), "https://a.test".into())].into(),
+        ..Default::default()
+    };
+    let mut rules = config(json!({
+        "item":{"selector":"li"},
+        "title":{"queryType":"self","script":{"type":"javaScript","source":
+          "return $mirror.get('API');"}}
+    }));
+    rules.post_process_script="if ($mirror.get('api') !== $arg.items[0].title.rawValue) throw Error('mirror'); return $arg;".into();
+    let list = list_parser_with_runtime("<li>x</li>", &rules, runtime.clone()).unwrap();
+    assert!(list.errors.is_empty(), "{:?}", list.errors);
+    assert_eq!(
+        list.items[0].title.as_ref().unwrap().raw(),
+        "https://a.test"
+    );
+    let page = run_page_script(
+        "return {origin:$mirror.get('api'),frozen:Object.isFrozen($mirror)};",
+        runtime.clone(),
+        None,
+        Default::default(),
+    )
+    .unwrap();
+    assert_eq!(
+        serde_json::from_str::<Value>(&page.json).unwrap(),
+        json!({"origin":"https://a.test","frozen":true})
+    );
+    assert!(
+        run_page_script(
+            "return {url:$mirror.get('missing')};",
+            runtime,
+            None,
+            Default::default()
+        )
+        .unwrap_err()
+        .message
+        .contains("missing")
+    );
+}

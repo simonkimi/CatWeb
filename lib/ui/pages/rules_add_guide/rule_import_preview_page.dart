@@ -63,6 +63,19 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
               child: ListView(
                 children: [
                   _riskSection(),
+                  for (final group in definition.options.mirrorGroups)
+                    CupertinoListSection.insetGrouped(
+                      hasLeading: false,
+                      header: Text(
+                        '镜像组 · ${group.name.isEmpty ? group.id : "${group.name} (${group.id})"}',
+                      ),
+                      children: [
+                        for (final origin in group.origins)
+                          CupertinoListTile(
+                            title: Text(origin, maxLines: null),
+                          ),
+                      ],
+                    ),
                   CupertinoListSection.insetGrouped(
                     hasLeading: false,
                     header: const SettingGroupTitle('基础信息'),

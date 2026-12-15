@@ -21,6 +21,7 @@ export default defineConfig({
           { text: '页面', link: '/guide/pages' },
           { text: '页面间数据', link: '/guide/data-flow' },
           { text: '请求插值', link: '/guide/interpolation' },
+          { text: '镜像组', link: '/guide/mirrors' },
         ],
       },
       {

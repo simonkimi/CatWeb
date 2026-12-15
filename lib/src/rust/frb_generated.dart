@@ -1534,16 +1534,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ParserRuntimeContext dco_decode_parser_runtime_context(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return ParserRuntimeContext(
-      isFragment: dco_decode_bool(arr[0]),
-      dark: dco_decode_bool(arr[1]),
-      parentJson: dco_decode_String(arr[2]),
-      scope: dco_decode_Map_String_parser_scalar_None(arr[3]),
-      global: dco_decode_Map_String_parser_scalar_None(arr[4]),
-      local: dco_decode_Map_String_parser_scalar_None(arr[5]),
-      overrides: dco_decode_Map_String_parser_scalar_None(arr[6]),
+      mirrors: dco_decode_Map_String_String_None(arr[0]),
+      isFragment: dco_decode_bool(arr[1]),
+      dark: dco_decode_bool(arr[2]),
+      parentJson: dco_decode_String(arr[3]),
+      scope: dco_decode_Map_String_parser_scalar_None(arr[4]),
+      global: dco_decode_Map_String_parser_scalar_None(arr[5]),
+      local: dco_decode_Map_String_parser_scalar_None(arr[6]),
+      overrides: dco_decode_Map_String_parser_scalar_None(arr[7]),
     );
   }
 
@@ -2745,6 +2746,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_mirrors = sse_decode_Map_String_String_None(deserializer);
     var var_isFragment = sse_decode_bool(deserializer);
     var var_dark = sse_decode_bool(deserializer);
     var var_parentJson = sse_decode_String(deserializer);
@@ -2753,6 +2755,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_local = sse_decode_Map_String_parser_scalar_None(deserializer);
     var var_overrides = sse_decode_Map_String_parser_scalar_None(deserializer);
     return ParserRuntimeContext(
+      mirrors: var_mirrors,
       isFragment: var_isFragment,
       dark: var_dark,
       parentJson: var_parentJson,
@@ -3870,6 +3873,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_Map_String_String_None(self.mirrors, serializer);
     sse_encode_bool(self.isFragment, serializer);
     sse_encode_bool(self.dark, serializer);
     sse_encode_String(self.parentJson, serializer);

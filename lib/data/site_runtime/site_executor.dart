@@ -4,9 +4,11 @@ import 'dart:typed_data';
 import 'package:catweb/data/database/cookie_jar_storage.dart';
 import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
+import 'package:catweb/network/runtime/mirror_router.dart';
 
 import 'active_request_hosts.dart';
 import 'json_values.dart';
+import 'mirror_rules.dart';
 import 'request_resolver.dart';
 import 'runtime_contracts.dart';
 import 'site_compiler.dart';
@@ -90,10 +92,7 @@ bool parserUsesLightTheme() => false;
 
 Set<String>? _safeModeHosts(CompiledSite site, bool safeMode) {
   if (!safeMode) return null;
-  return activeRequestHosts(
-    baseUri: site.baseUri,
-    extraDomains: site.definition.options.activeDomains,
-  );
+  return site.trustedHosts;
 }
 
 /// [SiteExecutor] 的标准流水线实现。
@@ -110,6 +109,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
     this.isDark = parserUsesLightTheme,
     this.readCookies,
     this.safeMode = false,
+    this.mirrors,
     SiteVariableStore? variables,
   }) : variables = variables ?? SiteVariableStore(environment);
 
@@ -125,6 +125,19 @@ final class DefaultSiteExecutor implements SiteExecutor {
 
   /// Captured when the site session is created.
   final bool safeMode;
+  final MirrorRouter? mirrors;
+
+  Future<ParserRuntimeContext> _scriptRuntime(
+    ParserRuntimeContext runtime,
+    CancellationScope cancellation, {
+    ParserConfig? parser,
+  }) async {
+    if (site.defaultMirrors.isEmpty) return runtime;
+    if (parser == null || parserUsesMirrors(parser)) {
+      await mirrors?.waitAll(cancellation);
+    }
+    return runtime.withMirrors(mirrors?.snapshot() ?? site.defaultMirrors);
+  }
 
   @override
   Future<ExecutionResult<T>> execute<T>(
@@ -215,6 +228,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
             group.throwIfCancelled();
             final request = resolver.resolve(
               baseUri: site.baseUri,
+              mirrors: site.defaultMirrors,
               endpointId: endpoint.id,
               source: name,
               request: rule?.request ?? main.request,
@@ -275,7 +289,11 @@ final class DefaultSiteExecutor implements SiteExecutor {
             mainFormat: main.format,
             additional: documents,
             response: response,
-            runtime: processorContext.runtime,
+            runtime: await _scriptRuntime(
+              processorContext.runtime,
+              cancellation,
+              parser: parserRule.config,
+            ),
           ),
           cancellation,
         );
@@ -293,7 +311,11 @@ final class DefaultSiteExecutor implements SiteExecutor {
             endpoint: endpoint,
             parser: rule,
             response: response,
-            runtime: runtime,
+            runtime: await _scriptRuntime(
+              runtime,
+              cancellation,
+              parser: rule.config,
+            ),
             isFragment: true,
             mainFormat: fragment?.format ?? DocumentFormat.html,
           ),
@@ -305,20 +327,26 @@ final class DefaultSiteExecutor implements SiteExecutor {
             : await readCookies!();
         cancellation.throwIfCancelled();
         response = RawResponse(statusCode: 200, body: Uint8List(0));
+        final scriptRuntime = await _scriptRuntime(runtime, cancellation);
+        final options = site.definition.options;
         payload = await parser.runPage<T>(
           PageScriptJob<T>(
             endpoint: endpoint,
             source: source,
-            runtime: runtime,
-            networkOptions: site.definition.options,
+            runtime: scriptRuntime,
+            networkOptions: options.mirrorGroups.isEmpty
+                ? options
+                : options.copyWith(
+                    headers: [
+                      for (final h in options.headers)
+                        h.copyWith(
+                          value: expandMirrors(h.value, scriptRuntime.mirrors),
+                        ),
+                    ],
+                  ),
             processorContext: processorContext,
             pageUrl: site.baseUri.toString(),
-            allowedDomain: safeMode
-                ? activeRequestAllowList(
-                    baseUri: site.baseUri,
-                    extraDomains: site.definition.options.activeDomains,
-                  )
-                : '',
+            allowedDomain: safeMode ? site.trustedHosts.join('\n') : '',
             cookies: [
               for (final cookie in storedCookies)
                 (
@@ -489,7 +517,7 @@ final class DefaultSiteExecutor implements SiteExecutor {
             };
             return switch (target) {
               ContinuationTarget.url => _ResolvedPage(
-                overrideUri: site.baseUri.resolve(cursorValue),
+                overrideUri: Uri.parse(cursorValue),
               ),
               ContinuationTarget.variable => _ResolvedPage(
                 variables: {variable!: cursorValue},
@@ -532,7 +560,11 @@ final class DefaultSiteExecutor implements SiteExecutor {
         }
         return _ResolvedPagination(
           nextCursor: target == ContinuationTarget.url
-              ? PageCursor.uri(site.baseUri.resolve(continuation))
+              ? PageCursor.uri(
+                  site.defaultMirrors.isEmpty
+                      ? site.baseUri.resolve(continuation)
+                      : Uri.parse(continuation),
+                )
               : PageCursor.token(continuation),
           isLast: false,
         );

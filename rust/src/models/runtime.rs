@@ -31,6 +31,7 @@ pub enum VariableLifetime {
 #[serde(default, rename_all = "camelCase")]
 #[flutter_rust_bridge::frb(dart_metadata = ("freezed"))]
 pub struct ParserRuntimeContext {
+    pub mirrors: HashMap<String, String>,
     /// Parse an independent subtree instead of a complete HTML document.
     pub is_fragment: bool,
     pub dark: bool,
@@ -106,6 +107,11 @@ impl ParserScalar {
 
 impl ParserRuntimeContext {
     pub(crate) fn normalize(&mut self) {
+        self.mirrors = self
+            .mirrors
+            .drain()
+            .map(|(id, origin)| (id.to_ascii_lowercase(), origin))
+            .collect();
         for values in [
             &mut self.global,
             &mut self.scope,

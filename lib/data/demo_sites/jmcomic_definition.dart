@@ -1,7 +1,7 @@
 import '../site_runtime/site_definition.dart';
 
 const _apiOrigin = 'https://www.cdnutc.club';
-const _cdnOrigin = 'https://cdn-msp.jmapiproxy1.cc';
+const _cdnOrigin = r'${mirror:cdn}';
 const _pageSize = 80;
 const _tokenSecret = '185Hcomic3PAPP7R';
 const _appVersion = '2.1.15';
@@ -85,10 +85,12 @@ return {kind: 'json', value: JSON.parse(\$bytes.utf8Decode(plain))};
 SelectorRule _path(
   String selector, {
   String script = '',
+  String replace = '',
   String defaultValue = '',
 }) => SelectorRule(
   selector: selector,
   queryType: SelectorQueryType.jsonPath,
+  replace: replace,
   defaultValue: defaultValue,
   script: script.isEmpty
       ? const SelectorScript.output()
@@ -111,7 +113,7 @@ final _listParser = ParserRule(
       ParserSelectorKey.badgeText: _path('title'),
       ParserSelectorKey.previewUrl: _path(
         'id',
-        script: "return '$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg'",
+        replace: r'${mirror:cdn}/media/albums/${0}_3x4.jpg',
       ),
       ParserSelectorKey.totalCount: _path(
         'total',
@@ -279,7 +281,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: '$_apiOrigin/',
-    version: '1.3.1',
+    version: '1.4.0',
     description: '禁漫天堂',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
@@ -296,7 +298,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       for (final host in _imageHosts)
         for (final header in const [
           'X-Requested-With=com.JMComic3.app',
-          'Referer=$_apiOrigin/',
+          r'Referer=${mirror:api}/',
           'Accept=image/webp,image/png,image/jpeg,image/gif',
         ])
           DomainValueRule(
@@ -327,7 +329,21 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
       targets: [ProcessorTarget.document, ProcessorTarget.fetch],
       script: _responseProcessorScript,
     ),
-    activeDomains: const [..._otherApiHosts, ..._imageHosts],
+    mirrorGroups: [
+      MirrorGroup(
+        id: 'api',
+        name: '接口线路',
+        origins: [
+          _apiOrigin,
+          for (final host in _otherApiHosts) 'https://$host',
+        ],
+      ),
+      MirrorGroup(
+        id: 'cdn',
+        name: '图片线路',
+        origins: [for (final host in _imageHosts) 'https://$host'],
+      ),
+    ],
   ),
   parsers: [
     _listParser,
@@ -358,7 +374,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           ),
           ParserSelectorKey.coverUrl: _path(
             'id',
-            script: "return '$_cdnOrigin/media/albums/' + \$arg + '_3x4.jpg'",
+            replace: r'${mirror:cdn}/media/albums/${0}_3x4.jpg',
           ),
           ParserSelectorKey.badge: _path('tags[*]'),
           ParserSelectorKey.badgeText: _self(),
@@ -421,6 +437,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           format: DocumentFormat.json,
           request: RequestRule(
             method: RequestMethod.get,
+            mirrorGroup: 'api',
             url: '/categories/filter',
             query: {
               'page': r'${page??1}',
@@ -448,6 +465,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           format: DocumentFormat.json,
           request: RequestRule(
             method: RequestMethod.get,
+            mirrorGroup: 'api',
             url: '/categories/filter',
             query: {
               'page': r'${page??1}',
@@ -475,6 +493,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           format: DocumentFormat.json,
           request: RequestRule(
             method: RequestMethod.get,
+            mirrorGroup: 'api',
             url: '/search',
             query: {
               'main_tag': 0,
@@ -502,6 +521,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           format: DocumentFormat.json,
           request: RequestRule(
             method: RequestMethod.get,
+            mirrorGroup: 'api',
             url: '/album',
             query: {'id': r'${idCode!}'},
           ),
@@ -513,6 +533,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
             timing: RequestTiming.firstPageOnly,
             request: RequestRule(
               method: RequestMethod.get,
+              mirrorGroup: 'api',
               url: '/forum',
               query: {'mode': 'all', 'page': 1, 'aid': r'${idCode!}'},
             ),
@@ -534,6 +555,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
           format: DocumentFormat.json,
           request: RequestRule(
             method: RequestMethod.get,
+            mirrorGroup: 'api',
             url: '/chapter',
             query: {'id': r'${idCode!}'},
           ),
@@ -544,6 +566,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
             format: DocumentFormat.html,
             request: RequestRule(
               method: RequestMethod.get,
+              mirrorGroup: 'api',
               url: '/chapter_view_template',
               query: {
                 'id': r'${idCode!}',

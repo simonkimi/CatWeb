@@ -60,6 +60,8 @@ RuleRiskReport assessRuleRisk(SiteDefinition definition) {
       const RuleRiskReason(RuleRisk.high, '已开启禁用安全模式，导入后默认关闭安全模式'),
     if (options.ignoreCertificate)
       const RuleRiskReason(RuleRisk.medium, '已开启忽略证书错误'),
+    if (options.mirrorGroups.isNotEmpty)
+      const RuleRiskReason(RuleRisk.medium, '当前规则配置了多个镜像站点, 请确认这些镜像站点是否属于主站点'),
     ..._domainReasons(definition),
   ];
   return RuleRiskReport(reasons);

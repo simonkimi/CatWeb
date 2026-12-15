@@ -1604,6 +1604,7 @@ impl SseDecode for crate::models::runtime::ParserFetchContext {
 impl SseDecode for crate::models::runtime::ParserRuntimeContext {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_mirrors = <std::collections::HashMap<String, String>>::sse_decode(deserializer);
         let mut var_isFragment = <bool>::sse_decode(deserializer);
         let mut var_dark = <bool>::sse_decode(deserializer);
         let mut var_parentJson = <String>::sse_decode(deserializer);
@@ -1624,6 +1625,7 @@ impl SseDecode for crate::models::runtime::ParserRuntimeContext {
             crate::models::runtime::ParserScalar,
         >>::sse_decode(deserializer);
         return crate::models::runtime::ParserRuntimeContext {
+            mirrors: var_mirrors,
             is_fragment: var_isFragment,
             dark: var_dark,
             parent_json: var_parentJson,
@@ -2524,6 +2526,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::models::runtime::ParserFetchContex
 impl flutter_rust_bridge::IntoDart for crate::models::runtime::ParserRuntimeContext {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.mirrors.into_into_dart().into_dart(),
             self.is_fragment.into_into_dart().into_dart(),
             self.dark.into_into_dart().into_dart(),
             self.parent_json.into_into_dart().into_dart(),
@@ -3502,6 +3505,7 @@ impl SseEncode for crate::models::runtime::ParserFetchContext {
 impl SseEncode for crate::models::runtime::ParserRuntimeContext {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <std::collections::HashMap<String, String>>::sse_encode(self.mirrors, serializer);
         <bool>::sse_encode(self.is_fragment, serializer);
         <bool>::sse_encode(self.dark, serializer);
         <String>::sse_encode(self.parent_json, serializer);

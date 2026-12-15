@@ -62,6 +62,7 @@ sealed class ParserFetchContext with _$ParserFetchContext {
 @freezed
 sealed class ParserRuntimeContext with _$ParserRuntimeContext {
   const factory ParserRuntimeContext({
+    required Map<String, String> mirrors,
     required bool isFragment,
     required bool dark,
     required String parentJson,

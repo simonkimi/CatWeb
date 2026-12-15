@@ -17,6 +17,7 @@ void main() {
         localizationsDelegates: I.localizationsDelegates,
         home: RulesEndpointEditorPage(
           endpoint: reader,
+          mirrorGroups: site.options.mirrorGroups,
           parsers: site.parsers,
           endpoints: site.endpoints,
         ),
@@ -59,6 +60,7 @@ void main() {
                         CupertinoPageRoute(
                           builder: (_) => RulesEndpointEditorPage(
                             endpoint: page,
+                            mirrorGroups: site.options.mirrorGroups,
                             parsers: site.parsers,
                             endpoints: site.endpoints,
                           ),
@@ -103,11 +105,17 @@ void main() {
       await tester.pumpAndSettle();
       await tap('comments');
       expect(url().text, '/forum');
+      await tap('接口线路 (api)');
+      await tap('图片线路 (cdn)');
+      expect(url().text, '/forum');
       url().text = '/edited';
       await tap('完成');
       expect(url().text, '/album');
       await tap('完成');
       expect(page.defaultAspectRatio, 7 / 5);
+      final source = page.source as FetchEndpointSource;
+      expect(source.main.request.mirrorGroup, 'api');
+      expect(source.additional['comments']!.request.mirrorGroup, 'cdn');
       expect(
         (page.source as FetchEndpointSource)
             .additional['comments']!

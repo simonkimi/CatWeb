@@ -6,6 +6,7 @@ import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/network/runtime/image_transformer.dart';
+import 'package:catweb/network/runtime/mirror_router.dart';
 import 'package:catweb/network/runtime/network_processor_runtime.dart';
 import 'package:catweb/network/runtime/processor_request_metadata.dart';
 import 'package:catweb/src/rust/models/runtime.dart' as model;
@@ -49,7 +50,13 @@ final class NetworkProcessorInterceptor extends Interceptor {
       runtime.check(request);
       request.extra.putIfAbsent(processorTargetKey, () => defaultTarget);
       final target = request.extra[processorTargetKey] as ProcessorTarget;
-      if (!_applies(target) && request.extra[imageTransformKey] == null) {
+      final checkMirrorRedirects =
+          target == ProcessorTarget.image &&
+          request.extra.containsKey(mirrorSnapshotKey) &&
+          runtime.allowedDomain.isNotEmpty;
+      if (!_applies(target) &&
+          request.extra[imageTransformKey] == null &&
+          !checkMirrorRedirects) {
         handler.next(request);
         return;
       }
@@ -59,7 +66,9 @@ final class NetworkProcessorInterceptor extends Interceptor {
       _applyRequest(request, snapshot);
       _checkHost(request.uri);
       request.extra[processorSnapshotKey] = snapshot;
-      _configureCache(request, snapshot, target);
+      if (_applies(target) || request.extra[imageTransformKey] != null) {
+        _configureCache(request, snapshot, target);
+      }
       handler.next(request);
     } catch (error, stack) {
       handler.reject(_error(request, 'request', error, stack));
@@ -151,7 +160,7 @@ final class NetworkProcessorInterceptor extends Interceptor {
           defaultTarget;
       final transform =
           request.extra[imageTransformKey] as ImageTransformRequest?;
-      if ((_applies(target) || transform != null) &&
+      if (request.extra[processorSnapshotKey] != null &&
           _redirectCodes.contains(response.statusCode)) {
         handler.resolve(await _followRedirect(response));
         return;
@@ -179,6 +188,9 @@ final class NetworkProcessorInterceptor extends Interceptor {
           final png = await transform.apply(
             response.data as List<int>,
             () => runtime.check(request),
+            actualUrl: request.extra.containsKey(mirrorSnapshotKey)
+                ? response.realUri.toString()
+                : null,
           );
           runtime.check(request);
           if (png != null) {

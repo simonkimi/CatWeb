@@ -151,7 +151,27 @@ const _$ProcessorTargetEnumMap = {
   ProcessorTarget.image: 'image',
 };
 
+_MirrorGroup _$MirrorGroupFromJson(Map<String, dynamic> json) => _MirrorGroup(
+  id: json['id'] as String,
+  name: json['name'] as String? ?? '',
+  origins: (json['origins'] as List<dynamic>).map((e) => e as String).toList(),
+  probePath: json['probePath'] as String? ?? '/',
+);
+
+Map<String, dynamic> _$MirrorGroupToJson(_MirrorGroup instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'name': instance.name,
+      'origins': instance.origins,
+      'probePath': instance.probePath,
+    };
+
 _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
+  mirrorGroups:
+      (json['mirrorGroups'] as List<dynamic>?)
+          ?.map((e) => MirrorGroup.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const <MirrorGroup>[],
   icon: json['icon'] as String? ?? '',
   ignoreCertificate: json['ignoreCertificate'] as bool? ?? false,
   disableSafeMode: json['disableSafeMode'] as bool? ?? false,
@@ -188,6 +208,7 @@ _SiteOptions _$SiteOptionsFromJson(Map<String, dynamic> json) => _SiteOptions(
 
 Map<String, dynamic> _$SiteOptionsToJson(_SiteOptions instance) =>
     <String, dynamic>{
+      'mirrorGroups': instance.mirrorGroups.map((e) => e.toJson()).toList(),
       'icon': instance.icon,
       'ignoreCertificate': instance.ignoreCertificate,
       'disableSafeMode': instance.disableSafeMode,
@@ -645,6 +666,7 @@ const _$EndpointFilterTypeEnumMap = {
 
 _RequestRule _$RequestRuleFromJson(Map<String, dynamic> json) => _RequestRule(
   method: $enumDecode(_$RequestMethodEnumMap, json['method']),
+  mirrorGroup: json['mirrorGroup'] as String?,
   url: json['url'] as String,
   query: json['query'] == null
       ? const <String, Object?>{}
@@ -661,6 +683,7 @@ _RequestRule _$RequestRuleFromJson(Map<String, dynamic> json) => _RequestRule(
 Map<String, dynamic> _$RequestRuleToJson(_RequestRule instance) =>
     <String, dynamic>{
       'method': _$RequestMethodEnumMap[instance.method]!,
+      'mirrorGroup': ?instance.mirrorGroup,
       'url': instance.url,
       'query': const FrozenJsonMapConverter().toJson(instance.query),
       'headers': const FrozenJsonMapConverter().toJson(instance.headers),

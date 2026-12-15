@@ -5,7 +5,6 @@ import 'package:catweb/data/loading/cancellation.dart';
 import 'package:catweb/data/loading/load_failure.dart';
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
-import 'package:catweb/data/site_runtime/active_request_hosts.dart';
 import 'package:catweb/data/site_runtime/processor_fingerprint.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
@@ -19,7 +18,9 @@ import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 
 import '../interceptor/network_processor_interceptor.dart';
+import '../interceptor/site_option_rules_interceptor.dart';
 import 'dio_http_transport.dart';
+import 'mirror_router.dart';
 import 'network_processor_runtime.dart';
 import 'session_cookie_jar.dart';
 
@@ -53,38 +54,36 @@ final class SiteSession {
                ?.cookieJar ??
            cookieJar ??
            CookieJar() {
+    mirrors = MirrorRouter(site.definition.options.mirrorGroups);
     variables = SiteVariableStore(environment);
     final processors = SiteNetworkProcessorRuntime(
+      mirrors: mirrors,
       options: definition.options,
       variables: variables,
       isDark: isDark,
       readCookies: readCookies,
-      allowedDomain: safeMode
-          ? activeRequestAllowList(
-              baseUri: site.baseUri,
-              extraDomains: definition.options.activeDomains,
-            )
-          : '',
+      allowedDomain: safeMode ? site.trustedHosts.join('\n') : '',
       withDictionary: withProcessorDictionary,
       lifetime: _lifetime,
     );
     for (final dio in [documentDio, imageDio]) {
+      for (final rules
+          in dio.interceptors.whereType<SiteOptionRulesInterceptor>()) {
+        rules.mirrors = mirrors;
+      }
       for (final interceptor
           in dio.interceptors.whereType<NetworkProcessorInterceptor>()) {
         interceptor.runtime = processors;
       }
     }
     final delegate = DefaultSiteExecutor(
+      mirrors: mirrors,
       site: site,
       transport: DioHttpTransport(
+        mirrors: mirrors,
         dio: documentDio,
         cacheOptions: documentCacheOptions,
-        allowedHosts: safeMode
-            ? activeRequestHosts(
-                baseUri: site.baseUri,
-                extraDomains: site.definition.options.activeDomains,
-              )
-            : null,
+        allowedHosts: safeMode ? site.trustedHosts : null,
       ),
       parser: parser,
       environment: environment,
@@ -95,6 +94,7 @@ final class SiteSession {
     );
     _executor = _SessionExecutor(delegate: delegate, lifetime: _lifetime);
     images = ImageRepository(
+      mirrors: mirrors,
       siteId: definition.meta.id,
       dio: imageDio,
       cacheOptions: imageCacheOptions,
@@ -112,6 +112,7 @@ final class SiteSession {
   }
 
   final CompiledSite site;
+  late final MirrorRouter mirrors;
   final EnvironmentStore environment;
   late final SiteVariableStore variables;
   final Dio documentDio;
@@ -181,6 +182,7 @@ final class SiteSession {
     if (_disposed) return;
     _disposed = true;
     _lifetime.cancel('Site session disposed');
+    mirrors.dispose();
     await _executor.drain();
     await images.dispose();
     await variables.dispose();

@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'rules_image_transformer.dart';
+import 'rules_mirror_groups.dart';
 import 'rules_processor_editor.dart';
 
 class RulesAdvancedEditor extends StatelessWidget {
@@ -84,6 +85,13 @@ class RulesAdvancedEditor extends StatelessWidget {
               _sheetEntry(
                 context,
                 editor,
+                title: '镜像组',
+                count: options.mirrorGroups.length,
+                child: const RulesMirrorGroups(),
+              ),
+              _sheetEntry(
+                context,
+                editor,
                 title: '请求处理器',
                 count: 0,
                 emptyText: options.requestProcessor.enabled ? '已启用' : '未启用',
@@ -109,7 +117,7 @@ class RulesAdvancedEditor extends StatelessWidget {
                 editor,
                 title: '主动访问域名白名单',
                 count: options.activeDomains.length,
-                emptyText: '仅站点地址',
+                emptyText: options.mirrorGroups.isEmpty ? '仅站点地址' : '站点及镜像',
                 child: ActiveDomainsSection(
                   domains: options.activeDomains,
                   baseUrl: editor.definition.meta.baseUrl,

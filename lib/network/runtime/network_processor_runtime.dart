@@ -13,6 +13,7 @@ import 'package:catweb/src/rust/api/parser.dart' as native;
 import 'package:catweb/src/rust/models/runtime.dart' as model;
 import 'package:dio/dio.dart';
 
+import 'mirror_router.dart';
 import 'processor_request_metadata.dart';
 
 typedef WithProcessorDictionary = Future<model.RequestProcessorOutput> Function(
@@ -24,6 +25,7 @@ final class SiteNetworkProcessorRuntime {
   const SiteNetworkProcessorRuntime({
     required this.options,
     this.variables,
+    this.mirrors,
     this.isDark = parserUsesLightTheme,
     this.readCookies,
     this.allowedDomain = '',
@@ -31,6 +33,7 @@ final class SiteNetworkProcessorRuntime {
     this.lifetime,
   });
   final SiteOptions options;
+  final MirrorRouter? mirrors;
   final SiteVariableStore? variables;
   final bool Function() isDark;
   final Future<List<ParserFetchCookie>> Function()? readCookies;
@@ -68,6 +71,11 @@ final class SiteNetworkProcessorRuntime {
             scope: store?.scope ?? const {},
             dark: isDark(),
           );
+      if (options.requestProcessor.script.contains(r'$mirror')) {
+        await mirrors?.waitAll(cancellation);
+      }
+      final selected = request.extra[mirrorSnapshotKey] as Map<String, String>?;
+      final snapshot = {...?mirrors?.snapshot(), ...?selected};
       final cookies = await readCookies?.call() ?? const <ParserFetchCookie>[];
       check(request);
       Future<model.RequestProcessorOutput> execute(
@@ -75,7 +83,7 @@ final class SiteNetworkProcessorRuntime {
       ) => native.runRequestProcessor(
         source: options.requestProcessor.script,
         request: source,
-        runtime: toNativeRuntime(runtime),
+        runtime: toNativeRuntime(runtime.withMirrors(snapshot)),
         dictionary: dictionary,
         fetch: model.ParserFetchContext(
           pageUrl: source.url,

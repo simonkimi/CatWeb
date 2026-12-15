@@ -305,6 +305,32 @@ fn set_variable(_: &JsValue, args: &[JsValue], context: &mut Context) -> JsResul
     Ok(JsValue::undefined())
 }
 
+pub(super) fn install_mirror(ctx: &mut Context) -> JsResult<()> {
+    let mirror = ObjectInitializer::new(ctx)
+        .function(
+            NativeFunction::from_fn_ptr(|_, args, ctx| {
+                let id = string_arg(args, 0)?.to_ascii_lowercase();
+                let host = ctx
+                    .get_data::<Host>()
+                    .ok_or_else(|| type_error("Missing mirror context"))?;
+                let vars = host.variables.borrow();
+                let origin = vars.runtime.mirrors.get(&id).ok_or_else(|| {
+                    JsNativeError::typ().with_message(format!("Unknown mirror group: {id}"))
+                })?;
+                Ok(JsString::from(origin.as_str()).into())
+            }),
+            js_string!("get"),
+            1,
+        )
+        .build();
+    mirror.set_integrity_level(boa_engine::object::IntegrityLevel::Frozen, ctx)?;
+    ctx.register_global_property(
+        js_string!("$mirror"),
+        mirror,
+        boa_engine::property::Attribute::empty(),
+    )
+}
+
 pub(super) fn variables_object(context: &mut Context) -> JsObject {
     ObjectInitializer::new(context)
         .function(
@@ -596,6 +622,7 @@ impl Engine {
         }
         let context = record(&mut timing.init, || -> JsResult<Context> {
             let mut context = Context::default();
+            install_mirror(&mut context)?;
             context.register_global_builtin_callable(
                 js_string!("$css"),
                 2,

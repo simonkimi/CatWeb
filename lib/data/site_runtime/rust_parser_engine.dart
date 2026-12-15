@@ -101,6 +101,7 @@ final class RustParserEngine implements ParserEngine {
     final runtime =
         (toNativeRuntime(job.runtime) ??
                 native_runtime.ParserRuntimeContext(
+                  mirrors: const {},
                   isFragment: false,
                   dark: false,
                   parentJson: '{}',
@@ -443,6 +444,7 @@ native_runtime.ParserRuntimeContext? toNativeRuntime(
     ? null
     : native_runtime.ParserRuntimeContext(
         isFragment: false,
+        mirrors: runtime.mirrors,
         dark: runtime.dark,
         parentJson: jsonEncode(runtime.parent),
         scope: runtime.scope.map((key, value) => MapEntry(key, _scalar(value))),

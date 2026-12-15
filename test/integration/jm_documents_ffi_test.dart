@@ -176,6 +176,7 @@ void main() {
         )).data;
         final album = await detail('album', '42');
         expect(album.title?.raw(), 'A');
+        expect(album.coverImage?.url, r'${mirror:cdn}/media/albums/42_3x4.jpg');
         expect(album.groups.single.target, '81');
         final c = album.comments!.single;
         expect(
@@ -190,6 +191,10 @@ void main() {
           CancellationScope(),
         );
         expect(chapter.data.previews, hasLength(2));
+        expect(
+          chapter.data.previews!.first.previewImage?.url,
+          r'${mirror:cdn}/media/photos/81/01.jpg',
+        );
         expect(transport.templates, 1);
         expect(chapter.context.environment['extra:scramble_id'], '12345');
         for (final preview in chapter.data.previews!) {

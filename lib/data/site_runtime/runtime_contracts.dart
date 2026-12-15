@@ -168,7 +168,9 @@ final class TextResolvedRequestBody extends ResolvedRequestBody {
 
 /// 已完成变量解析、可直接交给传输层的请求。
 final class ResolvedRequest {
+  final String? mirrorGroup;
   ResolvedRequest({
+    this.mirrorGroup,
     required this.method,
     required this.uri,
     required Map<String, String> headers,
@@ -225,7 +227,19 @@ abstract interface class HttpTransport {
 
 /// 解析器读取的请求时变量快照；overrides 为请求输入与分页变量的合并值。
 final class ParserRuntimeContext {
+  final Map<String, String> mirrors;
+  ParserRuntimeContext withMirrors(Map<String, String> values) =>
+      ParserRuntimeContext(
+        mirrors: values,
+        global: global,
+        local: local,
+        overrides: overrides,
+        scope: scope,
+        parent: parent,
+        dark: dark,
+      );
   ParserRuntimeContext({
+    this.mirrors = const {},
     Map<String, Object?> global = const {},
     Map<String, Object?> local = const {},
     Map<String, Object?> overrides = const {},
@@ -287,6 +301,7 @@ final class ProcessorRequestContext {
       local: merge(runtime.local, patch.local),
       overrides: runtime.overrides,
       parent: runtime.parent,
+      mirrors: runtime.mirrors,
       dark: runtime.dark,
     );
     committed = EnvironmentPatch(

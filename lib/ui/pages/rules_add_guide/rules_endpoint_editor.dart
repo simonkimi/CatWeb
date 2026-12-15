@@ -12,6 +12,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
+import 'rules_mirror_groups.dart';
+
 enum _EndpointAction { edit, delete }
 
 class _NewEndpoint {
@@ -68,6 +70,7 @@ class RulesEndpointList extends StatelessWidget {
       CupertinoPageRoute(
         builder: (_) => RulesEndpointEditorPage(
           endpoint: endpoint,
+          mirrorGroups: editor.definition.options.mirrorGroups,
           parsers: editor.definition.parsers,
           endpoints: editor.definition.endpoints,
         ),
@@ -155,11 +158,13 @@ class RulesEndpointEditorPage extends StatefulWidget {
     required this.endpoint,
     required this.parsers,
     required this.endpoints,
+    this.mirrorGroups = const [],
     this.draft,
     this.taken = const {},
     super.key,
   });
 
+  final List<MirrorGroup> mirrorGroups;
   final MapEntry<String, AdditionalRequestRule>? draft;
   final Set<String> taken;
   final EndpointRule? endpoint;
@@ -197,6 +202,16 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late String icon;
   late bool visible;
   late RequestMethod method;
+  String? mirrorGroup;
+  MirrorGroup? _group(String? id) => widget.mirrorGroups
+      .where((g) => g.id.toLowerCase() == id?.toLowerCase())
+      .firstOrNull;
+  String _mirrorLabel(String id) {
+    if (id.isEmpty) return '默认';
+    final group = _group(id);
+    return group == null ? '已失效 ($id)' : mirrorLabel(group);
+  }
+
   late String parserId;
   late EndpointCachePolicy cachePolicy;
   late bool idempotent;
@@ -253,6 +268,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     filterScript = const SelectorScript.output();
     icon = endpoint?.icon ?? '';
     visible = endpoint?.visible ?? true;
+    mirrorGroup = request?.mirrorGroup;
     method = request?.method ?? RequestMethod.get;
     parserId = switch (endpoint?.source) {
       FetchEndpointSource(:final parserId) ||
@@ -371,6 +387,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           CupertinoPageRoute(
             builder: (_) => RulesEndpointEditorPage(
               endpoint: widget.endpoint,
+              mirrorGroups: widget.mirrorGroups,
               parsers: widget.parsers,
               endpoints: widget.endpoints,
               taken: {
@@ -420,7 +437,32 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         onSelected: (value) => method = value,
       ),
     ),
-    RuleTextField(label: 'URL', controller: urlController),
+    if (widget.mirrorGroups.isNotEmpty || mirrorGroup != null)
+      RuleSelectField(
+        label: '镜像组',
+        value: _mirrorLabel(mirrorGroup ?? ''),
+        onPressed: () => _selectEnum<String>(
+          title: '选择镜像组',
+          values: ['', for (final group in widget.mirrorGroups) group.id],
+          selected: _group(mirrorGroup)?.id ?? '',
+          label: _mirrorLabel,
+          onSelected: (value) => mirrorGroup = value.isEmpty ? null : value,
+        ),
+      ),
+    RuleTextField(
+      label: 'URL',
+      controller: urlController,
+      onChanged: mirrorGroup == null ? null : (_) => setState(() {}),
+    ),
+    if (mirrorGroup != null &&
+        Uri.tryParse(urlController.text.trim())?.hasAuthority == true)
+      const Padding(
+        padding: EdgeInsetsDirectional.only(start: 32, bottom: 8),
+        child: Text(
+          '完整 URL 将使用自身域名',
+          style: TextStyle(fontSize: 13, color: CupertinoColors.secondaryLabel),
+        ),
+      ),
     RuleSelectField(
       label: '缓存策略',
       value: _cacheLabel(cachePolicy),
@@ -958,6 +1000,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   }
 
   Future<void> _selectEnum<T>({
+    String? title,
     required List<T> values,
     required T selected,
     required String Function(T) label,
@@ -966,6 +1009,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     final result = await showCupertinoSelectDialog<T>(
       context: context,
       selectedValue: selected,
+      title: title,
       cancelText: '取消',
       items: values.map(
         (value) => SelectTileItem(title: label(value), value: value),
@@ -986,6 +1030,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       cachePolicy: cachePolicy,
       request: RequestRule(
         method: method,
+        mirrorGroup: mirrorGroup,
         url: urlController.text.trim(),
         query: query,
         headers: headers,
@@ -996,6 +1041,11 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   }
 
   Future<void> _save() async {
+    if ((usesFetch || widget.draft != null) &&
+        mirrorGroup != null &&
+        _group(mirrorGroup) == null) {
+      return _showError('镜像组 $mirrorGroup 已失效，请重新选择');
+    }
     if (widget.draft != null) {
       final key = sourceController.text.trim();
       if (!sourceNamePattern.hasMatch(key) ||

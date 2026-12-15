@@ -1,7 +1,11 @@
 import 'dart:io';
 
+import 'package:catweb/data/loading/cancellation.dart';
+import 'package:catweb/data/site_runtime/mirror_rules.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:dio/dio.dart';
+
+import '../runtime/mirror_router.dart';
 
 /// 把站点规则里匹配当前主机名的 Header 和 Cookie 写进请求。
 ///
@@ -12,6 +16,7 @@ final class SiteOptionRulesInterceptor extends Interceptor {
     : _headers = _compile(options.headers, cookies: false),
       _cookies = _compile(options.cookies, cookies: true);
 
+  MirrorRouter? mirrors;
   final List<_CompiledRule> _headers;
   final List<_CompiledRule> _cookies;
 
@@ -22,9 +27,26 @@ final class SiteOptionRulesInterceptor extends Interceptor {
   ) async {
     try {
       final host = options.uri.host;
-      for (final rule in _headers) {
-        if (!rule.matchesHost(host)) continue;
-        _setHeader(options.headers, rule.name, rule.value);
+      final matching = _headers
+          .where((rule) => rule.matchesHost(host))
+          .toList();
+      final router = mirrors;
+      final route = options.extra[mirrorSnapshotKey] as Map<String, String>?;
+      if (router != null && router.hasGroups) {
+        final ids = headerGroups(matching.map((h) => h.value)).toSet();
+        if (ids.isNotEmpty) {
+          final cancel = CancellationScope();
+          options.cancelToken?.whenCancel.then((_) => cancel.cancel());
+          await router.wait(ids, cancel);
+        }
+      }
+      final selected = {...?router?.snapshot(), ...?route};
+      for (final rule in matching) {
+        _setHeader(
+          options.headers,
+          rule.name,
+          expandMirrors(rule.value, selected),
+        );
       }
 
       final existing = options.headers[HttpHeaders.cookieHeader];

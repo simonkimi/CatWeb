@@ -147,9 +147,21 @@ void main() {
         String? pageScript,
         bool cacheable = false,
         bool paired = false,
+        bool withMirror = false,
         CacheOptions? cache,
       }) {
         final options = SiteOptions(
+          mirrorGroups: [
+            if (withMirror)
+              MirrorGroup(id: 'api', origins: [origin], probePath: '/plain'),
+          ],
+          headers: [
+            if (withMirror)
+              const DomainValueRule(
+                mode: DomainMatchMode.all,
+                value: r'X-Mirror=${mirror:API}/',
+              ),
+          ],
           requestProcessor: NetworkProcessorOptions(
             enabled: requestScript.isNotEmpty,
             script: requestScript,
@@ -257,6 +269,27 @@ void main() {
         SiteOperation(endpointId: 'list', cacheDirective: directive),
         CancellationScope(),
       );
+      test('mirror snapshot feeds page fetch, fixed headers and request processors', () async {
+        final site = session(
+          withMirror: true,
+          pageScript: r"""
+            const api=$mirror.get('API');
+            $fetch(api+'/plain');
+            return {items:[{title:api}]};
+          """,
+          requestScript: r"return {headers:{'x-js':$mirror.get('api')}};",
+          responseScript: '',
+        );
+        final result = await load(site);
+        expect(result.data.items!.single.title?.raw(), origin);
+        final calls = requests.where((v) => v.method == 'GET');
+        expect(calls.single.headers['x-js'], origin);
+        expect(calls.single.headers['x-mirror'], '$origin/');
+        expect(
+          requests.where((v) => v.method == 'HEAD').single.headers['x-mirror'],
+          isNull,
+        );
+      });
       test(
         'paired processors receive normalized independent sources',
         () async {

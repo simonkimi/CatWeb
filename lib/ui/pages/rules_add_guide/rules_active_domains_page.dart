@@ -49,6 +49,7 @@ class ActiveDomainsSection extends HookWidget {
     return RuleDeleteGroup(
       child: CupertinoListSection.insetGrouped(
         hasLeading: false,
+        footer: const Text('站点地址和所有镜像组中的域名已默认允许，无需重复添加。'),
         dividerMargin: 50,
         additionalDividerMargin: 0,
         children: [

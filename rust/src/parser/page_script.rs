@@ -105,6 +105,7 @@ fn validate_runtime(runtime: &ParserRuntimeContext) -> Result<(), ParseError> {
 
 fn install(context: &mut Context) -> JsResult<()> {
     super::page_tools::install(context)?;
+    super::script::install_mirror(context)?;
     context.register_global_builtin_callable(
         js_string!("$css"),
         2,
