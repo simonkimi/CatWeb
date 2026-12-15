@@ -333,6 +333,8 @@ class FittedImage extends StatelessWidget {
               image: image,
               width: cropped ? model.width : image.width.toDouble(),
               height: cropped ? model.height : image.height.toDouble(),
+              // 先填满单张裁剪区域，再由外层按比例缩放，避免沿用整张雪碧图的比例。
+              fit: cropped ? BoxFit.fill : null,
               sourceRect: cropped
                   ? Rect.fromLTWH(
                       model.x ?? 0,

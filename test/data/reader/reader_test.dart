@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
@@ -31,6 +32,7 @@ import 'package:catweb/utils/void_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cache_interceptor/dio_cache_interceptor.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -167,6 +169,76 @@ void main() {
     settings.dispose();
     site.siteSettings.dispose();
     dio.close(force: true);
+  });
+
+  testWidgets('雪碧图缩略图按裁剪区域填满高度，首张和后续图片均不压扁', (tester) async {
+    final bytes = (await tester.runAsync(() async {
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.drawColor(const Color(0xFF0000FF), BlendMode.src);
+      canvas.drawRect(
+        const Rect.fromLTWH(0, 0, 200, 278),
+        Paint()..color = const Color(0xFFFF0000),
+      );
+      final picture = recorder.endRecording();
+      final image = await picture.toImage(4000, 282);
+      final data = await image.toByteData(format: ui.ImageByteFormat.png);
+      image.dispose();
+      picture.dispose();
+      return data!.buffer.asUint8List();
+    }))!;
+    final boundaryKey = GlobalKey();
+    for (final x in [0.0, 200.0]) {
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<SettingService>.value(value: settings),
+            Provider<SiteService>.value(value: site),
+          ],
+          child: CupertinoApp(
+            home: Center(
+              child: RepaintBoundary(
+                key: boundaryKey,
+                child: SizedBox(
+                  width: 200,
+                  height: 278,
+                  child: FittedImage(
+                    repository: repository,
+                    model: ImageResult(width: 200, height: 278, x: x, y: 0),
+                    bytes: bytes,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => precacheImage(
+          MemoryImage(bytes),
+          tester.element(find.byType(FittedImage)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final pixels = (await tester.runAsync(() async {
+        final boundary =
+            boundaryKey.currentContext!.findRenderObject()!
+                as RenderRepaintBoundary;
+        final image = await boundary.toImage(pixelRatio: 1);
+        final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+        image.dispose();
+        return data!.buffer.asUint8List();
+      }))!;
+      // 检查顶部、中部和底部的实际像素，避免只验证组件占位尺寸。
+      for (final y in [10, 139, 267]) {
+        final offset = (y * 200 + 100) * 4;
+        expect(
+          pixels.sublist(offset, offset + 4),
+          x == 0 ? [255, 0, 0, 255] : [0, 0, 255, 255],
+          reason: 'x=$x, y=$y 应显示裁剪区域的颜色',
+        );
+      }
+    }
   });
 
   testWidgets('横版列表封面加载后保持高度，新数据使用已解码比例，真实尺寸优先', (tester) async {
