@@ -8,6 +8,8 @@ import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/reader/chapter_controller.dart';
 import 'package:catweb/data/reader/reader_session.dart';
+import 'package:catweb/data/reader/reader_source.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/ui/pages/setting_page/setting_subpage/display_setting.dart';
 import 'package:catweb/ui/theme/colors.dart';
@@ -19,6 +21,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:provider/provider.dart';
 
 import '../../offline/cache_button.dart';
+import '../page_actions.dart';
 import 'controller/image_read_notifier.dart';
 import 'controller/reader_load_notifier.dart';
 import 'image_preview_slider.dart';
@@ -76,6 +79,7 @@ class ImageReader extends HookWidget {
     return MultiProvider(
       key: ObjectKey(session.source),
       providers: [
+        Provider(create: (_) => ActionMemory()),
         ListenableProvider<ValueNotifier<SiteSettings>>.value(
           value: siteSettings,
         ),
@@ -235,6 +239,47 @@ class _ChapterNavigation extends HookWidget {
   }
 }
 
+class _ReaderActions extends StatelessWidget {
+  const _ReaderActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final loader = context.read<ReaderLoaderNotifier>();
+    final source = loader.source;
+    if (source is! PagedReaderSource ||
+        source.endpoint.actionBindings.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    final website = context.read<SiteService>().currentSite;
+    if (website == null ||
+        website.session.executor != loader.session.executor) {
+      return const SizedBox.shrink();
+    }
+    final index = context.select((ReaderNotifier n) => n.currentPage);
+    final choice = context.select(
+      (ReaderLoaderNotifier n) => n.qualityAt(index),
+    );
+    final item = source.loader.state.itemAt(index);
+    if (choice == null || item == null) return const SizedBox.shrink();
+    return PageActions(
+      target: choice,
+      website: website,
+      endpoint: source.endpoint,
+      requestContext:
+          choice.context ??
+          (item.requestContext ?? source.context).forItem(
+            item.idCode,
+            item.parentData,
+          ),
+      trigger: ActionTrigger.readerToolbar,
+      index: index,
+      page: choice.result.toJson,
+      image: () => choice.image.toJson(),
+      refresh: () => loader.refresh(index),
+    );
+  }
+}
+
 class _ImageReaderTrailing extends HookWidget {
   const _ImageReaderTrailing(this.bookTitle);
   final String? bookTitle;
@@ -252,6 +297,7 @@ class _ImageReaderTrailing extends HookWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        const _ReaderActions(),
         CacheButton(bookTitle: bookTitle),
         switch (readerDirectory) {
           ReaderDirection.ttb || ReaderDirection.ttbPaged => const SizedBox(),

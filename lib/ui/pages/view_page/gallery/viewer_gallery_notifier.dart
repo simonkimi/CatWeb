@@ -34,6 +34,7 @@ class ViewerGalleryNotifier extends ChangeNotifier
             final page = GalleryPageModel(payload, context);
             return groups ? page.groups : page.items;
           },
+          onContext: (context) => firstContext ??= context,
           onPayload: (payload) {
             firstPage ??= GalleryPageModel(payload);
             if (!_disposed) notifyListeners();
@@ -48,6 +49,7 @@ class ViewerGalleryNotifier extends ChangeNotifier
   final SiteRenderConfigModel website;
   final RequestContext requestContext;
   GalleryPageModel? firstPage;
+  RequestContext? firstContext;
   bool _disposed = false;
 
   final RefreshController refreshController = RefreshController();
@@ -92,6 +94,7 @@ class ViewerGalleryNotifier extends ChangeNotifier
   @override
   Future<void> refresh() async {
     firstPage = null;
+    firstContext = null;
     refreshController.resetNoData();
     notifyListeners();
     await pageLoader.refresh();

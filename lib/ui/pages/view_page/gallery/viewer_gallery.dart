@@ -28,6 +28,7 @@ import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../page_actions.dart';
 import 'comment_list.dart';
 import 'viewer_gallery_notifier.dart';
 
@@ -118,6 +119,20 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
                   SliverPullToRefresh(onRefresh: notifier.refresh),
                   _buildHeader(context),
                   if (firstPage != null) ...[
+                    if (widget.endpoint.actionBindings.any(
+                      (b) => b.trigger == ActionTrigger.galleryButton,
+                    ))
+                      SliverToBoxAdapter(
+                        child: PageActions(
+                          target: firstPage,
+                          endpoint: widget.endpoint,
+                          website: widget.website,
+                          trigger: ActionTrigger.galleryButton,
+                          page: firstPage.pageData.toJson,
+                          requestContext: notifier.firstContext!,
+                          refresh: notifier.refresh,
+                        ),
+                      ),
                     SliverToBoxAdapter(child: _buildDescription(context)),
                     if (showsGroups) ...[
                       SliverToBoxAdapter(child: _buildTagList(context)),
@@ -322,13 +337,20 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
     final badges = context.select(
       (ViewerGalleryNotifier n) => n.firstPage?.pageData.badges,
     );
-    final items = <TagResult>[...?tags, ...?badges];
+    final items = [
+      for (final tag in tags ?? const <TagResult>[]) (tag: tag, source: 'tags'),
+      for (final tag in badges ?? const <TagResult>[])
+        (tag: tag, source: 'badges'),
+    ];
     if (items.isEmpty) return const SizedBox();
 
-    final tagMaps = <String, List<TagResult>>{};
+    final clickable = widget.endpoint.actionBindings.any(
+      (binding) => binding.trigger == ActionTrigger.tagTap,
+    );
+    final tagMaps = <String, List<({TagResult tag, String source})>>{};
 
     for (final tag in items) {
-      final category = tag.category?.raw();
+      final category = tag.tag.category?.raw();
       final key = category == null || category.trim().isEmpty ? '_' : category;
       (tagMaps[key] ??= []).add(tag);
     }
@@ -344,7 +366,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
               children: [
                 if (e.key != '_') ...[
                   SlimBadge(
-                    text: e.value.first.category?.display() ?? e.key,
+                    text: e.value.first.tag.category?.display() ?? e.key,
                     color: cupertinoLightColors(
                       context,
                       tagMaps.keys.toList().indexOf(e.key),
@@ -357,9 +379,21 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
                     spacing: 6,
                     runSpacing: 6,
                     children: e.value.map((e) {
-                      return SlimBadge(
-                        text: e.text?.display() ?? '',
+                      final badge = SlimBadge(
+                        text: e.tag.text?.display() ?? '',
                         color: FixColor.groupedColor.resolveFrom(context),
+                      );
+                      if (!clickable) return badge;
+                      return PageActions(
+                        target: e.tag,
+                        website: widget.website,
+                        endpoint: widget.endpoint,
+                        trigger: ActionTrigger.tagTap,
+                        tag: () => {...e.tag.toJson(), 'source': e.source},
+                        page: notifier.firstPage!.pageData.toJson,
+                        requestContext: notifier.firstContext!,
+                        refresh: notifier.refresh,
+                        child: badge,
                       );
                     }).toList(),
                   ),
@@ -593,26 +627,40 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
     );
   }
 
-  Widget _buildSubtitle(BuildContext context) {
-    final subtitle = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.subtitle?.display(),
-    );
-    if (subtitle == null) return const SizedBox();
-    return Text(
-      subtitle,
+  Widget _buildSubtitle(BuildContext context, {bool uploader = false}) {
+    final first = context.select((ViewerGalleryNotifier n) => n.firstPage);
+    final user = first?.pageData.subtitle;
+    if (first == null || user == null) return const SizedBox.shrink();
+    final clickable =
+        user.raw().trim().isNotEmpty &&
+        widget.endpoint.actionBindings.any(
+          (b) => b.trigger == ActionTrigger.userTap,
+        );
+    final label = Text(
+      user.display(),
       style: TextStyle(
         fontSize: 13,
-        color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        color: clickable || uploader
+            ? CupertinoColors.activeBlue.resolveFrom(context)
+            : CupertinoColors.secondaryLabel.resolveFrom(context),
       ),
+    );
+    if (!clickable) return label;
+    return PageActions(
+      target: user,
+      website: widget.website,
+      endpoint: widget.endpoint,
+      trigger: ActionTrigger.userTap,
+      page: first.pageData.toJson,
+      requestContext: notifier.firstContext!,
+      refresh: notifier.refresh,
+      child: Semantics(button: true, child: label),
     );
   }
 
   Widget _buildDescription(BuildContext context) {
     final description = context.select(
       (ViewerGalleryNotifier n) => n.firstPage?.pageData.description?.display(),
-    );
-    final subtitle = context.select(
-      (ViewerGalleryNotifier n) => n.firstPage?.pageData.subtitle?.display(),
     );
     final uploadTime = context.select(
       (ViewerGalleryNotifier n) => n.firstPage?.pageData.uploadTime?.display(),
@@ -633,13 +681,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
           if (showsGroups) _sectionHeader(context, '简介'),
           DescriptionWidget(text: description),
           const SizedBox(height: 15),
-          Text(
-            subtitle ?? '',
-            style: const TextStyle(
-              color: CupertinoColors.activeBlue,
-              fontSize: 13,
-            ),
-          ),
+          _buildSubtitle(context, uploader: true),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

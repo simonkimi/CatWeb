@@ -99,6 +99,7 @@ sealed class SiteDefinition with _$SiteDefinition {
     @Default(SiteOptions()) SiteOptions options,
     @Default(<ImageTransformerRule>[])
     List<ImageTransformerRule> imageTransformers,
+    @Default(<ActionRule>[]) List<ActionRule> actions,
     @Default(<ParserRule>[]) List<ParserRule> parsers,
     @Default(<EndpointRule>[]) List<EndpointRule> endpoints,
   }) = _SiteDefinition;
@@ -428,6 +429,47 @@ sealed class EndpointSource with _$EndpointSource {
       _$EndpointSourceFromJson(json);
 }
 
+enum ActionTrigger {
+  listToolbar(EndpointKind.list),
+  listItem(EndpointKind.list),
+  galleryButton(EndpointKind.gallery),
+  tagTap(EndpointKind.gallery),
+  userTap(EndpointKind.gallery),
+  readerToolbar(EndpointKind.reader);
+
+  const ActionTrigger(this.kind);
+  bool get single => this == tagTap || this == userTap;
+  final EndpointKind kind;
+}
+
+@freezed
+sealed class ActionRule with _$ActionRule {
+  const factory ActionRule({
+    required String id,
+    required String title,
+    required String script,
+    @Default('') String icon,
+    @Default('') String selectedTitle,
+    @Default('') String selectedIcon,
+  }) = _ActionRule;
+
+  factory ActionRule.fromJson(Map<String, dynamic> json) =>
+      _$ActionRuleFromJson(json);
+}
+
+@freezed
+sealed class ActionBinding with _$ActionBinding {
+  const factory ActionBinding({
+    required String actionId,
+    required ActionTrigger trigger,
+    @Default('') String selectedVariable,
+    @Default('') String selectedValue,
+  }) = _ActionBinding;
+
+  factory ActionBinding.fromJson(Map<String, dynamic> json) =>
+      _$ActionBindingFromJson(json);
+}
+
 /// 一个业务操作的完整声明。
 ///
 /// 各类型不共享的配置放在 [config] 里。
@@ -441,6 +483,7 @@ sealed class EndpointRule with _$EndpointRule {
     required String name,
     @Default('') String icon,
     @Default(true) bool visible,
+    @Default(<ActionBinding>[]) List<ActionBinding> actionBindings,
     required EndpointSource source,
     required EndpointConfig config,
   }) = _EndpointRule;

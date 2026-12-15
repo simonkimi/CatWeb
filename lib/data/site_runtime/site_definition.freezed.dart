@@ -838,7 +838,7 @@ as String,
 /// @nodoc
 mixin _$SiteDefinition {
 
- int get schemaVersion; SiteMeta get meta; SiteUpdate get update; SiteOptions get options; List<ImageTransformerRule> get imageTransformers; List<ParserRule> get parsers; List<EndpointRule> get endpoints;
+ int get schemaVersion; SiteMeta get meta; SiteUpdate get update; SiteOptions get options; List<ImageTransformerRule> get imageTransformers; List<ActionRule> get actions; List<ParserRule> get parsers; List<EndpointRule> get endpoints;
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -852,20 +852,20 @@ $SiteDefinitionCopyWith<SiteDefinition> get copyWith => _$SiteDefinitionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SiteDefinition;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteDefinition&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.update, _this.update) || other.update == _this.update)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.imageTransformers, _this.imageTransformers)&&const DeepCollectionEquality().equals(other.parsers, _this.parsers)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SiteDefinition&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.meta, _this.meta) || other.meta == _this.meta)&&(identical(other.update, _this.update) || other.update == _this.update)&&(identical(other.options, _this.options) || other.options == _this.options)&&const DeepCollectionEquality().equals(other.imageTransformers, _this.imageTransformers)&&const DeepCollectionEquality().equals(other.actions, _this.actions)&&const DeepCollectionEquality().equals(other.parsers, _this.parsers)&&const DeepCollectionEquality().equals(other.endpoints, _this.endpoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SiteDefinition;
-  return Object.hash(runtimeType,_this.schemaVersion,_this.meta,_this.update,_this.options,const DeepCollectionEquality().hash(_this.imageTransformers),const DeepCollectionEquality().hash(_this.parsers),const DeepCollectionEquality().hash(_this.endpoints));
+  return Object.hash(runtimeType,_this.schemaVersion,_this.meta,_this.update,_this.options,const DeepCollectionEquality().hash(_this.imageTransformers),const DeepCollectionEquality().hash(_this.actions),const DeepCollectionEquality().hash(_this.parsers),const DeepCollectionEquality().hash(_this.endpoints));
 }
 
 @override
 String toString() {
   final _this = this as SiteDefinition;
-  return 'SiteDefinition(schemaVersion: ${_this.schemaVersion}, meta: ${_this.meta}, update: ${_this.update}, options: ${_this.options}, imageTransformers: ${_this.imageTransformers}, parsers: ${_this.parsers}, endpoints: ${_this.endpoints})';
+  return 'SiteDefinition(schemaVersion: ${_this.schemaVersion}, meta: ${_this.meta}, update: ${_this.update}, options: ${_this.options}, imageTransformers: ${_this.imageTransformers}, actions: ${_this.actions}, parsers: ${_this.parsers}, endpoints: ${_this.endpoints})';
 }
 
 
@@ -876,7 +876,7 @@ abstract mixin class $SiteDefinitionCopyWith<$Res>  {
   factory $SiteDefinitionCopyWith(SiteDefinition value, $Res Function(SiteDefinition) _then) = _$SiteDefinitionCopyWithImpl;
 @useResult
 $Res call({
- int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ImageTransformerRule> imageTransformers, List<ParserRule> parsers, List<EndpointRule> endpoints
+ int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ImageTransformerRule> imageTransformers, List<ActionRule> actions, List<ParserRule> parsers, List<EndpointRule> endpoints
 });
 
 
@@ -893,14 +893,15 @@ class _$SiteDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? imageTransformers = null,Object? parsers = null,Object? endpoints = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? imageTransformers = null,Object? actions = null,Object? parsers = null,Object? endpoints = null,}) {
   return _then(SiteDefinition(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
 as SiteMeta,update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
 as SiteUpdate,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as SiteOptions,imageTransformers: null == imageTransformers ? _self.imageTransformers : imageTransformers // ignore: cast_nullable_to_non_nullable
-as List<ImageTransformerRule>,parsers: null == parsers ? _self.parsers : parsers // ignore: cast_nullable_to_non_nullable
+as List<ImageTransformerRule>,actions: null == actions ? _self.actions : actions // ignore: cast_nullable_to_non_nullable
+as List<ActionRule>,parsers: null == parsers ? _self.parsers : parsers // ignore: cast_nullable_to_non_nullable
 as List<ParserRule>,endpoints: null == endpoints ? _self.endpoints : endpoints // ignore: cast_nullable_to_non_nullable
 as List<EndpointRule>,
   ));
@@ -1011,10 +1012,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ActionRule> actions,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SiteDefinition() when $default != null:
-return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.parsers,_that.endpoints);case _:
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.actions,_that.parsers,_that.endpoints);case _:
   return orElse();
 
 }
@@ -1032,10 +1033,10 @@ return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ParserRule> parsers,  List<EndpointRule> endpoints)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ActionRule> actions,  List<ParserRule> parsers,  List<EndpointRule> endpoints)  $default,) {final _that = this;
 switch (_that) {
 case _SiteDefinition():
-return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.parsers,_that.endpoints);}
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.actions,_that.parsers,_that.endpoints);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -1049,10 +1050,10 @@ return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int schemaVersion,  SiteMeta meta,  SiteUpdate update,  SiteOptions options,  List<ImageTransformerRule> imageTransformers,  List<ActionRule> actions,  List<ParserRule> parsers,  List<EndpointRule> endpoints)?  $default,) {final _that = this;
 switch (_that) {
 case _SiteDefinition() when $default != null:
-return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.parsers,_that.endpoints);case _:
+return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.imageTransformers,_that.actions,_that.parsers,_that.endpoints);case _:
   return null;
 
 }
@@ -1064,7 +1065,7 @@ return $default(_that.schemaVersion,_that.meta,_that.update,_that.options,_that.
 
 @JsonSerializable(explicitToJson: true)
 class _SiteDefinition extends SiteDefinition {
-  const _SiteDefinition({this.schemaVersion = 0, this.meta = const SiteMeta(), this.update = const SiteUpdate(), this.options = const SiteOptions(),  List<ImageTransformerRule> imageTransformers = const <ImageTransformerRule>[],  List<ParserRule> parsers = const <ParserRule>[],  List<EndpointRule> endpoints = const <EndpointRule>[]}): _imageTransformers = imageTransformers,_parsers = parsers,_endpoints = endpoints,super._();
+  const _SiteDefinition({this.schemaVersion = 0, this.meta = const SiteMeta(), this.update = const SiteUpdate(), this.options = const SiteOptions(),  List<ImageTransformerRule> imageTransformers = const <ImageTransformerRule>[],  List<ActionRule> actions = const <ActionRule>[],  List<ParserRule> parsers = const <ParserRule>[],  List<EndpointRule> endpoints = const <EndpointRule>[]}): _imageTransformers = imageTransformers,_actions = actions,_parsers = parsers,_endpoints = endpoints,super._();
   factory _SiteDefinition.fromJson(Map<String, dynamic> json) => _$SiteDefinitionFromJson(json);
 
 @override@JsonKey() final  int schemaVersion;
@@ -1076,6 +1077,13 @@ class _SiteDefinition extends SiteDefinition {
   if (_imageTransformers is EqualUnmodifiableListView) return _imageTransformers;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_imageTransformers);
+}
+
+ final  List<ActionRule> _actions;
+@override@JsonKey() List<ActionRule> get actions {
+  if (_actions is EqualUnmodifiableListView) return _actions;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_actions);
 }
 
  final  List<ParserRule> _parsers;
@@ -1106,18 +1114,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteDefinition&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.update, update) || other.update == update)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.imageTransformers, _imageTransformers)&&const DeepCollectionEquality().equals(other.parsers, _parsers)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SiteDefinition&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.meta, meta) || other.meta == meta)&&(identical(other.update, update) || other.update == update)&&(identical(other.options, options) || other.options == options)&&const DeepCollectionEquality().equals(other.imageTransformers, _imageTransformers)&&const DeepCollectionEquality().equals(other.actions, _actions)&&const DeepCollectionEquality().equals(other.parsers, _parsers)&&const DeepCollectionEquality().equals(other.endpoints, _endpoints));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,schemaVersion,meta,update,options,const DeepCollectionEquality().hash(_imageTransformers),const DeepCollectionEquality().hash(_parsers),const DeepCollectionEquality().hash(_endpoints));
+    return Object.hash(runtimeType,schemaVersion,meta,update,options,const DeepCollectionEquality().hash(_imageTransformers),const DeepCollectionEquality().hash(_actions),const DeepCollectionEquality().hash(_parsers),const DeepCollectionEquality().hash(_endpoints));
 }
 
 @override
 String toString() {
-    return 'SiteDefinition(schemaVersion: $schemaVersion, meta: $meta, update: $update, options: $options, imageTransformers: $imageTransformers, parsers: $parsers, endpoints: $endpoints)';
+    return 'SiteDefinition(schemaVersion: $schemaVersion, meta: $meta, update: $update, options: $options, imageTransformers: $imageTransformers, actions: $actions, parsers: $parsers, endpoints: $endpoints)';
 }
 
 
@@ -1128,7 +1136,7 @@ abstract mixin class _$SiteDefinitionCopyWith<$Res> implements $SiteDefinitionCo
   factory _$SiteDefinitionCopyWith(_SiteDefinition value, $Res Function(_SiteDefinition) _then) = __$SiteDefinitionCopyWithImpl;
 @override @useResult
 $Res call({
- int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ImageTransformerRule> imageTransformers, List<ParserRule> parsers, List<EndpointRule> endpoints
+ int schemaVersion, SiteMeta meta, SiteUpdate update, SiteOptions options, List<ImageTransformerRule> imageTransformers, List<ActionRule> actions, List<ParserRule> parsers, List<EndpointRule> endpoints
 });
 
 
@@ -1145,14 +1153,15 @@ class __$SiteDefinitionCopyWithImpl<$Res>
 
 /// Create a copy of SiteDefinition
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? imageTransformers = null,Object? parsers = null,Object? endpoints = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? schemaVersion = null,Object? meta = null,Object? update = null,Object? options = null,Object? imageTransformers = null,Object? actions = null,Object? parsers = null,Object? endpoints = null,}) {
   return _then(_SiteDefinition(
 schemaVersion: null == schemaVersion ? _self.schemaVersion : schemaVersion // ignore: cast_nullable_to_non_nullable
 as int,meta: null == meta ? _self.meta : meta // ignore: cast_nullable_to_non_nullable
 as SiteMeta,update: null == update ? _self.update : update // ignore: cast_nullable_to_non_nullable
 as SiteUpdate,options: null == options ? _self.options : options // ignore: cast_nullable_to_non_nullable
 as SiteOptions,imageTransformers: null == imageTransformers ? _self._imageTransformers : imageTransformers // ignore: cast_nullable_to_non_nullable
-as List<ImageTransformerRule>,parsers: null == parsers ? _self._parsers : parsers // ignore: cast_nullable_to_non_nullable
+as List<ImageTransformerRule>,actions: null == actions ? _self._actions : actions // ignore: cast_nullable_to_non_nullable
+as List<ActionRule>,parsers: null == parsers ? _self._parsers : parsers // ignore: cast_nullable_to_non_nullable
 as List<ParserRule>,endpoints: null == endpoints ? _self._endpoints : endpoints // ignore: cast_nullable_to_non_nullable
 as List<EndpointRule>,
   ));
@@ -5287,9 +5296,561 @@ String toString() {
 
 
 /// @nodoc
+mixin _$ActionRule {
+
+ String get id; String get title; String get script; String get icon; String get selectedTitle; String get selectedIcon;
+/// Create a copy of ActionRule
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ActionRuleCopyWith<ActionRule> get copyWith => _$ActionRuleCopyWithImpl<ActionRule>(this as ActionRule, _$identity);
+
+  /// Serializes this ActionRule to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ActionRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.script, _this.script) || other.script == _this.script)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.selectedTitle, _this.selectedTitle) || other.selectedTitle == _this.selectedTitle)&&(identical(other.selectedIcon, _this.selectedIcon) || other.selectedIcon == _this.selectedIcon));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ActionRule;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.script,_this.icon,_this.selectedTitle,_this.selectedIcon);
+}
+
+@override
+String toString() {
+  final _this = this as ActionRule;
+  return 'ActionRule(id: ${_this.id}, title: ${_this.title}, script: ${_this.script}, icon: ${_this.icon}, selectedTitle: ${_this.selectedTitle}, selectedIcon: ${_this.selectedIcon})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ActionRuleCopyWith<$Res>  {
+  factory $ActionRuleCopyWith(ActionRule value, $Res Function(ActionRule) _then) = _$ActionRuleCopyWithImpl;
+@useResult
+$Res call({
+ String id, String title, String script, String icon, String selectedTitle, String selectedIcon
+});
+
+
+
+
+}
+/// @nodoc
+class _$ActionRuleCopyWithImpl<$Res>
+    implements $ActionRuleCopyWith<$Res> {
+  _$ActionRuleCopyWithImpl(this._self, this._then);
+
+  final ActionRule _self;
+  final $Res Function(ActionRule) _then;
+
+/// Create a copy of ActionRule
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? script = null,Object? icon = null,Object? selectedTitle = null,Object? selectedIcon = null,}) {
+  return _then(ActionRule(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,selectedTitle: null == selectedTitle ? _self.selectedTitle : selectedTitle // ignore: cast_nullable_to_non_nullable
+as String,selectedIcon: null == selectedIcon ? _self.selectedIcon : selectedIcon // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ActionRule].
+extension ActionRulePatterns on ActionRule {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionRule value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ActionRule() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionRule value)  $default,){
+final _that = this;
+switch (_that) {
+case _ActionRule():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionRule value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ActionRule() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String title,  String script,  String icon,  String selectedTitle,  String selectedIcon)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ActionRule() when $default != null:
+return $default(_that.id,_that.title,_that.script,_that.icon,_that.selectedTitle,_that.selectedIcon);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String title,  String script,  String icon,  String selectedTitle,  String selectedIcon)  $default,) {final _that = this;
+switch (_that) {
+case _ActionRule():
+return $default(_that.id,_that.title,_that.script,_that.icon,_that.selectedTitle,_that.selectedIcon);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String title,  String script,  String icon,  String selectedTitle,  String selectedIcon)?  $default,) {final _that = this;
+switch (_that) {
+case _ActionRule() when $default != null:
+return $default(_that.id,_that.title,_that.script,_that.icon,_that.selectedTitle,_that.selectedIcon);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ActionRule implements ActionRule {
+  const _ActionRule({required this.id, required this.title, required this.script, this.icon = '', this.selectedTitle = '', this.selectedIcon = ''});
+  factory _ActionRule.fromJson(Map<String, dynamic> json) => _$ActionRuleFromJson(json);
+
+@override final  String id;
+@override final  String title;
+@override final  String script;
+@override@JsonKey() final  String icon;
+@override@JsonKey() final  String selectedTitle;
+@override@JsonKey() final  String selectedIcon;
+
+/// Create a copy of ActionRule
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ActionRuleCopyWith<_ActionRule> get copyWith => __$ActionRuleCopyWithImpl<_ActionRule>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ActionRuleToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionRule&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.script, script) || other.script == script)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.selectedTitle, selectedTitle) || other.selectedTitle == selectedTitle)&&(identical(other.selectedIcon, selectedIcon) || other.selectedIcon == selectedIcon));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,id,title,script,icon,selectedTitle,selectedIcon);
+}
+
+@override
+String toString() {
+    return 'ActionRule(id: $id, title: $title, script: $script, icon: $icon, selectedTitle: $selectedTitle, selectedIcon: $selectedIcon)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ActionRuleCopyWith<$Res> implements $ActionRuleCopyWith<$Res> {
+  factory _$ActionRuleCopyWith(_ActionRule value, $Res Function(_ActionRule) _then) = __$ActionRuleCopyWithImpl;
+@override @useResult
+$Res call({
+ String id, String title, String script, String icon, String selectedTitle, String selectedIcon
+});
+
+
+
+
+}
+/// @nodoc
+class __$ActionRuleCopyWithImpl<$Res>
+    implements _$ActionRuleCopyWith<$Res> {
+  __$ActionRuleCopyWithImpl(this._self, this._then);
+
+  final _ActionRule _self;
+  final $Res Function(_ActionRule) _then;
+
+/// Create a copy of ActionRule
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? title = null,Object? script = null,Object? icon = null,Object? selectedTitle = null,Object? selectedIcon = null,}) {
+  return _then(_ActionRule(
+id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
+as String,script: null == script ? _self.script : script // ignore: cast_nullable_to_non_nullable
+as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
+as String,selectedTitle: null == selectedTitle ? _self.selectedTitle : selectedTitle // ignore: cast_nullable_to_non_nullable
+as String,selectedIcon: null == selectedIcon ? _self.selectedIcon : selectedIcon // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$ActionBinding {
+
+ String get actionId; ActionTrigger get trigger; String get selectedVariable; String get selectedValue;
+/// Create a copy of ActionBinding
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$ActionBindingCopyWith<ActionBinding> get copyWith => _$ActionBindingCopyWithImpl<ActionBinding>(this as ActionBinding, _$identity);
+
+  /// Serializes this ActionBinding to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as ActionBinding;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ActionBinding&&(identical(other.actionId, _this.actionId) || other.actionId == _this.actionId)&&(identical(other.trigger, _this.trigger) || other.trigger == _this.trigger)&&(identical(other.selectedVariable, _this.selectedVariable) || other.selectedVariable == _this.selectedVariable)&&(identical(other.selectedValue, _this.selectedValue) || other.selectedValue == _this.selectedValue));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as ActionBinding;
+  return Object.hash(runtimeType,_this.actionId,_this.trigger,_this.selectedVariable,_this.selectedValue);
+}
+
+@override
+String toString() {
+  final _this = this as ActionBinding;
+  return 'ActionBinding(actionId: ${_this.actionId}, trigger: ${_this.trigger}, selectedVariable: ${_this.selectedVariable}, selectedValue: ${_this.selectedValue})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $ActionBindingCopyWith<$Res>  {
+  factory $ActionBindingCopyWith(ActionBinding value, $Res Function(ActionBinding) _then) = _$ActionBindingCopyWithImpl;
+@useResult
+$Res call({
+ String actionId, ActionTrigger trigger, String selectedVariable, String selectedValue
+});
+
+
+
+
+}
+/// @nodoc
+class _$ActionBindingCopyWithImpl<$Res>
+    implements $ActionBindingCopyWith<$Res> {
+  _$ActionBindingCopyWithImpl(this._self, this._then);
+
+  final ActionBinding _self;
+  final $Res Function(ActionBinding) _then;
+
+/// Create a copy of ActionBinding
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? actionId = null,Object? trigger = null,Object? selectedVariable = null,Object? selectedValue = null,}) {
+  return _then(ActionBinding(
+actionId: null == actionId ? _self.actionId : actionId // ignore: cast_nullable_to_non_nullable
+as String,trigger: null == trigger ? _self.trigger : trigger // ignore: cast_nullable_to_non_nullable
+as ActionTrigger,selectedVariable: null == selectedVariable ? _self.selectedVariable : selectedVariable // ignore: cast_nullable_to_non_nullable
+as String,selectedValue: null == selectedValue ? _self.selectedValue : selectedValue // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [ActionBinding].
+extension ActionBindingPatterns on ActionBinding {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _ActionBinding value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _ActionBinding() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _ActionBinding value)  $default,){
+final _that = this;
+switch (_that) {
+case _ActionBinding():
+return $default(_that);}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _ActionBinding value)?  $default,){
+final _that = this;
+switch (_that) {
+case _ActionBinding() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String actionId,  ActionTrigger trigger,  String selectedVariable,  String selectedValue)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _ActionBinding() when $default != null:
+return $default(_that.actionId,_that.trigger,_that.selectedVariable,_that.selectedValue);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String actionId,  ActionTrigger trigger,  String selectedVariable,  String selectedValue)  $default,) {final _that = this;
+switch (_that) {
+case _ActionBinding():
+return $default(_that.actionId,_that.trigger,_that.selectedVariable,_that.selectedValue);}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String actionId,  ActionTrigger trigger,  String selectedVariable,  String selectedValue)?  $default,) {final _that = this;
+switch (_that) {
+case _ActionBinding() when $default != null:
+return $default(_that.actionId,_that.trigger,_that.selectedVariable,_that.selectedValue);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _ActionBinding implements ActionBinding {
+  const _ActionBinding({required this.actionId, required this.trigger, this.selectedVariable = '', this.selectedValue = ''});
+  factory _ActionBinding.fromJson(Map<String, dynamic> json) => _$ActionBindingFromJson(json);
+
+@override final  String actionId;
+@override final  ActionTrigger trigger;
+@override@JsonKey() final  String selectedVariable;
+@override@JsonKey() final  String selectedValue;
+
+/// Create a copy of ActionBinding
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$ActionBindingCopyWith<_ActionBinding> get copyWith => __$ActionBindingCopyWithImpl<_ActionBinding>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$ActionBindingToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ActionBinding&&(identical(other.actionId, actionId) || other.actionId == actionId)&&(identical(other.trigger, trigger) || other.trigger == trigger)&&(identical(other.selectedVariable, selectedVariable) || other.selectedVariable == selectedVariable)&&(identical(other.selectedValue, selectedValue) || other.selectedValue == selectedValue));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,actionId,trigger,selectedVariable,selectedValue);
+}
+
+@override
+String toString() {
+    return 'ActionBinding(actionId: $actionId, trigger: $trigger, selectedVariable: $selectedVariable, selectedValue: $selectedValue)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$ActionBindingCopyWith<$Res> implements $ActionBindingCopyWith<$Res> {
+  factory _$ActionBindingCopyWith(_ActionBinding value, $Res Function(_ActionBinding) _then) = __$ActionBindingCopyWithImpl;
+@override @useResult
+$Res call({
+ String actionId, ActionTrigger trigger, String selectedVariable, String selectedValue
+});
+
+
+
+
+}
+/// @nodoc
+class __$ActionBindingCopyWithImpl<$Res>
+    implements _$ActionBindingCopyWith<$Res> {
+  __$ActionBindingCopyWithImpl(this._self, this._then);
+
+  final _ActionBinding _self;
+  final $Res Function(_ActionBinding) _then;
+
+/// Create a copy of ActionBinding
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? actionId = null,Object? trigger = null,Object? selectedVariable = null,Object? selectedValue = null,}) {
+  return _then(_ActionBinding(
+actionId: null == actionId ? _self.actionId : actionId // ignore: cast_nullable_to_non_nullable
+as String,trigger: null == trigger ? _self.trigger : trigger // ignore: cast_nullable_to_non_nullable
+as ActionTrigger,selectedVariable: null == selectedVariable ? _self.selectedVariable : selectedVariable // ignore: cast_nullable_to_non_nullable
+as String,selectedValue: null == selectedValue ? _self.selectedValue : selectedValue // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
 mixin _$EndpointRule {
 
- String get id; String get name; String get icon; bool get visible; EndpointSource get source; EndpointConfig get config;
+ String get id; String get name; String get icon; bool get visible; List<ActionBinding> get actionBindings; EndpointSource get source; EndpointConfig get config;
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -5303,20 +5864,20 @@ $EndpointRuleCopyWith<EndpointRule> get copyWith => _$EndpointRuleCopyWithImpl<E
 @override
 bool operator ==(Object other) {
   final _this = this as EndpointRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.visible, _this.visible) || other.visible == _this.visible)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.config, _this.config) || other.config == _this.config));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EndpointRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.icon, _this.icon) || other.icon == _this.icon)&&(identical(other.visible, _this.visible) || other.visible == _this.visible)&&const DeepCollectionEquality().equals(other.actionBindings, _this.actionBindings)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.config, _this.config) || other.config == _this.config));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EndpointRule;
-  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.visible,_this.source,_this.config);
+  return Object.hash(runtimeType,_this.id,_this.name,_this.icon,_this.visible,const DeepCollectionEquality().hash(_this.actionBindings),_this.source,_this.config);
 }
 
 @override
 String toString() {
   final _this = this as EndpointRule;
-  return 'EndpointRule(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, visible: ${_this.visible}, source: ${_this.source}, config: ${_this.config})';
+  return 'EndpointRule(id: ${_this.id}, name: ${_this.name}, icon: ${_this.icon}, visible: ${_this.visible}, actionBindings: ${_this.actionBindings}, source: ${_this.source}, config: ${_this.config})';
 }
 
 
@@ -5327,7 +5888,7 @@ abstract mixin class $EndpointRuleCopyWith<$Res>  {
   factory $EndpointRuleCopyWith(EndpointRule value, $Res Function(EndpointRule) _then) = _$EndpointRuleCopyWithImpl;
 @useResult
 $Res call({
- String id, String name, String icon, bool visible, EndpointSource source, EndpointConfig config
+ String id, String name, String icon, bool visible, List<ActionBinding> actionBindings, EndpointSource source, EndpointConfig config
 });
 
 
@@ -5344,13 +5905,14 @@ class _$EndpointRuleCopyWithImpl<$Res>
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? source = null,Object? config = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? actionBindings = null,Object? source = null,Object? config = null,}) {
   return _then(EndpointRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,visible: null == visible ? _self.visible : visible // ignore: cast_nullable_to_non_nullable
-as bool,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as bool,actionBindings: null == actionBindings ? _self.actionBindings : actionBindings // ignore: cast_nullable_to_non_nullable
+as List<ActionBinding>,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as EndpointSource,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as EndpointConfig,
   ));
@@ -5452,10 +6014,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  EndpointSource source,  EndpointConfig config)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  List<ActionBinding> actionBindings,  EndpointSource source,  EndpointConfig config)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EndpointRule() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.config);case _:
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.actionBindings,_that.source,_that.config);case _:
   return orElse();
 
 }
@@ -5473,10 +6035,10 @@ return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  EndpointSource source,  EndpointConfig config)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String name,  String icon,  bool visible,  List<ActionBinding> actionBindings,  EndpointSource source,  EndpointConfig config)  $default,) {final _that = this;
 switch (_that) {
 case _EndpointRule():
-return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.config);}
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.actionBindings,_that.source,_that.config);}
 }
 /// A variant of `when` that fallback to returning `null`
 ///
@@ -5490,10 +6052,10 @@ return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  bool visible,  EndpointSource source,  EndpointConfig config)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String name,  String icon,  bool visible,  List<ActionBinding> actionBindings,  EndpointSource source,  EndpointConfig config)?  $default,) {final _that = this;
 switch (_that) {
 case _EndpointRule() when $default != null:
-return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.config);case _:
+return $default(_that.id,_that.name,_that.icon,_that.visible,_that.actionBindings,_that.source,_that.config);case _:
   return null;
 
 }
@@ -5505,13 +6067,20 @@ return $default(_that.id,_that.name,_that.icon,_that.visible,_that.source,_that.
 
 @JsonSerializable(explicitToJson: true)
 class _EndpointRule extends EndpointRule {
-  const _EndpointRule({required this.id, required this.name, this.icon = '', this.visible = true, required this.source, required this.config}): super._();
+  const _EndpointRule({required this.id, required this.name, this.icon = '', this.visible = true,  List<ActionBinding> actionBindings = const <ActionBinding>[], required this.source, required this.config}): _actionBindings = actionBindings,super._();
   factory _EndpointRule.fromJson(Map<String, dynamic> json) => _$EndpointRuleFromJson(json);
 
 @override final  String id;
 @override final  String name;
 @override@JsonKey() final  String icon;
 @override@JsonKey() final  bool visible;
+ final  List<ActionBinding> _actionBindings;
+@override@JsonKey() List<ActionBinding> get actionBindings {
+  if (_actionBindings is EqualUnmodifiableListView) return _actionBindings;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_actionBindings);
+}
+
 @override final  EndpointSource source;
 @override final  EndpointConfig config;
 
@@ -5528,18 +6097,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.visible, visible) || other.visible == visible)&&(identical(other.source, source) || other.source == source)&&(identical(other.config, config) || other.config == config));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EndpointRule&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.icon, icon) || other.icon == icon)&&(identical(other.visible, visible) || other.visible == visible)&&const DeepCollectionEquality().equals(other.actionBindings, _actionBindings)&&(identical(other.source, source) || other.source == source)&&(identical(other.config, config) || other.config == config));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,name,icon,visible,source,config);
+    return Object.hash(runtimeType,id,name,icon,visible,const DeepCollectionEquality().hash(_actionBindings),source,config);
 }
 
 @override
 String toString() {
-    return 'EndpointRule(id: $id, name: $name, icon: $icon, visible: $visible, source: $source, config: $config)';
+    return 'EndpointRule(id: $id, name: $name, icon: $icon, visible: $visible, actionBindings: $actionBindings, source: $source, config: $config)';
 }
 
 
@@ -5550,7 +6119,7 @@ abstract mixin class _$EndpointRuleCopyWith<$Res> implements $EndpointRuleCopyWi
   factory _$EndpointRuleCopyWith(_EndpointRule value, $Res Function(_EndpointRule) _then) = __$EndpointRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String name, String icon, bool visible, EndpointSource source, EndpointConfig config
+ String id, String name, String icon, bool visible, List<ActionBinding> actionBindings, EndpointSource source, EndpointConfig config
 });
 
 
@@ -5567,13 +6136,14 @@ class __$EndpointRuleCopyWithImpl<$Res>
 
 /// Create a copy of EndpointRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? source = null,Object? config = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? name = null,Object? icon = null,Object? visible = null,Object? actionBindings = null,Object? source = null,Object? config = null,}) {
   return _then(_EndpointRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,icon: null == icon ? _self.icon : icon // ignore: cast_nullable_to_non_nullable
 as String,visible: null == visible ? _self.visible : visible // ignore: cast_nullable_to_non_nullable
-as bool,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
+as bool,actionBindings: null == actionBindings ? _self._actionBindings : actionBindings // ignore: cast_nullable_to_non_nullable
+as List<ActionBinding>,source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as EndpointSource,config: null == config ? _self.config : config // ignore: cast_nullable_to_non_nullable
 as EndpointConfig,
   ));

@@ -12,6 +12,7 @@ final class ImageResolver {
     ReaderTarget target,
     CancellationScope cancellation, {
     bool refresh = false,
+    void Function(RequestContext)? onContext,
   }) async {
     cancellation.throwIfCancelled();
     if (target.error case final error?) throw SiteRuntimeException(error);
@@ -29,6 +30,7 @@ final class ImageResolver {
           ),
           cancellation,
         );
+        onContext?.call(result.context);
         return result.data;
     }
   }

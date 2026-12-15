@@ -3,9 +3,11 @@ import 'package:collection/collection.dart';
 import '../controller/settings.dart';
 import '../models/ffi/result/base.dart';
 import '../models/ffi/result/result.dart';
+import '../site_runtime/runtime_contracts.dart';
 
 final class ReaderQualitySelector {
-  ReaderQualitySelector(this.result, this.selected);
+  ReaderQualitySelector(this.result, this.selected, {this.context});
+  final RequestContext? context;
   final ImageReaderResult result;
   ImageQuality selected;
 

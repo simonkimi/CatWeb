@@ -8,6 +8,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'gallery/viewer_gallery.dart';
+import 'page_actions.dart';
 
 class ViewerPage extends StatelessWidget {
   const ViewerPage({
@@ -15,8 +16,10 @@ class ViewerPage extends StatelessWidget {
     required this.endpoint,
     required this.website,
     this.requestContext,
+    this.pushed = false,
   });
 
+  final bool pushed;
   final EndpointRule endpoint;
   final SiteRenderConfigModel website;
   final RequestContext? requestContext;
@@ -26,11 +29,14 @@ class ViewerPage extends StatelessWidget {
     final pageContext = requestContext ?? RequestContext();
     return MultiProvider(
       providers: [
+        Provider(create: (_) => ActionMemory()),
         Provider(
           create: (_) =>
               PageConfigProvider(endpoint: endpoint, context: pageContext),
         ),
-        Provider(create: (_) => ViewerConfigProvider(website: website)),
+        Provider(
+          create: (_) => ViewerConfigProvider(website: website, pushed: pushed),
+        ),
       ],
       child: _buildFragment(pageContext),
     );

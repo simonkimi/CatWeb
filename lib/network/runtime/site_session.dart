@@ -125,6 +125,7 @@ final class SiteSession {
 
   /// 当前站点的统一执行器。
   SiteExecutor get executor => _executor;
+  ActionExecutor get actions => _executor;
 
   /// 为直接返回项目列表的 endpoint 创建分页加载器。
   PagedLoader<T> createPagedLoader<T>({
@@ -195,7 +196,7 @@ final class SiteSession {
   }
 }
 
-final class _SessionExecutor implements SiteExecutor {
+final class _SessionExecutor implements SiteExecutor, ActionExecutor {
   _SessionExecutor({required this.delegate, required this.lifetime});
 
   final DefaultSiteExecutor delegate;
@@ -209,9 +210,20 @@ final class _SessionExecutor implements SiteExecutor {
   Future<ExecutionResult<T>> execute<T>(
     SiteOperation<T> operation,
     CancellationScope cancellation,
+  ) => _track(cancellation, (linked) => delegate.execute<T>(operation, linked));
+
+  @override
+  Future<ActionResult> runAction(
+    ActionRequest request,
+    CancellationScope cancellation,
+  ) => _track(cancellation, (linked) => delegate.runAction(request, linked));
+
+  Future<T> _track<T>(
+    CancellationScope cancellation,
+    Future<T> Function(CancellationScope) run,
   ) async {
     final linked = CancellationScope.linked([lifetime, cancellation]);
-    final future = delegate.execute<T>(operation, linked);
+    final future = run(linked);
     _active.add(future);
     try {
       return await future;

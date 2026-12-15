@@ -19,6 +19,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
 
+import '../page_actions.dart';
 import 'subpage_notifier.dart';
 
 class ViewerListFragment extends StatefulWidget {
@@ -75,7 +76,11 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
               titleWidget: useMenu
                   ? _ListSubpageMenu(title: endpoint.name)
                   : null,
-              leading: siteManagerInSidebar ? null : _buildLeading(context),
+              leading: viewerConfig.pushed
+                  ? const CupertinoBackLeading()
+                  : siteManagerInSidebar
+                  ? null
+                  : _buildLeading(context),
               automaticallyImplyLeading: !siteManagerInSidebar,
               actions: _buildActions(context),
               tabBar: useSegment ? const _ListSubpageSegments() : null,
@@ -106,6 +111,24 @@ class _ViewerListFragmentState extends State<ViewerListFragment>
   List<Widget> _buildActions(BuildContext context) {
     final search = _supportsSearch(endpoint);
     return [
+      if (endpoint.actionBindings.any(
+        (b) => b.trigger == ActionTrigger.listToolbar,
+      ))
+        Consumer<SubListNotifier>(
+          builder: (_, list, _) {
+            final toolbar = list.toolbar;
+            if (toolbar == null) return const SizedBox.shrink();
+            return PageActions(
+              target: toolbar.page,
+              website: list.website,
+              endpoint: endpoint,
+              trigger: ActionTrigger.listToolbar,
+              requestContext: toolbar.context,
+              page: toolbar.page.toJson,
+              refresh: list.refresh,
+            );
+          },
+        ),
       if (_isDesktop) const _DesktopRefreshButton(),
       if (_isDesktop && search) const SizedBox(width: 8),
       if (search)

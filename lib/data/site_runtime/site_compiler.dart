@@ -42,6 +42,9 @@ final class CompiledSite {
     for (final group in definition.options.mirrorGroups)
       group.id.toLowerCase(): group.origins.first,
   };
+  late final Map<String, ActionRule> actions = Map.unmodifiable({
+    for (final action in definition.actions) action.id: action,
+  });
   final Map<String, EndpointRule> endpoints;
   final Map<String, ParserRule> parsers;
 
@@ -53,6 +56,13 @@ final class CompiledSite {
   ParserRule parser(String id) =>
       parsers[id] ?? (throw StateError('Parser not found: $id'));
 }
+
+bool validActionVariable(String value) =>
+    value.isEmpty ||
+    RegExp(
+      r'^(?:(?:js|extra|parent|default):)?[a-zA-Z_][\w.-]*$',
+      caseSensitive: false,
+    ).hasMatch(value);
 
 /// 当前 schema 站点规则编译器。
 ///
@@ -213,6 +223,17 @@ final class SiteCompiler {
       }
     }
 
+    final actionIds = <String>{};
+    for (final action in definition.actions) {
+      if (action.id.trim().isEmpty ||
+          action.id != action.id.trim() ||
+          !actionIds.add(action.id)) {
+        errors.add('动作 ID 为空、含首尾空格或重复：${action.id}');
+      }
+      if (action.title.trim().isEmpty || action.script.trim().isEmpty) {
+        errors.add('动作 ${action.id} 缺少标题或脚本');
+      }
+    }
     final endpoints = <String, EndpointRule>{};
     for (final endpoint in definition.endpoints) {
       if (endpoint.id.trim().isEmpty) {
@@ -221,6 +242,19 @@ final class SiteCompiler {
         errors.add('Duplicate endpoint id: ${endpoint.id}');
       } else {
         endpoints[endpoint.id] = endpoint;
+      }
+      final bindings = <(ActionTrigger, String)>{};
+      for (final binding in endpoint.actionBindings) {
+        final trigger = binding.trigger;
+        final label = '页面 ${endpoint.id} 动作 ${binding.actionId}';
+        if (!actionIds.contains(binding.actionId)) errors.add('$label 不存在');
+        if (trigger.kind != endpoint.kind) errors.add('$label 位置不适用');
+        if (!bindings.add((trigger, trigger.single ? '' : binding.actionId))) {
+          errors.add('$label 重复绑定');
+        }
+        if (!validActionVariable(binding.selectedVariable)) {
+          errors.add('$label 选中变量无效');
+        }
       }
       switch (endpoint.source) {
         case FetchEndpointSource(

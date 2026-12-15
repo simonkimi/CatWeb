@@ -226,6 +226,8 @@ class _CupertinoAppBarState extends State<CupertinoAppBar>
     if (title == null && widget.title != null) {
       title = Text(
         widget.title!,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
@@ -248,19 +250,12 @@ class _CupertinoAppBarState extends State<CupertinoAppBar>
       height: kCupertinoNavigatorBar,
       child: Padding(
         padding: widget.padding,
-        child: Stack(
-          children: [
-            if (leading != null)
-              Align(alignment: Alignment.centerLeft, child: leading),
-            if (title != null) Align(alignment: Alignment.center, child: title),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: widget.actions ?? <Widget>[],
-              ),
-            ),
-          ],
+        child: NavigationToolbar(
+          leading: leading,
+          middle: title,
+          trailing: widget.actions == null
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: widget.actions!),
         ),
       ),
     );

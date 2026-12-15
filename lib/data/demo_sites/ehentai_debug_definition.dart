@@ -1,5 +1,10 @@
 import '../site_runtime/site_definition.dart';
 
+const _ehThumbnails =
+    "//*[@id='gdt']/a | //*[@id='gdt']//*["
+    "contains(concat(' ', normalize-space(@class), ' '), ' gdtm ') or "
+    "contains(concat(' ', normalize-space(@class), ' '), ' gdtl ')]";
+
 const commonRule = ParserRule(
   id: 'eh-list-parser',
   name: '通用列表',
@@ -98,7 +103,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: 'https://e-hentai.org/',
-    version: '1.0.0',
+    version: '1.1.2',
     description: 'E-Hentai 调试模板',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
@@ -115,6 +120,32 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       ),
     ],
   ),
+  actions: const [
+    ActionRule(
+      id: 'eh-tag-search',
+      title: '搜索相似画廊',
+      icon: 'search',
+      script: r'''
+const tag = $event.tag;
+const text = tag.text?.rawValue?.trim();
+if (!text) return {error: '标签为空'};
+const category = tag.category?.rawValue;
+return {search: {
+  endpointId: 'eh-home',
+  query: category ? category + ':"' + text + '$"' : text
+}};''',
+    ),
+    ActionRule(
+      id: 'eh-user-search',
+      title: '搜索该用户上传的画廊',
+      icon: 'person',
+      script: r'''
+const name = $event.user?.rawValue?.trim();
+if (!name) return {};
+return {search: {endpointId: 'eh-home', query: 'uploader:"' + name + '"'}};''',
+    ),
+    _ehFavoriteAction,
+  ],
   parsers: [
     commonRule,
     commonRule.copyWith(
@@ -127,6 +158,28 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
       name: '画廊',
       kind: EndpointKind.gallery,
       config: ParserConfig(
+        extras: const [
+          ExtraSelectorRule(
+            id: 'ehFavorited',
+            selector: SelectorRule(
+              selector: '#fav > .i[style]',
+              function: SelectorFunctionType.attribute,
+              parameter: 'style',
+              defaultValue: 'none',
+              script: SelectorScript.javaScript(
+                source: r'''
+const m = /background-position:\s*0(?:px)?\s+-(\d+)px/i.exec($arg);
+const index = m ? Math.floor((Number(m[1]) - 2) / 19) : -1;
+$var.set('ehFavoriteIndex', index, 'default');
+if (index < 0 || index >= 10) return '0';
+const name = $var.get('favourite' + index + '-name', 'extra')?.trim()
+  || $root.css('#favoritelink')[0]?.text()?.trim();
+$var.set('ehFavoriteName', name || ('Favourite ' + index), 'default');
+return '1';''',
+              ),
+            ),
+          ),
+        ],
         selectors: {
           ParserSelectorKey.title: SelectorRule(
             selector: '//h1[@id="gj"]/text() | //h1[@id="gn"]/text()',
@@ -187,7 +240,8 @@ return raw;
             parameter: 'data-src,src',
           ),
           ParserSelectorKey.thumbnail: SelectorRule(
-            selector: '#gdt > a, #gdt .gdtm, #gdt .gdtl',
+            selector: _ehThumbnails,
+            queryType: SelectorQueryType.xpath,
           ),
           ParserSelectorKey.thumbnailTarget: SelectorRule(
             selector: './@href | .//a/@href',
@@ -238,18 +292,9 @@ return raw;
             regex: r'''url\(\s*['"]?([^'")]+)['"]?\s*\)''',
           ),
           ParserSelectorKey.countPerPage: SelectorRule(
-            selector: '#gdo',
-            function: SelectorFunctionType.raw,
-            regex: r'<div class="ths nosel">(\d+) rows.+sel">(\w)',
-            replace: r'${1}|${2}',
-            script: SelectorScript.javaScript(
-              source: r'''
-const parts = $arg.split('|');
-const row = parseInt(parts[0], 10);
-const column = parts[1] == 'L' ? 5 : 10;
-return String(row * column);
-''',
-            ),
+            // 固定分页沿用首页容量，末页不足一页时不会覆盖。
+            selector: 'count($_ehThumbnails)',
+            queryType: SelectorQueryType.xpath,
           ),
           ParserSelectorKey.pageCount: SelectorRule(
             selector: "(//table[contains(@class,'ptt')])[1]//a[normalize-space(.)!='' and number(normalize-space(.))=number(normalize-space(.))][last()]",
@@ -351,6 +396,18 @@ return String(row * column);
     ),
     EndpointRule(
       id: 'eh-gallery',
+      actionBindings: const [
+        ActionBinding(actionId: 'eh-tag-search', trigger: ActionTrigger.tagTap),
+        ActionBinding(
+          actionId: 'eh-user-search',
+          trigger: ActionTrigger.userTap,
+        ),
+        ActionBinding(
+          actionId: 'eh-favorite',
+          trigger: ActionTrigger.galleryButton,
+          selectedVariable: 'extra:ehFavorited',
+        ),
+      ],
       name: '画廊',
       visible: false,
       source: EndpointSource.fetch(
@@ -629,6 +686,76 @@ const _ehHomeFilters = [
     defaultValue: 'false',
   ),
 ];
+
+const _ehFavoriteAction = ActionRule(
+  id: 'eh-favorite',
+  title: '收藏',
+  icon: 'heart',
+  selectedTitle: r'${js:ehFavoriteName??已收藏}',
+  selectedIcon: 'heart_fill',
+  script: r'''
+const match = /^(\d+)\/(\w+)$/.exec($event.idCode || '');
+if (!match) return {error: '画廊 ID 无效'};
+const url = '/gallerypopups.php';
+const params = {gid: match[1], t: match[2], act: 'addfav'};
+const choice = $event.choice;
+const current = $event.selected ? String($var.get('ehFavoriteIndex')) : null;
+if (choice != null && choice === current) return {};
+
+const cookies = $cookieStore.get({expired:false});
+const loggedIn = ['ipb_member_id', 'ipb_pass_hash'].every(name =>
+  cookies.some(c => c.name === name && c.value.trim() &&
+    c.domain.toLowerCase().replace(/^\./, '') === 'e-hentai.org' &&
+    (c.path === '/' || c.path === url)));
+if (!loggedIn) return {error:'请先登录 E 站'};
+
+if (choice == null) {
+  const items = Array.from({length: 10}, (_, i) => {
+    const name = $var.get('favourite' + i + '-name', 'extra')?.trim() || ('Favourite ' + i);
+    return {value: String(i), title: String(i) === current ? '✓ ' + name : name};
+  });
+  if ($event.selected) items.push({value:'favdel', title:'取消收藏', destructive:true});
+  return {select:{title:'选择收藏夹', items}};
+}
+
+const remove = choice === 'favdel';
+if (remove ? !$event.selected : !/^[0-9]$/.test(choice)) return {error:'无效的收藏夹'};
+let note = '';
+if (!remove && $event.selected) {
+  const popup = $fetch(url, {params});
+  const doc = popup?.status === 200 ? $parseHtml(popup.data) : null;
+  note = doc?.css('textarea[name="favnote"], #galpop textarea')[0]?.text();
+  if (note == null) return {error:'无法读取原收藏备注，已停止修改'};
+}
+const body = 'favcat=' + choice + '&favnote=' + encodeURIComponent(note)
+  + '&apply=' + (remove ? 'Apply+Changes' : 'Add+to+Favorites') + '&update=1';
+const response = $fetch(url, {
+  method: 'POST', params,
+  headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+  data: body
+});
+if (response?.status === 401 || response?.status === 403) return {error:'收藏请求被拒绝，请检查登录状态'};
+if (response?.status !== 200) return {error:'收藏请求失败'};
+const result = $parseHtml(response.data);
+if (result.css('input[type="password"]').length) return {error:'登录已失效，请重新登录'};
+// 弹窗可能先用包含 HTML 的字符串更新父窗口，再关闭自身。
+const closed = result.css('script').some(script =>
+  /\b(?:window|self)\.close\s*\(/i.test(script.text()));
+if (!closed || result.css('form').length) {
+  const check = $fetch('/g/' + $event.idCode + '/', {params:{p:0}});
+  const doc = check?.status === 200 ? $parseHtml(check.data) : null;
+  const style = doc?.css('#fav .i[style]')[0]?.attr('style') || '';
+  const offset = /background-position:\s*0(?:px)?\s+-(\d+)px/i.exec(style);
+  const confirmed = remove
+    ? !style && doc?.css('#favoritelink, #fav a').some(a => /Add to Favorites/i.test(a.text()))
+    : offset && Math.floor((Number(offset[1]) - 2) / 19) === Number(choice);
+  if (!confirmed) return {error:'已提交收藏请求，请刷新画廊核对结果'};
+}
+$var.set('ehFavoriteName', remove ? null : $event.choiceTitle, 'default');
+$var.set('ehFavoriteIndex', remove ? -1 : Number(choice), 'default');
+return {selected: !remove, toast: remove ? '已取消收藏' : '收藏成功'};
+''',
+);
 
 final _ehFavoriteListExtras = <ExtraSelectorRule>[
   for (var i = 0; i < 10; i++)

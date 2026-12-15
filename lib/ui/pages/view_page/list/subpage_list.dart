@@ -24,6 +24,7 @@ import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 import 'package:waterfall_flow/waterfall_flow.dart';
 
 import '../image/image_reader.dart';
+import '../page_actions.dart';
 
 class SubPageListFragment extends HookWidget {
   const SubPageListFragment({
@@ -182,11 +183,15 @@ class SubPageListFragment extends HookWidget {
         final entry = entries[index ~/ 2];
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 5),
-          child: ListExtendedCard(
-            model: entry.value.previewModel,
-            repository: notifier.previewRepository,
-            defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
-            onTap: () => _openItem(context, notifier, entry.value, entry.key),
+          child: _actions(
+            notifier,
+            entry,
+            ListExtendedCard(
+              model: entry.value.previewModel,
+              repository: notifier.previewRepository,
+              defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
+              onTap: () => _openItem(context, notifier, entry.value, entry.key),
+            ),
           ),
         );
       }, childCount: math.max(0, entries.length * 2 - 1)),
@@ -214,17 +219,49 @@ class SubPageListFragment extends HookWidget {
             ),
             delegate: SliverChildBuilderDelegate((context, index) {
               final entry = entries[index];
-              return WaterfallCard(
-                model: entry.value.previewModel,
-                repository: notifier.previewRepository,
-                defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
-                onTap: () =>
-                    _openItem(context, notifier, entry.value, entry.key),
+              return _actions(
+                notifier,
+                entry,
+                WaterfallCard(
+                  model: entry.value.previewModel,
+                  repository: notifier.previewRepository,
+                  defaultAspectRatio: notifier.endpoint.defaultAspectRatio,
+                  onTap: () =>
+                      _openItem(context, notifier, entry.value, entry.key),
+                ),
               );
             }, childCount: entries.length),
           );
         },
       ),
+    );
+  }
+
+  Widget _actions(
+    SubListNotifier list,
+    MapEntry<int, ListItemModel> entry,
+    Widget child,
+  ) {
+    if (!list.endpoint.actionBindings.any(
+      (b) => b.trigger == ActionTrigger.listItem,
+    )) {
+      return child;
+    }
+    final item = entry.value;
+    return PageActions(
+      target: item,
+      website: list.website,
+      endpoint: list.endpoint,
+      trigger: ActionTrigger.listItem,
+      index: entry.key,
+      item: item.previewModel.toJson,
+      page: item.page?.toJson,
+      refresh: list.refresh,
+      requestContext: (item.requestContext ?? list.requestContext).forItem(
+        item.idCode,
+        item.parentData,
+      ),
+      child: child,
     );
   }
 

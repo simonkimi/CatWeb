@@ -345,6 +345,7 @@ final class ParseJob<T> {
 /// 一次页面脚本执行。脚本自己请求和解析，不经过外层 HTTP。
 final class PageScriptJob<T> {
   const PageScriptJob({
+    this.decodeResult,
     required this.endpoint,
     required this.source,
     this.runtime,
@@ -358,6 +359,9 @@ final class PageScriptJob<T> {
   final EndpointRule endpoint;
   final String source;
   final ParserRuntimeContext? runtime;
+
+  /// 动作等非分页脚本使用自己的返回协议。
+  final T Function(String)? decodeResult;
   final String pageUrl;
   final List<ParserFetchCookie> cookies;
 

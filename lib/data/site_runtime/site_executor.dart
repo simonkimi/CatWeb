@@ -16,6 +16,8 @@ import 'site_definition.dart';
 import 'site_variable_store.dart';
 import 'variable_values.dart';
 
+part 'action_executor.dart';
+
 /// 一次站点业务操作的不可变输入。
 ///
 /// 无前缀输入的覆盖顺序为：[context] < [inputs] < 分页变量。
@@ -99,7 +101,7 @@ Set<String>? _safeModeHosts(CompiledSite site, bool safeMode) {
 ///
 /// 执行顺序为：读取环境、合并变量、解析请求、HTTP 传输、解析响应、校验分页元数据、
 /// 提交站点共享环境并返回 context。请求或解析失败时不会提交环境补丁。
-final class DefaultSiteExecutor implements SiteExecutor {
+final class DefaultSiteExecutor implements SiteExecutor, ActionExecutor {
   DefaultSiteExecutor({
     required this.site,
     required this.transport,
@@ -138,6 +140,62 @@ final class DefaultSiteExecutor implements SiteExecutor {
     }
     return runtime.withMirrors(mirrors?.snapshot() ?? site.defaultMirrors);
   }
+
+  Future<ParsedPayload<T>> _runScript<T>(
+    EndpointRule endpoint,
+    String source,
+    ProcessorRequestContext processorContext,
+    CancellationScope cancellation, {
+    T Function(String)? decode,
+  }) async {
+    final runtime = processorContext.runtime;
+    final storedCookies = readCookies == null
+        ? const <StoredFetchCookie>[]
+        : await readCookies!();
+    cancellation.throwIfCancelled();
+    final scriptRuntime = await _scriptRuntime(runtime, cancellation);
+    final options = site.definition.options;
+    return parser.runPage<T>(
+      PageScriptJob<T>(
+        endpoint: endpoint,
+        source: source,
+        decodeResult: decode,
+        runtime: scriptRuntime,
+        networkOptions: options.mirrorGroups.isEmpty
+            ? options
+            : options.copyWith(
+                headers: [
+                  for (final h in options.headers)
+                    h.copyWith(
+                      value: expandMirrors(h.value, scriptRuntime.mirrors),
+                    ),
+                ],
+              ),
+        processorContext: processorContext,
+        pageUrl: site.baseUri.toString(),
+        allowedDomain: safeMode ? site.trustedHosts.join('\n') : '',
+        cookies: [
+          for (final cookie in storedCookies)
+            (
+              name: cookie.name,
+              value: cookie.value,
+              domain: cookie.domain,
+              path: cookie.path,
+              secure: cookie.secure,
+              hostOnly: cookie.hostOnly,
+              expired: cookie.expired,
+            ),
+        ],
+      ),
+      cancellation,
+    );
+  }
+
+  @override
+  Future<ActionResult> runAction(
+    ActionRequest request,
+    CancellationScope cancellation,
+  ) => _executeAction(this, request, cancellation);
 
   @override
   Future<ExecutionResult<T>> execute<T>(
@@ -322,44 +380,11 @@ final class DefaultSiteExecutor implements SiteExecutor {
           cancellation,
         );
       case ScriptEndpointSource(:final source):
-        final storedCookies = readCookies == null
-            ? const <StoredFetchCookie>[]
-            : await readCookies!();
-        cancellation.throwIfCancelled();
         response = RawResponse(statusCode: 200, body: Uint8List(0));
-        final scriptRuntime = await _scriptRuntime(runtime, cancellation);
-        final options = site.definition.options;
-        payload = await parser.runPage<T>(
-          PageScriptJob<T>(
-            endpoint: endpoint,
-            source: source,
-            runtime: scriptRuntime,
-            networkOptions: options.mirrorGroups.isEmpty
-                ? options
-                : options.copyWith(
-                    headers: [
-                      for (final h in options.headers)
-                        h.copyWith(
-                          value: expandMirrors(h.value, scriptRuntime.mirrors),
-                        ),
-                    ],
-                  ),
-            processorContext: processorContext,
-            pageUrl: site.baseUri.toString(),
-            allowedDomain: safeMode ? site.trustedHosts.join('\n') : '',
-            cookies: [
-              for (final cookie in storedCookies)
-                (
-                  name: cookie.name,
-                  value: cookie.value,
-                  domain: cookie.domain,
-                  path: cookie.path,
-                  secure: cookie.secure,
-                  hostOnly: cookie.hostOnly,
-                  expired: cookie.expired,
-                ),
-            ],
-          ),
+        payload = await _runScript<T>(
+          endpoint,
+          source,
+          processorContext,
           cancellation,
         );
     }

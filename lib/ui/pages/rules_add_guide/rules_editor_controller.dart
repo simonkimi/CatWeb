@@ -83,6 +83,31 @@ class RulesEditorController extends ChangeNotifier {
     notifyListeners();
   }
 
+  void upsertAction(ActionRule rule) {
+    final actions = {
+      for (final action in definition.actions) action.id: action,
+    };
+    actions[rule.id] = rule;
+    definition = definition.copyWith(actions: actions.values.toList());
+    notifyListeners();
+  }
+
+  bool removeAction(String id) {
+    if (definition.endpoints.any(
+      (page) => page.actionBindings.any((binding) => binding.actionId == id),
+    )) {
+      return false;
+    }
+    definition = definition.copyWith(
+      actions: [
+        for (final action in definition.actions)
+          if (action.id != id) action,
+      ],
+    );
+    notifyListeners();
+    return true;
+  }
+
   void upsertTransformer(ImageTransformerRule rule) {
     final rules = {
       for (final r in definition.imageTransformers) r.id: r,

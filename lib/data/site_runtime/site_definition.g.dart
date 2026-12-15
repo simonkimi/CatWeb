@@ -74,6 +74,11 @@ _SiteDefinition _$SiteDefinitionFromJson(Map<String, dynamic> json) =>
               )
               .toList() ??
           const <ImageTransformerRule>[],
+      actions:
+          (json['actions'] as List<dynamic>?)
+              ?.map((e) => ActionRule.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ActionRule>[],
       parsers:
           (json['parsers'] as List<dynamic>?)
               ?.map((e) => ParserRule.fromJson(e as Map<String, dynamic>))
@@ -95,6 +100,7 @@ Map<String, dynamic> _$SiteDefinitionToJson(_SiteDefinition instance) =>
       'imageTransformers': instance.imageTransformers
           .map((e) => e.toJson())
           .toList(),
+      'actions': instance.actions.map((e) => e.toJson()).toList(),
       'parsers': instance.parsers.map((e) => e.toJson()).toList(),
       'endpoints': instance.endpoints.map((e) => e.toJson()).toList(),
     };
@@ -510,12 +516,61 @@ Map<String, dynamic> _$DirectImageEndpointSourceToJson(
   DirectImageEndpointSource instance,
 ) => <String, dynamic>{'type': instance.$type};
 
+_ActionRule _$ActionRuleFromJson(Map<String, dynamic> json) => _ActionRule(
+  id: json['id'] as String,
+  title: json['title'] as String,
+  script: json['script'] as String,
+  icon: json['icon'] as String? ?? '',
+  selectedTitle: json['selectedTitle'] as String? ?? '',
+  selectedIcon: json['selectedIcon'] as String? ?? '',
+);
+
+Map<String, dynamic> _$ActionRuleToJson(_ActionRule instance) =>
+    <String, dynamic>{
+      'id': instance.id,
+      'title': instance.title,
+      'script': instance.script,
+      'icon': instance.icon,
+      'selectedTitle': instance.selectedTitle,
+      'selectedIcon': instance.selectedIcon,
+    };
+
+_ActionBinding _$ActionBindingFromJson(Map<String, dynamic> json) =>
+    _ActionBinding(
+      actionId: json['actionId'] as String,
+      trigger: $enumDecode(_$ActionTriggerEnumMap, json['trigger']),
+      selectedVariable: json['selectedVariable'] as String? ?? '',
+      selectedValue: json['selectedValue'] as String? ?? '',
+    );
+
+Map<String, dynamic> _$ActionBindingToJson(_ActionBinding instance) =>
+    <String, dynamic>{
+      'actionId': instance.actionId,
+      'trigger': _$ActionTriggerEnumMap[instance.trigger]!,
+      'selectedVariable': instance.selectedVariable,
+      'selectedValue': instance.selectedValue,
+    };
+
+const _$ActionTriggerEnumMap = {
+  ActionTrigger.listToolbar: 'listToolbar',
+  ActionTrigger.listItem: 'listItem',
+  ActionTrigger.galleryButton: 'galleryButton',
+  ActionTrigger.tagTap: 'tagTap',
+  ActionTrigger.userTap: 'userTap',
+  ActionTrigger.readerToolbar: 'readerToolbar',
+};
+
 _EndpointRule _$EndpointRuleFromJson(Map<String, dynamic> json) =>
     _EndpointRule(
       id: json['id'] as String,
       name: json['name'] as String,
       icon: json['icon'] as String? ?? '',
       visible: json['visible'] as bool? ?? true,
+      actionBindings:
+          (json['actionBindings'] as List<dynamic>?)
+              ?.map((e) => ActionBinding.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const <ActionBinding>[],
       source: EndpointSource.fromJson(json['source'] as Map<String, dynamic>),
       config: EndpointConfig.fromJson(json['config'] as Map<String, dynamic>),
     );
@@ -526,6 +581,7 @@ Map<String, dynamic> _$EndpointRuleToJson(_EndpointRule instance) =>
       'name': instance.name,
       'icon': instance.icon,
       'visible': instance.visible,
+      'actionBindings': instance.actionBindings.map((e) => e.toJson()).toList(),
       'source': instance.source.toJson(),
       'config': instance.config.toJson(),
     };

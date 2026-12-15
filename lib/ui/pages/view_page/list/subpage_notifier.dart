@@ -27,14 +27,28 @@ class SubListNotifier extends ChangeNotifier
   }) {
     searchKeywords = requestContext.variables['search']?.toString() ?? '';
     _latestContext = requestContext;
+    final itemActions = endpoint.actionBindings.any(
+      (binding) => binding.trigger == ActionTrigger.listItem,
+    );
+    final toolbarActions = endpoint.actionBindings.any(
+      (binding) => binding.trigger == ActionTrigger.listToolbar,
+    );
     _source = MappedSitePageSource<ListParserResult, ListItemModel>(
       executor: website.session.executor,
       endpointId: endpoint.id,
       context: requestContext,
       itemsOf: (payload, context) {
         return (payload.items ?? const [])
-            .map((item) => ListItemModel(item, context))
+            .map(
+              (item) =>
+                  ListItemModel(item, context, itemActions ? payload : null),
+            )
             .toList(growable: false);
+      },
+      onPayload: (payload) {
+        if (toolbarActions) {
+          toolbar ??= (page: payload, context: _latestContext);
+        }
       },
       onContext: (context) {
         _latestContext = context;
@@ -64,6 +78,7 @@ class SubListNotifier extends ChangeNotifier
   final ScrollController scrollController = ScrollController();
   final RefreshController refreshController = RefreshController();
 
+  ({ListParserResult page, RequestContext context})? toolbar;
   String searchKeywords = '';
   Map<String, String> currentFilter = const {};
   int _subpageIndex = 0;
@@ -213,6 +228,7 @@ class SubListNotifier extends ChangeNotifier
 
   @override
   Future<void> refresh() async {
+    toolbar = null;
     refreshController.resetNoData();
     await pageLoader.refresh();
     if (_disposed) return;

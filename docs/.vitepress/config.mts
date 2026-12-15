@@ -38,6 +38,7 @@ export default defineConfig({
           { text: '脚本总览', link: '/guide/scripts/' },
           { text: '字段脚本', link: '/guide/scripts/field' },
           { text: '整页脚本', link: '/guide/scripts/page' },
+          { text: '自定义动作', link: '/guide/scripts/actions' },
           { text: '结果处理', link: '/guide/scripts/post-process' },
           { text: '脚本函数', link: '/guide/scripts/host-api' },
           { text: '图片转换器', link: '/guide/scripts/image-transformers' },
@@ -45,9 +46,6 @@ export default defineConfig({
           { text: '处理器示例', link: '/guide/scripts/processor-examples' },
         ],
       },
-    ],
-    socialLinks: [
-      { icon: 'github', link: 'https://github.com/simonkimi/CatWeb' },
     ],
     search: {
       provider: 'local',

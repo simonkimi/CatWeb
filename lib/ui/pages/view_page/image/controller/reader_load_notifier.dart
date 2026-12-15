@@ -129,17 +129,17 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     }
   }
 
-  ReaderQualitySelector? _quality(int index) =>
+  ReaderQualitySelector? qualityAt(int index) =>
       switch (_handles[index]?.state) {
         ResourceSuccess<ReaderQualitySelector>(:final value) => value,
         _ => null,
       };
 
   bool canLoadQuality(int index, ImageQuality quality) =>
-      _quality(index)?.canLoad(quality) ?? false;
+      qualityAt(index)?.canLoad(quality) ?? false;
 
   void loadQuality(int index, ImageQuality quality) {
-    final choice = _quality(index);
+    final choice = qualityAt(index);
     if (_disposed || choice == null || !choice.canLoad(quality)) return;
     choice.selected = quality;
     _states[index] = ResourceSnapshot.success(choice.image);
@@ -149,7 +149,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
 
   void refresh(int index) {
     if (_disposed || !_handles.containsKey(index)) return;
-    _source.refresh(index, _quality(index)?.selected);
+    _source.refresh(index, qualityAt(index)?.selected);
     _loader.refresh(index);
   }
 
@@ -178,7 +178,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     for (final index in _handles.keys.toList()) {
       if (requiredIndices.contains(index)) {
         _inactive.remove(index);
-      } else if (_quality(index) != null) {
+      } else if (qualityAt(index) != null) {
         _inactive.add(index);
       } else {
         _drop(index);
@@ -372,14 +372,22 @@ final class _ReaderImageSource
     }
     final override = _refresh.remove(index);
     final refreshing = override != null;
+    RequestContext? context;
     final result = switch (item.target) {
       DirectImageTarget(:final images) when session.offline => images,
-      final target => await ImageResolver(
-        session.executor!,
-      ).resolve(target, cancellation, refresh: refreshing),
+      final target => await ImageResolver(session.executor!).resolve(
+        target,
+        cancellation,
+        refresh: refreshing,
+        onContext: (value) => context = value,
+      ),
     };
     cancellation.throwIfCancelled();
-    final choice = ReaderQualitySelector(result, override ?? quality());
+    final choice = ReaderQualitySelector(
+      result,
+      override ?? quality(),
+      context: context,
+    );
     final selected = choice.image;
     if (refreshing && selected.url?.trim().isNotEmpty == true) {
       session.repository.refresh(

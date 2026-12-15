@@ -7,7 +7,8 @@ import 'package:catweb/data/models/image_with_preview.dart';
 
 /// 列表解析结果的不可变业务适配项。
 final class ListItemModel implements ImageWithPreviewModel {
-  ListItemModel(this.previewModel, [this.requestContext]);
+  ListItemModel(this.previewModel, [this.requestContext, this.page]);
+  final ListParserResult? page;
 
   @override
   final RequestContext? requestContext;

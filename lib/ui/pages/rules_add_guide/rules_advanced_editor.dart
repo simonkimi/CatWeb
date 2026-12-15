@@ -9,6 +9,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'rules_action_editor.dart';
 import 'rules_image_transformer.dart';
 import 'rules_mirror_groups.dart';
 import 'rules_processor_editor.dart';
@@ -108,6 +109,13 @@ class RulesAdvancedEditor extends StatelessWidget {
                 count: 0,
                 emptyText: options.responseProcessor.enabled ? '已启用' : '未启用',
                 child: RulesProcessorEditor(editor: editor, response: true),
+              ),
+              _sheetEntry(
+                context,
+                editor,
+                title: '自定义动作',
+                count: editor.definition.actions.length,
+                child: ActionManager(editor: editor),
               ),
               _sheetEntry(
                 context,

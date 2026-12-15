@@ -3,11 +3,12 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 
 class ViewerConfigProvider {
-  ViewerConfigProvider({required this.website});
+  ViewerConfigProvider({required this.website, this.pushed = false});
+  final bool pushed;
 
   final SiteRenderConfigModel website;
 
-  bool get hasToolBar => website.displayPage.length > 1;
+  bool get hasToolBar => !pushed && website.displayPage.length > 1;
 }
 
 class PageConfigProvider {

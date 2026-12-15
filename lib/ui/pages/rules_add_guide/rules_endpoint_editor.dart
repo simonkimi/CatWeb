@@ -12,6 +12,8 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
+import 'rules_action_editor.dart';
+
 enum _EndpointAction { edit, delete }
 
 class _NewEndpoint {
@@ -68,6 +70,7 @@ class RulesEndpointList extends StatelessWidget {
       CupertinoPageRoute(
         builder: (_) => RulesEndpointEditorPage(
           endpoint: endpoint,
+          editor: editor,
           mirrorGroups: editor.definition.options.mirrorGroups,
           parsers: editor.definition.parsers,
           endpoints: editor.definition.endpoints,
@@ -156,12 +159,14 @@ class RulesEndpointEditorPage extends StatefulWidget {
     required this.endpoint,
     required this.parsers,
     required this.endpoints,
+    this.editor,
     this.mirrorGroups = const [],
     this.draft,
     this.taken = const {},
     super.key,
   });
 
+  final RulesEditorController? editor;
   final List<MirrorGroup> mirrorGroups;
   final MapEntry<String, AdditionalRequestRule>? draft;
   final Set<String> taken;
@@ -191,6 +196,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late final TextEditingController continuationVariableController;
   late final TextEditingController autocompleteTimeoutController;
 
+  late List<ActionBinding> bindings;
   late EndpointKind kind;
   late _SourceType sourceType;
   bool get usesScript => sourceType == _SourceType.script;
@@ -234,6 +240,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   void initState() {
     super.initState();
     final endpoint = widget.endpoint;
+    bindings = endpoint?.actionBindings ?? const [];
     if (endpoint?.source case FetchEndpointSource(:final additional)) {
       requests.addAll(additional);
     }
@@ -569,6 +576,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           ],
           if (kind == EndpointKind.autocomplete)
             const CupertinoTab('设置', icon: CupertinoIcons.gear),
+          if (kind != EndpointKind.autocomplete && widget.editor != null)
+            const CupertinoTab('动作', icon: CupertinoIcons.bolt),
         ],
         children: [
           RuleFormPage(
@@ -735,6 +744,13 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
           if (kind == EndpointKind.list) _buildSubpages(),
           if (kind == EndpointKind.list) _buildFilters(),
           if (kind == EndpointKind.autocomplete) _buildAutocompleteSettings(),
+          if (kind != EndpointKind.autocomplete && widget.editor != null)
+            ActionBindingsEditor(
+              editor: widget.editor!,
+              kind: kind,
+              bindings: bindings,
+              onChanged: (value) => setState(() => bindings = value),
+            ),
         ],
       ),
     );
@@ -1141,6 +1157,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       id: id,
       name: name,
       icon: _showsInNavigation ? icon : '',
+      actionBindings: bindings,
       visible: _showsInNavigation && visible,
       source: switch (sourceType) {
         _SourceType.directImage => const EndpointSource.directImage(),

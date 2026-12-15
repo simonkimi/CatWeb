@@ -304,6 +304,12 @@ final class RustParserEngine implements ParserEngine {
       label: 'script/${job.endpoint.id}',
       bytes: job.source.length,
     );
+    if (job.decodeResult case final decode?) {
+      return ParsedPayload<T>(
+        data: decode(output.json),
+        environment: fromNativeEnvironment(output.environment),
+      );
+    }
     final decoded = decodePageScript(job.endpoint.kind, output.json);
     return _payload<T>(
       data: decoded.data,
