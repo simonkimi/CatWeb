@@ -510,6 +510,7 @@ SiteDefinition buildJmcomicDefinition(String id) => SiteDefinition(
         defaultAspectRatio: 3 / 4,
         pagination: _page,
         item: 'jm-album',
+        search: true,
       ),
     ),
     const EndpointRule(

@@ -423,7 +423,7 @@ void main() {
     expect(store.current, {'js:kept': 'before'});
   });
 
-  test('search detection covers optional templates, request bodies and page scripts', () {
+  test('search is enabled only by the list flag', () {
     final body = _endpoint.copyWith(
       source: const EndpointSource.fetch(
         parserId: 'parser',
@@ -437,13 +437,27 @@ void main() {
         ),
       ),
     );
-    expect(RequestResolver.supportsSearch(body), isTrue);
+    expect(RequestResolver.supportsSearch(body), isFalse);
     final script = _endpoint.copyWith(
       source: const EndpointSource.script(
         source: "return { q: \$var.get('search', 'default') };",
       ),
     );
-    expect(RequestResolver.supportsSearch(script), isTrue);
+    expect(RequestResolver.supportsSearch(script), isFalse);
+    expect(
+      RequestResolver.supportsSearch(
+        _endpoint.copyWith(
+          config: const EndpointConfig.list(
+            pagination: PaginationRule.continuation(
+              target: ContinuationTarget.variable,
+              variable: 'cursor',
+            ),
+            search: true,
+          ),
+        ),
+      ),
+      isTrue,
+    );
   });
 
   test(

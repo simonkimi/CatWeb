@@ -540,6 +540,7 @@ ListEndpointConfig _$ListEndpointConfigFromJson(
     json['pagination'] as Map<String, dynamic>,
   ),
   item: json['item'] as String?,
+  search: json['search'] as bool? ?? false,
   autocomplete: json['autocomplete'] as String?,
   subpages:
       (json['subpages'] as List<dynamic>?)
@@ -565,6 +566,7 @@ Map<String, dynamic> _$ListEndpointConfigToJson(ListEndpointConfig instance) =>
       'defaultAspectRatio': ?instance.defaultAspectRatio,
       'pagination': instance.pagination.toJson(),
       'item': ?instance.item,
+      'search': instance.search,
       'autocomplete': ?instance.autocomplete,
       'subpages': instance.subpages.map((e) => e.toJson()).toList(),
       'filters': instance.filters.map((e) => e.toJson()).toList(),

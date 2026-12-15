@@ -50,7 +50,7 @@ void main() {
     'schema 8 round trip with inherited HTML and search in additional body',
     () {
       expect(RequestResolver.supportsSearch(album), isFalse);
-      expect(RequestResolver.supportsSearch(example), isTrue);
+      expect(RequestResolver.supportsSearch(example), isFalse);
       expect(
         compiler.compileJson(jsonDecode(jsonEncode(definition))).definition,
         definition,

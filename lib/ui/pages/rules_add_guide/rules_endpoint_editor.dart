@@ -226,6 +226,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
   late SelectorScript filterScript;
   String? itemLink;
   String? autocompleteLink;
+  late bool searchEnabled;
   String? readerLink;
   String? groupLink;
   late ListDisplayStyle displayStyle;
@@ -266,6 +267,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
     subpages = const [];
     filters = const [];
     filterScript = const SelectorScript.output();
+    searchEnabled = false;
     icon = endpoint?.icon ?? '';
     visible = endpoint?.visible ?? true;
     mirrorGroup = request?.mirrorGroup;
@@ -315,6 +317,7 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
       case ListEndpointConfig config:
         itemLink = config.item;
         autocompleteLink = config.autocomplete;
+        searchEnabled = config.search;
         subpages = [...config.subpages];
         filters = [...config.filters];
         filterScript = config.filterScript;
@@ -586,6 +589,15 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   value: visible,
                   onChanged: (value) => setState(() => visible = value),
                 ),
+                RuleSwitchField(
+                  label: '启用搜索',
+                  value: searchEnabled,
+                  onChanged: (value) => setState(() => searchEnabled = value),
+                ),
+                if (searchEnabled)
+                  _linkField('搜索提示页', autocompleteLink, {
+                    EndpointKind.autocomplete,
+                  }, (value) => autocompleteLink = value),
               ],
               RuleSelectField(
                 label: '数据来源',
@@ -710,9 +722,6 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
                   EndpointKind.gallery,
                   EndpointKind.reader,
                 }, (value) => itemLink = value),
-                _linkField('自动补全页', autocompleteLink, {
-                  EndpointKind.autocomplete,
-                }, (value) => autocompleteLink = value),
               ],
               if (kind == EndpointKind.gallery) ...[
                 const RuleSectionTitle('页面关联'),
@@ -1101,7 +1110,8 @@ class _RulesEndpointEditorPageState extends State<RulesEndpointEditorPage> {
         config = EndpointConfig.list(
           pagination: pagination,
           item: itemLink,
-          autocomplete: autocompleteLink,
+          search: searchEnabled,
+          autocomplete: searchEnabled ? autocompleteLink : null,
           subpages: subpages,
           filters: filters,
           filterScript: filterScript,

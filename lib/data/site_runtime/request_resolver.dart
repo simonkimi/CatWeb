@@ -18,48 +18,12 @@ final class RequestResolver {
     caseSensitive: false,
   );
 
-  /// Search can be referenced in URL, query, headers, any body, or a page script.
-  static bool supportsSearch(EndpointRule endpoint) {
-    bool usesSearch(Object? value) => switch (value) {
-      String text =>
-        templatePattern
-            .allMatches(text)
-            .any(
-              (match) => [
-                'search',
-                'default:search',
-                'auto:search',
-              ].contains((match.group(1) ?? match.group(5))?.toLowerCase()),
-            ),
-      Map values => values.values.any(usesSearch),
-      Iterable values => values.any(usesSearch),
-      _ => false,
-    };
-    if (endpoint.config case ListEndpointConfig(autocomplete: final id?)
-        when id.isNotEmpty) {
-      return true;
-    }
-    return switch (endpoint.source) {
-      FetchEndpointSource(:final main, :final additional) =>
-        [main.request, ...additional.values.map((rule) => rule.request)].any(
-          (request) =>
-              usesSearch(request.url) ||
-              usesSearch(request.query) ||
-              usesSearch(request.headers) ||
-              switch (request.body) {
-                NoRequestBodyRule() => false,
-                JsonRequestBodyRule(:final value) => usesSearch(value),
-                FormRequestBodyRule(:final fields) => usesSearch(fields),
-                TextRequestBodyRule(:final value) => usesSearch(value),
-              },
-        ),
-      ParentEndpointSource() || DirectImageEndpointSource() => false,
-      ScriptEndpointSource(:final source) => RegExp(
-        r"""\$var\s*\.\s*(?:get|has)\s*\(\s*['"]search['"]\s*,\s*['"](?:default|auto)['"]""",
-        caseSensitive: false,
-      ).hasMatch(source),
-    };
-  }
+  /// 列表是否显示搜索，只看基本信息里的「启用搜索」。
+  static bool supportsSearch(EndpointRule endpoint) =>
+      switch (endpoint.config) {
+        ListEndpointConfig(:final search) => search,
+        _ => false,
+      };
 
   /// 替换展示文案中的模板，空的可选模板只移除自身。
   String resolveText(

@@ -499,6 +499,7 @@ sealed class EndpointConfig with _$EndpointConfig {
     @JsonKey(includeIfNull: false) double? defaultAspectRatio,
     required PaginationRule pagination,
     @JsonKey(includeIfNull: false) String? item,
+    @Default(false) bool search,
     @JsonKey(includeIfNull: false) String? autocomplete,
     @Default(<EndpointSubpage>[]) List<EndpointSubpage> subpages,
     @Default(<EndpointFilter>[]) List<EndpointFilter> filters,

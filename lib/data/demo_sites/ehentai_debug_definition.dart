@@ -305,7 +305,8 @@ return String(row * column);
           ParserSelectorKey.subtitle: SelectorRule(
             queryType: SelectorQueryType.self,
             script: SelectorScript.javaScript(
-              source: r'const item=JSON.parse($arg);return item.mns+":"+item.mtn',
+              source:
+                  r'const item=JSON.parse($arg);return item.mns+":"+item.mtn',
             ),
           ),
         },
@@ -384,6 +385,7 @@ return String(row * column);
       config: EndpointConfig.list(
         pagination: _ehNextPage,
         item: 'eh-gallery',
+        search: true,
         autocomplete: 'eh-autocomplete',
         filters: _ehHomeFilters,
         filterScript: SelectorScript.javaScript(

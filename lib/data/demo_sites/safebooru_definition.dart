@@ -92,6 +92,7 @@ SiteDefinition buildSafebooruDefinition(String id) => SiteDefinition(
         displayStyle: ListDisplayStyle.waterfall,
         pagination: PaginationRule.fixed(variable: 'pid', initial: 0, step: 1),
         item: 'safebooru-reader',
+        search: true,
       ),
     ),
     EndpointRule(
