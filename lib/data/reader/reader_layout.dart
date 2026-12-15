@@ -3,9 +3,16 @@ import '../controller/settings.dart';
 /// 图片使用绝对下标。横向分页控件使用展示页下标，纵向始终单列。
 final class ReaderLayout {
   const ReaderLayout(this.direction, ReaderDisplayType type)
-    : type = direction == ReaderDirection.ttb ? ReaderDisplayType.single : type;
+    : type =
+          (direction == ReaderDirection.ttb ||
+              direction == ReaderDirection.ttbPaged)
+          ? ReaderDisplayType.single
+          : type;
   final ReaderDirection direction;
   final ReaderDisplayType type;
+
+  bool get continuous => direction == ReaderDirection.ttb;
+  bool get vertical => continuous || direction == ReaderDirection.ttbPaged;
 
   int displayPageCount(int count) =>
       count == 0 ? 0 : displayIndexOf(count - 1) + 1;

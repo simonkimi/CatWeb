@@ -616,10 +616,16 @@ abstract class AppLocalizations {
   /// **'从右到左'**
   String get rtl;
 
+  /// No description provided for @ttbPaged.
+  ///
+  /// In zh, this message translates to:
+  /// **'从上到下（分页）'**
+  String get ttbPaged;
+
   /// No description provided for @ttb.
   ///
   /// In zh, this message translates to:
-  /// **'从上到下'**
+  /// **'条漫（连续）'**
   String get ttb;
 
   /// No description provided for @basic_info.

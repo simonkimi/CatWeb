@@ -276,7 +276,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get rtl => '从右到左';
 
   @override
-  String get ttb => '从上到下';
+  String get ttbPaged => '从上到下（分页）';
+
+  @override
+  String get ttb => '条漫（连续）';
 
   @override
   String get basic_info => '基础信息';

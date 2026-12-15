@@ -97,6 +97,10 @@ class DisplaySettingPage extends StatelessWidget {
                   title: I.of(context).rtl,
                 ),
                 SelectTileItem(
+                  value: ReaderDirection.ttbPaged,
+                  title: I.of(context).ttbPaged,
+                ),
+                SelectTileItem(
                   value: ReaderDirection.ttb,
                   title: I.of(context).ttb,
                 ),

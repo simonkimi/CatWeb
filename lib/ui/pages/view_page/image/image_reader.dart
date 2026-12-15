@@ -13,9 +13,9 @@ import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/widgets/cupertino_app_bar.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:provider/provider.dart';
-import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
 import 'controller/image_read_notifier.dart';
 import 'controller/reader_load_notifier.dart';
@@ -23,6 +23,7 @@ import 'image_preview_slider.dart';
 import 'image_slider.dart';
 import 'image_viewer.dart';
 import 'image_zoom.dart';
+import 'strip_reader.dart';
 
 class ImageReader extends HookWidget {
   const ImageReader({super.key, required this.session});
@@ -235,7 +236,7 @@ class _ImageReaderTrailing extends HookWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         switch (readerDirectory) {
-          ReaderDirection.ttb => const SizedBox(),
+          ReaderDirection.ttb || ReaderDirection.ttbPaged => const SizedBox(),
           ReaderDirection.ltr || ReaderDirection.rtl => CupertinoButton(
             padding: EdgeInsets.zero,
             onPressed: () {
@@ -282,22 +283,25 @@ class _ImageReaderImage extends StatelessWidget {
     final readerDirectory = readController.readerDirectory;
 
     return switch (readerDirectory) {
-      ReaderDirection.ttb => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () {},
-        onTapUp: (detail) => _onImageTap(context, detail),
-        child: ScrollablePositionedList.builder(
-          physics: readController.scrollAnchor.physics,
-          itemScrollController: readController.listController,
-          itemCount: readController.displayPageCount,
-          itemPositionsListener: readController.listPositionsListener,
-          initialScrollIndex: readController.currentPage,
-          itemBuilder: (context, index) {
-            return readController.scrollAnchor.track(
-              index,
-              ImageViewer(index: index, vertical: true),
-            );
-          },
+      ReaderDirection.ttb => SizedBox.expand(
+        child: StripReader(
+          reader: readController,
+          onTapUp: (details) => _onImageTap(context, details),
+        ),
+      ),
+      ReaderDirection.ttbPaged => PhotoViewGestureDetectorScope(
+        axis: Axis.vertical,
+        child: PageView.builder(
+          key: ObjectKey(readController.pageController),
+          scrollDirection: Axis.vertical,
+          controller: readController.pageController,
+          onPageChanged: readController.onPageIndexChanged,
+          itemCount: readController.count,
+          itemBuilder: (context, index) => GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (details) => _onImageTap(context, details),
+            child: ImageViewer(index: index, pagedVertical: true),
+          ),
         ),
       ),
       ReaderDirection.ltr || ReaderDirection.rtl => PhotoViewGallery.builder(
@@ -376,22 +380,20 @@ class _ImageReaderImage extends StatelessWidget {
 
   void _onImageTap(BuildContext context, TapUpDetails details) {
     final controller = context.read<ReaderNotifier>();
-    final screenSize = MediaQuery.of(context).size;
-
-    final left = screenSize.width / 3;
-    final right = left * 2;
-    final tap = details.globalPosition.dx;
-
-    if (left < tap && tap < right) {
+    final size = MediaQuery.sizeOf(context);
+    final point = details.globalPosition;
+    final x = point.dx / size.width;
+    final y = point.dy / size.height;
+    final vertical = controller.layout.vertical;
+    if ((x - .5).abs() < 1 / 6 && (!vertical || (y - .5).abs() < 1 / 6)) {
       onImageCenterTap();
       return;
     }
-
-    final onLeadingSide = tap < left;
-    final toNext = switch (controller.readerDirectory) {
-      ReaderDirection.rtl => onLeadingSide,
-      ReaderDirection.ltr || ReaderDirection.ttb => !onLeadingSide,
-    };
+    final toNext = vertical
+        ? y >= .5
+        : controller.readerDirectory == ReaderDirection.rtl
+        ? x < .5
+        : x >= .5;
     if (toNext) {
       controller.toNextPage();
     } else {

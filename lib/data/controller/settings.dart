@@ -116,7 +116,7 @@ enum ImageSaveMode { unselected, album, directory }
 
 enum CardSize { small, medium, large, huge }
 
-enum ReaderDirection { ltr, rtl, ttb }
+enum ReaderDirection { ltr, rtl, ttb, ttbPaged }
 
 enum ReaderDisplayType { single, double, doubleCover }
 

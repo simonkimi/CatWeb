@@ -284,11 +284,13 @@ class FittedImage extends StatelessWidget {
     required this.model,
     required this.bytes,
     this.readerFrame,
+    this.readerImage,
   });
   final ImageRepository repository;
   final ImageResult model;
   final Uint8List bytes;
   final Widget Function(Widget)? readerFrame;
+  final Widget Function(double ratio, Widget child)? readerImage;
 
   @override
   Widget build(BuildContext context) {
@@ -341,7 +343,8 @@ class FittedImage extends StatelessWidget {
                   : null,
             ),
           );
-          return reader ? AspectRatio(aspectRatio: ratio, child: child) : child;
+          return readerImage?.call(ratio, child) ??
+              (reader ? AspectRatio(aspectRatio: ratio, child: child) : child);
         },
       ),
     );

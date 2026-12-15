@@ -21,6 +21,7 @@ import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
+import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
 import 'package:catweb/ui/pages/view_page/image/image_viewer.dart';
@@ -101,7 +102,7 @@ void main() {
           final images = <int>[];
           for (var p = 0; p < layout.displayPageCount(n); p++) {
             final pair = layout.imageIndicesOf(p, n);
-            if (direction == ReaderDirection.ttb ||
+            if (layout.vertical ||
                 type == ReaderDisplayType.single ||
                 (type == ReaderDisplayType.doubleCover && p == 0)) {
               expect(pair, hasLength(1));
@@ -293,6 +294,159 @@ void main() {
       ),
       1,
     );
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  Future<ReaderNotifier> openVertical(
+    WidgetTester tester,
+    ReaderDirection direction,
+    List<int> requests,
+  ) async {
+    settings.readerDirectory.value = direction;
+    final bytes = Uint8List.fromList(voidImageData);
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          requests.add(int.parse(options.uri.pathSegments.last));
+          handler.resolve(
+            Response<Uint8List>(
+              requestOptions: options,
+              statusCode: 200,
+              data: bytes,
+            ),
+          );
+        },
+      ),
+    );
+    final pages = PagedLoader(
+      source: StaticSource([
+        for (int i = 0; i < 120; i++)
+          GalleryItemModel(
+            DetailPreviewItem(
+              previewImage: ImageResult(url: 'https://test/$i'),
+            ),
+          ),
+      ]),
+    );
+    await pages.loadInitial();
+    final session = ReaderSession(
+      initialSource: PagedReaderSource(
+        pages,
+        executor.site.endpoint('jm-reader'),
+        RequestContext(),
+      ),
+      initialIndex: 4,
+      executor: executor,
+      repository: repository,
+    );
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<SettingService>.value(value: settings),
+          Provider<SiteService>.value(value: site),
+        ],
+        child: CupertinoApp(home: ImageReader(session: session)),
+      ),
+    );
+    final context = tester.element(find.byType(ImageViewer).first);
+    await tester.runAsync(() => precacheImage(MemoryImage(bytes), context));
+    await tester.pumpAndSettle();
+    return context.read<ReaderNotifier>();
+  }
+
+  Finder picture(int index) =>
+      find.byWidgetPredicate((w) => w is ImageViewer && w.index == index);
+
+  Future<void> tapAt(WidgetTester tester, Offset point) async {
+    await tester.tapAt(point);
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('条漫远跳仅预取上一张和下方窗口，点按保留倍率，拖动跨图', (tester) async {
+    site.siteSettings.value = const SiteSettings(preloadCount: 3);
+    final requests = <int>[];
+    final reader = await openVertical(tester, ReaderDirection.ttb, requests);
+    requests.clear();
+    reader.jumpToPage(99);
+    await tester.pumpAndSettle();
+    expect(requests.first, 99);
+    expect(requests, unorderedEquals([98, 99, 100, 101, 102]));
+    expect(tester.getTopLeft(picture(99)).dy, closeTo(0, 1));
+    const focus = Offset(400, 250);
+    await tester.tapAt(focus);
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.tapAt(focus);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(picture(99)).dy, closeTo(-250, 1));
+    await tapAt(tester, const Offset(100, 440));
+    expect(reader.currentPage, 100);
+    expect(tester.getTopLeft(picture(100)).dx, closeTo(-400, 1));
+    expect(tester.getTopLeft(picture(100)).dy, closeTo(0, 1));
+    await tapAt(tester, const Offset(100, 120));
+    expect(reader.currentPage, 99);
+    await tester.dragFrom(const Offset(350, 420), const Offset(100, -260));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(picture(99)).dx, greaterThan(-400));
+    expect(tester.getTopLeft(picture(99)).dy, lessThan(-100));
+    for (var i = 0; i < 5; i++) {
+      await tester.dragFrom(const Offset(350, 450), const Offset(0, -380));
+      await tester.pumpAndSettle();
+    }
+    expect(reader.currentPage, 100);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('条漫关闭预加载、连续远跳、双指缩放后单指继续拖动', (tester) async {
+    final requests = <int>[];
+    final reader = await openVertical(tester, ReaderDirection.ttb, requests);
+    expect(requests, [4]);
+    reader.jumpToPage(100);
+    reader.jumpToPage(20);
+    reader.jumpToPage(78);
+    await tester.pumpAndSettle();
+    expect(reader.currentPage, 78);
+    expect(requests.last, 78);
+    expect(tester.getTopLeft(picture(78)).dy, closeTo(0, 1));
+    final left = await tester.startGesture(const Offset(300, 300), pointer: 1);
+    final right = await tester.startGesture(const Offset(500, 300), pointer: 2);
+    for (var i = 0; i < 5; i++) {
+      await left.moveBy(const Offset(-20, 0));
+      await right.moveBy(const Offset(20, 0));
+      await tester.pump();
+    }
+    final after = tester.getTopLeft(picture(78));
+    expect(after.dx, lessThan(-200));
+    expect(after.dy, lessThan(-150));
+    await left.up();
+    await right.moveBy(const Offset(0, -10));
+    await tester.pump();
+    expect(tester.getTopLeft(picture(78)).dy, closeTo(after.dy, 12));
+    await right.moveBy(const Offset(0, -100));
+    await right.up();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(picture(78)).dy, closeTo(after.dy - 100, 12));
+    expect(reader.currentPage, 78);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 50));
+  });
+
+  testWidgets('竖向分页长图先滚动到底，再上划翻页，点按可直接翻页', (tester) async {
+    final reader = await openVertical(tester, ReaderDirection.ttbPaged, []);
+    await tester.dragFrom(const Offset(400, 440), const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(reader.currentPage, 4);
+    await tester.dragFrom(const Offset(400, 460), const Offset(0, -410));
+    await tester.pumpAndSettle();
+    expect(reader.currentPage, 5);
+    await tapAt(tester, const Offset(400, 440));
+    expect(reader.currentPage, 6);
+    await tapAt(tester, const Offset(400, 130));
+    expect(reader.currentPage, 5);
+    await tapAt(tester, const Offset(400, 300));
+    expect(reader.currentPage, 5);
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 50));
   });

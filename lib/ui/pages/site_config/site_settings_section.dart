@@ -117,6 +117,10 @@ class _SiteSettingsSectionState extends State<SiteSettingsSection> {
                 const SelectTileItem(value: null, title: _followGlobal),
                 SelectTileItem(value: ReaderDirection.ltr, title: strings.ltr),
                 SelectTileItem(value: ReaderDirection.rtl, title: strings.rtl),
+                SelectTileItem(
+                  value: ReaderDirection.ttbPaged,
+                  title: strings.ttbPaged,
+                ),
                 SelectTileItem(value: ReaderDirection.ttb, title: strings.ttb),
               ],
             ),

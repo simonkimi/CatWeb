@@ -7,6 +7,8 @@ import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.
 import 'package:catweb/ui/widgets/cupertino_progress_bar.dart';
 import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:provider/provider.dart';
 
 import 'image_actions.dart';
@@ -22,32 +24,40 @@ class ImageViewer extends StatelessWidget {
   const ImageViewer({
     super.key,
     required this.index,
-    this.vertical = false,
+    this.strip = false,
+    this.pagedVertical = false,
     ChildWidgetBuilder? imageWrapBuilder,
   }) : imageWrapBuilder = imageWrapBuilder ?? _defaultChildBuilder;
 
   final int index;
-  final bool vertical;
+  final bool strip;
+  final bool pagedVertical;
   final ChildWidgetBuilder imageWrapBuilder;
 
   @override
   Widget build(BuildContext context) {
     final loader = context.read<ReaderLoaderNotifier>();
     final state = context.select(
-      (ReaderLoaderNotifier notifier) => notifier.stateAt(index),
+      (ReaderLoaderNotifier notifier) => strip && !notifier.inStripWindow(index)
+          ? const ResourceSnapshot<ImageResult>.idle()
+          : notifier.stateAt(index),
     );
     final image = loader.imageAt(index);
     final source = loader.source;
     final repository = loader.session.repository;
     Widget placeholder(Widget child) {
-      if (!vertical) return child;
+      if (!strip) return child;
       final target = image == null ? source.itemAt(index)?.target : null;
       final direct = target is DirectImageTarget ? target.images.image : null;
-      final ratio = repository.aspectRatioFor(
-        image ?? direct,
-        source is PagedReaderSource ? source.endpoint.defaultAspectRatio : null,
-        variant: ImageResourceVariant.reader,
-      );
+      final ratio =
+          loader.ratios[index] ??
+          repository.aspectRatioFor(
+            image ?? direct,
+            source is PagedReaderSource
+                ? source.endpoint.defaultAspectRatio
+                : null,
+            variant: ImageResourceVariant.reader,
+          );
       return AspectRatio(
         aspectRatio: ratio,
         child: FittedBox(fit: BoxFit.scaleDown, child: child),
@@ -55,6 +65,7 @@ class ImageViewer extends StatelessWidget {
     }
 
     final child = switch (state) {
+      ResourceIdle<ImageResult>() when strip => placeholder(_buildIndexText()),
       ResourceIdle<ImageResult>() ||
       ResourceLoading<ImageResult>() => placeholder(_buildLoading()),
       ResourceFailure<ImageResult>(:final failure) => placeholder(
@@ -69,12 +80,27 @@ class ImageViewer extends StatelessWidget {
         ),
       ResourceSuccess<ImageResult>(:final value) => ImageLoader(
         repository: repository,
-        imageBuilder: vertical
+        imageBuilder: strip || pagedVertical
             ? (_, bytes) => FittedImage(
                 repository: repository,
                 model: value,
                 bytes: bytes,
                 readerFrame: placeholder,
+                readerImage: (ratio, child) {
+                  if (loader.imageAt(index) == value) {
+                    loader.ratios[index] = ratio;
+                  }
+                  if (!pagedVertical) {
+                    return AspectRatio(aspectRatio: ratio, child: child);
+                  }
+                  return LayoutBuilder(
+                    builder: (_, constraints) => _PagedImage(
+                      viewport: constraints.biggest,
+                      ratio: ratio,
+                      child: child,
+                    ),
+                  );
+                },
               )
             : null,
         model: value,
@@ -141,6 +167,45 @@ class ImageViewer extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: children,
+    );
+  }
+}
+
+class _PagedImage extends HookWidget {
+  const _PagedImage({
+    required this.viewport,
+    required this.ratio,
+    required this.child,
+  });
+
+  final Size viewport;
+  final double ratio;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = Size(viewport.width, viewport.width / ratio);
+    // PhotoView 用中心坐标判断翻页边界，长图的初始偏移对齐顶部。
+    final top = (size.height - viewport.height).clamp(0.0, size.height) / 2;
+    final controller = useMemoized(
+      () => PhotoViewController(initialPosition: Offset(0, top)),
+      [top],
+    );
+    useEffect(() => controller.dispose, [controller]);
+    return PhotoView.customChild(
+      key: ObjectKey(controller),
+      controller: controller,
+      // 让 PhotoView 的 originalSize 对应两倍适宽。
+      childSize: size * 2,
+      minScale: 0.5,
+      initialScale: 0.5,
+      maxScale: 2.5,
+      strictScale: true,
+      filterQuality: FilterQuality.none,
+      scaleStateCycle: (current) => current == PhotoViewScaleState.initial
+          ? PhotoViewScaleState.originalSize
+          : PhotoViewScaleState.initial,
+      child: child,
     );
   }
 }

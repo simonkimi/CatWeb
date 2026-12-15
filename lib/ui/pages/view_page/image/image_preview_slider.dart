@@ -10,6 +10,8 @@ import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'controller/reader_load_notifier.dart';
+
 class ImagePreviewSlider extends StatefulWidget {
   const ImagePreviewSlider({super.key});
 
@@ -232,7 +234,13 @@ class _PreviewBody extends StatelessWidget {
       listenable: reader,
       builder: (context, _) {
         final item = info.itemAt(index);
-        if (item == null) {
+        // 直连站点缩略图就是原图，避免预览条绕过条漫加载窗口。
+        if (item == null ||
+            (reader.layout.continuous &&
+                item.target is DirectImageTarget &&
+                !context.select(
+                  (ReaderLoaderNotifier loader) => loader.inStripWindow(index),
+                ))) {
           return Center(
             child: Text(
               '${index + 1}',

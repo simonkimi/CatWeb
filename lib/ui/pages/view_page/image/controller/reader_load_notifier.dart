@@ -16,6 +16,11 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:flutter/foundation.dart';
 
+typedef _StripDownload = ({
+  ImageResult image,
+  ResourceHandle<ImageResourceKey, Uint8List> handle,
+});
+
 /// 协调阅读页解析请求和预加载资源优先级的控制器。
 ///
 /// 可见页优先，移出窗口时取消未完成的解析，保留最近 100 项成功结果。
@@ -48,6 +53,36 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
   final Map<int, StreamSubscription<ResourceSnapshot<ReaderQualitySelector>>>
   _subscriptions = {};
   final Map<int, ResourceSnapshot<ImageResult>> _states = {};
+
+  // 跟随章节生命周期，滚出解析缓存后仍可按实测比例占位。
+  final ratios = <int, double>{};
+  final _downloads = <int, _StripDownload>{};
+  final _priorities = <int, int>{};
+
+  bool inStripWindow(int index) => _priorities.containsKey(index);
+
+  void _syncDownload(int index) {
+    final priority = _priorities[index];
+    final image = imageAt(index);
+    final old = _downloads[index];
+    if (priority == null ||
+        image == null ||
+        image.url?.trim().isNotEmpty != true) {
+      if (old != null) unawaited(_downloads.remove(index)!.handle.release());
+      return;
+    }
+    if (old != null && old.image == image) {
+      old.handle.reprioritize(priority);
+      return;
+    }
+    final handle = session.repository.acquire(
+      ImageResourceDescriptor.fromImage(image, ImageResourceVariant.reader),
+      variant: ImageResourceVariant.reader,
+      priority: priority,
+    );
+    _downloads[index] = (image: image, handle: handle);
+    if (old != null) unawaited(old.handle.release());
+  }
 
   final _inactive = <int>{};
   int _window = 0;
@@ -108,6 +143,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     if (_disposed || choice == null || !choice.canLoad(quality)) return;
     choice.selected = quality;
     _states[index] = ResourceSnapshot.success(choice.image);
+    _syncDownload(index);
     notifyListeners();
   }
 
@@ -134,7 +170,11 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     unawaited(_handles.remove(index)?.release());
   }
 
-  void _schedule(Set<int> requiredIndices, List<int> visible) {
+  void _schedule(Set<int> requiredIndices, List<int> visible, bool strip) {
+    _priorities.clear();
+    for (final index in _downloads.keys.toList()) {
+      if (!strip || !requiredIndices.contains(index)) _syncDownload(index);
+    }
     for (final index in _handles.keys.toList()) {
       if (requiredIndices.contains(index)) {
         _inactive.remove(index);
@@ -153,6 +193,10 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
           : target > visible.last
           ? target - visible.last
           : 0;
+      if (strip) {
+        _priorities[target] = priority;
+        _syncDownload(target);
+      }
       final existing = _handles[target];
       if (existing != null) {
         existing.reprioritize(priority);
@@ -164,6 +208,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
       _subscriptions[target] = handle.states.listen((state) {
         if (_disposed || _handles[target] != handle) return;
         _states[target] = _selectedState(state);
+        _syncDownload(target);
         notifyListeners();
       });
     }
@@ -188,21 +233,24 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
         snapshot.length,
       );
       if (visible.isEmpty) return;
-      if (lastVisible != null && layout.direction == ReaderDirection.ttb) {
+      if (lastVisible != null && layout.continuous) {
         for (var i = index + 1; i <= lastVisible && i < snapshot.length; i++) {
           visible.add(i);
         }
       }
       final requiredIndices = visible.toSet();
+      if (layout.continuous && preloadCount > 0 && visible.first > 0) {
+        requiredIndices.add(visible.first - 1);
+      }
       for (var distance = 1; distance <= preloadCount; distance++) {
-        final target = isForward
+        final target = layout.continuous || isForward
             ? visible.last + distance
             : visible.first - distance;
         if (target >= 0 && target < snapshot.length) {
           requiredIndices.add(target);
         }
       }
-      _schedule(requiredIndices, visible);
+      _schedule(requiredIndices, visible, layout.continuous);
       if (snapshot.indexed ||
           !snapshot.hasNext ||
           snapshot.failure != null ||
@@ -244,6 +292,9 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    for (final download in _downloads.values) {
+      unawaited(download.handle.release());
+    }
     for (final subscription in _subscriptions.values) {
       unawaited(subscription.cancel());
     }

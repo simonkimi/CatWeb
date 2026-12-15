@@ -24,6 +24,7 @@ class ReaderNotifier extends ChangeNotifier {
         ? 0
         : imageLoadNotifier.session.initialIndex.clamp(0, count - 1);
     layout = _settingsLayout();
+    if (layout.continuous) scrollAnchor.pinTarget();
     pageController = _controller();
     listPositionsListener.itemPositions.addListener(_syncCurrentPageFromList);
     _settings = Listenable.merge([
@@ -44,9 +45,10 @@ class ReaderNotifier extends ChangeNotifier {
       ItemPositionsListener.create();
   late final scrollAnchor = ReaderScrollAnchor(
     listPositionsListener,
+    keepFraction: true,
     // 仅图片重排时列表不会自动更新可见范围，需重新计算预加载窗口。
     onResize: () {
-      if (!_disposed && readerDirectory == ReaderDirection.ttb) {
+      if (!_disposed && layout.continuous) {
         notifyListeners();
       }
     },
@@ -72,7 +74,7 @@ class ReaderNotifier extends ChangeNotifier {
   bool get atStart => (_firstVisible ?? _displayIndex) == 0;
   bool get atEnd =>
       (snapshot.indexed || !snapshot.hasNext) &&
-      (readerDirectory == ReaderDirection.ttb
+      (layout.continuous
           ? (_lastVisible ?? currentPage) == count - 1
           : _displayIndex == displayPageCount - 1);
 
@@ -87,6 +89,7 @@ class ReaderNotifier extends ChangeNotifier {
     final next = _settingsLayout();
     if (layout.type != next.type || layout.direction != next.direction) {
       layout = next;
+      scrollAnchor.pinTarget();
       _firstVisible = _lastVisible = null;
       final old = pageController;
       pageController = _controller();
@@ -115,6 +118,7 @@ class ReaderNotifier extends ChangeNotifier {
       _select(index);
       pageController.jumpToPage(page);
     } else if (listController.isAttached) {
+      scrollAnchor.pinTarget();
       _firstVisible = _lastVisible = null;
       _select(index);
       listController.jumpTo(index: index);
@@ -122,7 +126,7 @@ class ReaderNotifier extends ChangeNotifier {
   }
 
   void _syncCurrentPageFromList() {
-    if (readerDirectory != ReaderDirection.ttb || !listController.isAttached) {
+    if (!layout.continuous || !listController.isAttached) {
       return;
     }
     final visible = listPositionsListener.itemPositions.value
