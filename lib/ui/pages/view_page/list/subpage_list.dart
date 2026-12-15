@@ -253,7 +253,15 @@ class SubPageListFragment extends HookWidget {
           context: notifier.requestContext,
           index: index,
         );
-        context.to(ImageReader(session: session));
+        context.to(
+          ImageReader(
+            session: session,
+            bookTitle: [
+              notifier.endpoint.name,
+              if (notifier.searchKeywords.isNotEmpty) notifier.searchKeywords,
+            ].join(' · '),
+          ),
+        );
       } on SiteRuntimeException catch (error) {
         BotToast.showText(text: error.message);
       }

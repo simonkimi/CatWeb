@@ -78,10 +78,12 @@ class ReaderNotifier extends ChangeNotifier {
           ? (_lastVisible ?? currentPage) == count - 1
           : _displayIndex == displayPageCount - 1);
 
-  ReaderLayout _settingsLayout() => ReaderLayout(
-    siteSettings.value.direction(settingService),
-    settingService.displayType.value,
-  );
+  ReaderLayout _settingsLayout() =>
+      imageLoadNotifier.session.savedLayout ??
+      ReaderLayout(
+        siteSettings.value.direction(settingService),
+        settingService.displayType.value,
+      );
   PageController _controller() =>
       PageController(initialPage: _displayIndex, keepPage: false);
 

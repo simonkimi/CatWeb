@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/env.dart';
 import 'package:catweb/utils/context_helper.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,7 +49,9 @@ class _ImageDarkMask extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final settings = context.read<SettingService>();
-    final siteSettings = context.read<SiteService>().siteSettings;
+    final siteSettings =
+        context.read<ValueNotifier<SiteSettings>?>() ??
+        context.read<SiteService>().siteSettings;
     return ListenableBuilder(
       listenable: Listenable.merge([
         settings.imageMaskInDarkMode,

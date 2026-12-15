@@ -50,6 +50,8 @@ final class MappedSitePageSource<P, T>
   final PagePayloadListener<P>? onPayload;
   final void Function(RequestContext)? onContext;
   final RequestContext _initialContext;
+  RequestContext get initialContext => _initialContext;
+  Map<String, Object?> get inputs => _inputs;
   Map<String, Object?> _inputs;
   final Map<PageCursor, RequestContext> _cursorContexts = {};
   final Map<PageCursor, int> _cursorStartIndices = {};
@@ -58,6 +60,9 @@ final class MappedSitePageSource<P, T>
   int? _pageCount;
   bool _refreshPending = false;
   bool _windowReset = false;
+  // After a variable-page jump the last visible index only counts the suffix.
+  bool _startsAtFirstPage = true;
+  bool get startsAtFirstPage => _startsAtFirstPage;
 
   @override
   MappedSitePageSource<P, T> fork() =>
@@ -68,6 +73,7 @@ final class MappedSitePageSource<P, T>
           context: _initialContext,
           inputs: _inputs,
         )
+        .._startsAtFirstPage = _startsAtFirstPage
         .._countPerPage = _countPerPage
         .._totalCount = _totalCount
         .._pageCount = _pageCount
@@ -124,6 +130,9 @@ final class MappedSitePageSource<P, T>
     final endpoint = executor.site.endpoint(endpointId);
     final resetWindow = _windowReset;
     if (request is InitialPageRequest || resetWindow) {
+      _startsAtFirstPage =
+          request is InitialPageRequest ||
+          (request is IndexedPageRequest && request.pageIndex == 0);
       _cursorContexts.clear();
       _cursorStartIndices.clear();
       _windowReset = false;

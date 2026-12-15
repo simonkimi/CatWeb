@@ -47,6 +47,11 @@ class SettingService {
         values: ReaderDisplayType.values,
         defaultValue: ReaderDisplayType.single,
       ),
+      cacheConcurrency = PrefValue.integer(
+        prefs: prefs,
+        key: 'cacheConcurrency',
+        defaultValue: 3,
+      ),
       concurrencyCount = PrefValue.integer(
         prefs: prefs,
         key: 'concurrencyCount',
@@ -85,6 +90,7 @@ class SettingService {
   final PrefValue<int> preloadCount;
   final PrefValue<ReaderDirection> readerDirectory;
   final PrefValue<ReaderDisplayType> displayType;
+  final PrefValue<int> cacheConcurrency;
   final PrefValue<int> concurrencyCount;
   final PrefValue<bool> protectCookie;
   final PrefValue<bool> blurWhenBackground;
@@ -101,6 +107,7 @@ class SettingService {
       preloadCount,
       readerDirectory,
       displayType,
+      cacheConcurrency,
       concurrencyCount,
       protectCookie,
       blurWhenBackground,

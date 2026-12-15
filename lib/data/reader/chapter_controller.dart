@@ -27,6 +27,8 @@ final class ChapterController {
   bool get hasPrevious => _index > 0;
   bool get hasNext =>
       outline.state.itemAt(_index + 1) != null || outline.state.hasNext;
+  int? get currentImageCount =>
+      (outline.state.itemAt(_index) as GalleryGroupModel?)?.imageCount;
   String get currentTitle => _title(_index);
   String _title(int index) {
     final item = outline.state.itemAt(index) as GalleryGroupModel?;

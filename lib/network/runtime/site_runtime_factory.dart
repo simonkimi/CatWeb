@@ -36,6 +36,7 @@ final class SiteRuntimeFactory {
     required ParserEngine parser,
     required EnvironmentStore environment,
     bool safeMode = false,
+    int? imageConcurrencyOverride,
   }) {
     final cache = cacheForSite(entity.uuid);
     final documentCacheOptions = applySiteCacheFlag(
@@ -47,6 +48,7 @@ final class SiteRuntimeFactory {
       definition.options,
     );
     final configuredConcurrency =
+        imageConcurrencyOverride ??
         SiteSettings.parse(entity.settings).concurrencyCount ??
         imageConcurrency();
     final storage = CookieJarStorage(entity.uuid, cookieJarDao);

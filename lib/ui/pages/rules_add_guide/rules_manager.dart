@@ -1,6 +1,7 @@
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/app.dart';
+import 'package:catweb/ui/pages/offline/offline_library.dart';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/database/database.dart';
@@ -83,6 +84,17 @@ class _SiteManagerList extends StatelessWidget {
                   child: const Icon(CupertinoIcons.square_arrow_down),
                 ),
                 CupertinoButton(
+                  onPressed: () => parentNavigator.to(const OfflineLibrary()),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(CupertinoIcons.tray_full),
+                      SizedBox(width: 4),
+                      Text('离线缓存', style: TextStyle(fontSize: 14)),
+                    ],
+                  ),
+                ),
+                CupertinoButton(
                   onPressed: () => context.to(const SettingsPage()),
                   child: const Icon(CupertinoIcons.settings),
                 ),
@@ -138,9 +150,7 @@ class _SiteManagerList extends StatelessWidget {
 
   CupertinoNavigationBar _buildAppbar() => CupertinoNavigationBar(
     padding: const EdgeInsetsDirectional.only(start: 10),
-    leading: CupertinoBackLeading(
-      onPressed: () => parentNavigator.pop(),
-    ),
+    leading: CupertinoBackLeading(onPressed: () => parentNavigator.pop()),
     middle: const Text('站点管理'),
     transitionBetweenRoutes: false,
   );

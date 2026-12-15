@@ -131,7 +131,7 @@ final class ImageRepository {
     this.authenticationIdentity,
     LoadFailureMapper failureMapper = const DefaultLoadFailureMapper(),
   }) {
-    _source = DioImageResourceSource(
+    final source = DioImageResourceSource(
       mirrors: mirrors,
       dio: dio,
       cacheOptions: cacheOptions,
@@ -139,8 +139,9 @@ final class ImageRepository {
         for (final rule in transformers) rule.id: ImageTransformer(rule),
       },
     );
+    _source = source;
     _loader = ResourceLoader<ImageResourceKey, Uint8List>(
-      source: _source,
+      source: source,
       maxConcurrency: maxConcurrency,
       retention: ResourceRetention.whileReferenced,
       failureMapper: failureMapper,
@@ -150,7 +151,20 @@ final class ImageRepository {
   final String siteId;
   final String processorIdentity;
   final String Function()? authenticationIdentity;
-  late final DioImageResourceSource _source;
+  ImageRepository.local(
+    this.siteId,
+    ResourceSource<ImageResourceKey, Uint8List> source,
+  ) : processorIdentity = '',
+      authenticationIdentity = null,
+      _source = null {
+    _loader = ResourceLoader(
+      source: source,
+      maxConcurrency: 3,
+      retention: ResourceRetention.whileReferenced,
+    );
+  }
+
+  late final DioImageResourceSource? _source;
   late final ResourceLoader<ImageResourceKey, Uint8List> _loader;
 
   // 同一条预览数据滚出屏幕后再创建组件，仍沿用首次排版的比例。
@@ -209,7 +223,7 @@ final class ImageRepository {
     ImageResourceVariant variant = ImageResourceVariant.preview,
   }) {
     final key = _keyFor(image, variant);
-    _source.refresh(key);
+    _source?.refresh(key);
     _loader.refresh(key);
   }
 
@@ -225,7 +239,7 @@ final class ImageRepository {
         : processorFingerprint([
             image.cacheIdentity,
             image.mirrorTemplate ?? image.uri.toString(),
-            _source.transformers[image.transformerId]?.fingerprint,
+            _source?.transformers[image.transformerId]?.fingerprint,
           ]),
     variant: variant,
     transformerId: image.transformerId,

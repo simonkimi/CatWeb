@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:catweb/data/controller/settings.dart';
-import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
@@ -141,20 +140,14 @@ class _ImagePreviewSliderState extends State<ImagePreviewSlider> {
 
   @override
   Widget build(BuildContext context) {
-    final settingService = context.read<SettingService>();
-    final siteSettings = context.read<SiteService>().siteSettings;
     final info = _reader.imageLoadNotifier.source;
 
     return SizedBox(
       height: ImagePreviewSlider.barHeight,
       child: ListenableBuilder(
-        listenable: Listenable.merge([
-          settingService.readerDirectory,
-          siteSettings,
-          _reader,
-        ]),
+        listenable: _reader,
         builder: (context, _) {
-          final direction = siteSettings.value.direction(settingService);
+          final direction = _reader.readerDirectory;
           return ScrollConfiguration(
             behavior: ScrollConfiguration.of(context)
                 .copyWith(scrollbars: false),

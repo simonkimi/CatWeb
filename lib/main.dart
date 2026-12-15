@@ -9,6 +9,7 @@ import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
 import 'package:catweb/data/media/image_save_backend.dart';
 import 'package:catweb/data/media/image_save_service.dart';
+import 'package:catweb/data/offline/offline_cache_service.dart';
 import 'package:catweb/data/repositories/site_repository.dart';
 import 'package:catweb/env.dart';
 import 'package:catweb/i18n.dart';
@@ -20,6 +21,7 @@ import 'package:catweb/ui/theme/themes.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:get_it/get_it.dart';
+import 'package:path/path.dart' as p;
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -73,6 +75,20 @@ Future<void> initializeApp() async {
     dispose: (service) => service.dispose(),
   );
   await _services.allReady();
+  final cache = OfflineCacheService(
+    _services.get<DbService>().offline,
+    _services.get<SiteService>(),
+    p.join(
+      await _services.get<GlobalService>().getDocumentDir(),
+      'offline_cache',
+    ),
+    notify: (message) => BotToast.showText(text: message),
+  );
+  await cache.init();
+  _services.registerSingleton<OfflineCacheService>(
+    cache,
+    dispose: (service) => service.dispose(),
+  );
   final imageSaveBackend = createImageSaveBackend();
   _services.registerSingleton<ImageSaveBackend>(imageSaveBackend);
   _services.registerSingleton(
@@ -171,6 +187,7 @@ class MyApp extends HookWidget {
 
     return MultiProvider(
       providers: [
+        Provider.value(value: _services.get<OfflineCacheService>()),
         Provider.value(value: setting),
         Provider.value(value: siteService),
         Provider.value(value: dbService),

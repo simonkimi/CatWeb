@@ -5,6 +5,7 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/app.dart';
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/controller/site.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:catweb/data/reader/chapter_controller.dart';
 import 'package:catweb/data/reader/reader_session.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
@@ -17,6 +18,7 @@ import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:provider/provider.dart';
 
+import '../../offline/cache_button.dart';
 import 'controller/image_read_notifier.dart';
 import 'controller/reader_load_notifier.dart';
 import 'image_preview_slider.dart';
@@ -26,7 +28,8 @@ import 'image_zoom.dart';
 import 'strip_reader.dart';
 
 class ImageReader extends HookWidget {
-  const ImageReader({super.key, required this.session});
+  const ImageReader({super.key, required this.session, this.bookTitle});
+  final String? bookTitle;
   final ReaderSession session;
 
   @override
@@ -38,7 +41,10 @@ class ImageReader extends HookWidget {
     );
     useStream(session.chapters?.changes);
     final settingService = context.read<SettingService>();
-    final siteSettings = context.read<SiteService>().siteSettings;
+    final offlineSettings = useValueNotifier(SiteSettings.empty);
+    final siteSettings = session.offline
+        ? offlineSettings
+        : context.read<SiteService>().siteSettings;
     final hideToolbarAniController = useAnimationController(
       duration: const Duration(milliseconds: 200),
       initialValue: 1,
@@ -70,6 +76,9 @@ class ImageReader extends HookWidget {
     return MultiProvider(
       key: ObjectKey(session.source),
       providers: [
+        ListenableProvider<ValueNotifier<SiteSettings>>.value(
+          value: siteSettings,
+        ),
         ChangeNotifierProvider(
           create: (_) => ReaderLoaderNotifier(
             session: session,
@@ -103,7 +112,7 @@ class ImageReader extends HookWidget {
           backgroundColor: FixColor.navigationBarBackground.darkColor,
           leading: const CupertinoBackLeading(color: CupertinoColors.white),
           middle: const _ReaderChapterTitle(),
-          trailing: _ImageReaderTrailing(),
+          trailing: session.offline ? null : _ImageReaderTrailing(bookTitle),
         ),
       ),
       backgroundColor: CupertinoColors.darkBackgroundGray,
@@ -130,7 +139,14 @@ class _ReaderChapterTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final reader = context.watch<ReaderNotifier>();
     final controller = reader.chapters;
-    if (controller == null) return const SizedBox.shrink();
+    if (controller == null) {
+      return Text(
+        reader.imageLoadNotifier.session.title ?? '',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: CupertinoColors.white),
+      );
+    }
     final title = controller.currentTitle;
     return CupertinoButton(
       padding: EdgeInsets.zero,
@@ -220,7 +236,8 @@ class _ChapterNavigation extends HookWidget {
 }
 
 class _ImageReaderTrailing extends HookWidget {
-  const _ImageReaderTrailing();
+  const _ImageReaderTrailing(this.bookTitle);
+  final String? bookTitle;
 
   @override
   Widget build(BuildContext context) {
@@ -235,6 +252,7 @@ class _ImageReaderTrailing extends HookWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        CacheButton(bookTitle: bookTitle),
         switch (readerDirectory) {
           ReaderDirection.ttb || ReaderDirection.ttbPaged => const SizedBox(),
           ReaderDirection.ltr || ReaderDirection.rtl => CupertinoButton(

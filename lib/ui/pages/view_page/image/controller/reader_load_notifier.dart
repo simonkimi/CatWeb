@@ -222,10 +222,12 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
   }) async {
     if (_disposed) return;
     final generation = ++_window;
-    final layout = ReaderLayout(
-      siteSettings.value.direction(settingService),
-      settingService.displayType.value,
-    );
+    final layout =
+        session.savedLayout ??
+        ReaderLayout(
+          siteSettings.value.direction(settingService),
+          settingService.displayType.value,
+        );
     while (!_disposed && generation == _window) {
       final snapshot = source.snapshot;
       final visible = layout.imageIndicesOf(
@@ -370,8 +372,12 @@ final class _ReaderImageSource
     }
     final override = _refresh.remove(index);
     final refreshing = override != null;
-    final result = await ImageResolver(session.executor)
-        .resolve(item.target, cancellation, refresh: refreshing);
+    final result = switch (item.target) {
+      DirectImageTarget(:final images) when session.offline => images,
+      final target => await ImageResolver(
+        session.executor!,
+      ).resolve(target, cancellation, refresh: refreshing),
+    };
     cancellation.throwIfCancelled();
     final choice = ReaderQualitySelector(result, override ?? quality());
     final selected = choice.image;

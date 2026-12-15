@@ -32,7 +32,7 @@ class ImageActions extends StatefulWidget {
     super.key,
     required this.child,
     required this.index,
-    required this.onRefresh,
+    this.onRefresh,
     this.onLoadLarger,
     this.onLoadOriginal,
     this.bytes,
@@ -42,7 +42,7 @@ class ImageActions extends StatefulWidget {
 
   final Widget child;
   final int index;
-  final VoidCallback onRefresh;
+  final VoidCallback? onRefresh;
   final VoidCallback? onLoadLarger;
   final VoidCallback? onLoadOriginal;
   final Uint8List? bytes;
@@ -92,7 +92,8 @@ class _ImageActionsState extends State<ImageActions> {
         context: context,
         cancelText: '取消',
         items: [
-          const SelectTileItem(title: '刷新', value: _ImageAction.refresh),
+          if (refresh != null)
+            const SelectTileItem(title: '刷新', value: _ImageAction.refresh),
           if (larger != null)
             const SelectTileItem(title: '加载大图', value: _ImageAction.larger),
           if (original != null)
@@ -104,7 +105,7 @@ class _ImageActionsState extends State<ImageActions> {
       if (!mounted) return;
       switch (action) {
         case _ImageAction.refresh:
-          refresh();
+          refresh?.call();
         case _ImageAction.larger:
           larger?.call();
         case _ImageAction.original:

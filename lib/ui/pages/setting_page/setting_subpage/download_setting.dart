@@ -66,6 +66,19 @@ class _DownloadSettingPageState extends State<DownloadSettingPage>
           title: '下载',
           children: [
             CupertinoListSection.insetGrouped(
+              header: const SettingGroupTitle('离线缓存'),
+              hasLeading: false,
+              footer: const Text('每个站点独立限制同时下载的图片数，同站点的所有缓存任务共享此数量。'),
+              children: [
+                SettingSelectionTile.number(
+                  title: '同时缓存数量',
+                  previousPageTitle: '下载',
+                  value: controller.settings.cacheConcurrency,
+                  items: [for (var i = 1; i <= 10; i++) i],
+                ),
+              ],
+            ),
+            CupertinoListSection.insetGrouped(
               header: const SettingGroupTitle('图片保存'),
               hasLeading: false,
               children: [

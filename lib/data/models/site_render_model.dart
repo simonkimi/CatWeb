@@ -27,7 +27,7 @@ final class SiteRenderConfigModel {
        favicon = dbEntity.favicon.isNotEmpty
            ? ValueNotifier<Uint8List?>(dbEntity.favicon)
            : ValueNotifier<Uint8List?>(null) {
-    final environment = _decodeEnvironment(dbEntity.env);
+    final environment = decodeEnvironment(dbEntity.env);
     _environment = PersistentEnvironmentStore(
       initial: environment,
       persist: (values) async {
@@ -90,7 +90,7 @@ final class SiteRenderConfigModel {
     favicon.dispose();
   }
 
-  static Map<String, Object?> _decodeEnvironment(String source) {
+  static Map<String, Object?> decodeEnvironment(String source) {
     try {
       final decoded = jsonDecode(source);
       if (decoded is Map &&

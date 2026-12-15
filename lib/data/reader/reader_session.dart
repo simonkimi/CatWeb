@@ -9,6 +9,7 @@ import '../site_runtime/site_definition.dart';
 import '../site_runtime/site_executor.dart';
 import '../site_runtime/site_page_source.dart';
 import 'chapter_controller.dart';
+import 'reader_layout.dart';
 import 'reader_source.dart';
 
 /// 路由拥有分页窗口，站点拥有执行器和图片仓库。
@@ -16,22 +17,43 @@ final class ReaderSession {
   ReaderSession({
     required ReaderSource initialSource,
     required this.initialIndex,
-    required this.executor,
+    required SiteExecutor this.executor,
     required this.repository,
-  }) : _source = initialSource,
+  }) : savedLayout = null,
+       title = null,
+       _source = initialSource,
        chapters = null;
   ReaderSession._chapter(this.executor, this.repository, this.chapters)
-    : _source = null,
+    : savedLayout = null,
+      title = null,
+      _source = null,
       initialIndex = 0;
 
   final ChapterController? chapters;
   final ReaderSource? _source;
   ReaderSource get source => chapters?.source ?? _source!;
   final int initialIndex;
-  final SiteExecutor executor;
+  final SiteExecutor? executor;
+  final ReaderLayout? savedLayout;
+  final String? title;
+  bool get offline => savedLayout != null;
+
+  ReaderSession.offline({
+    required ReaderSource initialSource,
+    required this.repository,
+    required ReaderLayout layout,
+    required this.title,
+  }) : _source = initialSource,
+       initialIndex = 0,
+       chapters = null,
+       executor = null,
+       savedLayout = layout;
   final ImageRepository repository;
 
-  Future<void> dispose() => chapters?.dispose() ?? source.dispose();
+  Future<void> dispose() async {
+    await (chapters?.dispose() ?? source.dispose());
+    if (offline) await repository.dispose();
+  }
 }
 
 final class ReaderSessionFactory {

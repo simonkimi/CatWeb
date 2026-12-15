@@ -12,7 +12,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:uuid/uuid.dart';
 
 import 'daos/cookie_jar_dao.dart';
+import 'daos/offline_cache_dao.dart';
 import 'daos/web_dao.dart';
+import 'tables/offline_cache.dart';
 
 part 'database.g.dart';
 
@@ -28,7 +30,7 @@ DynamicLibrary openOnWindows() {
 }
 
 /// 开发期换库用。改这个数字会打开一个新的 sqlite 文件。
-const databaseFileVersion = 6;
+const databaseFileVersion = 7;
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
@@ -43,8 +45,14 @@ LazyDatabase _openConnection() {
 }
 
 @DriftDatabase(
-  tables: [WebTable, ReaderHistoryTable, CookieJarTable],
-  daos: [WebDao, ReaderHistoryDao, CookieJarDao],
+  tables: [
+    WebTable,
+    ReaderHistoryTable,
+    CookieJarTable,
+    OfflineCacheTable,
+    OfflineCacheImageTable,
+  ],
+  daos: [WebDao, ReaderHistoryDao, CookieJarDao, OfflineCacheDao],
 )
 class AppDataBase extends _$AppDataBase {
   AppDataBase() : super(_openConnection());

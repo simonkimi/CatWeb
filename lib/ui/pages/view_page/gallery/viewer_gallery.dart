@@ -562,9 +562,16 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
         await session.dispose();
         return;
       }
-      await Navigator.of(
-        context,
-      ).push(CupertinoPageRoute(builder: (_) => ImageReader(session: session)));
+      await Navigator.of(context).push(
+        CupertinoPageRoute(
+          builder: (_) => ImageReader(
+            session: session,
+            bookTitle:
+                notifier.firstPage?.pageData.title?.display() ??
+                widget.endpoint.name,
+          ),
+        ),
+      );
     } on SiteRuntimeException catch (error) {
       if (mounted) BotToast.showText(text: error.message);
     } finally {

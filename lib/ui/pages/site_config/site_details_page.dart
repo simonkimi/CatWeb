@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/app.dart';
+import 'package:catweb/data/offline/offline_cache_service.dart';
 import 'package:catweb/data/cache/site_cache.dart';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/global.dart';
@@ -311,6 +312,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
       );
       if (confirmed != true || !mounted) return;
       final dictionaries = context.read<GlobalService>().dictionaries;
+      await context.read<OfflineCacheService>().stopSite(site.uuid);
       await dictionaries.remove(site.uuid);
       if (!mounted) return;
       await context.read<DbService>().webDao.remove(site);
@@ -394,7 +396,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
     final confirmed = await showCupertinoConfirmDialog(
       context: context,
       title: '清除所有缓存',
-      content: '清除本站点的图片和文档缓存？',
+      content: '清除本站点的图片和文档缓存？已保存的离线缓存会保留。',
       confineText: '清除',
       confineTextColor: CupertinoColors.systemRed.resolveFrom(context),
     );

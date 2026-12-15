@@ -108,14 +108,17 @@ class ImageViewer extends StatelessWidget {
         enableHero: false,
         innerImageBuilder: imageWrapBuilder,
         loadingBuilder: (_, progress) => placeholder(_buildLoading(progress)),
-        errorBuilder: (_, error, retry) =>
-            placeholder(_buildError(error, retry)),
+        errorBuilder: (_, error, retry) => placeholder(
+          loader.session.offline
+              ? _offlineMissing(retry)
+              : _buildError(error, retry),
+        ),
       ),
     };
     return ImageActions(
       index: index,
       loadImage: () => loader.loadImage(index, image: image),
-      onRefresh: () => loader.refresh(index),
+      onRefresh: loader.session.offline ? null : () => loader.refresh(index),
       onLoadLarger: loader.canLoadQuality(index, ImageQuality.larger)
           ? () => loader.loadQuality(index, ImageQuality.larger)
           : null,
@@ -125,6 +128,20 @@ class ImageViewer extends StatelessWidget {
       child: child,
     );
   }
+
+  Widget _offlineMissing(VoidCallback retry) => Center(
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _buildIndexText(),
+        const Text(
+          '图片尚未缓存或文件缺失',
+          style: TextStyle(color: CupertinoColors.white),
+        ),
+        CupertinoButton(onPressed: retry, child: const Text('重新读取')),
+      ],
+    ),
+  );
 
   Widget _buildError(Object? error, VoidCallback retry) {
     return _buildCenterColumn([
