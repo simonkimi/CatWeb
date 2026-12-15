@@ -243,6 +243,63 @@ return {selected,toast:'ok'};''';
     );
 
     test(
+      'gallery similar button searches the original cleaned title',
+      () async {
+        final s = session('return {};');
+        final similar = s.site
+            .endpoint('eh-gallery')
+            .actionBindings
+            .singleWhere((binding) => binding.actionId == 'eh-similar-search');
+        expect(similar.trigger, ActionTrigger.galleryButton);
+        expect(s.site.actions[similar.actionId]!.title, '类似画廊');
+        for (final raw in [
+          '[Group] Original Title (Series) {Translated}',
+          '  Original   Title  ',
+          'Original "Title"',
+        ]) {
+          final result = await s.actions.runAction(
+            ActionRequest(
+              endpointId: 'eh-gallery',
+              binding: similar,
+              context: RequestContext({
+                'idCode': 'old',
+                'page': 4,
+                'search': 'old',
+              }),
+              selected: false,
+              page: {
+                'title': {'rawValue': raw, 'displayValue': '译名'},
+              },
+            ),
+            CancellationScope(),
+          );
+          expect(result.destination!.endpoint.id, 'eh-home');
+          expect(result.destination!.context.variables, {
+            'search': 'title:"Original Title"',
+          });
+        }
+        for (final raw in ['', '[Group] (Series) {Translated}']) {
+          await expectLater(
+            s.actions.runAction(
+              ActionRequest(
+                endpointId: 'eh-gallery',
+                binding: similar,
+                context: RequestContext({}),
+                selected: false,
+                page: {
+                  'title': {'rawValue': raw},
+                },
+              ),
+              CancellationScope(),
+            ),
+            throwsA(isA<SiteRuntimeException>()),
+          );
+        }
+        expect(calls, isEmpty);
+      },
+    );
+
+    test(
       'uploader searches use the raw name, independent of the current gallery',
       () async {
         final site = session('return {};');

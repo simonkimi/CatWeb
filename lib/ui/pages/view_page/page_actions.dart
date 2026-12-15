@@ -10,6 +10,7 @@ import 'package:catweb/utils/icons.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
+import 'gallery/gallery_action_bar.dart';
 import 'viewer_subpage_scaffold.dart';
 
 /// Route-local overrides survive recycling a card, but do not retain unloaded pages.
@@ -92,13 +93,13 @@ class _PageActionsState extends State<PageActions> {
     }
   }
 
-  Widget _icon(ActionBinding b) {
+  Widget _icon(ActionBinding b, {double size = 20}) {
     if (_busy.contains(b.actionId)) return const CupertinoActivityIndicator();
     final rule = _rule(b);
     final name = _selected(b) && rule.selectedIcon.isNotEmpty
         ? rule.selectedIcon
         : rule.icon;
-    return Icon(cupertinoIcons[name] ?? CupertinoIcons.bolt, size: 20);
+    return Icon(cupertinoIcons[name] ?? CupertinoIcons.bolt, size: size);
   }
 
   Future<void> _run(ActionBinding binding) async {
@@ -206,37 +207,28 @@ class _PageActionsState extends State<PageActions> {
 
   Widget _button(ActionBinding binding, {bool label = false}) {
     final title = _title(binding);
+    final onPressed = _busy.contains(binding.actionId)
+        ? null
+        : () => _run(binding);
+    if (label) {
+      return GalleryActionButton(
+        title: title,
+        icon: _icon(binding, size: 24),
+        selected: _selected(binding),
+        onPressed: onPressed,
+      );
+    }
     return Semantics(
       selected: _selected(binding),
-      label: label ? null : title,
+      label: title,
       child: CupertinoButton(
         minimumSize: const Size(36, 36),
-        padding: EdgeInsets.symmetric(horizontal: label ? 10 : 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         foregroundColor: widget.trigger == ActionTrigger.readerToolbar
             ? CupertinoColors.white
             : CupertinoTheme.of(context).primaryColor,
-        color: label
-            ? CupertinoColors.tertiarySystemFill.resolveFrom(context)
-            : null,
-        onPressed: _busy.contains(binding.actionId)
-            ? null
-            : () => _run(binding),
-        child: label
-            ? Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _icon(binding),
-                  const SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      title,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 15),
-                    ),
-                  ),
-                ],
-              )
-            : _icon(binding),
+        onPressed: onPressed,
+        child: _icon(binding),
       ),
     );
   }
@@ -246,16 +238,13 @@ class _PageActionsState extends State<PageActions> {
     final bindings = widget.endpoint.actionBindings
         .where((b) => b.trigger == widget.trigger)
         .toList();
-    if (bindings.isEmpty) return widget.child ?? const SizedBox.shrink();
+    if (bindings.isEmpty) {
+      return widget.child ?? const SizedBox.shrink();
+    }
     switch (widget.trigger) {
       case ActionTrigger.galleryButton:
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            children: [for (final b in bindings) _button(b, label: true)],
-          ),
+        return GalleryActionBar(
+          children: [for (final b in bindings) _button(b, label: true)],
         );
       case ActionTrigger.userTap:
       case ActionTrigger.tagTap:

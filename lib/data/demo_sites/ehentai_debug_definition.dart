@@ -103,7 +103,7 @@ SiteDefinition buildEhentaiDebugDefinition(String id) => SiteDefinition(
     namespace: 'https://github.com/simonkimi',
     author: 'simonkimi',
     baseUrl: 'https://e-hentai.org/',
-    version: '1.1.2',
+    version: '1.1.3',
     description: 'E-Hentai 调试模板',
     supportUrl: 'https://github.com/simonkimi/catweb/issues',
   ),
@@ -145,6 +145,18 @@ if (!name) return {};
 return {search: {endpointId: 'eh-home', query: 'uploader:"' + name + '"'}};''',
     ),
     _ehFavoriteAction,
+    ActionRule(
+      id: 'eh-similar-search',
+      title: '类似画廊',
+      icon: 'search',
+      script: r'''
+const raw = $event.page?.title?.rawValue?.trim();
+if (!raw) return {error: '画廊标题为空'};
+const title = raw.replace(/\[.*?\]|\(.*?\)|\{.*?\}/g, '')
+  .replace(/"/g, ' ').replace(/\s+/g, ' ').trim();
+if (!title) return {error: '未找到可搜索的画廊标题'};
+return {search: {endpointId: 'eh-home', query: 'title:"' + title + '"'}};''',
+    ),
   ],
   parsers: [
     commonRule,
@@ -406,6 +418,10 @@ return raw;
           actionId: 'eh-favorite',
           trigger: ActionTrigger.galleryButton,
           selectedVariable: 'extra:ehFavorited',
+        ),
+        ActionBinding(
+          actionId: 'eh-similar-search',
+          trigger: ActionTrigger.galleryButton,
         ),
       ],
       name: '画廊',

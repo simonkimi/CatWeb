@@ -21,6 +21,7 @@ import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
 import 'package:catweb/src/rust/models/runtime.dart' as native;
+import 'package:catweb/ui/pages/view_page/gallery/gallery_action_bar.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
 import 'package:catweb/ui/pages/view_page/image/image_viewer.dart';
@@ -79,7 +80,14 @@ void main() {
         if (data is native.ParserScalar_String) {
           final event = jsonDecode(data.field0) as Map<String, dynamic>;
           events.add(event);
-          if (chooseFolder && event['choice'] == null) {
+          if (event['actionId'] == 'similar') {
+            result = {
+              'search': {
+                'endpointId': 'normal',
+                'query': event['page']['title']['rawValue'],
+              },
+            };
+          } else if (chooseFolder && event['choice'] == null) {
             result = {
               'select': {
                 'title': '选择收藏夹',
@@ -151,6 +159,12 @@ void main() {
       ),
       actions: const [
         ActionRule(
+          id: 'similar',
+          title: '类似画廊',
+          icon: 'search',
+          script: 'return {};',
+        ),
+        ActionRule(
           id: 'fav',
           title: '收藏',
           selectedTitle: r'${js:folder??已收藏}',
@@ -166,6 +180,10 @@ void main() {
           source: EndpointSource.script(source: 'detail'),
           config: EndpointConfig.gallery(pagination: PaginationRule.none()),
           actionBindings: [
+            ActionBinding(
+              actionId: 'similar',
+              trigger: ActionTrigger.galleryButton,
+            ),
             ActionBinding(
               actionId: 'fav',
               trigger: ActionTrigger.galleryButton,
@@ -250,6 +268,32 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('稍后阅读'), findsOneWidget);
+      expect(find.text('类似画廊'), findsOneWidget);
+      final bar = find.byType(GalleryActionBar);
+      expect(bar, findsOneWidget);
+      for (final title in ['类似画廊', '稍后阅读']) {
+        expect(
+          find.descendant(of: bar, matching: find.text(title)),
+          findsOneWidget,
+        );
+      }
+      expect(find.descendant(of: bar, matching: find.text('阅读')), findsNothing);
+      final read = tester.getRect(find.text('阅读'));
+      final similar = tester.getRect(find.text('类似画廊'));
+      expect(read.bottom, lessThan(tester.getTopLeft(bar).dy));
+      expect(tester.getSize(bar).height, lessThanOrEqualTo(84));
+      expect(
+        tester.getCenter(find.byIcon(CupertinoIcons.search)).dy,
+        lessThan(similar.top),
+      );
+      await tester.tap(find.text('类似画廊'));
+      await tester.pumpAndSettle();
+      expect(events.single['trigger'], 'galleryButton');
+      expect(find.text('结果画廊标题'), findsOneWidget);
+      await tester.tap(find.byType(CupertinoBackLeading));
+      await tester.pumpAndSettle();
+      expect(find.text('稍后阅读'), findsOneWidget);
+      events.clear();
       await tester.tap(find.text('稍后阅读'));
       await tester.tap(find.text('稍后阅读'));
       await tester.pump();
@@ -259,6 +303,11 @@ void main() {
       gate.complete();
       await tester.pumpAndSettle();
       expect(find.text('收藏'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.text('译名'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(find.text('译名'));
       await tester.pumpAndSettle();
       expect(events.last['tag']['source'], 'badges');
@@ -268,7 +317,7 @@ void main() {
       expect(find.text('收藏'), findsOneWidget);
       expect(find.text('上传用户'), findsNWidgets(2));
       for (final user in [find.text('上传用户').first, find.text('上传用户').last]) {
-        await tester.ensureVisible(user);
+        await Scrollable.ensureVisible(tester.element(user), alignment: 0.5);
         await tester.pumpAndSettle();
         await tester.tap(user);
         await tester.pumpAndSettle();
@@ -286,6 +335,27 @@ void main() {
       await db.close();
     },
   );
+
+  testWidgets('gallery without custom actions retains header reading button', (
+    tester,
+  ) async {
+    await setupSite();
+    await tester.pumpWidget(
+      app(
+        ViewerPage(
+          endpoint: website.endpoint('detail').copyWith(actionBindings: []),
+          website: website,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(GalleryActionBar), findsNothing);
+    expect(find.byType(GalleryActionButton), findsNothing);
+    expect(find.text('阅读'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await sites.dispose();
+    await db.close();
+  });
 
   testWidgets(
     'dismiss selection without submitting, resume once after choosing',
