@@ -83,7 +83,7 @@ return {
 | `url` | 无用户名密码的绝对 `http` 或 `https`。改完仍检查安全域名 |
 | `method` | `GET`、`POST`、`PUT`、`DELETE`、`PATCH`、`HEAD`、`OPTIONS` |
 
-未知的顶层键会失败。`Host`、`Content-Length`、`Transfer-Encoding`、`Connection` 由程序维护。`Content-Length` 会按最终 body 重算。body 先带上默认 `Content-Type`，再应用 headers，最后应用 cookies。
+未知的顶层键会失败。`Content-Length`、`Transfer-Encoding`、`Connection` 由程序维护。`Content-Length` 会按最终 body 重算。`Host` 可以改，也可用 `null` 删除；它只改发出的 HTTP 头，连接地址和 TLS SNI 仍由 URL 决定。body 先带上默认 `Content-Type`，再应用 headers，最后应用 cookies。
 
 校验成功后先提交 `$var`，再发外层请求。失败不提交，持久化失败也不发送。页面请求和页面脚本里的请求共享当前操作的变量。图片请求只读站点的 `scope` 和 `global`。取消之后，没完成的处理结果不再提交。
 

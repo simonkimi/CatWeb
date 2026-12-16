@@ -68,7 +68,9 @@ fn strict_output_validation_and_runtime_budget() {
         "return Promise.resolve({});",
         "return [];",
         "return {headers:{X:4}};",
-        "return {headers:{Host:'other'}};",
+        "return {headers:{'content-length':'1'}};",
+        "return {headers:{'transfer-encoding':'chunked'}};",
+        "return {headers:{connection:'close'}};",
         "return {headers:{'X-Test':'bad\\r\\n'}};",
         "return {cookies:[{name:'a',value:'x;y'}]};",
         "return {method:'CONNECT'};",
@@ -140,6 +142,8 @@ fn aes_vectors_and_encoding_roundtrip() {
 fn request_headers_are_immutable_and_safety_is_rechecked() {
     let out = run("$request.headers.fake='x'; return null;").unwrap();
     assert!(!out.request.headers.contains_key("fake"));
+    let host = run("return {headers:{Host:'other.example'}};").unwrap();
+    assert_eq!(host.request.headers["host"], "other.example");
     let err = run_request_processor(
         "return {url:'https://other.test/x'};",
         request(),

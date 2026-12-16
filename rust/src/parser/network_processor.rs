@@ -252,7 +252,7 @@ fn apply_header_patch(
         let key = k.to_ascii_lowercase();
         if matches!(
             key.as_str(),
-            "host" | "content-length" | "transfer-encoding" | "connection"
+            "content-length" | "transfer-encoding" | "connection"
         ) {
             return Err(js_err("transport header is read-only"));
         }
