@@ -222,11 +222,22 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
 
   Widget _valueTile(String label, String value) {
     return CupertinoListTile(
-      title: Text(label),
-      additionalInfo: Text(
-        value.trim(),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
+      title: Row(
+        children: [
+          Text(label),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value.trim(),
+              textAlign: TextAlign.end,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
