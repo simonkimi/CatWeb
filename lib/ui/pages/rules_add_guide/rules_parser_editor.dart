@@ -180,42 +180,53 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
             hasLeading: false,
             header: SettingGroupTitle(section.title),
             children: [
-              for (final field in section.fields) ...[
-                _SelectorTile(
-                  title: field.label,
-                  selector:
-                      parser.config.selectors[field.key] ??
-                      const SelectorRule(),
-                  onlySelector: field.onlySelector,
-                  onChanged: (value) => _updateSelector(field.key, value),
-                ),
-                if (field.key.endsWith('.processingContext'))
-                  _transformTile(
-                    field.key.substring(0, field.key.lastIndexOf('.')),
+              for (final field in section.fields)
+                switch (field) {
+                  _SelectorField() => _SelectorTile(
+                    title: field.label,
+                    selector:
+                        parser.config.selectors[field.key] ??
+                        const SelectorRule(),
+                    onlySelector: field.onlySelector,
+                    onChanged: (value) => _updateSelector(field.key, value),
                   ),
-              ],
+                  _ImageGroup() => _imageTile(field),
+                },
             ],
           ),
       ],
     );
   }
 
-  Widget _transformTile(String group) => ImageTransformTile(
-    rules: widget.transformers.values.toList(),
-    id: parser.config.imageTransforms[group],
-    onChanged: (rule) => setState(() {
-      final bindings = {...parser.config.imageTransforms};
-      if (rule == null) {
-        bindings.remove(group);
-      } else {
-        widget.transformers[rule.id] = rule;
-        bindings[group] = rule.id;
-      }
-      parser = parser.copyWith(
-        config: parser.config.copyWith(imageTransforms: bindings),
-      );
-    }),
-  );
+  Widget _imageTile(_ImageGroup group) {
+    final config = parser.config;
+    final url = config.selectors[group.urlKey] ?? const SelectorRule();
+    final configured =
+        config.imageTransforms.containsKey(group.key) ||
+        group.fields.any(
+          (field) => config.selectors[field.key]?.isEmpty == false,
+        );
+    return _SummaryTile(
+      title: group.label,
+      summary: !url.isEmpty
+          ? _selectorSummary(url)
+          : configured
+          ? '已设置'
+          : '未设置',
+      isEmpty: !configured,
+      onTap: () => Navigator.of(context).push<void>(
+        CupertinoPageRoute(
+          builder: (_) => _ImageSettingsPage(
+            group: group,
+            initialConfig: config,
+            transformers: widget.transformers,
+            onChanged: (value) =>
+                setState(() => parser = parser.copyWith(config: value)),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _buildExtras() {
     final extras = parser.config.extras;
@@ -317,6 +328,79 @@ class _ParserEditorPageState extends State<_ParserEditorPage> {
   }
 }
 
+class _ImageSettingsPage extends StatefulWidget {
+  const _ImageSettingsPage({
+    required this.group,
+    required this.initialConfig,
+    required this.transformers,
+    required this.onChanged,
+  });
+
+  final _ImageGroup group;
+  final ParserConfig initialConfig;
+  final Map<String, ImageTransformerRule> transformers;
+  final ValueChanged<ParserConfig> onChanged;
+
+  @override
+  State<_ImageSettingsPage> createState() => _ImageSettingsPageState();
+}
+
+class _ImageSettingsPageState extends State<_ImageSettingsPage> {
+  late ParserConfig config = widget.initialConfig;
+
+  void update(ParserConfig next) {
+    setState(() => config = next);
+    widget.onChanged(next);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final group = widget.group;
+    final transformers = widget.transformers;
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground,
+      navigationBar: CupertinoNavigationBar(middle: Text(group.label)),
+      child: SafeArea(
+        child: ListView(
+          children: [
+            CupertinoListSection.insetGrouped(
+              hasLeading: false,
+              children: [
+                for (final field in group.fields)
+                  _SelectorTile(
+                    title: field.label,
+                    selector:
+                        config.selectors[field.key] ?? const SelectorRule(),
+                    onlySelector: false,
+                    onChanged: (value) => update(
+                      config.copyWith(
+                        selectors: {...config.selectors, field.key: value},
+                      ),
+                    ),
+                  ),
+                ImageTransformTile(
+                  rules: transformers.values.toList(),
+                  id: config.imageTransforms[group.key],
+                  onChanged: (rule) {
+                    final bindings = {...config.imageTransforms};
+                    if (rule == null) {
+                      bindings.remove(group.key);
+                    } else {
+                      transformers[rule.id] = rule;
+                      bindings[group.key] = rule.id;
+                    }
+                    update(config.copyWith(imageTransforms: bindings));
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class _SelectorTile extends StatelessWidget {
   const _SelectorTile({
     required this.title,
@@ -332,23 +416,10 @@ class _SelectorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final summary = _selectorSummary(selector);
-    return CupertinoListTile.notched(
-      title: Text(title),
-      additionalInfo: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 180),
-        child: Text(
-          summary,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: TextStyle(
-            color: selector.isEmpty
-                ? CupertinoColors.tertiaryLabel.resolveFrom(context)
-                : CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
-        ),
-      ),
-      trailing: const CupertinoListTileChevron(),
+    return _SummaryTile(
+      title: title,
+      summary: _selectorSummary(selector),
+      isEmpty: selector.isEmpty,
       onTap: () async {
         final result = await showCupertinoModalSheet<SelectorRule>(
           context: context,
@@ -360,6 +431,42 @@ class _SelectorTile extends StatelessWidget {
         );
         if (result != null) onChanged(result);
       },
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  const _SummaryTile({
+    required this.title,
+    required this.summary,
+    required this.isEmpty,
+    required this.onTap,
+  });
+
+  final String title;
+  final String summary;
+  final bool isEmpty;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoListTile.notched(
+      title: Text(title),
+      additionalInfo: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 180),
+        child: Text(
+          summary,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            color: isEmpty
+                ? CupertinoColors.tertiaryLabel.resolveFrom(context)
+                : CupertinoColors.secondaryLabel.resolveFrom(context),
+          ),
+        ),
+      ),
+      trailing: const CupertinoListTileChevron(),
+      onTap: onTap,
     );
   }
 }
@@ -726,14 +833,36 @@ class _SelectorSection {
   const _SelectorSection(this.title, this.fields);
 
   final String title;
-  final List<_SelectorField> fields;
+  final List<_ParserField> fields;
 }
 
-class _SelectorField {
-  const _SelectorField(this.key, this.label, {this.onlySelector = false});
+sealed class _ParserField {
+  const _ParserField(this.key, this.label);
 
   final String key;
   final String label;
+}
+
+class _ImageGroup extends _ParserField {
+  const _ImageGroup(super.key, super.label);
+
+  String get urlKey => '$key.url';
+
+  List<_SelectorField> get fields => [
+    _SelectorField(urlKey, '地址'),
+    if (key != ParserSelectorKey.preview)
+      _SelectorField('$key.cacheKey', '缓存键'),
+    _SelectorField('$key.width', '宽度'),
+    _SelectorField('$key.height', '高度'),
+    _SelectorField('$key.x', 'X 偏移'),
+    _SelectorField('$key.y', 'Y 偏移'),
+    _SelectorField('$key.processingContext', '图片处理参数'),
+  ];
+}
+
+class _SelectorField extends _ParserField {
+  const _SelectorField(super.key, super.label, {this.onlySelector = false});
+
   final bool onlySelector;
 }
 
@@ -761,14 +890,7 @@ const _listSections = [
     _SelectorField(ParserSelectorKey.rating, '评分'),
     _SelectorField(ParserSelectorKey.imageCount, '面数'),
     _SelectorField(ParserSelectorKey.language, '语言'),
-  ]),
-  _SelectorSection('封面设置', [
-    _SelectorField(ParserSelectorKey.previewUrl, '封面地址'),
-    _SelectorField(ParserSelectorKey.previewWidth, '封面宽度'),
-    _SelectorField(ParserSelectorKey.previewHeight, '封面高度'),
-    _SelectorField(ParserSelectorKey.previewX, '封面 X 偏移'),
-    _SelectorField(ParserSelectorKey.previewY, '封面 Y 偏移'),
-    _SelectorField(ParserSelectorKey.previewProcessingContext, '图片处理参数'),
+    _ImageGroup(ParserSelectorKey.preview, '封面'),
   ]),
   _SelectorSection('标签', [
     _SelectorField(ParserSelectorKey.tag, '标签选择器', onlySelector: true),
@@ -805,15 +927,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.imageCount, '图片数量'),
     _SelectorField(ParserSelectorKey.pageCount, '总页数'),
     _SelectorField(ParserSelectorKey.countPerPage, '每页图片数'),
-  ]),
-  _SelectorSection('封面', [
-    _SelectorField(ParserSelectorKey.coverUrl, '封面图片'),
-    _SelectorField(ParserSelectorKey.coverCacheKey, '封面缓存键'),
-    _SelectorField(ParserSelectorKey.coverWidth, '封面宽度'),
-    _SelectorField(ParserSelectorKey.coverHeight, '封面高度'),
-    _SelectorField(ParserSelectorKey.coverX, '封面 X 偏移'),
-    _SelectorField(ParserSelectorKey.coverY, '封面 Y 偏移'),
-    _SelectorField(ParserSelectorKey.coverProcessingContext, '图片处理参数'),
+    _ImageGroup(ParserSelectorKey.cover, '封面'),
   ]),
   _SelectorSection('标签', [
     _SelectorField(ParserSelectorKey.tag, '标签选择器', onlySelector: true),
@@ -833,13 +947,7 @@ const _gallerySections = [
     _SelectorField(ParserSelectorKey.commentUsername, '用户名'),
     _SelectorField(ParserSelectorKey.commentTime, '评论时间'),
     _SelectorField(ParserSelectorKey.commentScore, '评论评分'),
-    _SelectorField(ParserSelectorKey.commentAvatarUrl, '评论头像'),
-    _SelectorField(ParserSelectorKey.commentAvatarCacheKey, '头像缓存键'),
-    _SelectorField(ParserSelectorKey.commentAvatarWidth, '头像宽度'),
-    _SelectorField(ParserSelectorKey.commentAvatarHeight, '头像高度'),
-    _SelectorField(ParserSelectorKey.commentAvatarX, '头像 X 偏移'),
-    _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
-    _SelectorField(ParserSelectorKey.commentAvatarProcessingContext, '图片处理参数'),
+    _ImageGroup('comment.avatar', '评论头像'),
   ]),
   _SelectorSection('缩略图', [
     _SelectorField(ParserSelectorKey.thumbnail, '缩略图选择器', onlySelector: true),
@@ -849,13 +957,7 @@ const _gallerySections = [
       '传给子页面的数据',
       onlySelector: true,
     ),
-    _SelectorField(ParserSelectorKey.thumbnailUrl, '缩略图地址'),
-    _SelectorField(ParserSelectorKey.thumbnailCacheKey, '缩略图缓存键'),
-    _SelectorField(ParserSelectorKey.thumbnailWidth, '缩略图宽度'),
-    _SelectorField(ParserSelectorKey.thumbnailHeight, '缩略图高度'),
-    _SelectorField(ParserSelectorKey.thumbnailX, '缩略图 X 偏移'),
-    _SelectorField(ParserSelectorKey.thumbnailY, '缩略图 Y 偏移'),
-    _SelectorField(ParserSelectorKey.thumbnailProcessingContext, '图片处理参数'),
+    _ImageGroup(ParserSelectorKey.thumbnail, '缩略图设置'),
   ]),
   _SelectorSection('章节', [
     _SelectorField(ParserSelectorKey.group, '章节选择器', onlySelector: true),
@@ -867,13 +969,7 @@ const _gallerySections = [
       '传给子页面的数据',
       onlySelector: true,
     ),
-    _SelectorField(ParserSelectorKey.groupUrl, '章节封面'),
-    _SelectorField(ParserSelectorKey.groupCacheKey, '封面缓存键'),
-    _SelectorField(ParserSelectorKey.groupWidth, '封面宽度'),
-    _SelectorField(ParserSelectorKey.groupHeight, '封面高度'),
-    _SelectorField(ParserSelectorKey.groupX, '封面 X 偏移'),
-    _SelectorField(ParserSelectorKey.groupY, '封面 Y 偏移'),
-    _SelectorField(ParserSelectorKey.groupProcessingContext, '图片处理参数'),
+    _ImageGroup(ParserSelectorKey.group, '章节封面'),
   ]),
   _SelectorSection('元数据', [
     _SelectorField(ParserSelectorKey.nextPage, '下一页'),
@@ -883,32 +979,10 @@ const _gallerySections = [
 ];
 
 const _readerSections = [
-  _SelectorSection('图片', [
-    _SelectorField(ParserSelectorKey.imageUrl, '图片地址'),
-    _SelectorField(ParserSelectorKey.imageCacheKey, '图片缓存键'),
-    _SelectorField(ParserSelectorKey.imageWidth, '图片宽度'),
-    _SelectorField(ParserSelectorKey.imageHeight, '图片高度'),
-    _SelectorField(ParserSelectorKey.imageX, '图片 X 偏移'),
-    _SelectorField(ParserSelectorKey.imageY, '图片 Y 偏移'),
-    _SelectorField(ParserSelectorKey.imageProcessingContext, '图片处理参数'),
-  ]),
-  _SelectorSection('大图', [
-    _SelectorField(ParserSelectorKey.largerImageUrl, '大图地址'),
-    _SelectorField(ParserSelectorKey.largerImageCacheKey, '大图缓存键'),
-    _SelectorField(ParserSelectorKey.largerImageWidth, '大图宽度'),
-    _SelectorField(ParserSelectorKey.largerImageHeight, '大图高度'),
-    _SelectorField(ParserSelectorKey.largerImageX, '大图 X 偏移'),
-    _SelectorField(ParserSelectorKey.largerImageY, '大图 Y 偏移'),
-    _SelectorField(ParserSelectorKey.largerImageProcessingContext, '图片处理参数'),
-  ]),
-  _SelectorSection('原图', [
-    _SelectorField(ParserSelectorKey.rawImageUrl, '原图地址'),
-    _SelectorField(ParserSelectorKey.rawImageCacheKey, '原图缓存键'),
-    _SelectorField(ParserSelectorKey.rawImageWidth, '原图宽度'),
-    _SelectorField(ParserSelectorKey.rawImageHeight, '原图高度'),
-    _SelectorField(ParserSelectorKey.rawImageX, '原图 X 偏移'),
-    _SelectorField(ParserSelectorKey.rawImageY, '原图 Y 偏移'),
-    _SelectorField(ParserSelectorKey.rawImageProcessingContext, '图片处理参数'),
+  _SelectorSection('图片设置', [
+    _ImageGroup(ParserSelectorKey.image, '图片'),
+    _ImageGroup(ParserSelectorKey.largerImage, '大图'),
+    _ImageGroup(ParserSelectorKey.rawImage, '原图'),
   ]),
   _SelectorSection('图片信息', [
     _SelectorField(ParserSelectorKey.rating, '级别'),
@@ -934,13 +1008,7 @@ const _readerSections = [
     _SelectorField(ParserSelectorKey.commentUsername, '用户名'),
     _SelectorField(ParserSelectorKey.commentTime, '评论时间'),
     _SelectorField(ParserSelectorKey.commentScore, '评论评分'),
-    _SelectorField(ParserSelectorKey.commentAvatarUrl, '评论头像'),
-    _SelectorField(ParserSelectorKey.commentAvatarCacheKey, '头像缓存键'),
-    _SelectorField(ParserSelectorKey.commentAvatarWidth, '头像宽度'),
-    _SelectorField(ParserSelectorKey.commentAvatarHeight, '头像高度'),
-    _SelectorField(ParserSelectorKey.commentAvatarX, '头像 X 偏移'),
-    _SelectorField(ParserSelectorKey.commentAvatarY, '头像 Y 偏移'),
-    _SelectorField(ParserSelectorKey.commentAvatarProcessingContext, '图片处理参数'),
+    _ImageGroup('comment.avatar', '评论头像'),
   ]),
   _SelectorSection('标志位', [
     _SelectorField(ParserSelectorKey.success, '请求成功'),
