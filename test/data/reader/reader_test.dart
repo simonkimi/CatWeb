@@ -50,6 +50,7 @@ class _Executor implements SiteExecutor {
   @override
   final site = const SiteCompiler().compile(buildJmcomicDefinition('test'));
   final calls = <String>[];
+  final results = <String, ImageReaderResult>{};
   Completer<void>? block;
   @override
   Future<ExecutionResult<T>> execute<T>(
@@ -82,11 +83,13 @@ class _Executor implements SiteExecutor {
         envs: [],
         errors: [],
       ),
-      _ => ImageReaderResult(
-        image: ImageResult(url: 'https://test/$id'),
-        envs: [],
-        errors: [],
-      ),
+      _ =>
+        results[id] ??
+            ImageReaderResult(
+              image: ImageResult(url: 'https://test/$id'),
+              envs: [],
+              errors: [],
+            ),
     };
     return ExecutionResult(
       data: data as T,
@@ -460,8 +463,9 @@ void main() {
   Future<ReaderNotifier> openReader(
     WidgetTester tester,
     ReaderDirection direction,
-    List<int> requests,
-  ) async {
+    List<int> requests, {
+    bool parsed = false,
+  }) async {
     settings.readerDirectory.value = direction;
     final bytes = Uint8List.fromList(voidImageData);
     dio.interceptors.add(
@@ -483,6 +487,7 @@ void main() {
         for (int i = 0; i < 120; i++)
           GalleryItemModel(
             DetailPreviewItem(
+              target: parsed ? '$i' : null,
               previewImage: ImageResult(url: 'https://test/$i'),
             ),
           ),
@@ -492,7 +497,14 @@ void main() {
     final session = ReaderSession(
       initialSource: PagedReaderSource(
         pages,
-        executor.site.endpoint('jm-reader'),
+        parsed
+            ? const EndpointRule(
+                id: 'reader',
+                name: 'reader',
+                source: EndpointSource.script(source: 'return {};'),
+                config: EndpointConfig.reader(),
+              )
+            : executor.site.endpoint('jm-reader'),
         RequestContext(),
       ),
       initialIndex: 4,
@@ -522,6 +534,91 @@ void main() {
     await tester.pump(const Duration(milliseconds: 350));
     await tester.pumpAndSettle();
   }
+
+  testWidgets('图片信息使用当前页的解析结果，空页隐藏入口', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(360, 740);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    executor.results['4'] = const ImageReaderResult(
+      image: ImageResult(url: 'https://test/4'),
+      rating: StringResult(rawValue: 'safe', displayValue: '普通'),
+      score: 0,
+      source: StringResult(rawValue: '画廊'),
+      uploadTime: StringResult(rawValue: '昨天'),
+      badges: [
+        TagResult(
+          text: StringResult(rawValue: '精选'),
+          color: '#123abc',
+        ),
+      ],
+      tags: [
+        TagResult(
+          text: StringResult(rawValue: '猫'),
+          category: StringResult(rawValue: 'animal', displayValue: '动物'),
+        ),
+      ],
+      comments: [
+        CommentResult(),
+        CommentResult(
+          username: StringResult(rawValue: '小明'),
+          time: StringResult(rawValue: '今天'),
+          score: StringResult(rawValue: '+2'),
+          content: StringResult(rawValue: '好看'),
+        ),
+      ],
+      envs: [],
+      errors: [],
+    );
+    executor.results['5'] = const ImageReaderResult(
+      image: ImageResult(url: 'https://test/5'),
+      score: 4.5,
+      envs: [],
+      errors: [],
+    );
+    final reader = await openReader(
+      tester,
+      ReaderDirection.ltr,
+      [],
+      parsed: true,
+    );
+    await tapAt(tester, const Offset(180, 370));
+    final button = find.byIcon(CupertinoIcons.info_circle);
+    final calls = executor.calls.length;
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    for (final label in [
+      '图片信息',
+      '普通',
+      '0',
+      '画廊',
+      '昨天',
+      '精选',
+      '动物',
+      '猫',
+      '评论（1）',
+      '小明',
+      '今天',
+      '+2',
+    ]) {
+      expect(find.text(label), findsOneWidget);
+    }
+    expect(executor.calls, hasLength(calls));
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    reader.jumpToPage(5);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('4.5'), findsOneWidget);
+    expect(find.text('标签'), findsNothing);
+    await tester.tap(find.text('完成'));
+    await tester.pumpAndSettle();
+    reader.jumpToPage(6);
+    await tester.pumpAndSettle();
+    expect(button, findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
 
   for (final direction in [ReaderDirection.ltr, ReaderDirection.rtl]) {
     testWidgets('拖动预览只读直连图，取消保留正文，松手按方向跳页 $direction', (tester) async {

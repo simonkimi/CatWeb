@@ -15,6 +15,7 @@ import '../../../offline/cache_button.dart';
 import '../../page_actions.dart';
 import '../controller/image_read_notifier.dart';
 import '../controller/reader_load_notifier.dart';
+import 'reader_info_sheet.dart';
 
 class ReaderChapterTitle extends StatelessWidget {
   const ReaderChapterTitle({super.key});
@@ -106,6 +107,7 @@ class ReaderTopBarActions extends StatelessWidget {
           color: CupertinoColors.white,
         ),
       ),
+      if (!preview && !offline) const ReaderInfoButton(),
       if (!preview && !offline) _ImageReaderTrailing(bookTitle),
     ],
   );
