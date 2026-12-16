@@ -16,14 +16,14 @@ import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:flutter/foundation.dart';
 
-typedef _StripDownload = ({
+typedef _ReaderDownload = ({
   ImageResult image,
   ResourceHandle<ImageResourceKey, Uint8List> handle,
 });
 
 /// 协调阅读页解析请求和预加载资源优先级的控制器。
 ///
-/// 可见页优先，移出窗口时取消未完成的解析，保留最近 100 项成功结果。
+/// 可见页优先，窗口内提前下载正文图，移出窗口时释放下载并保留最近 100 项解析结果。
 final class ReaderLoaderNotifier extends ChangeNotifier {
   ReaderLoaderNotifier({
     required this.session,
@@ -56,7 +56,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
 
   // 跟随章节生命周期，滚出解析缓存后仍可按实测比例占位。
   final ratios = <int, double>{};
-  final _downloads = <int, _StripDownload>{};
+  final _downloads = <int, _ReaderDownload>{};
   final _priorities = <int, int>{};
 
   bool inStripWindow(int index) => _priorities.containsKey(index);
@@ -170,10 +170,10 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
     unawaited(_handles.remove(index)?.release());
   }
 
-  void _schedule(Set<int> requiredIndices, List<int> visible, bool strip) {
+  void _schedule(Set<int> requiredIndices, List<int> visible) {
     _priorities.clear();
     for (final index in _downloads.keys.toList()) {
-      if (!strip || !requiredIndices.contains(index)) _syncDownload(index);
+      if (!requiredIndices.contains(index)) _syncDownload(index);
     }
     for (final index in _handles.keys.toList()) {
       if (requiredIndices.contains(index)) {
@@ -193,10 +193,9 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
           : target > visible.last
           ? target - visible.last
           : 0;
-      if (strip) {
-        _priorities[target] = priority;
-        _syncDownload(target);
-      }
+      // 所有布局都持有窗口内的正文图；翻页时保留重叠下载，供 ImageLoader 直接复用。
+      _priorities[target] = priority;
+      _syncDownload(target);
       final existing = _handles[target];
       if (existing != null) {
         existing.reprioritize(priority);
@@ -252,7 +251,7 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
           requiredIndices.add(target);
         }
       }
-      _schedule(requiredIndices, visible, layout.continuous);
+      _schedule(requiredIndices, visible);
       if (snapshot.indexed ||
           !snapshot.hasNext ||
           snapshot.failure != null ||

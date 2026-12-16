@@ -22,6 +22,7 @@ import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/data/site_runtime/site_executor.dart';
 import 'package:catweb/data/site_runtime/site_page_source.dart';
+import 'package:catweb/network/runtime/processor_request_metadata.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
@@ -465,13 +466,18 @@ void main() {
     ReaderDirection direction,
     List<int> requests, {
     bool parsed = false,
+    List<int>? readerRequests,
   }) async {
     settings.readerDirectory.value = direction;
     final bytes = Uint8List.fromList(voidImageData);
     dio.interceptors.add(
       InterceptorsWrapper(
         onRequest: (options, handler) {
-          requests.add(int.parse(options.uri.pathSegments.last));
+          final index = int.parse(options.uri.pathSegments.last);
+          requests.add(index);
+          if (options.extra[processorVariantKey] == 'reader') {
+            readerRequests?.add(index);
+          }
           handler.resolve(
             Response<Uint8List>(
               requestOptions: options,
@@ -666,6 +672,52 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+  for (final direction in [
+    ReaderDirection.ltr,
+    ReaderDirection.rtl,
+    ReaderDirection.ttbPaged,
+  ]) {
+    testWidgets('分页提前下载正文图，翻页复用，关闭预加载释放窗口 $direction', (tester) async {
+      site.siteSettings.value = const SiteSettings(preloadCount: 3);
+      final requests = <int>[];
+      final reader = await openReader(
+        tester,
+        direction,
+        [],
+        parsed: true,
+        readerRequests: requests,
+      );
+      bool loaded(int index) => repository.isLoaded(
+        ImageResourceDescriptor.fromImage(
+          reader.imageLoadNotifier.imageAt(index)!,
+          ImageResourceVariant.reader,
+        ),
+        ImageResourceVariant.reader,
+      );
+
+      expect(reader.currentPage, 4);
+      expect(requests, [4, 5, 6, 7]);
+      for (var i = 4; i <= 7; i++) {
+        expect(loaded(i), isTrue, reason: '第 ${i + 1} 张正文图应在翻页前下载完成');
+      }
+
+      reader.jumpToPage(5);
+      await tester.pumpAndSettle();
+      expect(reader.currentPage, 5);
+      expect(requests, [4, 5, 6, 7, 8]);
+
+      site.siteSettings.value = const SiteSettings(preloadCount: 0);
+      await tester.pumpAndSettle();
+      expect(loaded(5), isTrue);
+      for (var i = 6; i <= 8; i++) {
+        expect(loaded(i), isFalse, reason: '关闭预加载后应释放窗口外的正文图');
+      }
+      expect(requests, [4, 5, 6, 7, 8]);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 50));
+    });
+  }
+
   testWidgets('条漫远跳仅预取上一张和下方窗口，点按保留倍率，拖动跨图', (tester) async {
     site.siteSettings.value = const SiteSettings(preloadCount: 3);
     final requests = <int>[];
