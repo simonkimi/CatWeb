@@ -1,3 +1,5 @@
+import 'preview_window.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -9,17 +11,17 @@ import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'controller/reader_load_notifier.dart';
+import '../controller/reader_load_notifier.dart';
 
 class ImagePreviewSlider extends StatefulWidget {
   const ImagePreviewSlider({super.key});
 
-  static const barHeight = 50.0;
-  static const gap = 2.0;
+  static const barHeight = 66.0;
+  static const gap = 4.0;
 
   /// 必须是整数。百万级 itemCount 乘上 32.9 这类小数后，总长度不再是 itemExtent 的整数倍，
   /// 固定长度列表会在调试模式里断言失败。
-  static const itemExtent = 33.0;
+  static const itemExtent = 48.0;
 
   @override
   State<ImagePreviewSlider> createState() => _ImagePreviewSliderState();
@@ -182,16 +184,20 @@ class _PreviewThumb extends StatelessWidget {
           selector: (_, notifier) => notifier.currentPage == index,
           builder: (context, selected, child) {
             return DecoratedBox(
+              position: DecorationPosition.foreground,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(3),
+                borderRadius: BorderRadius.circular(5),
                 border: selected
-                    ? Border.all(color: CupertinoColors.white)
+                    ? Border.all(color: CupertinoColors.white, width: 2)
                     : null,
               ),
               child: child,
             );
           },
-          child: _PreviewBody(index: index, reader: reader),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(5),
+            child: _PreviewBody(index: index, reader: reader),
+          ),
         ),
       ),
     );
@@ -245,35 +251,5 @@ class _PreviewBody extends StatelessWidget {
         );
       },
     );
-  }
-}
-
-Future<void> loadPreviewWindow(
-  ReaderSource info,
-  int start,
-  int end,
-  int current,
-  bool Function() active,
-) async {
-  for (final index in _windowOrder(start, end, current)) {
-    if (!active() || info.snapshot.failure != null) {
-      return;
-    }
-    await info.ensureIndex(index);
-  }
-}
-
-Iterable<int> _windowOrder(int start, int end, int current) sync* {
-  if (current >= start && current < end) {
-    for (var index = current; index < end; index++) {
-      yield index;
-    }
-    for (var index = current - 1; index >= start; index--) {
-      yield index;
-    }
-    return;
-  }
-  for (var index = start; index < end; index++) {
-    yield index;
   }
 }

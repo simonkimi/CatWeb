@@ -1,4 +1,4 @@
-import 'package:catweb/ui/pages/view_page/image/reader_scroll_anchor.dart';
+import 'package:catweb/ui/pages/view_page/image/layout/reader_scroll_anchor.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';

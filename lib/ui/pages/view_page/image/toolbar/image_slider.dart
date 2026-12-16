@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
+import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:provider/provider.dart';
 
 class CupertinoImageSlider extends HookWidget {
-  const CupertinoImageSlider({super.key});
+  const CupertinoImageSlider({super.key, required this.onScrub});
+  final void Function(int? index, double fraction, String caption) onScrub;
 
   @override
   Widget build(BuildContext context) {
@@ -14,6 +16,7 @@ class CupertinoImageSlider extends HookWidget {
     final changeValue = useState(0);
     final ReaderNotifier controller = context.watch();
 
+    final reverse = controller.readerDirectory == ReaderDirection.rtl;
     final pageCount = controller.count;
     final snapshot = controller.snapshot;
     final total = snapshot.totalCount;
@@ -29,7 +32,10 @@ class CupertinoImageSlider extends HookWidget {
 
     int indexFor(double next) {
       if (pageCount <= 1) return 0;
-      return (next * (pageCount - 1)).round().clamp(0, pageCount - 1).toInt();
+      return ((reverse ? 1 - next : next) * (pageCount - 1))
+          .round()
+          .clamp(0, pageCount - 1)
+          .toInt();
     }
 
     return Padding(
@@ -64,19 +70,29 @@ class CupertinoImageSlider extends HookWidget {
           ),
           const SizedBox(height: 2),
           _ReaderScrubber(
-            fraction: fraction,
+            fraction: reverse ? 1 - fraction : fraction,
+            reverse: reverse,
             enabled: pageCount > 1,
             onPreview: (value) {
               changeValue.value = indexFor(value);
               isChanging.value = true;
+              onScrub(
+                changeValue.value,
+                value,
+                '${_grouped(changeValue.value + 1)} / $label',
+              );
             },
             onCommit: (value) {
               final index = indexFor(value);
               changeValue.value = index;
+              onScrub(null, 0, '');
               controller.jumpToPage(index);
               isChanging.value = false;
             },
-            onCancel: () => isChanging.value = false,
+            onCancel: () {
+              isChanging.value = false;
+              onScrub(null, 0, '');
+            },
           ),
         ],
       ),
@@ -97,6 +113,7 @@ String _grouped(int value) {
 class _ReaderScrubber extends StatefulWidget {
   const _ReaderScrubber({
     required this.fraction,
+    required this.reverse,
     required this.enabled,
     required this.onPreview,
     required this.onCommit,
@@ -104,6 +121,7 @@ class _ReaderScrubber extends StatefulWidget {
   });
 
   final double fraction;
+  final bool reverse;
   final bool enabled;
   final ValueChanged<double> onPreview;
   final ValueChanged<double> onCommit;
@@ -121,6 +139,8 @@ class _ReaderScrubberState extends State<_ReaderScrubber> {
   static const _motion = Duration(milliseconds: 180);
 
   var _pressed = false;
+  // 已被识别的拖动收到 PointerCancel 时也可能回调 onHorizontalDragEnd。
+  bool _cancelled = false;
   var _latest = 0.0;
 
   @override
@@ -155,9 +175,19 @@ class _ReaderScrubberState extends State<_ReaderScrubber> {
         final width = constraints.maxWidth;
         final left = math.max(0.0, width - _slot) * fraction;
         return Listener(
-          onPointerDown: widget.enabled ? (_) => _setPressed(true) : null,
+          onPointerDown: widget.enabled
+              ? (_) {
+                  _cancelled = false;
+                  _setPressed(true);
+                }
+              : null,
           onPointerUp: widget.enabled ? (_) => _setPressed(false) : null,
-          onPointerCancel: widget.enabled ? (_) => _setPressed(false) : null,
+          onPointerCancel: widget.enabled
+              ? (_) {
+                  _cancelled = true;
+                  _setPressed(false);
+                }
+              : null,
           child: MouseRegion(
             cursor: !widget.enabled
                 ? SystemMouseCursors.basic
@@ -172,7 +202,6 @@ class _ReaderScrubberState extends State<_ReaderScrubber> {
                         details.localPosition.dx,
                         width,
                       );
-                      _preview(value);
                       widget.onCommit(value);
                     }
                   : null,
@@ -185,7 +214,13 @@ class _ReaderScrubberState extends State<_ReaderScrubber> {
                         _preview(_fractionAt(details.localPosition.dx, width))
                   : null,
               onHorizontalDragEnd: widget.enabled
-                  ? (_) => widget.onCommit(_latest)
+                  ? (_) {
+                      if (_cancelled) {
+                        widget.onCancel();
+                      } else {
+                        widget.onCommit(_latest);
+                      }
+                    }
                   : null,
               onHorizontalDragCancel: widget.enabled
                   ? () => widget.onCancel()
@@ -208,8 +243,15 @@ class _ReaderScrubberState extends State<_ReaderScrubber> {
                       height: _maxTrack,
                       child: Center(
                         child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: _bar(left + _slot / 2, track, true),
+                          alignment: widget.reverse
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft,
+                          child: _bar(
+                            (widget.reverse ? width - left - _slot : left) +
+                                _slot / 2,
+                            track,
+                            true,
+                          ),
                         ),
                       ),
                     ),

@@ -208,6 +208,10 @@ final class ImageRepository {
     }
   }
 
+  /// 只查询内存中已完成的图片，不调度磁盘或网络请求。
+  bool isLoaded(ImageResourceDescriptor image, ImageResourceVariant variant) =>
+      _loader.stateOf(_keyFor(image, variant)) is ResourceSuccess<Uint8List>;
+
   /// 获取图片资源；返回的 handle 必须由调用方释放。
   ResourceHandle<ImageResourceKey, Uint8List> acquire(
     ImageResourceDescriptor image, {

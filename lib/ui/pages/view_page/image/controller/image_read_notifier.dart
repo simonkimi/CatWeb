@@ -11,7 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-import '../reader_scroll_anchor.dart';
+import '../layout/reader_scroll_anchor.dart';
 import 'reader_load_notifier.dart';
 
 class ReaderNotifier extends ChangeNotifier {

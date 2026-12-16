@@ -25,6 +25,8 @@ import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/image_read_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/controller/reader_load_notifier.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
+import 'package:catweb/ui/pages/view_page/image/toolbar/image_slider.dart';
+import 'package:catweb/ui/pages/view_page/image/preview/scrub_preview.dart';
 import 'package:catweb/ui/pages/view_page/image/image_viewer.dart';
 import 'package:catweb/ui/widgets/image_loader.dart';
 import 'package:catweb/ui/widgets/list_extended_card.dart';
@@ -455,7 +457,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 50));
   });
 
-  Future<ReaderNotifier> openVertical(
+  Future<ReaderNotifier> openReader(
     WidgetTester tester,
     ReaderDirection direction,
     List<int> requests,
@@ -521,10 +523,56 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final direction in [ReaderDirection.ltr, ReaderDirection.rtl]) {
+    testWidgets('拖动预览只读直连图，取消保留正文，松手按方向跳页 $direction', (tester) async {
+      final rtl = direction == ReaderDirection.rtl;
+      final size = rtl ? const Size(780, 390) : const Size(390, 780);
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final requests = <int>[];
+      final reader = await openReader(tester, direction, requests);
+      await tapAt(tester, size.center(Offset.zero));
+      final slider = find.byType(CupertinoImageSlider);
+      final rect = tester.getRect(slider);
+      expect(rect.bottom, lessThanOrEqualTo(size.height));
+      final point = Offset(rect.center.dx, rect.bottom - 15);
+      final end = Offset(rect.right - 2, point.dy);
+      final start = reader.currentPage;
+      final before = requests.length;
+      final drag = await tester.startGesture(point);
+      await drag.moveBy(const Offset(50, 0));
+      await tester.pump();
+      await drag.moveTo(end);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+      final card = find.byType(ScrubPreview);
+      expect(tester.widget<ScrubPreview>(card).index, rtl ? 0 : 119);
+      expect(tester.getRect(card).right, lessThanOrEqualTo(size.width));
+      expect(tester.getRect(card).top, greaterThanOrEqualTo(0));
+      expect(reader.currentPage, start);
+      expect(requests.length, before);
+      await drag.cancel();
+      await tester.pump();
+      expect(card, findsNothing);
+      expect(reader.currentPage, start);
+      final next = await tester.startGesture(point);
+      await next.moveBy(const Offset(-40, 0));
+      await next.moveTo(Offset(rect.left + 2, point.dy));
+      await tester.pump();
+      expect(tester.widget<ScrubPreview>(card).index, rtl ? 119 : 0);
+      await next.up();
+      await tester.pumpAndSettle();
+      expect(reader.currentPage, rtl ? 119 : 0);
+      expect(card, findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
   testWidgets('条漫远跳仅预取上一张和下方窗口，点按保留倍率，拖动跨图', (tester) async {
     site.siteSettings.value = const SiteSettings(preloadCount: 3);
     final requests = <int>[];
-    final reader = await openVertical(tester, ReaderDirection.ttb, requests);
+    final reader = await openReader(tester, ReaderDirection.ttb, requests);
     requests.clear();
     reader.jumpToPage(99);
     await tester.pumpAndSettle();
@@ -558,7 +606,7 @@ void main() {
 
   testWidgets('条漫关闭预加载、连续远跳、双指缩放后单指继续拖动', (tester) async {
     final requests = <int>[];
-    final reader = await openVertical(tester, ReaderDirection.ttb, requests);
+    final reader = await openReader(tester, ReaderDirection.ttb, requests);
     expect(requests, [4]);
     reader.jumpToPage(100);
     reader.jumpToPage(20);
@@ -591,7 +639,7 @@ void main() {
   });
 
   testWidgets('竖向分页长图先滚动到底，再上划翻页，点按可直接翻页', (tester) async {
-    final reader = await openVertical(tester, ReaderDirection.ttbPaged, []);
+    final reader = await openReader(tester, ReaderDirection.ttbPaged, []);
     await tester.dragFrom(const Offset(400, 440), const Offset(0, -350));
     await tester.pumpAndSettle();
     expect(reader.currentPage, 4);

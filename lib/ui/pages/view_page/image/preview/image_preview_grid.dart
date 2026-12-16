@@ -6,8 +6,8 @@ import 'package:catweb/ui/widgets/preview_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'controller/image_read_notifier.dart';
-import 'image_preview_slider.dart';
+import '../controller/image_read_notifier.dart';
+import 'preview_window.dart';
 
 class ImagePreviewGrid extends StatefulWidget {
   const ImagePreviewGrid({super.key, required this.onSelect});

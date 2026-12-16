@@ -2,8 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
-import 'controller/image_read_notifier.dart';
-import 'image_viewer.dart';
+import '../controller/image_read_notifier.dart';
+import '../image_viewer.dart';
 
 /// 保持图片布局宽度不变，只缩短逻辑视口并放大绘制结果。
 class StripReader extends StatefulWidget {
