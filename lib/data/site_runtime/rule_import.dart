@@ -75,8 +75,8 @@ Future<Uint8List> readAtMost(
   return builder.takeBytes();
 }
 
-/// 把规则 JSON 解码并编译。超过 [maxRuleImportBytes] 的内容不会被解析。
-CompiledSite compileRuleDocument(List<int> bytes) {
+/// 解码规则或更新信息。超过 [maxRuleImportBytes] 的内容不会被解析。
+Map<String, dynamic> decodeRuleDocument(List<int> bytes) {
   if (bytes.length > maxRuleImportBytes) {
     throw const RuleImportException(ruleTooLargeMessage);
   }
@@ -95,9 +95,13 @@ CompiledSite compileRuleDocument(List<int> bytes) {
   if (decoded is! Map) {
     throw const RuleImportException('规则 JSON 必须是对象');
   }
-  final json = decoded.map<String, Object?>(
+  return decoded.map<String, Object?>(
     (key, value) => MapEntry(key.toString(), value),
   );
+}
+
+CompiledSite compileRuleDocument(List<int> bytes) {
+  final json = decodeRuleDocument(bytes);
   try {
     return const SiteCompiler().compileJson(json);
   } on SiteCompileException catch (error) {

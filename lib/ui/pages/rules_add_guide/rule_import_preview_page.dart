@@ -19,9 +19,11 @@ class RuleImportPreviewPage extends StatefulWidget {
     required this.compiled,
     required this.choice,
     required this.previous,
+    this.automatic = false,
     super.key,
   }) : assert((choice is RuleInstallOverwrite) == (previous != null));
 
+  final bool automatic;
   final RuleInstallChoice choice;
   final SiteDefinition? previous;
 
@@ -85,6 +87,30 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
                         _row('版本', '${changes.current} → ${changes.incoming}'),
                       ],
                     ),
+                    if (widget.automatic)
+                      CupertinoListSection.insetGrouped(
+                        hasLeading: false,
+                        children: [
+                          CupertinoListTile(
+                            title: const Text('取消升级，下次再说'),
+                            onTap: _importing
+                                ? null
+                                : () => Navigator.of(context).pop(),
+                          ),
+                          CupertinoListTile(
+                            title: const Text('取消升级，跳过此版本'),
+                            onTap: _importing
+                                ? null
+                                : () => _dismiss(skip: true),
+                          ),
+                          CupertinoListTile(
+                            title: const Text('取消升级，且以后不再更新'),
+                            onTap: _importing
+                                ? null
+                                : () => _dismiss(skip: false),
+                          ),
+                        ],
+                      ),
                     _riskSection(),
                     if (changes.groups.isEmpty)
                       CupertinoListSection.insetGrouped(
@@ -245,6 +271,25 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
     final text = description.trim();
     if (text.isEmpty) return null;
     return SettingGroupTitle(text, inset: SettingGroupTitle.baseRowInset);
+  }
+
+  Future<void> _dismiss({required bool skip}) async {
+    final site = (widget.choice as RuleInstallOverwrite).site;
+    setState(() => _importing = true);
+    try {
+      await context.read<DbService>().webDao.editSettings(
+        site,
+        (settings) => skip
+            ? settings.withUpdates(skip: _changes!.incoming.toString())
+            : settings.withUpdates(enabled: false),
+      );
+      if (mounted) Navigator.of(context).pop();
+    } catch (_) {
+      if (mounted) {
+        setState(() => _importing = false);
+        BotToast.showText(text: '无法保存更新设置，请重新检查');
+      }
+    }
   }
 
   Future<void> _import() async {

@@ -16,6 +16,7 @@ import 'package:catweb/i18n.dart';
 import 'package:catweb/network/runtime/site_runtime_factory.dart';
 import 'package:catweb/src/rust/frb_generated.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rule_import_flow.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_update_flow.dart';
 import 'package:catweb/ui/pages/view_page/viewer_main.dart';
 import 'package:catweb/ui/theme/themes.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
@@ -130,6 +131,22 @@ class MyApp extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final updates = useMemoized(() => RuleUpdateFlow());
+    useEffect(() {
+      void activate() {
+        final root = ruleImportNavigatorKey.currentContext;
+        final site = siteService.currentSite;
+        if (root != null) {
+          updates.activate(root, site?.dbEntity, site?.definition);
+        }
+      }
+
+      siteService.currentSiteNotifier.addListener(activate);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted) activate();
+      });
+      return () => siteService.currentSiteNotifier.removeListener(activate);
+    }, [siteService]);
     final needBlur = useState(false);
     final platformBrightness = MediaQuery.platformBrightnessOf(context);
     final brightness =
@@ -188,6 +205,7 @@ class MyApp extends HookWidget {
     return MultiProvider(
       providers: [
         Provider.value(value: _services.get<OfflineCacheService>()),
+        Provider.value(value: updates),
         Provider.value(value: setting),
         Provider.value(value: siteService),
         Provider.value(value: dbService),

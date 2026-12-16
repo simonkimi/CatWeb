@@ -76,6 +76,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
           if (site == null) {
             return const Center(child: Text('站点已删除'));
           }
+          final blueprint = tryCompileSiteBlueprint(site.blueprint);
           return CupertinoTabBarView(
             tabs: const [
               CupertinoTab('基础'),
@@ -86,8 +87,8 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
               if (index == _cacheTab && !_clearing) _refreshCacheSize();
             },
             children: [
-              _buildBasicInfo(site),
-              SiteSettingsSection(site: site),
+              _buildBasicInfo(site, blueprint),
+              SiteSettingsSection(site: site, definition: blueprint),
               _buildCache(),
             ],
           );
@@ -96,8 +97,7 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
     );
   }
 
-  Widget _buildBasicInfo(WebTableData site) {
-    final blueprint = tryCompileSiteBlueprint(site.blueprint);
+  Widget _buildBasicInfo(WebTableData site, SiteDefinition? blueprint) {
     final siteService = context.read<SiteService>();
     return ListView(
       children: [
@@ -136,9 +136,6 @@ class _SiteDetailsPageState extends State<SiteDetailsPage> {
                   ),
                   onTap: () => _openSupportSite(definition.meta.supportUrl),
                 ),
-              if (definition.update.downloadURL.trim().isNotEmpty ||
-                  definition.update.updateURL.trim().isNotEmpty)
-                CupertinoListTile(title: const Text('检查更新'), onTap: () {}),
             ],
             CupertinoListTile(
               title: const Text('编辑规则'),

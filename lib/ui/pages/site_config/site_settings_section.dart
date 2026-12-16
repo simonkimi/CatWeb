@@ -1,8 +1,12 @@
+import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/controller/settings.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/site_runtime/rule_update.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_update_flow.dart';
 import 'package:catweb/ui/pages/setting_page/widgets/setting_selection.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
@@ -10,7 +14,12 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 class SiteSettingsSection extends StatefulWidget {
-  const SiteSettingsSection({super.key, required this.site});
+  const SiteSettingsSection({
+    super.key,
+    required this.site,
+    required this.definition,
+  });
+  final SiteDefinition? definition;
 
   final WebTableData site;
 
@@ -27,6 +36,7 @@ class _SiteSettingsSectionState extends State<SiteSettingsSection> {
   late final ValueNotifier<int?> _preload;
   late final ValueNotifier<ReaderDirection?> _direction;
   late final ValueNotifier<bool?> _protectCookie;
+  bool _checking = false;
   var _syncing = false;
 
   @override
@@ -74,8 +84,58 @@ class _SiteSettingsSectionState extends State<SiteSettingsSection> {
   @override
   Widget build(BuildContext context) {
     final strings = I.of(context);
+    final rule = widget.definition;
+    final available = rule != null && rule.update.available;
+    final settings = SiteSettings.parse(widget.site.settings);
     return ListView(
       children: [
+        CupertinoListSection.insetGrouped(
+          header: const SettingGroupTitle('规则更新'),
+          footer: SettingGroupTitle(
+            available ? '每次启动后首次进入本站时检查，确认后才会升级。' : '当前规则未配置更新地址或下载地址。',
+          ),
+          hasLeading: false,
+          children: [
+            CupertinoListTile(
+              title: const Text('自动更新'),
+              trailing: CupertinoSwitch(
+                value: available && settings.autoUpdate,
+                onChanged: available
+                    ? (value) => _save(
+                        (current) => current.withUpdates(enabled: value),
+                      )
+                    : null,
+              ),
+            ),
+            CupertinoListTile(
+              title: Text(
+                '检查更新',
+                style: available
+                    ? null
+                    : TextStyle(
+                        color: CupertinoColors.inactiveGray.resolveFrom(
+                          context,
+                        ),
+                      ),
+              ),
+              trailing: _checking ? const CupertinoActivityIndicator() : null,
+              onTap: !available || _checking
+                  ? null
+                  : () async {
+                      setState(() => _checking = true);
+                      try {
+                        await context.read<RuleUpdateFlow>().check(
+                          context,
+                          widget.site,
+                          rule,
+                        );
+                      } finally {
+                        if (mounted) setState(() => _checking = false);
+                      }
+                    },
+            ),
+          ],
+        ),
         CupertinoListSection.insetGrouped(
           header: SettingGroupTitle(strings.preview),
           hasLeading: false,
@@ -157,16 +217,26 @@ class _SiteSettingsSectionState extends State<SiteSettingsSection> {
 
   void _persist() {
     if (_syncing || !mounted) return;
-    final encoded = SiteSettings(
+    final values = SiteSettings(
       imageMaskInDarkMode: _imageMask.value,
       concurrencyCount: _concurrency.value,
       preloadCount: _preload.value,
       readerDirection: _direction.value,
       protectCookie: _protectCookie.value,
-    ).encode();
-    if (encoded == widget.site.settings) return;
-    context.read<DbService>().webDao.replace(
-      widget.site.copyWith(settings: encoded),
     );
+    _save(
+      (current) => values.withUpdates(
+        enabled: current.autoUpdate,
+        skip: current.skippedUpdateVersion,
+      ),
+    );
+  }
+
+  Future<void> _save(SiteSettings Function(SiteSettings) edit) async {
+    try {
+      await context.read<DbService>().webDao.editSettings(widget.site, edit);
+    } catch (_) {
+      if (mounted) BotToast.showText(text: '无法保存站点设置');
+    }
   }
 }

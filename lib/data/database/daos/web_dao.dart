@@ -1,5 +1,6 @@
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/database/tables/web_table.dart';
+import 'package:catweb/data/models/site_settings.dart';
 import 'package:drift/drift.dart';
 
 part 'web_dao.g.dart';
@@ -35,6 +36,24 @@ class WebDao extends DatabaseAccessor<AppDataBase> with _$WebDaoMixin {
             .write(WebTableCompanion(blueprint: Value(blueprint)));
     return count == 1;
   }
+
+  /// 从最新设置合并，避免预览或设置页的旧快照覆盖其他站点数据。
+  Future<void> editSettings(
+    WebTableData expected,
+    SiteSettings Function(SiteSettings) edit,
+  ) => transaction(() async {
+    final row = await get(expected.id);
+    if (row == null ||
+        row.uuid != expected.uuid ||
+        row.blueprint != expected.blueprint) {
+      throw StateError('站点已删除或规则已变化');
+    }
+    final encoded = edit(SiteSettings.parse(row.settings)).encode();
+    if (encoded == row.settings) return;
+    await (update(webTable)..where((t) => t.id.equals(row.id))).write(
+      WebTableCompanion(settings: Value(encoded)),
+    );
+  });
 
   Future<void> remove(WebTableData entity) => delete(webTable).delete(entity);
 }

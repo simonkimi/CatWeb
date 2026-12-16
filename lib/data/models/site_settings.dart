@@ -10,6 +10,8 @@ class SiteSettings {
     this.preloadCount,
     this.readerDirection,
     this.protectCookie,
+    this.autoUpdate = false,
+    this.skippedUpdateVersion,
   });
 
   static const empty = SiteSettings();
@@ -19,12 +21,29 @@ class SiteSettings {
   final int? preloadCount;
   final ReaderDirection? readerDirection;
   final bool? protectCookie;
+  final bool autoUpdate;
+  final String? skippedUpdateVersion;
+
+  SiteSettings withUpdates({bool? enabled, String? skip}) => SiteSettings(
+    imageMaskInDarkMode: imageMaskInDarkMode,
+    concurrencyCount: concurrencyCount,
+    preloadCount: preloadCount,
+    readerDirection: readerDirection,
+    protectCookie: protectCookie,
+    autoUpdate: enabled ?? autoUpdate,
+    skippedUpdateVersion: skip ?? skippedUpdateVersion,
+  );
 
   factory SiteSettings.parse(String source) {
     try {
       final decoded = jsonDecode(source);
       if (decoded is! Map) return empty;
       return SiteSettings(
+        autoUpdate: decoded['autoUpdate'] == true,
+        skippedUpdateVersion: switch (decoded['skippedUpdateVersion']) {
+          String version => version,
+          _ => null,
+        },
         imageMaskInDarkMode: _bool(decoded[_imageMaskKey]),
         concurrencyCount: _int(decoded[_concurrencyKey]),
         preloadCount: _int(decoded[_preloadKey]),
@@ -43,6 +62,10 @@ class SiteSettings {
     if (preloadCount case final value?) json[_preloadKey] = value;
     if (readerDirection case final value?) json[_directionKey] = value.name;
     if (protectCookie case final value?) json[_protectCookieKey] = value;
+    if (autoUpdate) json['autoUpdate'] = true;
+    if (skippedUpdateVersion case final version?) {
+      json['skippedUpdateVersion'] = version;
+    }
     return jsonEncode(json);
   }
 
@@ -70,6 +93,8 @@ class SiteSettings {
   @override
   bool operator ==(Object other) =>
       other is SiteSettings &&
+      other.autoUpdate == autoUpdate &&
+      other.skippedUpdateVersion == skippedUpdateVersion &&
       other.imageMaskInDarkMode == imageMaskInDarkMode &&
       other.concurrencyCount == concurrencyCount &&
       other.preloadCount == preloadCount &&
@@ -78,6 +103,8 @@ class SiteSettings {
 
   @override
   int get hashCode => Object.hash(
+    autoUpdate,
+    skippedUpdateVersion,
     imageMaskInDarkMode,
     concurrencyCount,
     preloadCount,
