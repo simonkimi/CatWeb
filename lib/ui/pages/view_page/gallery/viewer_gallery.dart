@@ -7,10 +7,10 @@ import 'package:catweb/data/models/ffi/result/base.dart';
 import 'package:catweb/data/models/gallery_models.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/reader/reader_session.dart';
+import 'package:catweb/data/reader/reader_source.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/layout/window_size.dart';
-import 'package:catweb/ui/pages/view_page/gallery/viewer_gallery_images.dart';
 import 'package:catweb/ui/pages/view_page/image/image_reader.dart';
 import 'package:catweb/ui/theme/colors.dart';
 import 'package:catweb/ui/theme/themes.dart';
@@ -236,18 +236,7 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
           children: [
             if (imageCount != null) _buildImageCount(context, imageCount),
             const Expanded(child: SizedBox()),
-            _buildShowMore(context, () {
-              Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (context) {
-                    return ChangeNotifierProvider.value(
-                      value: notifier,
-                      child: ViewerGalleryImages(onOpenPage: _openReadPage),
-                    );
-                  },
-                ),
-              );
-            }),
+            _buildShowMore(context, () => _openReadPage(0, ReaderMode.preview)),
           ],
         ),
         const SizedBox(height: 3),
@@ -564,7 +553,10 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
 
   bool _opening = false;
 
-  Future<void> _openReadPage([int? startPage]) async {
+  Future<void> _openReadPage([
+    int? startPage,
+    ReaderMode mode = ReaderMode.view,
+  ]) async {
     if (_opening) return;
     final config = widget.endpoint.config as GalleryEndpointConfig;
     final site = widget.website.session;
@@ -579,6 +571,19 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
           chapter: widget.website.endpoint(config.group!),
           context: widget.requestContext,
           index: index,
+        );
+      } else if (mode == ReaderMode.preview) {
+        session = ReaderSession(
+          initialSource: PagedReaderSource(
+            notifier.pageLoader.fork(),
+            config.reader == null
+                ? widget.endpoint
+                : widget.website.endpoint(config.reader!),
+            widget.requestContext,
+          ),
+          initialIndex: index,
+          executor: site.executor,
+          repository: site.images,
         );
       } else {
         if (config.reader == null) {
@@ -600,6 +605,8 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
         CupertinoPageRoute(
           builder: (_) => ImageReader(
             session: session,
+            initialMode: mode,
+            previewOnly: !notifier.showsGroups && config.reader == null,
             bookTitle:
                 notifier.firstPage?.pageData.title?.display() ??
                 widget.endpoint.name,

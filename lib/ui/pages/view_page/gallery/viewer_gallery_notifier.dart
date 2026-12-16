@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:catweb/data/loading/paged_loader.dart';
 import 'package:catweb/data/media/image_repository.dart';
 import 'package:catweb/data/models/ffi/result/result.dart';
@@ -11,7 +9,6 @@ import 'package:catweb/data/site_runtime/site_page_source.dart';
 import 'package:catweb/network/runtime/dio_http_transport.dart';
 import 'package:catweb/ui/state/paged_loader_notifier.dart';
 import 'package:flutter/foundation.dart';
-import 'package:pull_to_refresh_flutter3/pull_to_refresh_flutter3.dart';
 
 /// 图库详情页的 Flutter 控制器。
 ///
@@ -37,7 +34,6 @@ class ViewerGalleryNotifier extends ChangeNotifier
           onContext: (context) => firstContext ??= context,
           onPayload: (payload) {
             firstPage ??= GalleryPageModel(payload);
-            if (!_disposed) notifyListeners();
           },
         ),
         failureMapper: const SiteRuntimeFailureMapper(),
@@ -50,9 +46,6 @@ class ViewerGalleryNotifier extends ChangeNotifier
   final RequestContext requestContext;
   GalleryPageModel? firstPage;
   RequestContext? firstContext;
-  bool _disposed = false;
-
-  final RefreshController refreshController = RefreshController();
 
   bool get showsGroups => switch (endpoint.config) {
     GalleryEndpointConfig(:final group) =>
@@ -69,54 +62,17 @@ class ViewerGalleryNotifier extends ChangeNotifier
       firstPage == null &&
       (pageSnapshot.isLoading || pageSnapshot.failure != null);
 
-  void retryLoadMore() {
-    if (_disposed || refreshController.isLoading) return;
-    if (refreshController.position == null) {
-      unawaited(loadNextPage());
-      return;
-    }
-    refreshController.requestLoading(needMove: false);
-  }
-
-  @override
-  Future<void> loadNextPage() async {
-    try {
-      if (pageSnapshot.failure != null) {
-        await pageLoader.retry();
-      } else {
-        await pageLoader.loadNext();
-      }
-    } finally {
-      if (!_disposed) _finishLoadMore();
-    }
-  }
-
   @override
   Future<void> refresh() async {
     firstPage = null;
     firstContext = null;
-    refreshController.resetNoData();
     notifyListeners();
     await pageLoader.refresh();
-    if (_disposed) return;
-    _finishLoadMore();
-  }
-
-  void _finishLoadMore() {
-    if (pageSnapshot.failure != null) {
-      refreshController.loadFailed();
-    } else if (!pageSnapshot.hasNext) {
-      refreshController.loadNoData();
-    } else {
-      refreshController.loadComplete();
-    }
   }
 
   @override
   void dispose() {
-    _disposed = true;
     disposePageLoader();
-    refreshController.dispose();
     super.dispose();
   }
 }

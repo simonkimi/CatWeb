@@ -305,6 +305,91 @@ void main() {
     );
   });
 
+  for (final direction in ReaderDirection.values) {
+    testWidgets('网格预览保留第 50 张，选择第 100 张后恢复 $direction', (tester) async {
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.resolve(
+            Response<Uint8List>(
+              requestOptions: options,
+              statusCode: 200,
+              data: Uint8List.fromList(voidImageData),
+            ),
+          ),
+        ),
+      );
+      settings.readerDirectory.value = direction;
+      final pages = PagedLoader(
+        source: StaticSource([
+          for (var i = 0; i < 100; i++)
+            GalleryItemModel(
+              DetailPreviewItem(
+                previewImage: ImageResult(url: 'https://test/$i'),
+              ),
+            ),
+        ]),
+      );
+      await pages.loadInitial();
+      final session = ReaderSession(
+        initialSource: PagedReaderSource(
+          pages,
+          executor.site.endpoint('jm-reader'),
+          RequestContext(),
+        ),
+        initialIndex: 49,
+        executor: executor,
+        repository: repository,
+      );
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            Provider<SettingService>.value(value: settings),
+            Provider<SiteService>.value(value: site),
+          ],
+          child: CupertinoApp(
+            home: ImageReader(
+              session: session,
+              initialMode: ReaderMode.preview,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      final grid = find.byType(GridView);
+      final reader = tester.element(grid).read<ReaderNotifier>();
+      expect(find.text('50').hitTestable(), findsOneWidget);
+      expect(find.byType(ImageViewer), findsNothing);
+      await tester.scrollUntilVisible(
+        find.text('100'),
+        400,
+        scrollable: find.descendant(
+          of: grid,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(reader.currentPage, 49);
+      expect(reader.imageLoadNotifier.imageAt(49), isNull);
+      await tester.tap(find.text('100'));
+      await tester.pump();
+      await tester.pump();
+      expect(grid, findsNothing);
+      expect(reader.currentPage, 99);
+      expect(reader.readerDirectory, direction);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.byIcon(CupertinoIcons.square_grid_2x2));
+      await tester.pump();
+      expect(tester.element(grid).read<ReaderNotifier>(), same(reader));
+      expect(find.text('100').hitTestable(), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.tap(find.bySemanticsLabel('查看图片'));
+      await tester.pump();
+      expect(grid, findsNothing);
+      expect(reader.currentPage, 99);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(milliseconds: 50));
+    });
+  }
+
   testWidgets('纵向阅读器按页面比例占位，解码后完整显示，并在重建时沿用真实比例', (tester) async {
     final bytes = Uint8List.fromList(voidImageData);
     final gate = Completer<void>();

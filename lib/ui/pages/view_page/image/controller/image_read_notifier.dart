@@ -19,6 +19,7 @@ class ReaderNotifier extends ChangeNotifier {
     required this.imageLoadNotifier,
     required this.settingService,
     required this.siteSettings,
+    this.previewing = false,
   }) {
     currentPage = count == 0
         ? 0
@@ -57,6 +58,23 @@ class ReaderNotifier extends ChangeNotifier {
   late PageController pageController;
   late final Listenable _settings;
   late final StreamSubscription<ReaderSnapshot> _pages;
+
+  bool previewing;
+
+  void resumeReading(int index) {
+    if (index < 0 || index >= count) return;
+    previewing = false;
+    _firstVisible = _lastVisible = null;
+    scrollAnchor.pinTarget();
+    isForwardDirection = index >= currentPage;
+    currentPage = index;
+    // 网格打开时翻页组件已卸载，按当前单双页布局重新定位。
+    final old = pageController;
+    pageController = _controller();
+    WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    reloadVisible();
+    notifyListeners();
+  }
 
   late ReaderLayout layout;
   late int currentPage;
@@ -102,7 +120,7 @@ class ReaderNotifier extends ChangeNotifier {
   }
 
   void reloadVisible() {
-    if (!_disposed) {
+    if (!_disposed && !previewing) {
       unawaited(
         imageLoadNotifier.onIndexChanged(
           _firstVisible ?? currentPage,
@@ -128,7 +146,7 @@ class ReaderNotifier extends ChangeNotifier {
   }
 
   void _syncCurrentPageFromList() {
-    if (!layout.continuous || !listController.isAttached) {
+    if (previewing || !layout.continuous || !listController.isAttached) {
       return;
     }
     final visible = listPositionsListener.itemPositions.value
@@ -153,6 +171,7 @@ class ReaderNotifier extends ChangeNotifier {
   }
 
   void onPageIndexChanged(int page) {
+    if (previewing) return;
     final indices = layout.imageIndicesOf(page, count);
     if (indices.isEmpty || indices.contains(currentPage)) return;
     _select(indices.first);

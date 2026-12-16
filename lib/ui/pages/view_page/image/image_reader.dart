@@ -25,13 +25,24 @@ import '../page_actions.dart';
 import 'controller/image_read_notifier.dart';
 import 'controller/reader_load_notifier.dart';
 import 'image_preview_slider.dart';
+import 'image_preview_grid.dart';
 import 'image_slider.dart';
 import 'image_viewer.dart';
 import 'image_zoom.dart';
 import 'strip_reader.dart';
 
+enum ReaderMode { preview, view }
+
 class ImageReader extends HookWidget {
-  const ImageReader({super.key, required this.session, this.bookTitle});
+  const ImageReader({
+    super.key,
+    required this.session,
+    this.bookTitle,
+    this.previewOnly = false,
+    this.initialMode = ReaderMode.view,
+  });
+  final bool previewOnly;
+  final ReaderMode initialMode;
   final String? bookTitle;
   final ReaderSession session;
 
@@ -42,6 +53,7 @@ class ImageReader extends HookWidget {
           () => unawaited(session.dispose()),
       [session],
     );
+    final mode = useState(initialMode);
     useStream(session.chapters?.changes);
     final settingService = context.read<SettingService>();
     final offlineSettings = useValueNotifier(SiteSettings.empty);
@@ -50,7 +62,7 @@ class ImageReader extends HookWidget {
         : context.read<SiteService>().siteSettings;
     final hideToolbarAniController = useAnimationController(
       duration: const Duration(milliseconds: 200),
-      initialValue: 1,
+      initialValue: initialMode == ReaderMode.preview ? 0 : 1,
     );
 
     final hideToolbarAni = useMemoized(
@@ -92,23 +104,48 @@ class ImageReader extends HookWidget {
         ),
         ChangeNotifierProvider(
           create: (context) => ReaderNotifier(
+            previewing: mode.value == ReaderMode.preview,
             imageLoadNotifier: context.read<ReaderLoaderNotifier>(),
             settingService: settingService,
             siteSettings: siteSettings,
           ),
         ),
       ],
-      builder: (context, _) =>
-          _buildScaffold(context, hideToolbarAni, hideTabBarAni, onHideToolbar),
+      builder: (context, _) => _buildScaffold(
+        context,
+        mode,
+        hideToolbarAni,
+        hideTabBarAni,
+        onHideToolbar,
+      ),
     );
   }
 
   Widget _buildScaffold(
     BuildContext context,
+    ValueNotifier<ReaderMode> mode,
     Animation<Offset> hideToolbarAni,
     Animation<Offset> hideTabBarAni,
     VoidCallback onHideToolbar,
   ) {
+    final preview = mode.value == ReaderMode.preview;
+    final reader = context.read<ReaderNotifier>();
+    void view(int index) {
+      if (index < 0 || index >= reader.count) return;
+      final item = reader.imageLoadNotifier.source.itemAt(index);
+      final error = previewOnly
+          ? '详情端点未配置阅读链接'
+          : item == null
+          ? '该图片尚未加载'
+          : item.target.error;
+      if (error != null) {
+        BotToast.showText(text: error);
+        return;
+      }
+      reader.resumeReading(index);
+      mode.value = ReaderMode.view;
+    }
+
     return CupertinoPageScaffold(
       navigationBar: OffsetCupertinoAppBar(
         offset: hideToolbarAni,
@@ -116,22 +153,51 @@ class ImageReader extends HookWidget {
           backgroundColor: FixColor.navigationBarBackground.darkColor,
           leading: const CupertinoBackLeading(color: CupertinoColors.white),
           middle: const _ReaderChapterTitle(),
-          trailing: session.offline ? null : _ImageReaderTrailing(bookTitle),
+          trailing: previewOnly
+              ? null
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      minimumSize: const Size(38, 38),
+                      onPressed: () {
+                        if (preview) {
+                          view(reader.currentPage);
+                        } else {
+                          reader.previewing = true;
+                          mode.value = ReaderMode.preview;
+                        }
+                      },
+                      child: Icon(
+                        preview
+                            ? CupertinoIcons.photo
+                            : CupertinoIcons.square_grid_2x2,
+                        semanticLabel: preview ? '查看图片' : '预览图片',
+                        color: CupertinoColors.white,
+                      ),
+                    ),
+                    if (!preview && !session.offline)
+                      _ImageReaderTrailing(bookTitle),
+                  ],
+                ),
         ),
       ),
       backgroundColor: CupertinoColors.darkBackgroundGray,
-      child: Stack(
-        children: [
-          _ImageReaderImage(onImageCenterTap: onHideToolbar),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: SlideTransition(
-              position: hideTabBarAni,
-              child: _ImageReaderSlider(),
+      child: preview
+          ? SafeArea(child: ImagePreviewGrid(onSelect: view))
+          : Stack(
+              children: [
+                _ImageReaderImage(onImageCenterTap: onHideToolbar),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: SlideTransition(
+                    position: hideTabBarAni,
+                    child: _ImageReaderSlider(),
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
