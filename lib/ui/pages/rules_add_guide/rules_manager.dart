@@ -1,3 +1,5 @@
+import '../gallery_library.dart';
+
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/app.dart';
 import 'package:catweb/data/controller/db.dart';
@@ -133,6 +135,21 @@ class _SiteManagerList extends StatelessWidget {
             CupertinoListSection.insetGrouped(
               margin: margin,
               children: [
+                SettingTile(
+                  icon: CupertinoIcons.bookmark_fill,
+                  color: CupertinoColors.systemOrange.resolveFrom(context),
+                  title: '本地收藏',
+                  onTap: () =>
+                      parentNavigator.to(const GalleryLibrary(favorites: true)),
+                ),
+                SettingTile(
+                  icon: CupertinoIcons.clock,
+                  color: CupertinoColors.systemIndigo.resolveFrom(context),
+                  title: '浏览历史',
+                  onTap: () => parentNavigator.to(
+                    const GalleryLibrary(favorites: false),
+                  ),
+                ),
                 SettingTile(
                   icon: CupertinoIcons.tray_full,
                   color: CupertinoColors.systemBlue.resolveFrom(context),

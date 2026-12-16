@@ -1,3 +1,4 @@
+import 'package:catweb/data/models/ffi/result/result.dart';
 import 'package:catweb/data/models/site_render_model.dart';
 import 'package:catweb/data/site_runtime/runtime_contracts.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
@@ -15,11 +16,13 @@ class ViewerPage extends StatelessWidget {
     super.key,
     required this.endpoint,
     required this.website,
+    this.seed,
     this.requestContext,
     this.pushed = false,
   });
 
   final bool pushed;
+  final ListParserResultItem? seed;
   final EndpointRule endpoint;
   final SiteRenderConfigModel website;
   final RequestContext? requestContext;
@@ -49,6 +52,7 @@ class ViewerPage extends StatelessWidget {
         endpoint: endpoint,
         website: website,
         requestContext: context,
+        seed: seed,
       ),
       EndpointKind.reader => const _UnsupportedEndpoint(
         message: '阅读端点缺少图片列表上下文',

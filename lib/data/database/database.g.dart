@@ -3,6 +3,1142 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
+class $LocalGalleriesTable extends LocalGalleries
+    with TableInfo<$LocalGalleriesTable, LocalGallery> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalGalleriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _identityMeta = const VerificationMeta(
+    'identity',
+  );
+  @override
+  late final GeneratedColumn<String> identity = GeneratedColumn<String>(
+    'identity',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteUuidMeta = const VerificationMeta(
+    'siteUuid',
+  );
+  @override
+  late final GeneratedColumn<String> siteUuid = GeneratedColumn<String>(
+    'site_uuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _siteNameMeta = const VerificationMeta(
+    'siteName',
+  );
+  @override
+  late final GeneratedColumn<String> siteName = GeneratedColumn<String>(
+    'site_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endpointMeta = const VerificationMeta(
+    'endpoint',
+  );
+  @override
+  late final GeneratedColumn<String> endpoint = GeneratedColumn<String>(
+    'endpoint',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _navigationMeta = const VerificationMeta(
+    'navigation',
+  );
+  @override
+  late final GeneratedColumn<String> navigation = GeneratedColumn<String>(
+    'navigation',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _subtitleMeta = const VerificationMeta(
+    'subtitle',
+  );
+  @override
+  late final GeneratedColumn<String> subtitle = GeneratedColumn<String>(
+    'subtitle',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _coverMeta = const VerificationMeta('cover');
+  @override
+  late final GeneratedColumn<String> cover = GeneratedColumn<String>(
+    'cover',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _readPageMeta = const VerificationMeta(
+    'readPage',
+  );
+  @override
+  late final GeneratedColumn<int> readPage = GeneratedColumn<int>(
+    'read_page',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _readTotalMeta = const VerificationMeta(
+    'readTotal',
+  );
+  @override
+  late final GeneratedColumn<int> readTotal = GeneratedColumn<int>(
+    'read_total',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chapterIndexMeta = const VerificationMeta(
+    'chapterIndex',
+  );
+  @override
+  late final GeneratedColumn<int> chapterIndex = GeneratedColumn<int>(
+    'chapter_index',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chapterIdMeta = const VerificationMeta(
+    'chapterId',
+  );
+  @override
+  late final GeneratedColumn<String> chapterId = GeneratedColumn<String>(
+    'chapter_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _chapterNameMeta = const VerificationMeta(
+    'chapterName',
+  );
+  @override
+  late final GeneratedColumn<String> chapterName = GeneratedColumn<String>(
+    'chapter_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _visitedMeta = const VerificationMeta(
+    'visited',
+  );
+  @override
+  late final GeneratedColumn<int> visited = GeneratedColumn<int>(
+    'visited',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _savedMeta = const VerificationMeta('saved');
+  @override
+  late final GeneratedColumn<int> saved = GeneratedColumn<int>(
+    'saved',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    identity,
+    siteUuid,
+    siteName,
+    endpoint,
+    navigation,
+    title,
+    subtitle,
+    cover,
+    readPage,
+    readTotal,
+    chapterIndex,
+    chapterId,
+    chapterName,
+    visited,
+    saved,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_galleries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalGallery> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('identity')) {
+      context.handle(
+        _identityMeta,
+        identity.isAcceptableOrUnknown(data['identity']!, _identityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_identityMeta);
+    }
+    if (data.containsKey('site_uuid')) {
+      context.handle(
+        _siteUuidMeta,
+        siteUuid.isAcceptableOrUnknown(data['site_uuid']!, _siteUuidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteUuidMeta);
+    }
+    if (data.containsKey('site_name')) {
+      context.handle(
+        _siteNameMeta,
+        siteName.isAcceptableOrUnknown(data['site_name']!, _siteNameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_siteNameMeta);
+    }
+    if (data.containsKey('endpoint')) {
+      context.handle(
+        _endpointMeta,
+        endpoint.isAcceptableOrUnknown(data['endpoint']!, _endpointMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endpointMeta);
+    }
+    if (data.containsKey('navigation')) {
+      context.handle(
+        _navigationMeta,
+        navigation.isAcceptableOrUnknown(data['navigation']!, _navigationMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_navigationMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    }
+    if (data.containsKey('subtitle')) {
+      context.handle(
+        _subtitleMeta,
+        subtitle.isAcceptableOrUnknown(data['subtitle']!, _subtitleMeta),
+      );
+    }
+    if (data.containsKey('cover')) {
+      context.handle(
+        _coverMeta,
+        cover.isAcceptableOrUnknown(data['cover']!, _coverMeta),
+      );
+    }
+    if (data.containsKey('read_page')) {
+      context.handle(
+        _readPageMeta,
+        readPage.isAcceptableOrUnknown(data['read_page']!, _readPageMeta),
+      );
+    }
+    if (data.containsKey('read_total')) {
+      context.handle(
+        _readTotalMeta,
+        readTotal.isAcceptableOrUnknown(data['read_total']!, _readTotalMeta),
+      );
+    }
+    if (data.containsKey('chapter_index')) {
+      context.handle(
+        _chapterIndexMeta,
+        chapterIndex.isAcceptableOrUnknown(
+          data['chapter_index']!,
+          _chapterIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('chapter_id')) {
+      context.handle(
+        _chapterIdMeta,
+        chapterId.isAcceptableOrUnknown(data['chapter_id']!, _chapterIdMeta),
+      );
+    }
+    if (data.containsKey('chapter_name')) {
+      context.handle(
+        _chapterNameMeta,
+        chapterName.isAcceptableOrUnknown(
+          data['chapter_name']!,
+          _chapterNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('visited')) {
+      context.handle(
+        _visitedMeta,
+        visited.isAcceptableOrUnknown(data['visited']!, _visitedMeta),
+      );
+    }
+    if (data.containsKey('saved')) {
+      context.handle(
+        _savedMeta,
+        saved.isAcceptableOrUnknown(data['saved']!, _savedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {identity};
+  @override
+  LocalGallery map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalGallery(
+      identity: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}identity'],
+      )!,
+      siteUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_uuid'],
+      )!,
+      siteName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}site_name'],
+      )!,
+      endpoint: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}endpoint'],
+      )!,
+      navigation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}navigation'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      ),
+      subtitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subtitle'],
+      ),
+      cover: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}cover'],
+      ),
+      readPage: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}read_page'],
+      ),
+      readTotal: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}read_total'],
+      ),
+      chapterIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}chapter_index'],
+      ),
+      chapterId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_id'],
+      ),
+      chapterName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}chapter_name'],
+      ),
+      visited: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}visited'],
+      ),
+      saved: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}saved'],
+      ),
+    );
+  }
+
+  @override
+  $LocalGalleriesTable createAlias(String alias) {
+    return $LocalGalleriesTable(attachedDatabase, alias);
+  }
+}
+
+class LocalGallery extends DataClass implements Insertable<LocalGallery> {
+  final String identity;
+  final String siteUuid;
+  final String siteName;
+  final String endpoint;
+  final String navigation;
+  final String? title;
+  final String? subtitle;
+  final String? cover;
+  final int? readPage;
+  final int? readTotal;
+  final int? chapterIndex;
+  final String? chapterId;
+  final String? chapterName;
+  final int? visited;
+  final int? saved;
+  const LocalGallery({
+    required this.identity,
+    required this.siteUuid,
+    required this.siteName,
+    required this.endpoint,
+    required this.navigation,
+    this.title,
+    this.subtitle,
+    this.cover,
+    this.readPage,
+    this.readTotal,
+    this.chapterIndex,
+    this.chapterId,
+    this.chapterName,
+    this.visited,
+    this.saved,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['identity'] = Variable<String>(identity);
+    map['site_uuid'] = Variable<String>(siteUuid);
+    map['site_name'] = Variable<String>(siteName);
+    map['endpoint'] = Variable<String>(endpoint);
+    map['navigation'] = Variable<String>(navigation);
+    if (!nullToAbsent || title != null) {
+      map['title'] = Variable<String>(title);
+    }
+    if (!nullToAbsent || subtitle != null) {
+      map['subtitle'] = Variable<String>(subtitle);
+    }
+    if (!nullToAbsent || cover != null) {
+      map['cover'] = Variable<String>(cover);
+    }
+    if (!nullToAbsent || readPage != null) {
+      map['read_page'] = Variable<int>(readPage);
+    }
+    if (!nullToAbsent || readTotal != null) {
+      map['read_total'] = Variable<int>(readTotal);
+    }
+    if (!nullToAbsent || chapterIndex != null) {
+      map['chapter_index'] = Variable<int>(chapterIndex);
+    }
+    if (!nullToAbsent || chapterId != null) {
+      map['chapter_id'] = Variable<String>(chapterId);
+    }
+    if (!nullToAbsent || chapterName != null) {
+      map['chapter_name'] = Variable<String>(chapterName);
+    }
+    if (!nullToAbsent || visited != null) {
+      map['visited'] = Variable<int>(visited);
+    }
+    if (!nullToAbsent || saved != null) {
+      map['saved'] = Variable<int>(saved);
+    }
+    return map;
+  }
+
+  LocalGalleriesCompanion toCompanion(bool nullToAbsent) {
+    return LocalGalleriesCompanion(
+      identity: Value(identity),
+      siteUuid: Value(siteUuid),
+      siteName: Value(siteName),
+      endpoint: Value(endpoint),
+      navigation: Value(navigation),
+      title: title == null && nullToAbsent
+          ? const Value.absent()
+          : Value(title),
+      subtitle: subtitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(subtitle),
+      cover: cover == null && nullToAbsent
+          ? const Value.absent()
+          : Value(cover),
+      readPage: readPage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readPage),
+      readTotal: readTotal == null && nullToAbsent
+          ? const Value.absent()
+          : Value(readTotal),
+      chapterIndex: chapterIndex == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterIndex),
+      chapterId: chapterId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterId),
+      chapterName: chapterName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(chapterName),
+      visited: visited == null && nullToAbsent
+          ? const Value.absent()
+          : Value(visited),
+      saved: saved == null && nullToAbsent
+          ? const Value.absent()
+          : Value(saved),
+    );
+  }
+
+  factory LocalGallery.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalGallery(
+      identity: serializer.fromJson<String>(json['identity']),
+      siteUuid: serializer.fromJson<String>(json['siteUuid']),
+      siteName: serializer.fromJson<String>(json['siteName']),
+      endpoint: serializer.fromJson<String>(json['endpoint']),
+      navigation: serializer.fromJson<String>(json['navigation']),
+      title: serializer.fromJson<String?>(json['title']),
+      subtitle: serializer.fromJson<String?>(json['subtitle']),
+      cover: serializer.fromJson<String?>(json['cover']),
+      readPage: serializer.fromJson<int?>(json['readPage']),
+      readTotal: serializer.fromJson<int?>(json['readTotal']),
+      chapterIndex: serializer.fromJson<int?>(json['chapterIndex']),
+      chapterId: serializer.fromJson<String?>(json['chapterId']),
+      chapterName: serializer.fromJson<String?>(json['chapterName']),
+      visited: serializer.fromJson<int?>(json['visited']),
+      saved: serializer.fromJson<int?>(json['saved']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'identity': serializer.toJson<String>(identity),
+      'siteUuid': serializer.toJson<String>(siteUuid),
+      'siteName': serializer.toJson<String>(siteName),
+      'endpoint': serializer.toJson<String>(endpoint),
+      'navigation': serializer.toJson<String>(navigation),
+      'title': serializer.toJson<String?>(title),
+      'subtitle': serializer.toJson<String?>(subtitle),
+      'cover': serializer.toJson<String?>(cover),
+      'readPage': serializer.toJson<int?>(readPage),
+      'readTotal': serializer.toJson<int?>(readTotal),
+      'chapterIndex': serializer.toJson<int?>(chapterIndex),
+      'chapterId': serializer.toJson<String?>(chapterId),
+      'chapterName': serializer.toJson<String?>(chapterName),
+      'visited': serializer.toJson<int?>(visited),
+      'saved': serializer.toJson<int?>(saved),
+    };
+  }
+
+  LocalGallery copyWith({
+    String? identity,
+    String? siteUuid,
+    String? siteName,
+    String? endpoint,
+    String? navigation,
+    Value<String?> title = const Value.absent(),
+    Value<String?> subtitle = const Value.absent(),
+    Value<String?> cover = const Value.absent(),
+    Value<int?> readPage = const Value.absent(),
+    Value<int?> readTotal = const Value.absent(),
+    Value<int?> chapterIndex = const Value.absent(),
+    Value<String?> chapterId = const Value.absent(),
+    Value<String?> chapterName = const Value.absent(),
+    Value<int?> visited = const Value.absent(),
+    Value<int?> saved = const Value.absent(),
+  }) => LocalGallery(
+    identity: identity ?? this.identity,
+    siteUuid: siteUuid ?? this.siteUuid,
+    siteName: siteName ?? this.siteName,
+    endpoint: endpoint ?? this.endpoint,
+    navigation: navigation ?? this.navigation,
+    title: title.present ? title.value : this.title,
+    subtitle: subtitle.present ? subtitle.value : this.subtitle,
+    cover: cover.present ? cover.value : this.cover,
+    readPage: readPage.present ? readPage.value : this.readPage,
+    readTotal: readTotal.present ? readTotal.value : this.readTotal,
+    chapterIndex: chapterIndex.present ? chapterIndex.value : this.chapterIndex,
+    chapterId: chapterId.present ? chapterId.value : this.chapterId,
+    chapterName: chapterName.present ? chapterName.value : this.chapterName,
+    visited: visited.present ? visited.value : this.visited,
+    saved: saved.present ? saved.value : this.saved,
+  );
+  LocalGallery copyWithCompanion(LocalGalleriesCompanion data) {
+    return LocalGallery(
+      identity: data.identity.present ? data.identity.value : this.identity,
+      siteUuid: data.siteUuid.present ? data.siteUuid.value : this.siteUuid,
+      siteName: data.siteName.present ? data.siteName.value : this.siteName,
+      endpoint: data.endpoint.present ? data.endpoint.value : this.endpoint,
+      navigation: data.navigation.present
+          ? data.navigation.value
+          : this.navigation,
+      title: data.title.present ? data.title.value : this.title,
+      subtitle: data.subtitle.present ? data.subtitle.value : this.subtitle,
+      cover: data.cover.present ? data.cover.value : this.cover,
+      readPage: data.readPage.present ? data.readPage.value : this.readPage,
+      readTotal: data.readTotal.present ? data.readTotal.value : this.readTotal,
+      chapterIndex: data.chapterIndex.present
+          ? data.chapterIndex.value
+          : this.chapterIndex,
+      chapterId: data.chapterId.present ? data.chapterId.value : this.chapterId,
+      chapterName: data.chapterName.present
+          ? data.chapterName.value
+          : this.chapterName,
+      visited: data.visited.present ? data.visited.value : this.visited,
+      saved: data.saved.present ? data.saved.value : this.saved,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGallery(')
+          ..write('identity: $identity, ')
+          ..write('siteUuid: $siteUuid, ')
+          ..write('siteName: $siteName, ')
+          ..write('endpoint: $endpoint, ')
+          ..write('navigation: $navigation, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('cover: $cover, ')
+          ..write('readPage: $readPage, ')
+          ..write('readTotal: $readTotal, ')
+          ..write('chapterIndex: $chapterIndex, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('chapterName: $chapterName, ')
+          ..write('visited: $visited, ')
+          ..write('saved: $saved')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    identity,
+    siteUuid,
+    siteName,
+    endpoint,
+    navigation,
+    title,
+    subtitle,
+    cover,
+    readPage,
+    readTotal,
+    chapterIndex,
+    chapterId,
+    chapterName,
+    visited,
+    saved,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalGallery &&
+          other.identity == this.identity &&
+          other.siteUuid == this.siteUuid &&
+          other.siteName == this.siteName &&
+          other.endpoint == this.endpoint &&
+          other.navigation == this.navigation &&
+          other.title == this.title &&
+          other.subtitle == this.subtitle &&
+          other.cover == this.cover &&
+          other.readPage == this.readPage &&
+          other.readTotal == this.readTotal &&
+          other.chapterIndex == this.chapterIndex &&
+          other.chapterId == this.chapterId &&
+          other.chapterName == this.chapterName &&
+          other.visited == this.visited &&
+          other.saved == this.saved);
+}
+
+class LocalGalleriesCompanion extends UpdateCompanion<LocalGallery> {
+  final Value<String> identity;
+  final Value<String> siteUuid;
+  final Value<String> siteName;
+  final Value<String> endpoint;
+  final Value<String> navigation;
+  final Value<String?> title;
+  final Value<String?> subtitle;
+  final Value<String?> cover;
+  final Value<int?> readPage;
+  final Value<int?> readTotal;
+  final Value<int?> chapterIndex;
+  final Value<String?> chapterId;
+  final Value<String?> chapterName;
+  final Value<int?> visited;
+  final Value<int?> saved;
+  final Value<int> rowid;
+  const LocalGalleriesCompanion({
+    this.identity = const Value.absent(),
+    this.siteUuid = const Value.absent(),
+    this.siteName = const Value.absent(),
+    this.endpoint = const Value.absent(),
+    this.navigation = const Value.absent(),
+    this.title = const Value.absent(),
+    this.subtitle = const Value.absent(),
+    this.cover = const Value.absent(),
+    this.readPage = const Value.absent(),
+    this.readTotal = const Value.absent(),
+    this.chapterIndex = const Value.absent(),
+    this.chapterId = const Value.absent(),
+    this.chapterName = const Value.absent(),
+    this.visited = const Value.absent(),
+    this.saved = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalGalleriesCompanion.insert({
+    required String identity,
+    required String siteUuid,
+    required String siteName,
+    required String endpoint,
+    required String navigation,
+    this.title = const Value.absent(),
+    this.subtitle = const Value.absent(),
+    this.cover = const Value.absent(),
+    this.readPage = const Value.absent(),
+    this.readTotal = const Value.absent(),
+    this.chapterIndex = const Value.absent(),
+    this.chapterId = const Value.absent(),
+    this.chapterName = const Value.absent(),
+    this.visited = const Value.absent(),
+    this.saved = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : identity = Value(identity),
+       siteUuid = Value(siteUuid),
+       siteName = Value(siteName),
+       endpoint = Value(endpoint),
+       navigation = Value(navigation);
+  static Insertable<LocalGallery> custom({
+    Expression<String>? identity,
+    Expression<String>? siteUuid,
+    Expression<String>? siteName,
+    Expression<String>? endpoint,
+    Expression<String>? navigation,
+    Expression<String>? title,
+    Expression<String>? subtitle,
+    Expression<String>? cover,
+    Expression<int>? readPage,
+    Expression<int>? readTotal,
+    Expression<int>? chapterIndex,
+    Expression<String>? chapterId,
+    Expression<String>? chapterName,
+    Expression<int>? visited,
+    Expression<int>? saved,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (identity != null) 'identity': identity,
+      if (siteUuid != null) 'site_uuid': siteUuid,
+      if (siteName != null) 'site_name': siteName,
+      if (endpoint != null) 'endpoint': endpoint,
+      if (navigation != null) 'navigation': navigation,
+      if (title != null) 'title': title,
+      if (subtitle != null) 'subtitle': subtitle,
+      if (cover != null) 'cover': cover,
+      if (readPage != null) 'read_page': readPage,
+      if (readTotal != null) 'read_total': readTotal,
+      if (chapterIndex != null) 'chapter_index': chapterIndex,
+      if (chapterId != null) 'chapter_id': chapterId,
+      if (chapterName != null) 'chapter_name': chapterName,
+      if (visited != null) 'visited': visited,
+      if (saved != null) 'saved': saved,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalGalleriesCompanion copyWith({
+    Value<String>? identity,
+    Value<String>? siteUuid,
+    Value<String>? siteName,
+    Value<String>? endpoint,
+    Value<String>? navigation,
+    Value<String?>? title,
+    Value<String?>? subtitle,
+    Value<String?>? cover,
+    Value<int?>? readPage,
+    Value<int?>? readTotal,
+    Value<int?>? chapterIndex,
+    Value<String?>? chapterId,
+    Value<String?>? chapterName,
+    Value<int?>? visited,
+    Value<int?>? saved,
+    Value<int>? rowid,
+  }) {
+    return LocalGalleriesCompanion(
+      identity: identity ?? this.identity,
+      siteUuid: siteUuid ?? this.siteUuid,
+      siteName: siteName ?? this.siteName,
+      endpoint: endpoint ?? this.endpoint,
+      navigation: navigation ?? this.navigation,
+      title: title ?? this.title,
+      subtitle: subtitle ?? this.subtitle,
+      cover: cover ?? this.cover,
+      readPage: readPage ?? this.readPage,
+      readTotal: readTotal ?? this.readTotal,
+      chapterIndex: chapterIndex ?? this.chapterIndex,
+      chapterId: chapterId ?? this.chapterId,
+      chapterName: chapterName ?? this.chapterName,
+      visited: visited ?? this.visited,
+      saved: saved ?? this.saved,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (identity.present) {
+      map['identity'] = Variable<String>(identity.value);
+    }
+    if (siteUuid.present) {
+      map['site_uuid'] = Variable<String>(siteUuid.value);
+    }
+    if (siteName.present) {
+      map['site_name'] = Variable<String>(siteName.value);
+    }
+    if (endpoint.present) {
+      map['endpoint'] = Variable<String>(endpoint.value);
+    }
+    if (navigation.present) {
+      map['navigation'] = Variable<String>(navigation.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (subtitle.present) {
+      map['subtitle'] = Variable<String>(subtitle.value);
+    }
+    if (cover.present) {
+      map['cover'] = Variable<String>(cover.value);
+    }
+    if (readPage.present) {
+      map['read_page'] = Variable<int>(readPage.value);
+    }
+    if (readTotal.present) {
+      map['read_total'] = Variable<int>(readTotal.value);
+    }
+    if (chapterIndex.present) {
+      map['chapter_index'] = Variable<int>(chapterIndex.value);
+    }
+    if (chapterId.present) {
+      map['chapter_id'] = Variable<String>(chapterId.value);
+    }
+    if (chapterName.present) {
+      map['chapter_name'] = Variable<String>(chapterName.value);
+    }
+    if (visited.present) {
+      map['visited'] = Variable<int>(visited.value);
+    }
+    if (saved.present) {
+      map['saved'] = Variable<int>(saved.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGalleriesCompanion(')
+          ..write('identity: $identity, ')
+          ..write('siteUuid: $siteUuid, ')
+          ..write('siteName: $siteName, ')
+          ..write('endpoint: $endpoint, ')
+          ..write('navigation: $navigation, ')
+          ..write('title: $title, ')
+          ..write('subtitle: $subtitle, ')
+          ..write('cover: $cover, ')
+          ..write('readPage: $readPage, ')
+          ..write('readTotal: $readTotal, ')
+          ..write('chapterIndex: $chapterIndex, ')
+          ..write('chapterId: $chapterId, ')
+          ..write('chapterName: $chapterName, ')
+          ..write('visited: $visited, ')
+          ..write('saved: $saved, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $LocalGalleryTagsTable extends LocalGalleryTags
+    with TableInfo<$LocalGalleryTagsTable, LocalGalleryTag> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $LocalGalleryTagsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _galleryMeta = const VerificationMeta(
+    'gallery',
+  );
+  @override
+  late final GeneratedColumn<String> gallery = GeneratedColumn<String>(
+    'gallery',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoryMeta = const VerificationMeta(
+    'category',
+  );
+  @override
+  late final GeneratedColumn<String> category = GeneratedColumn<String>(
+    'category',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _labelMeta = const VerificationMeta('label');
+  @override
+  late final GeneratedColumn<String> label = GeneratedColumn<String>(
+    'label',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [gallery, category, label];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_gallery_tags';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalGalleryTag> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('gallery')) {
+      context.handle(
+        _galleryMeta,
+        gallery.isAcceptableOrUnknown(data['gallery']!, _galleryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_galleryMeta);
+    }
+    if (data.containsKey('category')) {
+      context.handle(
+        _categoryMeta,
+        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryMeta);
+    }
+    if (data.containsKey('label')) {
+      context.handle(
+        _labelMeta,
+        label.isAcceptableOrUnknown(data['label']!, _labelMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_labelMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {gallery, category, label};
+  @override
+  LocalGalleryTag map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalGalleryTag(
+      gallery: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}gallery'],
+      )!,
+      category: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category'],
+      )!,
+      label: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}label'],
+      )!,
+    );
+  }
+
+  @override
+  $LocalGalleryTagsTable createAlias(String alias) {
+    return $LocalGalleryTagsTable(attachedDatabase, alias);
+  }
+}
+
+class LocalGalleryTag extends DataClass implements Insertable<LocalGalleryTag> {
+  final String gallery;
+  final String category;
+  final String label;
+  const LocalGalleryTag({
+    required this.gallery,
+    required this.category,
+    required this.label,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['gallery'] = Variable<String>(gallery);
+    map['category'] = Variable<String>(category);
+    map['label'] = Variable<String>(label);
+    return map;
+  }
+
+  LocalGalleryTagsCompanion toCompanion(bool nullToAbsent) {
+    return LocalGalleryTagsCompanion(
+      gallery: Value(gallery),
+      category: Value(category),
+      label: Value(label),
+    );
+  }
+
+  factory LocalGalleryTag.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalGalleryTag(
+      gallery: serializer.fromJson<String>(json['gallery']),
+      category: serializer.fromJson<String>(json['category']),
+      label: serializer.fromJson<String>(json['label']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'gallery': serializer.toJson<String>(gallery),
+      'category': serializer.toJson<String>(category),
+      'label': serializer.toJson<String>(label),
+    };
+  }
+
+  LocalGalleryTag copyWith({
+    String? gallery,
+    String? category,
+    String? label,
+  }) => LocalGalleryTag(
+    gallery: gallery ?? this.gallery,
+    category: category ?? this.category,
+    label: label ?? this.label,
+  );
+  LocalGalleryTag copyWithCompanion(LocalGalleryTagsCompanion data) {
+    return LocalGalleryTag(
+      gallery: data.gallery.present ? data.gallery.value : this.gallery,
+      category: data.category.present ? data.category.value : this.category,
+      label: data.label.present ? data.label.value : this.label,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGalleryTag(')
+          ..write('gallery: $gallery, ')
+          ..write('category: $category, ')
+          ..write('label: $label')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(gallery, category, label);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalGalleryTag &&
+          other.gallery == this.gallery &&
+          other.category == this.category &&
+          other.label == this.label);
+}
+
+class LocalGalleryTagsCompanion extends UpdateCompanion<LocalGalleryTag> {
+  final Value<String> gallery;
+  final Value<String> category;
+  final Value<String> label;
+  final Value<int> rowid;
+  const LocalGalleryTagsCompanion({
+    this.gallery = const Value.absent(),
+    this.category = const Value.absent(),
+    this.label = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalGalleryTagsCompanion.insert({
+    required String gallery,
+    required String category,
+    required String label,
+    this.rowid = const Value.absent(),
+  }) : gallery = Value(gallery),
+       category = Value(category),
+       label = Value(label);
+  static Insertable<LocalGalleryTag> custom({
+    Expression<String>? gallery,
+    Expression<String>? category,
+    Expression<String>? label,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (gallery != null) 'gallery': gallery,
+      if (category != null) 'category': category,
+      if (label != null) 'label': label,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalGalleryTagsCompanion copyWith({
+    Value<String>? gallery,
+    Value<String>? category,
+    Value<String>? label,
+    Value<int>? rowid,
+  }) {
+    return LocalGalleryTagsCompanion(
+      gallery: gallery ?? this.gallery,
+      category: category ?? this.category,
+      label: label ?? this.label,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (gallery.present) {
+      map['gallery'] = Variable<String>(gallery.value);
+    }
+    if (category.present) {
+      map['category'] = Variable<String>(category.value);
+    }
+    if (label.present) {
+      map['label'] = Variable<String>(label.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalGalleryTagsCompanion(')
+          ..write('gallery: $gallery, ')
+          ..write('category: $category, ')
+          ..write('label: $label, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $WebTableTable extends WebTable
     with TableInfo<$WebTableTable, WebTableData> {
   @override
@@ -2517,6 +3653,10 @@ class OfflineCacheImageTableCompanion extends UpdateCompanion<OfflinePage> {
 abstract class _$AppDataBase extends GeneratedDatabase {
   _$AppDataBase(QueryExecutor e) : super(e);
   $AppDataBaseManager get managers => $AppDataBaseManager(this);
+  late final $LocalGalleriesTable localGalleries = $LocalGalleriesTable(this);
+  late final $LocalGalleryTagsTable localGalleryTags = $LocalGalleryTagsTable(
+    this,
+  );
   late final $WebTableTable webTable = $WebTableTable(this);
   late final $ReaderHistoryTableTable readerHistoryTable =
       $ReaderHistoryTableTable(this);
@@ -2538,6 +3678,8 @@ abstract class _$AppDataBase extends GeneratedDatabase {
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
+    localGalleries,
+    localGalleryTags,
     webTable,
     readerHistoryTable,
     cookieJarTable,
@@ -2546,6 +3688,590 @@ abstract class _$AppDataBase extends GeneratedDatabase {
   ];
 }
 
+typedef $$LocalGalleriesTableCreateCompanionBuilder =
+    LocalGalleriesCompanion Function({
+      required String identity,
+      required String siteUuid,
+      required String siteName,
+      required String endpoint,
+      required String navigation,
+      Value<String?> title,
+      Value<String?> subtitle,
+      Value<String?> cover,
+      Value<int?> readPage,
+      Value<int?> readTotal,
+      Value<int?> chapterIndex,
+      Value<String?> chapterId,
+      Value<String?> chapterName,
+      Value<int?> visited,
+      Value<int?> saved,
+      Value<int> rowid,
+    });
+typedef $$LocalGalleriesTableUpdateCompanionBuilder =
+    LocalGalleriesCompanion Function({
+      Value<String> identity,
+      Value<String> siteUuid,
+      Value<String> siteName,
+      Value<String> endpoint,
+      Value<String> navigation,
+      Value<String?> title,
+      Value<String?> subtitle,
+      Value<String?> cover,
+      Value<int?> readPage,
+      Value<int?> readTotal,
+      Value<int?> chapterIndex,
+      Value<String?> chapterId,
+      Value<String?> chapterName,
+      Value<int?> visited,
+      Value<int?> saved,
+      Value<int> rowid,
+    });
+
+class $$LocalGalleriesTableFilterComposer
+    extends Composer<_$AppDataBase, $LocalGalleriesTable> {
+  $$LocalGalleriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get identity => $composableBuilder(
+    column: $table.identity,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteUuid => $composableBuilder(
+    column: $table.siteUuid,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get siteName => $composableBuilder(
+    column: $table.siteName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endpoint => $composableBuilder(
+    column: $table.endpoint,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get navigation => $composableBuilder(
+    column: $table.navigation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get cover => $composableBuilder(
+    column: $table.cover,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get readPage => $composableBuilder(
+    column: $table.readPage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get readTotal => $composableBuilder(
+    column: $table.readTotal,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get chapterName => $composableBuilder(
+    column: $table.chapterName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get visited => $composableBuilder(
+    column: $table.visited,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get saved => $composableBuilder(
+    column: $table.saved,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalGalleriesTableOrderingComposer
+    extends Composer<_$AppDataBase, $LocalGalleriesTable> {
+  $$LocalGalleriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get identity => $composableBuilder(
+    column: $table.identity,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteUuid => $composableBuilder(
+    column: $table.siteUuid,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get siteName => $composableBuilder(
+    column: $table.siteName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endpoint => $composableBuilder(
+    column: $table.endpoint,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get navigation => $composableBuilder(
+    column: $table.navigation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subtitle => $composableBuilder(
+    column: $table.subtitle,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get cover => $composableBuilder(
+    column: $table.cover,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get readPage => $composableBuilder(
+    column: $table.readPage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get readTotal => $composableBuilder(
+    column: $table.readTotal,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chapterId => $composableBuilder(
+    column: $table.chapterId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get chapterName => $composableBuilder(
+    column: $table.chapterName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get visited => $composableBuilder(
+    column: $table.visited,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get saved => $composableBuilder(
+    column: $table.saved,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalGalleriesTableAnnotationComposer
+    extends Composer<_$AppDataBase, $LocalGalleriesTable> {
+  $$LocalGalleriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get identity =>
+      $composableBuilder(column: $table.identity, builder: (column) => column);
+
+  GeneratedColumn<String> get siteUuid =>
+      $composableBuilder(column: $table.siteUuid, builder: (column) => column);
+
+  GeneratedColumn<String> get siteName =>
+      $composableBuilder(column: $table.siteName, builder: (column) => column);
+
+  GeneratedColumn<String> get endpoint =>
+      $composableBuilder(column: $table.endpoint, builder: (column) => column);
+
+  GeneratedColumn<String> get navigation => $composableBuilder(
+    column: $table.navigation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get subtitle =>
+      $composableBuilder(column: $table.subtitle, builder: (column) => column);
+
+  GeneratedColumn<String> get cover =>
+      $composableBuilder(column: $table.cover, builder: (column) => column);
+
+  GeneratedColumn<int> get readPage =>
+      $composableBuilder(column: $table.readPage, builder: (column) => column);
+
+  GeneratedColumn<int> get readTotal =>
+      $composableBuilder(column: $table.readTotal, builder: (column) => column);
+
+  GeneratedColumn<int> get chapterIndex => $composableBuilder(
+    column: $table.chapterIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get chapterId =>
+      $composableBuilder(column: $table.chapterId, builder: (column) => column);
+
+  GeneratedColumn<String> get chapterName => $composableBuilder(
+    column: $table.chapterName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get visited =>
+      $composableBuilder(column: $table.visited, builder: (column) => column);
+
+  GeneratedColumn<int> get saved =>
+      $composableBuilder(column: $table.saved, builder: (column) => column);
+}
+
+class $$LocalGalleriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDataBase,
+          $LocalGalleriesTable,
+          LocalGallery,
+          $$LocalGalleriesTableFilterComposer,
+          $$LocalGalleriesTableOrderingComposer,
+          $$LocalGalleriesTableAnnotationComposer,
+          $$LocalGalleriesTableCreateCompanionBuilder,
+          $$LocalGalleriesTableUpdateCompanionBuilder,
+          (
+            LocalGallery,
+            BaseReferences<_$AppDataBase, $LocalGalleriesTable, LocalGallery>,
+          ),
+          LocalGallery,
+          PrefetchHooks Function()
+        > {
+  $$LocalGalleriesTableTableManager(
+    _$AppDataBase db,
+    $LocalGalleriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalGalleriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalGalleriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalGalleriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> identity = const Value.absent(),
+                Value<String> siteUuid = const Value.absent(),
+                Value<String> siteName = const Value.absent(),
+                Value<String> endpoint = const Value.absent(),
+                Value<String> navigation = const Value.absent(),
+                Value<String?> title = const Value.absent(),
+                Value<String?> subtitle = const Value.absent(),
+                Value<String?> cover = const Value.absent(),
+                Value<int?> readPage = const Value.absent(),
+                Value<int?> readTotal = const Value.absent(),
+                Value<int?> chapterIndex = const Value.absent(),
+                Value<String?> chapterId = const Value.absent(),
+                Value<String?> chapterName = const Value.absent(),
+                Value<int?> visited = const Value.absent(),
+                Value<int?> saved = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGalleriesCompanion(
+                identity: identity,
+                siteUuid: siteUuid,
+                siteName: siteName,
+                endpoint: endpoint,
+                navigation: navigation,
+                title: title,
+                subtitle: subtitle,
+                cover: cover,
+                readPage: readPage,
+                readTotal: readTotal,
+                chapterIndex: chapterIndex,
+                chapterId: chapterId,
+                chapterName: chapterName,
+                visited: visited,
+                saved: saved,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String identity,
+                required String siteUuid,
+                required String siteName,
+                required String endpoint,
+                required String navigation,
+                Value<String?> title = const Value.absent(),
+                Value<String?> subtitle = const Value.absent(),
+                Value<String?> cover = const Value.absent(),
+                Value<int?> readPage = const Value.absent(),
+                Value<int?> readTotal = const Value.absent(),
+                Value<int?> chapterIndex = const Value.absent(),
+                Value<String?> chapterId = const Value.absent(),
+                Value<String?> chapterName = const Value.absent(),
+                Value<int?> visited = const Value.absent(),
+                Value<int?> saved = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGalleriesCompanion.insert(
+                identity: identity,
+                siteUuid: siteUuid,
+                siteName: siteName,
+                endpoint: endpoint,
+                navigation: navigation,
+                title: title,
+                subtitle: subtitle,
+                cover: cover,
+                readPage: readPage,
+                readTotal: readTotal,
+                chapterIndex: chapterIndex,
+                chapterId: chapterId,
+                chapterName: chapterName,
+                visited: visited,
+                saved: saved,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalGalleriesTable, LocalGallery>(table),
+                  BaseReferences<
+                    _$AppDataBase,
+                    $LocalGalleriesTable,
+                    LocalGallery
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalGalleriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDataBase,
+      $LocalGalleriesTable,
+      LocalGallery,
+      $$LocalGalleriesTableFilterComposer,
+      $$LocalGalleriesTableOrderingComposer,
+      $$LocalGalleriesTableAnnotationComposer,
+      $$LocalGalleriesTableCreateCompanionBuilder,
+      $$LocalGalleriesTableUpdateCompanionBuilder,
+      (
+        LocalGallery,
+        BaseReferences<_$AppDataBase, $LocalGalleriesTable, LocalGallery>,
+      ),
+      LocalGallery,
+      PrefetchHooks Function()
+    >;
+typedef $$LocalGalleryTagsTableCreateCompanionBuilder =
+    LocalGalleryTagsCompanion Function({
+      required String gallery,
+      required String category,
+      required String label,
+      Value<int> rowid,
+    });
+typedef $$LocalGalleryTagsTableUpdateCompanionBuilder =
+    LocalGalleryTagsCompanion Function({
+      Value<String> gallery,
+      Value<String> category,
+      Value<String> label,
+      Value<int> rowid,
+    });
+
+class $$LocalGalleryTagsTableFilterComposer
+    extends Composer<_$AppDataBase, $LocalGalleryTagsTable> {
+  $$LocalGalleryTagsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get gallery => $composableBuilder(
+    column: $table.gallery,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$LocalGalleryTagsTableOrderingComposer
+    extends Composer<_$AppDataBase, $LocalGalleryTagsTable> {
+  $$LocalGalleryTagsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get gallery => $composableBuilder(
+    column: $table.gallery,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get category => $composableBuilder(
+    column: $table.category,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get label => $composableBuilder(
+    column: $table.label,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$LocalGalleryTagsTableAnnotationComposer
+    extends Composer<_$AppDataBase, $LocalGalleryTagsTable> {
+  $$LocalGalleryTagsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get gallery =>
+      $composableBuilder(column: $table.gallery, builder: (column) => column);
+
+  GeneratedColumn<String> get category =>
+      $composableBuilder(column: $table.category, builder: (column) => column);
+
+  GeneratedColumn<String> get label =>
+      $composableBuilder(column: $table.label, builder: (column) => column);
+}
+
+class $$LocalGalleryTagsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDataBase,
+          $LocalGalleryTagsTable,
+          LocalGalleryTag,
+          $$LocalGalleryTagsTableFilterComposer,
+          $$LocalGalleryTagsTableOrderingComposer,
+          $$LocalGalleryTagsTableAnnotationComposer,
+          $$LocalGalleryTagsTableCreateCompanionBuilder,
+          $$LocalGalleryTagsTableUpdateCompanionBuilder,
+          (
+            LocalGalleryTag,
+            BaseReferences<
+              _$AppDataBase,
+              $LocalGalleryTagsTable,
+              LocalGalleryTag
+            >,
+          ),
+          LocalGalleryTag,
+          PrefetchHooks Function()
+        > {
+  $$LocalGalleryTagsTableTableManager(
+    _$AppDataBase db,
+    $LocalGalleryTagsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$LocalGalleryTagsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$LocalGalleryTagsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$LocalGalleryTagsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> gallery = const Value.absent(),
+                Value<String> category = const Value.absent(),
+                Value<String> label = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGalleryTagsCompanion(
+                gallery: gallery,
+                category: category,
+                label: label,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String gallery,
+                required String category,
+                required String label,
+                Value<int> rowid = const Value.absent(),
+              }) => LocalGalleryTagsCompanion.insert(
+                gallery: gallery,
+                category: category,
+                label: label,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$LocalGalleryTagsTable, LocalGalleryTag>(table),
+                  BaseReferences<
+                    _$AppDataBase,
+                    $LocalGalleryTagsTable,
+                    LocalGalleryTag
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$LocalGalleryTagsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDataBase,
+      $LocalGalleryTagsTable,
+      LocalGalleryTag,
+      $$LocalGalleryTagsTableFilterComposer,
+      $$LocalGalleryTagsTableOrderingComposer,
+      $$LocalGalleryTagsTableAnnotationComposer,
+      $$LocalGalleryTagsTableCreateCompanionBuilder,
+      $$LocalGalleryTagsTableUpdateCompanionBuilder,
+      (
+        LocalGalleryTag,
+        BaseReferences<_$AppDataBase, $LocalGalleryTagsTable, LocalGalleryTag>,
+      ),
+      LocalGalleryTag,
+      PrefetchHooks Function()
+    >;
 typedef $$WebTableTableCreateCompanionBuilder = WebTableCompanion Function({
   Value<int> id,
   Value<String> uuid,
@@ -3918,6 +5644,10 @@ typedef $$OfflineCacheImageTableTableProcessedTableManager =
 class $AppDataBaseManager {
   final _$AppDataBase _db;
   $AppDataBaseManager(this._db);
+  $$LocalGalleriesTableTableManager get localGalleries =>
+      $$LocalGalleriesTableTableManager(_db, _db.localGalleries);
+  $$LocalGalleryTagsTableTableManager get localGalleryTags =>
+      $$LocalGalleryTagsTableTableManager(_db, _db.localGalleryTags);
   $$WebTableTableTableManager get webTable =>
       $$WebTableTableTableManager(_db, _db.webTable);
   $$ReaderHistoryTableTableTableManager get readerHistoryTable =>

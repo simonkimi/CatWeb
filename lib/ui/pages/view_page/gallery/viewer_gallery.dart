@@ -1,3 +1,8 @@
+import 'package:catweb/data/database/database.dart';
+import 'package:catweb/data/controller/db.dart';
+import 'package:catweb/data/database/gallery_store.dart';
+import 'package:catweb/data/models/ffi/result/result.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -37,9 +42,11 @@ class ViewerGalleryFragment extends StatefulWidget {
     super.key,
     required this.endpoint,
     required this.website,
+    this.seed,
     required this.requestContext,
   });
 
+  final ListParserResultItem? seed;
   final EndpointRule endpoint;
   final SiteRenderConfigModel website;
   final RequestContext requestContext;
@@ -62,7 +69,43 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
       requestContext: widget.requestContext,
     );
     _siteService.pageReloadNotifier.addListener(_reloadCurrentPage);
+    store = context.read<DbService>().galleries;
+    final uuid = widget.website.dbEntity.uuid;
+    identity = galleryKey(uuid, widget.endpoint.id, widget.requestContext);
+    saved = store.saved(identity);
+    unawaited(
+      persist(
+        store.visit(
+          uuid,
+          widget.website.name,
+          widget.endpoint.id,
+          widget.requestContext,
+          widget.seed,
+        ),
+      ),
+    );
+    notifier.addListener(updateDetails);
     unawaited(notifier.loadInitial());
+  }
+
+  late final GalleryStore store;
+  late final String identity;
+  late final Stream<bool> saved;
+  GalleryPageModel? enriched;
+  Future<void> persist(Future<void> task) async {
+    try {
+      await task;
+    } catch (_) {
+      if (mounted) BotToast.showText(text: '无法保存本地记录');
+    }
+  }
+
+  void updateDetails() {
+    final page = notifier.firstPage;
+    if (page != null && page != enriched) {
+      enriched = page;
+      unawaited(persist(store.enrich(identity, page.pageData)));
+    }
   }
 
   void _reloadCurrentPage() {
@@ -78,6 +121,26 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
           child: CupertinoAppBar(
             title: '',
             leading: const CupertinoBackLeading(),
+            actions: [
+              StreamBuilder<bool>(
+                stream: saved,
+                builder: (context, s) {
+                  final active = s.data ?? false;
+                  return CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    onPressed: s.hasData
+                        ? () => persist(store.favorite(identity, !active))
+                        : null,
+                    child: Icon(
+                      active
+                          ? CupertinoIcons.bookmark_fill
+                          : CupertinoIcons.bookmark,
+                      semanticLabel: active ? '取消本地收藏' : '本地收藏',
+                    ),
+                  );
+                },
+              ),
+            ],
             child: _buildBody(context),
           ),
         );
@@ -454,12 +517,9 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
               ],
             ],
           ),
-          Row(
-            children: [
-              _buildReadButton(context),
-              const SizedBox(width: 10),
-              _buildLanguage(context),
-            ],
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: _buildReadButton(context),
           ),
         ],
       ),
@@ -531,24 +591,107 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
     );
   }
 
-  CupertinoButton _buildReadButton(BuildContext context) {
-    return CupertinoButton(
-      color: CupertinoColors.systemBlue.resolveFrom(context),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 3),
-      onPressed: () async {
-        await _openReadPage();
+  late final record = store.record(identity);
+  Widget _buildReadButton(BuildContext context) {
+    final language = _buildLanguage(context);
+    return StreamBuilder<LocalGallery?>(
+      stream: record,
+      builder: (context, snapshot) {
+        final item = snapshot.data;
+        final resume = item?.readPage != null;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                if (resume)
+                  Text(
+                    item!.progressLabel,
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                    ),
+                  ),
+                language,
+              ],
+            ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 10,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                CupertinoButton(
+                  color: CupertinoColors.systemBlue.resolveFrom(context),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 8,
+                  ),
+                  minimumSize: const Size(76, 36),
+                  borderRadius: BorderRadius.circular(20),
+                  onPressed: snapshot.connectionState == ConnectionState.waiting
+                      ? null
+                      : () => _openReadPage(null, ReaderMode.view, item),
+                  child: Text(
+                    resume ? '继续阅读' : '阅读',
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: CupertinoColors.white,
+                    ),
+                  ),
+                ),
+                if (resume)
+                  CupertinoButton(
+                    padding: EdgeInsets.zero,
+                    minimumSize: const Size(44, 44),
+                    onPressed: () => _openReadPage(0),
+                    child: const Text('从头阅读', style: TextStyle(fontSize: 14)),
+                  ),
+              ],
+            ),
+          ],
+        );
       },
-      borderRadius: BorderRadius.circular(20),
-      minimumSize: Size(0, 0),
-      child: const Text(
-        '阅读',
-        style: TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFFF0F0F0),
-        ),
-      ),
     );
+  }
+
+  Future<int> chapterFor(LocalGallery item) async {
+    final loader = notifier.pageLoader;
+    final id = item.chapterId;
+    final index = item.chapterIndex ?? 0;
+    if (id == null || id.isEmpty) {
+      if (index >= (loader.state.totalCount ?? index + 1)) {
+        throw const SiteRuntimeException('未找到章节，可选择从头阅读');
+      }
+      return index;
+    }
+    var cursor = 0;
+    while (mounted) {
+      final state = loader.state;
+      for (final entry in state.orderedEntries) {
+        if (entry.value.idCode == id) return entry.key;
+      }
+      while (state.itemAt(cursor) != null) {
+        cursor++;
+      }
+      if (cursor >=
+          (state.totalCount ??
+              (state.hasNext ? cursor + 1 : state.visibleLength))) {
+        break;
+      }
+      await loader.ensureIndex(cursor);
+      if (loader.state.failure case final error?) {
+        throw SiteRuntimeException(error.displayMessage);
+      }
+      if (loader.state.loadedCount == state.loadedCount) break;
+    }
+    throw const SiteRuntimeException('未找到上次阅读的章节，可选择从头阅读');
   }
 
   bool _opening = false;
@@ -556,19 +699,30 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
   Future<void> _openReadPage([
     int? startPage,
     ReaderMode mode = ReaderMode.view,
+    LocalGallery? resume,
   ]) async {
     if (_opening) return;
     final config = widget.endpoint.config as GalleryEndpointConfig;
     final site = widget.website.session;
     final factory = ReaderSessionFactory(site.executor, site.images);
-    final index = startPage ?? 0;
+    var index = startPage ?? 0;
     _opening = true;
     try {
+      if (resume?.readPage != null) {
+        if (notifier.pageLoader.state.failure != null) {
+          await notifier.pageLoader.retry();
+        }
+        index = notifier.showsGroups
+            ? await chapterFor(resume!)
+            : await ensureReadingPage(notifier.pageLoader, resume!.readPage!);
+        if (!mounted) return;
+      }
       final ReaderSession session;
       if (notifier.showsGroups) {
         session = await factory.openChapter(
           parent: notifier.pageLoader,
           chapter: widget.website.endpoint(config.group!),
+          page: resume?.readPage ?? 0,
           context: widget.requestContext,
           index: index,
         );
@@ -606,6 +760,9 @@ class _ViewerGalleryFragmentState extends State<ViewerGalleryFragment> {
           builder: (_) => ImageReader(
             session: session,
             initialMode: mode,
+            onProgress: (page, total, chapter, id, name) => unawaited(
+              persist(store.progress(identity, page, total, chapter, id, name)),
+            ),
             previewOnly: !notifier.showsGroups && config.reader == null,
             bookTitle:
                 notifier.firstPage?.pageData.title?.display() ??

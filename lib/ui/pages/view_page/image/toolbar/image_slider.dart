@@ -239,6 +239,7 @@ class _ReaderScrubberState extends State<_ReaderScrubber> {
                     ),
                     Positioned(
                       left: 0,
+                      right: 0,
                       top: _trackCenter - _maxTrack / 2,
                       height: _maxTrack,
                       child: Center(

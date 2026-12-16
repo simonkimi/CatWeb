@@ -105,6 +105,18 @@ void main() {
     await db.dispose();
   }
 
+  testWidgets('独立打开本地收藏和浏览历史', (tester) async {
+    await mount(tester);
+    for (final name in ['本地收藏', '浏览历史']) {
+      await tester.tap(find.text(name));
+      await tester.pumpAndSettle();
+      expect(find.text('暂无$name'), findsOneWidget);
+      Navigator.of(tester.element(find.text('暂无$name'))).pop();
+      await tester.pumpAndSettle();
+    }
+    await unmount(tester);
+  });
+
   testWidgets('空列表可以直接导入、新建，也能打开离线缓存和设置后返回', (tester) async {
     await mount(tester);
     expect(find.text('暂无站点'), findsOneWidget);

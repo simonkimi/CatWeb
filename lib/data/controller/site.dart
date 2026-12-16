@@ -41,7 +41,7 @@ class SiteService {
 
   StreamSubscription<List<WebTableData>>? _siteDbChangeListener;
 
-  Future<void> setNewSite([WebTableData? db]) async {
+  Future<void> setNewSite([WebTableData? db, bool remember = true]) async {
     final previous = currentSite;
     if (db == null) {
       _failedSite = null;
@@ -81,7 +81,9 @@ class SiteService {
       return;
     }
     await previous?.dispose();
-    if (currentSite case final site?) setting.defaultSite.value = site.id;
+    if (remember && currentSite != null) {
+      setting.defaultSite.value = currentSite!.id;
+    }
   }
 
   /// 让当前站点已经打开的页面重新请求一次。

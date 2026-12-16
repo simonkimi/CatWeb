@@ -26,9 +26,11 @@ class ImageReader extends HookWidget {
     super.key,
     required this.session,
     this.bookTitle,
+    this.onProgress,
     this.previewOnly = false,
     this.initialMode = ReaderMode.view,
   });
+  final void Function(int, int?, int?, String?, String?)? onProgress;
   final bool previewOnly;
   final ReaderMode initialMode;
   final String? bookTitle;
@@ -99,12 +101,65 @@ class ImageReader extends HookWidget {
           ),
         ),
       ],
-      builder: (context, _) => _buildScaffold(
-        context,
-        mode,
-        hideToolbarAni,
-        hideTabBarAni,
-        onHideToolbar,
+      builder: (context, _) => HookBuilder(
+        builder: (context) {
+          final reader = context.read<ReaderNotifier>();
+          useEffect(() {
+            final save = onProgress;
+            if (save == null) return null;
+            final chapters = session.chapters;
+            final chapter = chapters?.currentChapterIndex;
+            final id = chapter == null
+                ? null
+                : chapters!.outline.state.itemAt(chapter)?.idCode;
+            final name = chapters?.currentTitle;
+            Timer? timer;
+            int? page, total;
+            void flush() {
+              timer?.cancel();
+              if (timer != null && page != null) {
+                save(page!, total, chapter, id, name);
+              }
+              timer = null;
+            }
+
+            void changed() {
+              if (reader.previewing ||
+                  reader.count == 0 ||
+                  reader.imageLoadNotifier.source.itemAt(reader.currentPage) ==
+                      null) {
+                return;
+              }
+              if (page == reader.currentPage &&
+                  total == reader.snapshot.totalCount) {
+                return;
+              }
+              page = reader.currentPage;
+              total = reader.snapshot.totalCount;
+              timer?.cancel();
+              timer = Timer(const Duration(milliseconds: 300), flush);
+            }
+
+            reader.addListener(changed);
+            changed();
+            final lifecycle = AppLifecycleListener(
+              onInactive: flush,
+              onPause: flush,
+            );
+            return () {
+              reader.removeListener(changed);
+              lifecycle.dispose();
+              flush();
+            };
+          }, [reader]);
+          return _buildScaffold(
+            context,
+            mode,
+            hideToolbarAni,
+            hideTabBarAni,
+            onHideToolbar,
+          );
+        },
       ),
     );
   }

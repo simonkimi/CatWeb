@@ -317,6 +317,7 @@ class SubPageListFragment extends HookWidget {
         endpoint: target,
         website: notifier.website,
         requestContext: itemContext,
+        seed: model.previewModel,
       ),
     );
   }

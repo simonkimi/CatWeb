@@ -16,23 +16,29 @@ import 'reader_source.dart';
 final class ReaderSession {
   ReaderSession({
     required ReaderSource initialSource,
-    required this.initialIndex,
+    required int initialIndex,
     required SiteExecutor this.executor,
     required this.repository,
-  }) : savedLayout = null,
+  }) : _start = initialIndex,
+       savedLayout = null,
        title = null,
        _source = initialSource,
        chapters = null;
-  ReaderSession._chapter(this.executor, this.repository, this.chapters)
-    : savedLayout = null,
+  ReaderSession._chapter(
+    this.executor,
+    this.repository,
+    this.chapters,
+    this._start,
+  ) : savedLayout = null,
       title = null,
-      _source = null,
-      initialIndex = 0;
+      _source = null;
 
   final ChapterController? chapters;
   final ReaderSource? _source;
   ReaderSource get source => chapters?.source ?? _source!;
-  final int initialIndex;
+  final int _start;
+  late final ReaderSource _firstSource = source;
+  int get initialIndex => identical(source, _firstSource) ? _start : 0;
   final SiteExecutor? executor;
   final ReaderLayout? savedLayout;
   final String? title;
@@ -44,7 +50,7 @@ final class ReaderSession {
     required ReaderLayout layout,
     required this.title,
   }) : _source = initialSource,
-       initialIndex = 0,
+       _start = 0,
        chapters = null,
        executor = null,
        savedLayout = layout;
@@ -86,6 +92,7 @@ final class ReaderSessionFactory {
   Future<ReaderSession> openChapter({
     required PagedLoader<GalleryEntry> parent,
     required EndpointRule chapter,
+    int page = 0,
     required RequestContext context,
     required int index,
   }) async {
@@ -109,10 +116,43 @@ final class ReaderSessionFactory {
     });
     try {
       await controller.openChapter(index);
-      return ReaderSession._chapter(executor, repository, controller);
+      final start = await ensureReadingPage(
+        (controller.source as PagedReaderSource).loader,
+        page,
+      );
+      return ReaderSession._chapter(executor, repository, controller, start);
     } catch (_) {
       await controller.dispose();
       rethrow;
+    }
+  }
+}
+
+Future<int> ensureReadingPage(
+  PagedLoader<ImageWithPreviewModel> loader,
+  int page,
+) async {
+  int target = page;
+  while (true) {
+    final state = loader.state;
+    final count =
+        state.totalCount ?? (!state.hasNext ? state.visibleLength : null);
+    if (count == 0) throw const SiteRuntimeException('没有可阅读的图片');
+    if (count != null && count > 0 && target >= count) target = count - 1;
+    if (state.itemAt(target) != null) return target;
+    if (state.failure != null) {
+      throw SiteRuntimeException(state.failure!.displayMessage);
+    }
+    await loader.ensureIndex(target);
+    final next = loader.state;
+    if (next.failure != null) {
+      throw SiteRuntimeException(next.failure!.displayMessage);
+    }
+    if (next.itemAt(target) == null &&
+        next.loadedCount == state.loadedCount &&
+        next.hasNext == state.hasNext &&
+        next.totalCount == state.totalCount) {
+      throw const SiteRuntimeException('无法加载阅读位置');
     }
   }
 }

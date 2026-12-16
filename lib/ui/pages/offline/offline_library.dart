@@ -49,14 +49,38 @@ class OfflineLibrary extends HookWidget {
         return const Center(child: CupertinoActivityIndicator());
       }
       if (tasks.data!.isEmpty) {
-        return const Center(
-          child: Text(
-            '暂无离线缓存\n在图片浏览器中点击缓存按钮即可添加',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: CupertinoColors.secondaryLabel,
-              fontSize: 15,
-              height: 1.7,
+        return Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  CupertinoIcons.tray,
+                  size: 48,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  '暂无离线缓存',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: CupertinoColors.label.resolveFrom(context),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '在图片浏览器中点击缓存按钮即可添加',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    height: 1.4,
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                ),
+              ],
             ),
           ),
         );
@@ -123,8 +147,11 @@ class _TaskRow extends StatelessWidget {
     final size = task.bytes == 0
         ? ''
         : ' · ${(task.bytes / 1048576).toStringAsFixed(1)} MB';
-    const placeholder = Center(
-      child: Icon(CupertinoIcons.photo, color: CupertinoColors.secondaryLabel),
+    final placeholder = Center(
+      child: Icon(
+        CupertinoIcons.photo,
+        color: CupertinoColors.secondaryLabel.resolveFrom(context),
+      ),
     );
     return CupertinoListTile(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
@@ -160,7 +187,7 @@ class _TaskRow extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: task.status == OfflineStatus.failed
-                  ? CupertinoColors.systemRed
+                  ? CupertinoColors.systemRed.resolveFrom(context)
                   : null,
             ),
           ),

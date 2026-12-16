@@ -1,3 +1,5 @@
+import 'gallery_store.dart' show galleryKey, restoreGallery;
+
 import 'dart:ffi';
 import 'dart:io';
 
@@ -46,6 +48,8 @@ LazyDatabase _openConnection() {
 
 @DriftDatabase(
   tables: [
+    LocalGalleries,
+    LocalGalleryTags,
     WebTable,
     ReaderHistoryTable,
     CookieJarTable,
@@ -60,5 +64,80 @@ class AppDataBase extends _$AppDataBase {
   AppDataBase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 3;
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.createTable(localGalleries);
+        await m.createTable(localGalleryTags);
+      } else if (from == 2) {
+        await m.addColumn(localGalleries, localGalleries.readPage);
+        await m.addColumn(localGalleries, localGalleries.readTotal);
+        await m.addColumn(localGalleries, localGalleries.chapterIndex);
+        await m.addColumn(localGalleries, localGalleries.chapterId);
+        await m.addColumn(localGalleries, localGalleries.chapterName);
+        final records = await select(localGalleries).get();
+        for (final row in records) {
+          final key = galleryKey(
+            row.siteUuid,
+            row.endpoint,
+            restoreGallery(row.navigation),
+          );
+          if (key == row.identity) continue;
+          await into(localGalleries).insert(
+            row.copyWith(identity: key),
+            mode: InsertMode.insertOrIgnore,
+          );
+          await customStatement(
+            'UPDATE local_galleries SET saved=max(coalesce(saved,0),?), visited=max(coalesce(visited,0),?) WHERE identity=? AND saved IS NOT NULL AND visited IS NOT NULL',
+            [row.saved ?? 0, row.visited ?? 0, key],
+          );
+          await customStatement(
+            'UPDATE local_galleries SET saved=coalesce(saved,?),visited=coalesce(visited,?) WHERE identity=?',
+            [row.saved, row.visited, key],
+          );
+          await customStatement(
+            'UPDATE OR IGNORE local_gallery_tags SET gallery=? WHERE gallery=?',
+            [key, row.identity],
+          );
+          await (delete(
+            localGalleryTags,
+          )..where((t) => t.gallery.equals(row.identity))).go();
+          await (delete(
+            localGalleries,
+          )..where((t) => t.identity.equals(row.identity))).go();
+        }
+      }
+    },
+  );
+}
+
+@DataClassName('LocalGallery')
+class LocalGalleries extends Table {
+  TextColumn get identity => text()();
+  TextColumn get siteUuid => text()();
+  TextColumn get siteName => text()();
+  TextColumn get endpoint => text()();
+  TextColumn get navigation => text()();
+  TextColumn get title => text().nullable()();
+  TextColumn get subtitle => text().nullable()();
+  TextColumn get cover => text().nullable()();
+  IntColumn get readPage => integer().nullable()();
+  IntColumn get readTotal => integer().nullable()();
+  IntColumn get chapterIndex => integer().nullable()();
+  TextColumn get chapterId => text().nullable()();
+  TextColumn get chapterName => text().nullable()();
+  IntColumn get visited => integer().nullable()();
+  IntColumn get saved => integer().nullable()();
+  @override
+  Set<Column> get primaryKey => {identity};
+}
+
+class LocalGalleryTags extends Table {
+  TextColumn get gallery => text()();
+  TextColumn get category => text()();
+  TextColumn get label => text()();
+  @override
+  Set<Column> get primaryKey => {gallery, category, label};
 }
