@@ -29,8 +29,10 @@ import 'session_cookie_jar.dart';
 /// 会话拥有编译结果、统一执行器、文档/图片客户端和图片仓库。切换站点时应销毁整个
 /// 会话；[dispose] 会立即取消站点内所有请求并等待它们退出。
 final class SiteSession {
+  /// [siteId] 写入图片缓存键。正式会话传数据库 uuid，不使用规则 id。
   SiteSession({
     required SiteDefinition definition,
+    required String siteId,
     required ParserEngine parser,
     required this.environment,
     required Dio documentDio,
@@ -95,7 +97,7 @@ final class SiteSession {
     _executor = _SessionExecutor(delegate: delegate, lifetime: _lifetime);
     images = ImageRepository(
       mirrors: mirrors,
-      siteId: definition.meta.id,
+      siteId: siteId,
       dio: imageDio,
       cacheOptions: imageCacheOptions,
       maxConcurrency: imageConcurrency,

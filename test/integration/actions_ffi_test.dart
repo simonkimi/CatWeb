@@ -96,6 +96,7 @@ void main() {
       final site = buildEhentaiDebugDefinition('actions');
       final options = CacheOptions(store: MemCacheStore());
       final s = SiteSession(
+        siteId: site.meta.id,
         definition: site.copyWith(
           meta: site.meta.copyWith(baseUrl: 'http://127.0.0.1:${server.port}/'),
           options: processors

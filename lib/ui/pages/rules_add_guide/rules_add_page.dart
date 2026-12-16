@@ -7,6 +7,7 @@ import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_install.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_advanced_editor.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_editor_controller.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_endpoint_editor.dart';
@@ -223,8 +224,16 @@ class _RulesEditPageState extends State<RulesEditPage> {
       final dbService = context.read<DbService>();
       final old = widget.db;
       if (old == null) {
-        await dbService.webDao.insert(
-          WebTableCompanion.insert(blueprint: serialized, env: '{}'),
+        final choice = await resolveRuleInstall(
+          context,
+          db: dbService,
+          ruleId: definition.meta.id,
+        );
+        if (choice == null || !mounted) return;
+        await applyRuleInstall(
+          db: dbService,
+          choice: choice,
+          serialized: serialized,
         );
       } else {
         await dbService.webDao.replace(old.copyWith(blueprint: serialized));

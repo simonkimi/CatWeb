@@ -291,9 +291,11 @@ void main() {
         cookieJar: CookieJar(),
         documentCacheOptions: cache,
         imageCacheOptions: cache,
+        siteId: site.meta.id,
       );
       final session = SiteSession(
         definition: site,
+        siteId: site.meta.id,
         parser: const UnavailableParserEngine(),
         environment: InMemoryEnvironmentStore(),
         documentDio: clients.document,

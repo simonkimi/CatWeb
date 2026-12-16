@@ -150,9 +150,11 @@ void main() {
           cookieJar: cookieJar,
           documentCacheOptions: cache,
           imageCacheOptions: cache,
+          siteId: definition.meta.id,
         );
         final result = SiteSession(
           definition: definition,
+          siteId: definition.meta.id,
           parser: const RustParserEngine(),
           environment: environment ?? InMemoryEnvironmentStore(),
           documentDio: clients.document,

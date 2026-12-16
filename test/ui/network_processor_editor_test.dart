@@ -16,7 +16,7 @@ void main() {
       editor.definition.schemaVersion,
       SiteDefinition.currentSchemaVersion,
     );
-    expect(editor.definition.meta.id, startsWith('ehentai-debug-'));
+    expect(editor.definition.meta.id, 'ehentai');
     expect(editor.definition.meta.name, 'E-Hentai');
     expect(editor.definition.meta.baseUrl, 'https://e-hentai.org/');
     expect(editor.definition.parsers, isNotEmpty);

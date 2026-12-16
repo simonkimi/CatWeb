@@ -29,11 +29,14 @@ final class SiteDioFactory {
   const SiteDioFactory();
 
   /// 创建站点专用客户端。
+  ///
+  /// [siteId] 写入处理器缓存键。正式会话传数据库 uuid，不使用规则 id。
   SiteDioClients create({
     required SiteDefinition definition,
     required CookieJar cookieJar,
     required CacheOptions documentCacheOptions,
     required CacheOptions imageCacheOptions,
+    required String siteId,
     bool dumpHttp = false,
     HttpDumpSink? dumpSink,
   }) {
@@ -47,6 +50,7 @@ final class SiteDioFactory {
         cookieJar: sessionCookies,
         cacheOptions: documentCacheOptions,
         image: false,
+        siteId: siteId,
         dumpSink: sink,
       ),
       image: _createClient(
@@ -54,6 +58,7 @@ final class SiteDioFactory {
         cookieJar: sessionCookies,
         cacheOptions: imageCacheOptions,
         image: true,
+        siteId: siteId,
         dumpSink: sink,
       ),
     );
@@ -64,6 +69,7 @@ final class SiteDioFactory {
     required CookieJar cookieJar,
     required CacheOptions cacheOptions,
     required bool image,
+    required String siteId,
     HttpDumpSink? dumpSink,
   }) {
     final dio = Dio(
@@ -91,7 +97,7 @@ final class SiteDioFactory {
         dio: dio,
         options: definition.options,
         cacheOptions: cacheOptions,
-        siteId: definition.meta.id,
+        siteId: siteId,
         defaultTarget: image ? ProcessorTarget.image : ProcessorTarget.document,
       ),
     );

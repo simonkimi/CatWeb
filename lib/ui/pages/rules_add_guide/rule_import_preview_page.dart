@@ -4,13 +4,14 @@ import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/site_runtime/rule_identity.dart';
 import 'package:catweb/data/site_runtime/rule_risk.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/ui/pages/rules_add_guide/rule_install.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:catweb/ui/widgets/setting_group.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
-import 'package:drift/drift.dart' show Value;
 import 'package:provider/provider.dart';
 
 class RuleImportPreviewPage extends StatefulWidget {
@@ -24,7 +25,9 @@ class RuleImportPreviewPage extends StatefulWidget {
 
 class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   var _importing = false;
+  var _matchesReady = false;
   RuleRiskReport? _risk;
+  List<WebTableData> _sameRuleSites = const [];
 
   @override
   void initState() {
@@ -33,11 +36,36 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_matchesReady) return;
+    _matchesReady = true;
+    _loadSameRuleSites();
+  }
+
+  Future<void> _loadSameRuleSites() async {
+    try {
+      final sites = await context.read<DbService>().webDao.getAll();
+      if (!mounted) return;
+      setState(() {
+        _sameRuleSites = sitesWithRuleId(
+          sites,
+          widget.compiled.definition.meta.id,
+        );
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _sameRuleSites = const []);
+    }
+  }
+
+  @override
   void didUpdateWidget(RuleImportPreviewPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.compiled != widget.compiled) {
       _risk = null;
       _resolveRisk();
+      _loadSameRuleSites();
     }
   }
 
@@ -90,6 +118,9 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
                     footer: _description(meta.description),
                     children: [
                       _row('名称', meta.name),
+                      _row('规则 ID', meta.id),
+                      if (_sameRuleSites.isNotEmpty)
+                        _row('相同规则', '${_sameRuleSites.length} 个已有站点'),
                       _row('命名空间', meta.namespace),
                       _row('站点地址', meta.baseUrl),
                       _row('版本', meta.version),
@@ -184,24 +215,33 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   }
 
   Future<void> _import() async {
+    final definition = widget.compiled.definition;
+    final db = context.read<DbService>();
     setState(() => _importing = true);
     try {
-      final definition = widget.compiled.definition;
+      final choice = await resolveRuleInstall(
+        context,
+        db: db,
+        ruleId: definition.meta.id,
+      );
+      if (choice == null || !mounted) return;
       final serialized = const JsonEncoder.withIndent('  ')
           .convert(definition.toJson());
-      await context.read<DbService>().webDao.insert(
-        WebTableCompanion.insert(
-          blueprint: serialized,
-          env: '{}',
-          settings: Value(
-            SiteSettings.forImportedRule(
-              disableSafeMode: definition.options.disableSafeMode,
-            ),
-          ),
+      await applyRuleInstall(
+        db: db,
+        choice: choice,
+        serialized: serialized,
+        settings: SiteSettings.forImportedRule(
+          disableSafeMode: definition.options.disableSafeMode,
         ),
       );
       if (!mounted) return;
-      BotToast.showText(text: '规则已导入');
+      BotToast.showText(
+        text: switch (choice) {
+          RuleInstallCopy() => '规则已导入',
+          RuleInstallOverwrite() => '规则已覆盖',
+        },
+      );
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;

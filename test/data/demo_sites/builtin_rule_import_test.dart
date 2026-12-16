@@ -20,9 +20,11 @@ void main() {
       expect(compiled.endpoints, isNotEmpty);
     }
 
+    expect(buildBuiltinRule(BuiltinRuleTemplate.ehentai).meta.id, 'ehentai');
+    expect(buildBuiltinRule(BuiltinRuleTemplate.jmcomic).meta.id, 'jmcomic');
     expect(
-      buildBuiltinRule(BuiltinRuleTemplate.jmcomic).meta.id,
-      startsWith('jmcomic-'),
+      buildBuiltinRule(BuiltinRuleTemplate.safebooru).meta.id,
+      'safebooru',
     );
   });
 }

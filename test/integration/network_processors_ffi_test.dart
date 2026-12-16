@@ -245,9 +245,11 @@ void main() {
           cookieJar: jar,
           documentCacheOptions: store,
           imageCacheOptions: store,
+          siteId: definition.meta.id,
         );
         final result = SiteSession(
           definition: definition,
+          siteId: definition.meta.id,
           parser: const RustParserEngine(),
           environment: InMemoryEnvironmentStore(),
           documentDio: clients.document,

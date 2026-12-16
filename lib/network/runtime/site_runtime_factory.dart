@@ -58,10 +58,12 @@ final class SiteRuntimeFactory {
       cookieJar: cookieJar,
       documentCacheOptions: documentCacheOptions,
       imageCacheOptions: imageCacheOptions,
+      siteId: entity.uuid,
       dumpHttp: debugHttpDumpEnabled,
     );
     return SiteSession(
       definition: definition,
+      siteId: entity.uuid,
       parser:
           dictionaries != null &&
               parser is RustParserEngine &&

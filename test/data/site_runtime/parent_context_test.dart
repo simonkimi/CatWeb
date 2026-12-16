@@ -213,6 +213,7 @@ void main() {
       );
     final session = SiteSession(
       definition: _definition,
+      siteId: _definition.meta.id,
       parser: _Parser(),
       environment: InMemoryEnvironmentStore(),
       documentDio: documentDio,

@@ -28,18 +28,16 @@ bool get ruleScanSupported {
 
 enum _RuleImportAction { empty, ehentai, jmcomic, safebooru, scan, file }
 
-/// 内置模板。每次调用使用新的站点 id，避免重复导入撞车。
+/// 内置模板。已发布模板使用固定规则 id，重复导入时可以认出同一个站点。
+/// 空规则没有可识别的来源，每次仍生成新的 id。
 SiteDefinition buildBuiltinRule(BuiltinRuleTemplate template) {
-  final stamp = DateTime.now().microsecondsSinceEpoch;
   return switch (template) {
-    BuiltinRuleTemplate.empty => buildEmptySiteDefinition('site-$stamp'),
-    BuiltinRuleTemplate.ehentai => buildEhentaiDebugDefinition(
-      'ehentai-$stamp',
+    BuiltinRuleTemplate.empty => buildEmptySiteDefinition(
+      'site-${DateTime.now().microsecondsSinceEpoch}',
     ),
-    BuiltinRuleTemplate.jmcomic => buildJmcomicDefinition('jmcomic-$stamp'),
-    BuiltinRuleTemplate.safebooru => buildSafebooruDefinition(
-      'safebooru-$stamp',
-    ),
+    BuiltinRuleTemplate.ehentai => buildEhentaiDebugDefinition('ehentai'),
+    BuiltinRuleTemplate.jmcomic => buildJmcomicDefinition('jmcomic'),
+    BuiltinRuleTemplate.safebooru => buildSafebooruDefinition('safebooru'),
   };
 }
 

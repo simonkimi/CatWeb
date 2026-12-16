@@ -31,9 +31,8 @@ class RulesEditorController extends ChangeNotifier {
       }
     }
 
-    final id = 'ehentai-debug-${DateTime.now().microsecondsSinceEpoch}';
     return RulesEditorController._(
-      buildEhentaiDebugDefinition(id),
+      buildEhentaiDebugDefinition('ehentai'),
       replacedInvalidRule: false,
     );
   }

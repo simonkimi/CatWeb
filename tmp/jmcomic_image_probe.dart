@@ -66,6 +66,7 @@ void main() {
       cookieJar: CookieJar(),
       documentCacheOptions: cache,
       imageCacheOptions: cache,
+      siteId: rule.meta.id,
     );
     clients.document.options.connectTimeout = const Duration(seconds: 6);
     clients.document.options.receiveTimeout = const Duration(seconds: 10);
@@ -85,6 +86,7 @@ void main() {
     );
     final session = SiteSession(
       definition: rule,
+      siteId: rule.meta.id,
       parser: const RustParserEngine(),
       environment: InMemoryEnvironmentStore(),
       documentDio: clients.document,
