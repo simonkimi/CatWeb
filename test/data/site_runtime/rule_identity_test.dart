@@ -5,30 +5,46 @@ import 'package:catweb/data/site_runtime/rule_identity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('rule id matches saved sites and ignores blank or invalid rules', () {
+  test('rule id and namespace match saved sites and ignores blank or invalid rules', () {
     final sites = [
       _site(1, 'a', _blueprint('jmcomic', name: '禁漫天堂')),
-      _site(2, 'b', _blueprint(' jmcomic ', name: '禁漫天堂', baseUrl: 'https://b/')),
+      _site(
+        2,
+        'b',
+        _blueprint(' jmcomic ', name: '禁漫天堂', baseUrl: 'https://b/'),
+      ),
       _site(3, 'c', _blueprint('ehentai', name: 'E-Hentai')),
       _site(4, 'd', '{'),
       _site(5, 'e', _blueprint('  ', name: '空')),
+      _site(6, 'f', '{"meta":{"id":"jmcomic","namespace":" Foo "}}'),
     ];
 
-    final matches = sitesWithRuleId(sites, 'jmcomic');
-    expect(matches.map((site) => site.uuid), ['a', 'b']);
-    expect(sitesWithRuleId(sites, '  '), isEmpty);
-    expect(sitesWithRuleId(sites, 'missing'), isEmpty);
+    expect(matchingRuleSites(sites, ' jmcomic ', 'Foo ').single.site.uuid, 'f');
+    expect(matchingRuleSites(sites, 'jmcomic', 'foo'), isEmpty);
+    expect(matchingRuleSites(sites, 'JMComic', ''), isEmpty);
+    final matches = matchingRuleSites(sites, 'jmcomic', '');
+    expect(matches.map((site) => site.site.uuid), ['a', 'b']);
+    expect(matchingRuleSites(sites, '  ', ''), isEmpty);
+    expect(matchingRuleSites(sites, 'missing', ''), isEmpty);
 
-    expect(ruleInstallTitle(matches[0], matches), '禁漫天堂 · https://jmcomic/');
-    expect(ruleInstallTitle(matches[1], matches), '禁漫天堂 · https://b/');
-    expect(ruleInstallTitle(sites[2], [sites[2]]), 'E-Hentai');
+    expect(
+      ruleInstallTitle(matches[0], matches),
+      '禁漫天堂 · 0.0.0 · https://jmcomic/',
+    );
+    expect(ruleInstallTitle(matches[1], matches), '禁漫天堂 · 0.0.0 · https://b/');
+    final other = matchingRuleSites(sites, 'ehentai', '');
+    expect(ruleInstallTitle(other.single, other), 'E-Hentai · 0.0.0');
 
-    final sameName = [
-      _site(6, 'u1', '{"meta":{"id":"x","name":"同名","baseUrl":""}}'),
-      _site(7, 'u2', '{"meta":{"id":"x","name":"同名"}}'),
-    ];
-    expect(ruleInstallTitle(sameName[0], sameName), '同名 · u1');
-    expect(ruleInstallTitle(sameName[1], sameName), '同名 · u2');
+    final sameName = matchingRuleSites(
+      [
+        _site(6, 'u1', '{"meta":{"id":"x","name":"同名","baseUrl":""}}'),
+        _site(7, 'u2', '{"meta":{"id":"x","name":"同名"}}'),
+      ],
+      'x',
+      '',
+    );
+    expect(ruleInstallTitle(sameName[0], sameName), '同名 · 0.0.0 · u1');
+    expect(ruleInstallTitle(sameName[1], sameName), '同名 · 0.0.0 · u2');
   });
 }
 

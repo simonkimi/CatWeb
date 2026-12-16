@@ -1,6 +1,7 @@
 import 'active_request_hosts.dart';
 import 'mirror_rules.dart';
 import 'request_resolver.dart';
+import 'rule_version.dart';
 import 'selector_sources.dart';
 import 'site_definition.dart';
 
@@ -120,6 +121,9 @@ final class SiteCompiler {
       );
     }
     final meta = definition.meta;
+    if (RuleVersion.tryParse(meta.version) == null) {
+      errors.add('版本号必须为 x.y.z 格式或留空');
+    }
     if (meta.id.trim().isEmpty) errors.add('Site id is required');
     if (meta.name.trim().isEmpty) errors.add('Site name is required');
     final baseUri = Uri.tryParse(meta.baseUrl);

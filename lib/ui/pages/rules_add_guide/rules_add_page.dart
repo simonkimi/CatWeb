@@ -1,9 +1,9 @@
-import 'package:catweb/data/site_runtime/selector_sources.dart';
-
 import 'dart:convert';
 
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/database/database.dart';
+import 'package:catweb/data/models/site_settings.dart';
+import 'package:catweb/data/site_runtime/selector_sources.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
 import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/i18n.dart';
@@ -21,7 +21,14 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 class RulesEditPage extends StatefulWidget {
-  const RulesEditPage({super.key, this.db, this.initial});
+  const RulesEditPage({
+    super.key,
+    this.db,
+    this.initial,
+    this.importAsNew = false,
+  }) : assert(!importAsNew || db == null);
+
+  final bool importAsNew;
 
   final WebTableData? db;
   final SiteDefinition? initial;
@@ -158,7 +165,11 @@ class _RulesEditPageState extends State<RulesEditPage> {
           controller: baseUrlController,
           keyboardType: TextInputType.url,
         ),
-        RuleTextField(label: '版本', controller: versionController),
+        RuleTextField(
+          label: '版本',
+          controller: versionController,
+          placeholder: 'x.y.z，留空视为 0.0.0',
+        ),
         RuleTextField(
           label: I.of(context).description,
           controller: descriptionController,
@@ -223,21 +234,29 @@ class _RulesEditPageState extends State<RulesEditPage> {
       setState(() => saving = true);
       final dbService = context.read<DbService>();
       final old = widget.db;
-      if (old == null) {
-        final choice = await resolveRuleInstall(
+      final RuleInstallChoice? choice;
+      if (old != null) {
+        choice = RuleInstallOverwrite(old);
+      } else if (widget.importAsNew) {
+        choice = const RuleInstallCopy();
+      } else {
+        choice = await resolveRuleInstall(
           context,
           db: dbService,
-          ruleId: definition.meta.id,
+          meta: definition.meta,
         );
-        if (choice == null || !mounted) return;
-        await applyRuleInstall(
-          db: dbService,
-          choice: choice,
-          serialized: serialized,
-        );
-      } else {
-        await dbService.webDao.replace(old.copyWith(blueprint: serialized));
       }
+      if (choice == null || !mounted) return;
+      await applyRuleInstall(
+        db: dbService,
+        choice: choice,
+        serialized: serialized,
+        settings: widget.importAsNew
+            ? SiteSettings.forImportedRule(
+                disableSafeMode: definition.options.disableSafeMode,
+              )
+            : null,
+      );
       if (!mounted) return;
       final warnings = selectorWarnings(definition);
       if (warnings.isNotEmpty) {
@@ -253,7 +272,7 @@ class _RulesEditPageState extends State<RulesEditPage> {
       if (!mounted) return;
       await showCupertinoConfirmDialog(
         context: context,
-        title: '规则校验失败',
+        title: error is RuleInstallConflict ? '无法保存规则' : '规则校验失败',
         content: error.toString(),
         showCancel: false,
       );

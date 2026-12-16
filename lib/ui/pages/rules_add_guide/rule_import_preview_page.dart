@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:bot_toast/bot_toast.dart';
 import 'package:catweb/data/controller/db.dart';
-import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/models/site_settings.dart';
-import 'package:catweb/data/site_runtime/rule_identity.dart';
+import 'package:catweb/data/site_runtime/rule_changes.dart';
 import 'package:catweb/data/site_runtime/rule_risk.dart';
 import 'package:catweb/data/site_runtime/site_compiler.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rule_install.dart';
 import 'package:catweb/ui/pages/rules_add_guide/rules_add_page.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
@@ -15,7 +15,15 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 class RuleImportPreviewPage extends StatefulWidget {
-  const RuleImportPreviewPage({required this.compiled, super.key});
+  const RuleImportPreviewPage({
+    required this.compiled,
+    required this.choice,
+    required this.previous,
+    super.key,
+  }) : assert((choice is RuleInstallOverwrite) == (previous != null));
+
+  final RuleInstallChoice choice;
+  final SiteDefinition? previous;
 
   final CompiledSite compiled;
 
@@ -25,9 +33,10 @@ class RuleImportPreviewPage extends StatefulWidget {
 
 class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   var _importing = false;
-  var _matchesReady = false;
-  RuleRiskReport? _risk;
-  List<WebTableData> _sameRuleSites = const [];
+  RuleRiskReport? _risk, _oldRisk;
+  late final RuleChanges? _changes = widget.previous == null
+      ? null
+      : RuleChanges(widget.previous!, widget.compiled.definition);
 
   @override
   void initState() {
@@ -35,44 +44,15 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
     _resolveRisk();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_matchesReady) return;
-    _matchesReady = true;
-    _loadSameRuleSites();
-  }
-
-  Future<void> _loadSameRuleSites() async {
-    try {
-      final sites = await context.read<DbService>().webDao.getAll();
-      if (!mounted) return;
-      setState(() {
-        _sameRuleSites = sitesWithRuleId(
-          sites,
-          widget.compiled.definition.meta.id,
-        );
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _sameRuleSites = const []);
-    }
-  }
-
-  @override
-  void didUpdateWidget(RuleImportPreviewPage oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.compiled != widget.compiled) {
-      _risk = null;
-      _resolveRisk();
-      _loadSameRuleSites();
-    }
-  }
-
   Future<void> _resolveRisk() async {
     await loadBundledPublicSuffixList();
     if (!mounted) return;
-    setState(() => _risk = assessRuleRisk(widget.compiled.definition));
+    setState(() {
+      _risk = assessRuleRisk(widget.compiled.definition);
+      if (widget.previous case final previous?) {
+        _oldRisk = assessRuleRisk(previous);
+      }
+    });
   }
 
   @override
@@ -80,8 +60,8 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
     final definition = widget.compiled.definition;
     final meta = definition.meta;
     return CupertinoPageScaffold(
-      navigationBar: const CupertinoNavigationBar(
-        middle: Text('导入规则'),
+      navigationBar: CupertinoNavigationBar(
+        middle: Text(_changes == null ? '导入规则' : '更新规则'),
         transitionBetweenRoutes: false,
       ),
       child: SafeArea(
@@ -90,45 +70,84 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
             Expanded(
               child: ListView(
                 children: [
-                  _riskSection(),
-                  for (final group in definition.options.mirrorGroups)
+                  if (_changes case final changes?) ...[
                     CupertinoListSection.insetGrouped(
                       hasLeading: false,
-                      header: SettingGroupTitle(
-                        '镜像组 · ${group.id}',
+                      header: const SettingGroupTitle(
+                        '目标站点',
                         inset: SettingGroupTitle.baseRowInset,
                       ),
+                      footer: _description('只替换规则，保留站点设置、Cookie、环境和缓存。'),
                       children: [
-                        for (final origin in group.origins)
-                          CupertinoListTile(
-                            title: Text(
-                              origin,
-                              maxLines: null,
-                              style: iosListBodyStyle(context),
-                            ),
-                          ),
+                        _row('名称', changes.before.meta.name),
+                        _row('规则 ID', meta.id),
+                        _row('命名空间', meta.namespace),
+                        _row('版本', '${changes.current} → ${changes.incoming}'),
                       ],
                     ),
-                  CupertinoListSection.insetGrouped(
-                    hasLeading: false,
-                    header: const SettingGroupTitle(
-                      '基础信息',
-                      inset: SettingGroupTitle.baseRowInset,
+                    _riskSection(),
+                    if (changes.groups.isEmpty)
+                      CupertinoListSection.insetGrouped(
+                        hasLeading: false,
+                        children: [
+                          _note(
+                            changes.current.compareTo(changes.incoming) == 0
+                                ? '规则内容无变化'
+                                : '仅版本号变化',
+                          ),
+                        ],
+                      ),
+                    for (final entry in changes.groups.entries)
+                      CupertinoListSection.insetGrouped(
+                        hasLeading: false,
+                        header: SettingGroupTitle(
+                          entry.key,
+                          inset: SettingGroupTitle.baseRowInset,
+                        ),
+                        children: [for (final line in entry.value) _note(line)],
+                      ),
+                  ] else ...[
+                    _riskSection(),
+                    for (final group in definition.options.mirrorGroups)
+                      CupertinoListSection.insetGrouped(
+                        hasLeading: false,
+                        header: SettingGroupTitle(
+                          '镜像组 · ${group.id}',
+                          inset: SettingGroupTitle.baseRowInset,
+                        ),
+                        children: [
+                          for (final origin in group.origins)
+                            CupertinoListTile(
+                              title: Text(
+                                origin,
+                                maxLines: null,
+                                style: iosListBodyStyle(context),
+                              ),
+                            ),
+                        ],
+                      ),
+                    CupertinoListSection.insetGrouped(
+                      hasLeading: false,
+                      header: const SettingGroupTitle(
+                        '基础信息',
+                        inset: SettingGroupTitle.baseRowInset,
+                      ),
+                      footer: _description(meta.description),
+                      children: [
+                        _row('名称', meta.name),
+                        _row('规则 ID', meta.id),
+                        _row('命名空间', meta.namespace),
+                        _row('站点地址', meta.baseUrl),
+                        _row(
+                          '版本',
+                          meta.version.isEmpty ? '0.0.0' : meta.version,
+                        ),
+                        _row('作者', meta.author),
+                        _row('解析器', '${definition.parsers.length}'),
+                        _row('Endpoint', '${definition.endpoints.length}'),
+                      ],
                     ),
-                    footer: _description(meta.description),
-                    children: [
-                      _row('名称', meta.name),
-                      _row('规则 ID', meta.id),
-                      if (_sameRuleSites.isNotEmpty)
-                        _row('相同规则', '${_sameRuleSites.length} 个已有站点'),
-                      _row('命名空间', meta.namespace),
-                      _row('站点地址', meta.baseUrl),
-                      _row('版本', meta.version),
-                      _row('作者', meta.author),
-                      _row('解析器', '${definition.parsers.length}'),
-                      _row('Endpoint', '${definition.endpoints.length}'),
-                    ],
-                  ),
+                  ],
                 ],
               ),
             ),
@@ -141,14 +160,14 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
                       onPressed: _importing ? null : _import,
                       child: _importing
                           ? const CupertinoActivityIndicator()
-                          : const Text('导入'),
+                          : Text(_changes?.action ?? '导入'),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: CupertinoButton(
                       onPressed: _importing ? null : _openEditor,
-                      child: const Text('填入编辑器'),
+                      child: Text(_changes == null ? '填入编辑器' : '导入编辑器'),
                     ),
                   ),
                 ],
@@ -159,6 +178,10 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
       ),
     );
   }
+
+  Widget _note(String message) => CupertinoListTile(
+    title: Text(message, maxLines: null, style: iosListBodyStyle(context)),
+  );
 
   Widget _riskSection() {
     final report = _risk;
@@ -178,15 +201,25 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
           CupertinoListTile(
             title: Text('等级', style: iosListBodyStyle(context)),
             additionalInfo: Text(
-              report.level.label,
+              _oldRisk == null
+                  ? report.level.label
+                  : '${_oldRisk!.level.label} → ${report.level.label}',
               style: iosListBodyStyle(context)
                   .copyWith(color: _riskColor(report.level)),
             ),
           ),
-          for (final reason in report.reasons)
-            CupertinoListTile(
-              title: Text(reason.message, style: iosListBodyStyle(context)),
-            ),
+          if (_oldRisk case final old?) ...[
+            for (final reason in old.reasons)
+              if (!report.reasons.any((r) => r.message == reason.message))
+                _note('已移除 · ${reason.message}'),
+            for (final reason in report.reasons)
+              _note(
+                old.reasons.any((r) => r.message == reason.message)
+                    ? reason.message
+                    : '新增 · ${reason.message}',
+              ),
+          ] else
+            for (final reason in report.reasons) _note(reason.message),
         ],
       ],
     );
@@ -219,29 +252,18 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
     final db = context.read<DbService>();
     setState(() => _importing = true);
     try {
-      final choice = await resolveRuleInstall(
-        context,
-        db: db,
-        ruleId: definition.meta.id,
-      );
-      if (choice == null || !mounted) return;
       final serialized = const JsonEncoder.withIndent('  ')
           .convert(definition.toJson());
       await applyRuleInstall(
         db: db,
-        choice: choice,
+        choice: widget.choice,
         serialized: serialized,
         settings: SiteSettings.forImportedRule(
           disableSafeMode: definition.options.disableSafeMode,
         ),
       );
       if (!mounted) return;
-      BotToast.showText(
-        text: switch (choice) {
-          RuleInstallCopy() => '规则已导入',
-          RuleInstallOverwrite() => '规则已覆盖',
-        },
-      );
+      BotToast.showText(text: '规则已${_changes?.action ?? '导入'}');
       Navigator.of(context).pop();
     } catch (error) {
       if (!mounted) return;
@@ -259,7 +281,14 @@ class _RuleImportPreviewPageState extends State<RuleImportPreviewPage> {
   void _openEditor() {
     Navigator.of(context).pushReplacement(
       CupertinoPageRoute<void>(
-        builder: (_) => RulesEditPage(initial: widget.compiled.definition),
+        builder: (_) => RulesEditPage(
+          initial: widget.compiled.definition,
+          db: switch (widget.choice) {
+            RuleInstallOverwrite(:final site) => site,
+            RuleInstallCopy() => null,
+          },
+          importAsNew: widget.choice is RuleInstallCopy,
+        ),
       ),
     );
   }

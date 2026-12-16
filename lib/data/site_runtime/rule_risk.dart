@@ -57,7 +57,7 @@ RuleRiskReport assessRuleRisk(SiteDefinition definition) {
   final options = definition.options;
   final reasons = <RuleRiskReason>[
     if (options.disableSafeMode)
-      const RuleRiskReason(RuleRisk.high, '已开启禁用安全模式，导入后默认关闭安全模式'),
+      const RuleRiskReason(RuleRisk.high, '使用此规则新建配置时默认关闭安全模式'),
     if (options.ignoreCertificate)
       const RuleRiskReason(RuleRisk.medium, '已开启忽略证书错误'),
     if (options.mirrorGroups.isNotEmpty)

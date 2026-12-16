@@ -189,5 +189,5 @@ class RulesEditorController extends ChangeNotifier {
 /// 新建或导入时使用的空白站点。名称和地址留空，保存前需要补上。
 SiteDefinition buildEmptySiteDefinition(String id) => SiteDefinition(
   schemaVersion: SiteDefinition.currentSchemaVersion,
-  meta: SiteMeta(id: id),
+  meta: SiteMeta(id: id, version: '1.0.0'),
 );

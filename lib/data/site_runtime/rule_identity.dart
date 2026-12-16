@@ -2,15 +2,19 @@ import 'dart:convert';
 
 import 'package:catweb/data/database/database.dart';
 
-/// 规则文件里的身份。`id` 用来认出同一份规则，允许多个站点重复。
+/// 同一 id 和命名空间允许对应多个本地站点。
 final class RuleIdentity {
   const RuleIdentity({
     required this.id,
+    required this.namespace,
+    required this.version,
     required this.name,
     required this.baseUrl,
   });
 
   final String id;
+  final String namespace;
+  final String version;
   final String name;
   final String baseUrl;
 }
@@ -28,6 +32,8 @@ RuleIdentity? readRuleIdentity(String blueprint) {
     final baseUrl = meta['baseUrl'];
     return RuleIdentity(
       id: id.trim(),
+      namespace: (meta['namespace'] as String? ?? '').trim(),
+      version: meta['version'] as String? ?? '',
       name: name is String ? name.trim() : '',
       baseUrl: baseUrl is String ? baseUrl.trim() : '',
     );
@@ -36,34 +42,36 @@ RuleIdentity? readRuleIdentity(String blueprint) {
   }
 }
 
-/// 找出规则 id 相同的已保存站点。比较时忽略首尾空白。
-List<WebTableData> sitesWithRuleId(
+typedef RuleMatch = ({WebTableData site, RuleIdentity identity});
+
+List<RuleMatch> matchingRuleSites(
   Iterable<WebTableData> sites,
   String ruleId,
+  String namespace,
 ) {
   final id = ruleId.trim();
+  final ns = namespace.trim();
   if (id.isEmpty) return const [];
   return [
     for (final site in sites)
-      if (readRuleIdentity(site.blueprint)?.id == id) site,
+      if (readRuleIdentity(site.blueprint) case final identity?
+          when identity.id == id && identity.namespace == ns)
+        (site: site, identity: identity),
   ];
 }
 
-/// 覆盖选项上的站点名称。名称相同时附上地址或 uuid。
-String ruleInstallTitle(WebTableData site, Iterable<WebTableData> matches) {
-  final identity = readRuleIdentity(site.blueprint);
-  final name = identity == null || identity.name.isEmpty
-      ? '未命名站点'
-      : identity.name;
-  final collisions = matches.where((other) {
-    final otherIdentity = readRuleIdentity(other.blueprint);
-    final otherName = otherIdentity == null || otherIdentity.name.isEmpty
-        ? '未命名站点'
-        : otherIdentity.name;
-    return otherName == name;
-  }).length;
-  if (collisions < 2) return name;
-  final baseUrl = identity?.baseUrl ?? '';
-  if (baseUrl.isNotEmpty) return '$name · $baseUrl';
-  return '$name · ${site.uuid}';
+String ruleInstallTitle(RuleMatch match, Iterable<RuleMatch> matches) {
+  String name(RuleIdentity i) => i.name.isEmpty ? '未命名站点' : i.name;
+  final identity = match.identity;
+  final version = identity.version.isEmpty ? '0.0.0' : identity.version;
+  var title = '${name(identity)} · $version';
+  final others = matches.where(
+    (m) => m.site.uuid != match.site.uuid && name(m.identity) == name(identity),
+  );
+  if (others.isEmpty) return title;
+  if (identity.baseUrl.isNotEmpty) title += ' · ${identity.baseUrl}';
+  if (others.any((m) => m.identity.baseUrl == identity.baseUrl)) {
+    title += ' · ${match.site.uuid}';
+  }
+  return title;
 }

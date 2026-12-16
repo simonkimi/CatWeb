@@ -23,5 +23,18 @@ class WebDao extends DatabaseAccessor<AppDataBase> with _$WebDaoMixin {
 
   Future<void> replace(WebTableData entity) => update(webTable).replace(entity);
 
+  /// 只替换用户确认过的规则，保留预览期间其他字段的更新。
+  Future<bool> updateBlueprint(WebTableData expected, String blueprint) async {
+    final count =
+        await (update(webTable)..where(
+              (t) =>
+                  t.id.equals(expected.id) &
+                  t.uuid.equals(expected.uuid) &
+                  t.blueprint.equals(expected.blueprint),
+            ))
+            .write(WebTableCompanion(blueprint: Value(blueprint)));
+    return count == 1;
+  }
+
   Future<void> remove(WebTableData entity) => delete(webTable).delete(entity);
 }

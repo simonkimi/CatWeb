@@ -1,6 +1,7 @@
 import 'package:catweb/data/controller/db.dart';
 import 'package:catweb/data/database/database.dart';
 import 'package:catweb/data/site_runtime/rule_identity.dart';
+import 'package:catweb/data/site_runtime/site_definition.dart';
 import 'package:catweb/ui/widgets/dialog.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/widgets.dart';
@@ -20,28 +21,32 @@ final class RuleInstallOverwrite extends RuleInstallChoice {
   final WebTableData site;
 }
 
-/// 没有相同规则 id 时直接复制。有相同 id 时让用户选择复制或覆盖。
+/// 匹配规则身份后选择新建或更新。
 ///
 /// 取消时返回 null。
 Future<RuleInstallChoice?> resolveRuleInstall(
   BuildContext context, {
   required DbService db,
-  required String ruleId,
+  required SiteMeta meta,
 }) async {
-  final matches = sitesWithRuleId(await db.webDao.getAll(), ruleId);
+  final matches = matchingRuleSites(
+    await db.webDao.getAll(),
+    meta.id,
+    meta.namespace,
+  );
   if (!context.mounted) return null;
   if (matches.isEmpty) return const RuleInstallCopy();
   return showCupertinoSelectDialog<RuleInstallChoice>(
     context: context,
     title: '已有相同规则',
-    message: '这些站点使用同一个规则 id。覆盖会替换规则，并保留该站点的 Cookie、环境和缓存。',
+    message: '规则 ID 和命名空间相同。请选择要更新的站点，或创建新配置。',
     cancelText: '取消',
     items: [
-      const SelectTileItem(title: '复制为新站点', value: RuleInstallCopy()),
-      for (final site in matches)
+      const SelectTileItem(title: '创建新配置', value: RuleInstallCopy()),
+      for (final match in matches)
         SelectTileItem(
-          title: '覆盖「${ruleInstallTitle(site, matches)}」',
-          value: RuleInstallOverwrite(site),
+          title: ruleInstallTitle(match, matches),
+          value: RuleInstallOverwrite(match.site),
         ),
     ],
   );
@@ -53,17 +58,26 @@ Future<void> applyRuleInstall({
   required RuleInstallChoice choice,
   required String serialized,
   String? settings,
-}) {
-  return switch (choice) {
-    RuleInstallCopy() => db.webDao.insert(
-      WebTableCompanion.insert(
-        blueprint: serialized,
-        env: '{}',
-        settings: settings == null ? const Value.absent() : Value(settings),
-      ),
-    ),
-    RuleInstallOverwrite(:final site) => db.webDao.replace(
-      site.copyWith(blueprint: serialized),
-    ),
-  };
+}) async {
+  switch (choice) {
+    case RuleInstallCopy():
+      await db.webDao.insert(
+        WebTableCompanion.insert(
+          blueprint: serialized,
+          env: '{}',
+          settings: settings == null ? const Value.absent() : Value(settings),
+        ),
+      );
+    case RuleInstallOverwrite(:final site):
+      if (!await db.webDao.updateBlueprint(site, serialized)) {
+        throw const RuleInstallConflict();
+      }
+  }
+}
+
+class RuleInstallConflict implements Exception {
+  const RuleInstallConflict();
+
+  @override
+  String toString() => '站点已删除或规则已变化，请重新打开站点或重新导入。';
 }
