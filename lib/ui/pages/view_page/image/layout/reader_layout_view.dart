@@ -3,6 +3,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../controller/image_read_notifier.dart';
+import 'paged_image_cache.dart';
 import 'paged_reader.dart';
 import 'strip_reader.dart';
 
@@ -23,7 +24,11 @@ class ReaderLayoutView extends StatelessWidget {
               onTapUp: (details) => _onImageTap(context, details),
             ),
           )
-        : PagedReader(onTapUp: (details) => _onImageTap(context, details));
+        : PagedImageCache(
+            child: PagedReader(
+              onTapUp: (details) => _onImageTap(context, details),
+            ),
+          );
   }
 
   void _onImageTap(BuildContext context, TapUpDetails details) {

@@ -58,8 +58,13 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
   final ratios = <int, double>{};
   final _downloads = <int, _ReaderDownload>{};
   final _priorities = <int, int>{};
+  final _recentVisible = <int>{};
 
   bool inStripWindow(int index) => _priorities.containsKey(index);
+
+  /// UI 可监听已有预加载任务来解码图片，不增加下载引用或扩大下载窗口。
+  ResourceHandle<ImageResourceKey, Uint8List>? downloadAt(int index) =>
+      _downloads[index]?.handle;
 
   void _syncDownload(int index) {
     final priority = _priorities[index];
@@ -240,6 +245,21 @@ final class ReaderLoaderNotifier extends ChangeNotifier {
         }
       }
       final requiredIndices = visible.toSet();
+      if (layout.continuous) {
+        _recentVisible.clear();
+      } else {
+        // 下载窗口会随翻页方向改变，但相邻已读页必须继续持有同一份字节，
+        // 让 UI 保留解码帧，避免往返切图时重新读取和解码。
+        final page = layout.displayIndexOf(index);
+        final adjacent = {
+          for (var p = page - 1; p <= page + 1; p++)
+            ...layout.imageIndicesOf(p, snapshot.length),
+        };
+        _recentVisible
+          ..removeWhere((i) => !adjacent.contains(i))
+          ..addAll(visible);
+        requiredIndices.addAll(_recentVisible);
+      }
       if (layout.continuous && preloadCount > 0 && visible.first > 0) {
         requiredIndices.add(visible.first - 1);
       }
