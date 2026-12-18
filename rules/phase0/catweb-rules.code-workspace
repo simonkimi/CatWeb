@@ -1,0 +1,16 @@
+{
+  "folders": [{ "path": "." }],
+  "settings": {
+    "typescript.tsdk": "node_modules/typescript/lib",
+    "typescript.enablePromptUseWorkspaceTsdk": true,
+    "files.exclude": { "**/*.public.ts": true, "**/settings.generated.ts": true }
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      { "label": "CatWeb: generate", "type": "shell", "command": "npm run generate", "problemMatcher": [] },
+      { "label": "CatWeb: check", "type": "shell", "command": "npm run check", "problemMatcher": "$tsc" },
+      { "label": "CatWeb: build", "type": "shell", "command": "npm run build", "problemMatcher": [] }
+    ]
+  }
+}

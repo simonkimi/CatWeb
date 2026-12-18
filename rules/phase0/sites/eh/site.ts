@@ -1,0 +1,51 @@
+import { defineMeta, defineSite } from 'catweb';
+import Favorites from './favorites.list';
+import Home from './home.list';
+import Popular from './popular.list';
+import Watched from './watched.list';
+
+export const meta = defineMeta({
+  namespace: 'https://github.com/simonkimi',
+  id: 'eh',
+  name: 'E-Hentai',
+  version: '1.1.3',
+  api: 1,
+  author: 'simonkimi',
+  description: 'E-Hentai 调试模板',
+  supportURL: 'https://github.com/simonkimi/catweb/issues',
+  icon: 'https://e-hentai.org/favicon.ico',
+  connect: [
+    'e-hentai.org',
+    'api.e-hentai.org',
+    '*.hath.network',
+    '*.ehgt.org',
+    '*.exhentai.org',
+  ],
+  grant: ['cookies'],
+});
+
+export default defineSite({
+  meta,
+  settings: {
+    translateTags: { type: 'switch', title: '翻译标签', default: true },
+    language: {
+      type: 'select',
+      title: '首选语言',
+      default: 'chinese',
+      options: [
+        { title: '中文', value: 'chinese' },
+        { title: '日文', value: 'japanese' },
+      ],
+    },
+  },
+  entries: [
+    { title: '收藏', page: Favorites },
+    { title: '主页', page: Home },
+    { title: '热门', page: Popular },
+    { title: '关注', page: Watched },
+  ],
+  http: {
+    baseURL: 'https://e-hentai.org/',
+    cookies: [{ domain: 'e-hentai.org', value: 'nw=1' }],
+  },
+});

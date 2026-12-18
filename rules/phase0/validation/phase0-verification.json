@@ -1,0 +1,154 @@
+{
+  "versions": {
+    "node": "v26.3.0",
+    "typescript": "5.9.3",
+    "esbuild": "0.27.2"
+  },
+  "checks": [
+    {
+      "name": "三站严格类型检查与导航反例",
+      "details": "fixtures/navigation.ts 中每条 @ts-expect-error 均须命中；未命中会使验证失败"
+    },
+    {
+      "name": "原生声明生成不能自动隔离实例",
+      "details": "默认直接导出和局部变量默认导出均保留 PageInstance；需要额外公开类型投影"
+    },
+    {
+      "name": "IIFE 不支持普通模块顶层 await",
+      "details": "页面在 CLI 阶段定位拒绝；普通模块由 esbuild 拒绝；异步函数内 await 可保留"
+    },
+    {
+      "name": "转译和打包不承担类型检查",
+      "details": "transpileModule 和 esbuild 均接受 number=string；必须先运行完整 tsc/Compiler API 检查"
+    },
+    {
+      "name": "文件头与站点引用同一份元数据",
+      "details": "同名简写和显式绑定通过，拒绝替换、动态覆盖、遮蔽和可重新赋值的声明"
+    },
+    {
+      "name": "静态元数据与页面结构",
+      "details": "动态计算、函数调用、标识符、模板插值、额外值导出和页面顶层 await 均在原文件位置拒绝；具名类型导出允许"
+    },
+    {
+      "name": "eh 单文件构建",
+      "details": {
+        "bytes": 20598,
+        "pageSetups": 6,
+        "sharedModules": [
+          "sites/eh/parser.ts"
+        ]
+      }
+    },
+    {
+      "name": "jm 单文件构建",
+      "details": {
+        "bytes": 14809,
+        "pageSetups": 5,
+        "sharedModules": [
+          "sites/jm/api.ts"
+        ]
+      }
+    },
+    {
+      "name": "safebooru 单文件构建",
+      "details": {
+        "bytes": 4411,
+        "pageSetups": 2,
+        "sharedModules": [
+          "sites/safebooru/posts.ts"
+        ]
+      }
+    },
+    {
+      "name": "EH 画廊进入 Reader",
+      "details": "点击缩略图及阅读均沿用当前作品参数，推荐作品使用自身参数"
+    },
+    {
+      "name": "EH 预览分页 XPath",
+      "details": "独立单元格中的页码取最后一个数字链接，无分页栏时返回 1"
+    },
+    {
+      "name": "setup 转换后 source map",
+      "details": {
+        "source": "../sites/eh/album.gallery.ts",
+        "line": 68,
+        "column": 2,
+        "name": null
+      }
+    },
+    {
+      "name": "干净工程首次生成",
+      "details": "无 sidecar/settings 产物的副本 generate 后，普通 tsc --noEmit 通过"
+    },
+    {
+      "name": "编辑器公开引用补全",
+      "details": [
+        "kind"
+      ]
+    },
+    {
+      "name": "未注解导航回调的补全边界",
+      "details": [
+        "id"
+      ]
+    },
+    {
+      "name": "显式返回类型后的导航参数补全",
+      "details": [
+        "id",
+        "token"
+      ]
+    },
+    {
+      "name": "catweb 导入补全",
+      "details": [
+        "defineGallery",
+        "defineList",
+        "defineMeta",
+        "defineParams",
+        "defineReader",
+        "defineSite"
+      ]
+    },
+    {
+      "name": "页面内部实例补全",
+      "details": [
+        "kind",
+        "main",
+        "on",
+        "page",
+        "params",
+        "source"
+      ]
+    },
+    {
+      "name": "编辑器跳转",
+      "details": {
+        "page": "album.gallery.public.ts（公开面）",
+        "sdk": "sdk/catweb.d.ts"
+      }
+    },
+    {
+      "name": "编辑器与 CLI 实例访问报错一致",
+      "details": "TS2339，定位 fixtures/editor.ts 调用处"
+    },
+    {
+      "name": "token 类型变更的增量更新",
+      "details": {
+        "cli": "非零退出且错误包含调用文件",
+        "editorCodes": [
+          2769
+        ],
+        "quickInfo": "(property) token: number"
+      }
+    },
+    {
+      "name": "watch 保存触发与错误恢复",
+      "details": "保存 token:number 自动再生成并报类型错误；恢复源码后自动通过检查并重建"
+    },
+    {
+      "name": ".public.d.ts 失败最小复现",
+      "details": "有同名 .ts 时，TS 先试全部 .ts 后才试 .d.ts，因此导入方重新暴露 page；最终使用 .public.ts"
+    }
+  ]
+}
