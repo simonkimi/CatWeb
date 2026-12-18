@@ -6,6 +6,8 @@
     "node": ">=22"
   },
   "scripts": {
+    "build:phase1": "node tools/phase1.mjs",
+    "verify:phase1": "node tools/phase1.mjs --verify",
     "generate": "node tools/cli.mjs generate",
     "check": "node tools/cli.mjs check",
     "build": "node tools/cli.mjs build",
@@ -15,6 +17,7 @@
   },
   "devDependencies": {
     "@jridgewell/trace-mapping": "0.3.31",
+    "@vue/reactivity": "3.5.47",
     "esbuild": "0.27.2",
     "magic-string": "0.30.21",
     "prettier": "3.10.3",

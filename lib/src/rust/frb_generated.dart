@@ -6,6 +6,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/dictionary.dart';
+import 'api/js_runtime.dart';
 import 'api/parser.dart';
 import 'api/simple.dart';
 
@@ -78,7 +79,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2066649888;
+  int get rustContentHash => -1375142490;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -90,8 +91,21 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<void> crateApiJsRuntimeCloseJsRuntime({required JsRuntime runtime});
+
+  Future<JsRuntime> crateApiJsRuntimeCreateJsRuntime({
+    required String sdk,
+    required String site,
+    required String fixtures,
+  });
+
   Future<int> crateApiDictionaryDictionaryEntryCount({
     required Dictionary dictionary,
+  });
+
+  Future<void> crateApiJsRuntimeDispatchJsRuntime({
+    required JsRuntime runtime,
+    required String command,
   });
 
   String crateApiSimpleGreet({required String name});
@@ -172,6 +186,18 @@ abstract class RustLibApi extends BaseApi {
     required ProcessorResponse response,
   });
 
+  Stream<Uint8List> crateApiJsRuntimeSubscribeJsRuntime({
+    required JsRuntime runtime,
+  });
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_JsRuntime;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_JsRuntime;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_JsRuntimePtr;
+
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Dictionary;
 
@@ -190,6 +216,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<void> crateApiJsRuntimeCloseJsRuntime({required JsRuntime runtime}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_JsRuntime(runtime, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeCloseJsRuntimeConstMeta,
+        argValues: [runtime],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeCloseJsRuntimeConstMeta =>
+      const TaskConstMeta(debugName: "close_js_runtime", argNames: ["runtime"]);
+
+  @override
+  Future<JsRuntime> crateApiJsRuntimeCreateJsRuntime({
+    required String sdk,
+    required String site,
+    required String fixtures,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(sdk, serializer);
+          sse_encode_String(site, serializer);
+          sse_encode_String(fixtures, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_RustOpaque_JsRuntime,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeCreateJsRuntimeConstMeta,
+        argValues: [sdk, site, fixtures],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeCreateJsRuntimeConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_js_runtime",
+        argNames: ["sdk", "site", "fixtures"],
+      );
+
+  @override
   Future<int> crateApiDictionaryDictionaryEntryCount({
     required Dictionary dictionary,
   }) {
@@ -204,7 +295,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 3,
             port: port_,
           );
         },
@@ -226,13 +317,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiJsRuntimeDispatchJsRuntime({
+    required JsRuntime runtime,
+    required String command,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_JsRuntime(runtime, serializer);
+          sse_encode_String(command, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeDispatchJsRuntimeConstMeta,
+        argValues: [runtime, command],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeDispatchJsRuntimeConstMeta =>
+      const TaskConstMeta(
+        debugName: "dispatch_js_runtime",
+        argNames: ["runtime", "command"],
+      );
+
+  @override
   String crateApiSimpleGreet({required String name}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -262,7 +388,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 6,
             port: port_,
           );
         },
@@ -292,7 +418,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 7,
             port: port_,
           );
         },
@@ -320,7 +446,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 8,
             port: port_,
           );
         },
@@ -362,7 +488,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 9,
             port: port_,
           );
         },
@@ -407,7 +533,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 10,
             port: port_,
           );
         },
@@ -451,7 +577,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 11,
             port: port_,
           );
         },
@@ -495,7 +621,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 12,
             port: port_,
           );
         },
@@ -535,7 +661,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 13,
             port: port_,
           );
         },
@@ -580,7 +706,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 14,
             port: port_,
           );
         },
@@ -634,7 +760,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 15,
             port: port_,
           );
         },
@@ -697,7 +823,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 16,
             port: port_,
           );
         },
@@ -734,7 +860,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 17,
             port: port_,
           );
         },
@@ -753,6 +879,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "run_response_processor",
         argNames: ["source", "request", "response"],
+      );
+
+  @override
+  Stream<Uint8List> crateApiJsRuntimeSubscribeJsRuntime({
+    required JsRuntime runtime,
+  }) {
+    final sink = RustStreamSink<Uint8List>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_RustOpaque_JsRuntime(runtime, serializer);
+            sse_encode_StreamSink_list_prim_u_8_strict_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 18,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_parse_error,
+          ),
+          constMeta: kCrateApiJsRuntimeSubscribeJsRuntimeConstMeta,
+          argValues: [runtime, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeSubscribeJsRuntimeConstMeta =>
+      const TaskConstMeta(
+        debugName: "subscribe_js_runtime",
+        argNames: ["runtime", "sink"],
       );
 
   Future<void> Function(int, dynamic)
@@ -789,6 +953,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
     };
   }
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_JsRuntime =>
+      wire.rust_arc_increment_strong_count_RustOpaque_JsRuntime;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_JsRuntime =>
+      wire.rust_arc_decrement_strong_count_RustOpaque_JsRuntime;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_Dictionary => wire
@@ -878,9 +1050,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  JsRuntime dco_decode_RustOpaque_JsRuntime(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return JsRuntimeImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   Dictionary dco_decode_RustOpaque_crateapidictionaryDictionary(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return DictionaryImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  RustStreamSink<Uint8List> dco_decode_StreamSink_list_prim_u_8_strict_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
   }
 
   @protected
@@ -1834,6 +2020,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  JsRuntime sse_decode_RustOpaque_JsRuntime(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return JsRuntimeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   Dictionary sse_decode_RustOpaque_crateapidictionaryDictionary(
     SseDeserializer deserializer,
   ) {
@@ -1842,6 +2037,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
+  }
+
+  @protected
+  RustStreamSink<Uint8List> sse_decode_StreamSink_list_prim_u_8_strict_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
   }
 
   @protected
@@ -3111,6 +3314,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_RustOpaque_JsRuntime(
+    JsRuntime self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as JsRuntimeImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_RustOpaque_crateapidictionaryDictionary(
     Dictionary self,
     SseSerializer serializer,
@@ -3118,6 +3333,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize(
       (self as DictionaryImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_list_prim_u_8_strict_Sse(
+    RustStreamSink<Uint8List> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
       serializer,
     );
   }
@@ -4112,5 +4344,25 @@ class DictionaryImpl extends RustOpaque implements Dictionary {
         RustLib.instance.api.rust_arc_decrement_strong_count_Dictionary,
     rustArcDecrementStrongCountPtr:
         RustLib.instance.api.rust_arc_decrement_strong_count_DictionaryPtr,
+  );
+}
+
+@sealed
+class JsRuntimeImpl extends RustOpaque implements JsRuntime {
+  // Not to be used by end users
+  JsRuntimeImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  JsRuntimeImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_JsRuntime,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_JsRuntime,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_JsRuntimePtr,
   );
 }

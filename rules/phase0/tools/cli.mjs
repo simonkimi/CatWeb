@@ -215,19 +215,19 @@ export const pagePlugin = {
       ['registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','mirrorURL','crypto','bytes','cookies','ui','dict','search','getSettings'].map(n => `export const ${n} = sdk.${n};`).join('\n'), loader: 'js' }));
   }
 };
-export async function bundle(site) {
+export async function bundle(site, output = `dist/${site}`) {
   const file = path.join(root, 'sites', site, 'site.ts');
   const { meta } = siteInfo(parse(file, await fs.readFile(file, 'utf8')));
   // 单行 JSON 注释，防止静态字符串包含换行或 */ 提前结束文件头。
   const header = '// ==CatWeb==\n// ' + JSON.stringify(meta).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029') + '\n// ==/CatWeb==';
   return esbuild.build({ absWorkingDir: root, entryPoints: [file], bundle: true,
-    outfile: `dist/${site}.site.js`, format: 'iife', globalName: 'CatWebSite', platform: 'neutral',
+    outfile: `${output}.site.js`, format: 'iife', globalName: 'CatWebSite', platform: 'neutral',
     target: 'es2022', sourcemap: true, sourcesContent: true, metafile: true,
     // 声明 sidecar 仅供 TS；打包器必须解析真正的 .ts。
     tsconfigRaw: { compilerOptions: { target: 'ES2022' } }, plugins: [pagePlugin],
     banner: { js: header }, write: true,
   }).then(async result => {
-    await fs.writeFile(path.join(root, `dist/${site}.meta.js`), header + '\n');
+    await fs.writeFile(path.join(root, `${output}.meta.js`), header + '\n');
     return result;
   });
 }

@@ -9,6 +9,7 @@
 // ignore_for_file: argument_type_not_assignable
 
 import 'api/dictionary.dart';
+import 'api/js_runtime.dart';
 import 'api/parser.dart';
 import 'api/simple.dart';
 
@@ -31,6 +32,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_JsRuntimePtr =>
+      wire.rust_arc_decrement_strong_count_RustOpaque_JsRuntime;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_DictionaryPtr => wire
@@ -73,7 +77,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  JsRuntime dco_decode_RustOpaque_JsRuntime(dynamic raw);
+
+  @protected
   Dictionary dco_decode_RustOpaque_crateapidictionaryDictionary(dynamic raw);
+
+  @protected
+  RustStreamSink<Uint8List> dco_decode_StreamSink_list_prim_u_8_strict_Sse(
+    dynamic raw,
+  );
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -396,7 +408,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  JsRuntime sse_decode_RustOpaque_JsRuntime(SseDeserializer deserializer);
+
+  @protected
   Dictionary sse_decode_RustOpaque_crateapidictionaryDictionary(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<Uint8List> sse_decode_StreamSink_list_prim_u_8_strict_Sse(
     SseDeserializer deserializer,
   );
 
@@ -801,8 +821,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_JsRuntime(
+    JsRuntime self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_RustOpaque_crateapidictionaryDictionary(
     Dictionary self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_list_prim_u_8_strict_Sse(
+    RustStreamSink<Uint8List> self,
     SseSerializer serializer,
   );
 
@@ -1256,6 +1288,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 class RustLibWire implements BaseWire {
   RustLibWire.fromExternalLibrary(ExternalLibrary lib);
 
+  void rust_arc_increment_strong_count_RustOpaque_JsRuntime(int ptr) =>
+      wasmModule.rust_arc_increment_strong_count_RustOpaque_JsRuntime(ptr);
+
+  void rust_arc_decrement_strong_count_RustOpaque_JsRuntime(int ptr) =>
+      wasmModule.rust_arc_decrement_strong_count_RustOpaque_JsRuntime(ptr);
+
   void rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
     int ptr,
   ) => wasmModule
@@ -1277,6 +1315,10 @@ external RustLibWasmModule get wasmModule;
 @JS()
 @anonymous
 extension type RustLibWasmModule._(JSObject _) implements JSObject {
+  external void rust_arc_increment_strong_count_RustOpaque_JsRuntime(int ptr);
+
+  external void rust_arc_decrement_strong_count_RustOpaque_JsRuntime(int ptr);
+
   external void
   rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
     int ptr,

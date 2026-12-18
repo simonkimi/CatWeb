@@ -6,6 +6,7 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/dictionary.dart';
+import 'api/js_runtime.dart';
 import 'api/parser.dart';
 import 'api/simple.dart';
 
@@ -29,6 +30,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.generalizedFrbRustBinding,
     required super.portManager,
   });
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_JsRuntimePtr =>
+      wire._rust_arc_decrement_strong_count_RustOpaque_JsRuntimePtr;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_DictionaryPtr => wire
@@ -71,7 +75,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  JsRuntime dco_decode_RustOpaque_JsRuntime(dynamic raw);
+
+  @protected
   Dictionary dco_decode_RustOpaque_crateapidictionaryDictionary(dynamic raw);
+
+  @protected
+  RustStreamSink<Uint8List> dco_decode_StreamSink_list_prim_u_8_strict_Sse(
+    dynamic raw,
+  );
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -394,7 +406,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  JsRuntime sse_decode_RustOpaque_JsRuntime(SseDeserializer deserializer);
+
+  @protected
   Dictionary sse_decode_RustOpaque_crateapidictionaryDictionary(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<Uint8List> sse_decode_StreamSink_list_prim_u_8_strict_Sse(
     SseDeserializer deserializer,
   );
 
@@ -799,8 +819,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_JsRuntime(
+    JsRuntime self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_RustOpaque_crateapidictionaryDictionary(
     Dictionary self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_list_prim_u_8_strict_Sse(
+    RustStreamSink<Uint8List> self,
     SseSerializer serializer,
   );
 
@@ -1262,6 +1294,34 @@ class RustLibWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void rust_arc_increment_strong_count_RustOpaque_JsRuntime(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_JsRuntime(ptr);
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_JsRuntimePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_catweb_rust_arc_increment_strong_count_RustOpaque_JsRuntime',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_JsRuntime =
+      _rust_arc_increment_strong_count_RustOpaque_JsRuntimePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void rust_arc_decrement_strong_count_RustOpaque_JsRuntime(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_JsRuntime(ptr);
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_JsRuntimePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_catweb_rust_arc_decrement_strong_count_RustOpaque_JsRuntime',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_JsRuntime =
+      _rust_arc_decrement_strong_count_RustOpaque_JsRuntimePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void rust_arc_increment_strong_count_RustOpaque_crateapidictionaryDictionary(
     ffi.Pointer<ffi.Void> ptr,
