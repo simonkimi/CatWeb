@@ -7,6 +7,8 @@
   },
   "scripts": {
     "build:phase1": "node tools/phase1.mjs",
+    "verify:phase3": "node tools/phase3.mjs",
+    "verify:phase2": "node tools/phase2.mjs",
     "verify:phase1": "node tools/phase1.mjs --verify",
     "generate": "node tools/cli.mjs generate",
     "check": "node tools/cli.mjs check",

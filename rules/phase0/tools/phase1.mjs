@@ -98,6 +98,12 @@ await fs.writeFile(
     args +
     ');\n',
 );
+await fs.writeFile(
+  dir + '/profile.dart',
+  "import 'dart:convert';\nimport 'package:catweb/ui/js_prototype/acceptance.dart';\nFuture<void> main()=>runDesktop(" +
+    args +
+    ');\n',
+);
 if (process.argv.includes('--verify')) {
   const repo = path.resolve(root, '../..');
   function verify(bin, args) {

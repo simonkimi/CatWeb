@@ -231,6 +231,7 @@ type MappedTarget<T extends Ref, P, I extends ListItem> = (
 ) => Navigation<T, P>;
 
 type ListConfig<R, I extends ListItem, P> = Provider<R, ListResult<I>, P> & {
+  actions?: { title: string; run(): Promise<void> }[];
   params?: Params<P>;
   layout?: 'waterfall' | 'grid' | 'list';
   search?: boolean;

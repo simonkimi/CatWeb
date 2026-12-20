@@ -1,9 +1,43 @@
+import { snapshot, localOnly, packPages, unpackPages } from './data';
 import { reactive, effectScope } from '@vue/reactivity';
-import { request, cancel, emit, respond, control } from './transport';
+import {
+  globalSend,
+  begin,
+  request,
+  cancel,
+  resourceCounts,
+  clock,
+  emit,
+  respond,
+  control,
+} from './transport';
 import { observe } from './updates';
 
+const active = new Map(),
+  references = new Map();
+function startOperation(p, kind) {
+  const id = ++operation;
+  active.set(id, { owner: p.id, kind });
+  return id;
+}
+async function callback(p, kind, fn) {
+  const id = startOperation(p, kind);
+  try {
+    await fn();
+  } catch (e) {
+    if (p.alive || kind === 'dispose') diagnostic(p, e, kind, id);
+  } finally {
+    active.delete(id);
+  }
+}
+function release(p) {
+  p.scope.stop();
+  cancel(p.id);
+  for (const [id, op] of active) if (op.owner === p.id) active.delete(id);
+}
 const definitions = new WeakMap(),
   stack = [];
+let benchmark = false;
 let site,
   building,
   instance = 0,
@@ -12,6 +46,8 @@ const self = Symbol('self');
 function registerPage(id, setup) {
   const kind = id.split('.').at(-2);
   const ref = Object.freeze({ kind });
+  localOnly(ref, 'PageRef');
+  references.set(id, ref);
   definitions.set(ref, { id, setup });
   return ref;
 }
@@ -19,22 +55,25 @@ function define(config) {
   const p = building;
   if (!p || p.provider) throw new Error('页面只能在 setup 中定义一次');
   p.provider = config;
-  return {
-    page: p.page,
-    params: p.params,
-    main: {
-      pages: p.pages,
-      load: () => load(p, 'main', p.provider.list ?? p.provider, 1),
+  return localOnly(
+    {
+      page: p.page,
+      params: p.params,
+      main: {
+        pages: p.pages,
+        load: () => load(p, 'main', p.provider.list ?? p.provider, 1),
+      },
+      on(name, fn) {
+        (p.handlers[name] ??= []).push(fn);
+      },
+      source(provider) {
+        const src = { load: () => load(p, 'comments', provider, 1, src) };
+        p.sources.push(src);
+        return src;
+      },
     },
-    on(name, fn) {
-      (p.handlers[name] ??= []).push(fn);
-    },
-    source(provider) {
-      const src = { load: () => load(p, 'comments', provider, 1, src) };
-      p.sources.push(src);
-      return src;
-    },
-  };
+    'PageInstance',
+  );
 }
 globalThis.__catweb = Object.freeze({
   registerPage,
@@ -54,8 +93,10 @@ globalThis.__catweb = Object.freeze({
     if (stack.at(-1)?.visible) open({ page });
   },
 });
-function diagnostic(p, e) {
+function diagnostic(p, e, source = 'dispatch', operationId) {
   emit('diagnostic', {
+    source,
+    operationId,
     instanceId: p?.id,
     message: String(e),
     stack: e?.stack,
@@ -70,23 +111,17 @@ function lifecycle(p, event) {
     instanceId: p.id,
     kind: p.ref.kind,
   });
-  for (const fn of p.handlers[event] ?? [])
-    try {
-      Promise.resolve(fn()).catch((e) => diagnostic(p, e));
-    } catch (e) {
-      diagnostic(p, e);
-    }
+  for (const fn of p.handlers[event] ?? []) callback(p, event, fn);
 }
 function dispose(resume = true) {
   const p = stack.pop();
   if (!p) return;
   p.alive = false;
   lifecycle(p, 'dispose');
-  p.scope.stop();
-  cancel(p.id);
+  release(p);
   if (resume) lifecycle(stack.at(-1), 'show');
 }
-function open(nav, query = {}, position = null) {
+function open(nav, query = {}, position = null, imported) {
   const ref = nav.page === self ? stack.at(-1).ref : nav.page;
   const definition = definitions.get(ref);
   if (!definition) throw new Error('无效页面引用');
@@ -94,12 +129,17 @@ function open(nav, query = {}, position = null) {
     id: ++instance,
     ref,
     definition,
-    params: Object.freeze({ ...nav.params }),
-    query,
+    params: Object.freeze(
+      snapshot('params' in nav ? nav.params : {}, 'navigation.params'),
+    ),
+    query: snapshot(query, 'query'),
     scope: effectScope(true),
     alive: true,
     visible: false,
-    page: reactive({ ...nav.initial }),
+    page: localOnly(
+      reactive(snapshot('initial' in nav ? nav.initial : {}, 'initial')),
+      'PageInstance',
+    ),
     config: reactive({}),
     status: reactive({}),
     pages: reactive(new Map()),
@@ -107,17 +147,20 @@ function open(nav, query = {}, position = null) {
     sources: [],
     handlers: {},
     loading: new Set(),
+    operations: new Set(),
     position,
   };
   building = p;
   try {
     p.scope.run(() => {
+      const started = clock();
       definition.setup();
+      if (benchmark) emit('setupTime', { setupUs: clock() - started });
       observe(p);
     });
   } catch (e) {
     p.alive = false;
-    p.scope.stop();
+    release(p);
     throw e;
   } finally {
     building = null;
@@ -126,8 +169,29 @@ function open(nav, query = {}, position = null) {
   stack.push(p);
   lifecycle(p, 'load');
   lifecycle(p, 'show');
-  load(p, 'main', p.provider.list ?? p.provider, 1);
+  if (imported) {
+    for (const [number, rows] of imported) p.pages.set(number, rows);
+    p.status.main = 'ready';
+  } else load(p, 'main', p.provider.list ?? p.provider, 1);
   for (const src of p.sources) src.load();
+}
+// Only the query builder may omit an explicitly undefined value.
+function queryFields(query) {
+  if (query == null) return {};
+  const proto = Object.getPrototypeOf(query);
+  if (
+    typeof query !== 'object' ||
+    (proto !== null && proto !== Object.prototype)
+  )
+    throw new TypeError(
+      '无法传递 query (' + (proto?.constructor?.name ?? typeof query) + ')',
+    );
+  const fields = Object.create(null);
+  for (const key of Reflect.ownKeys(query)) {
+    const value = query[key];
+    if (value !== undefined) fields[key] = value;
+  }
+  return fields;
 }
 function urlFor(p, provider, page, ctx) {
   if (provider.pagination?.type === 'nextUrl' && page > 1) return p.next;
@@ -137,9 +201,8 @@ function urlFor(p, provider, page, ctx) {
   });
   const query =
     typeof provider.query === 'function' ? provider.query(ctx) : provider.query;
-  const pairs = Object.entries(query ?? {})
-    .filter(([, v]) => v !== undefined)
-    .sort()
+  const pairs = Object.entries(snapshot(queryFields(query), 'query'))
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v));
   return (
     site.http.baseURL.replace(/\/$/, '') +
@@ -149,7 +212,8 @@ function urlFor(p, provider, page, ctx) {
 }
 async function load(p, kind, provider, page, source, item) {
   if (!p.alive || p.loading.has(kind)) return;
-  const operationId = ++operation;
+  const operationId = startOperation(p, kind);
+  p.operations.add(operationId);
   p.loading.add(kind);
   p.status[kind] = 'loading';
   try {
@@ -170,9 +234,16 @@ async function load(p, kind, provider, page, source, item) {
       provider.cache,
     );
     if (!p.alive) return;
+    p.operations.add(operationId);
     emit('parse', { instanceId: p.id, operationId, kind });
-    const result = await provider.parse(doc, ctx);
+    const started = clock();
+    const parsed = await provider.parse(doc, ctx);
+    if (benchmark) emit('parseTime', { parseUs: clock() - started });
     if (!p.alive) return;
+    const result = snapshot(
+      parsed,
+      source ? 'comments' : item ? 'image' : 'page',
+    );
     if (item) Object.assign(item, result);
     else if (source) {
       source.data = result;
@@ -195,10 +266,12 @@ async function load(p, kind, provider, page, source, item) {
     p.status[kind] = 'ready';
   } catch (e) {
     if (p.alive) {
+      p.operations.add(operationId);
       p.status[kind] = String(e);
-      diagnostic(p, e);
+      diagnostic(p, e, kind, operationId);
     }
   } finally {
+    active.delete(operationId);
     p.loading.delete(kind);
   }
 }
@@ -209,15 +282,42 @@ function select(p, index) {
   const item = items(p)[index];
   if (!item) return;
   p.config.selected = index;
+  p.config.lastPosition = index;
   if (!item.image && p.provider.image)
     load(p, 'image:' + item.itemKey, p.provider.image, 1, null, item);
 }
 export default function dispatch(raw) {
   const c = JSON.parse(raw),
     p = stack.at(-1);
+  begin(c.actionId);
   try {
     switch (c.type) {
+      case 'importPages': {
+        if (!benchmark) return;
+        const page = references.get(c.data.pageId);
+        if (!page) throw new TypeError('invalid pageId');
+        open(
+          { page, params: c.data.params },
+          {},
+          null,
+          unpackPages(c.data.pages),
+        );
+        return;
+      }
+      case 'resources': {
+        if (!benchmark) return;
+        const count = (s) =>
+          s.effects.length + (s.scopes ?? []).reduce((n, t) => n + count(t), 0);
+        emit('resources', {
+          ...resourceCounts(),
+          pages: stack.length,
+          subscriptions: stack.reduce((n, x) => n + count(x.scope), 0),
+          active: active.size,
+        });
+        return;
+      }
       case 'start':
+        benchmark = !!c.performance;
         if (!site || !definitions.has(site.entries[0]?.page))
           throw new Error('缺少入口');
         emit('runtimeReady');
@@ -251,23 +351,62 @@ export default function dispatch(raw) {
       case 'dispose':
         dispose();
         break;
+      case 'exportPages':
+        if (benchmark)
+          emit('handoff', {
+            data: {
+              pageId: p.definition.id,
+              params: snapshot(p.params, 'params'),
+              pages: packPages(p.pages),
+            },
+          });
+        break;
+      case 'binary':
+        if (benchmark) {
+          for (const bytes of [[], [0, 255, 128, 0, 195, 40]]) {
+            const original = new Uint8Array(bytes),
+              copy = globalSend(original);
+            if (
+              copy.buffer === original.buffer ||
+              copy.length !== original.length ||
+              copy.some((b, i) => b !== bytes[i])
+            )
+              throw Error('binary mismatch');
+          }
+          emit('binaryVerified');
+        }
+        break;
+      case 'refresh': {
+        const nav = { page: p.ref, params: p.params };
+        dispose(false);
+        open(nav, p.query);
+        break;
+      }
       case 'selectCategory':
         if (p.ref.kind === 'list') {
           dispose(false);
-          open(site.entries[0], { favcat: c.value ?? undefined });
+          open(site.entries[0], c.value == null ? {} : { favcat: c.value });
         }
         break;
       case 'loadNextPage':
         if (p.config.hasNext)
           load(p, 'main', p.provider.list ?? p.provider, p.pages.size + 1);
         break;
+      case 'repeatParse':
+        if (benchmark) load(p, 'main', p.provider.list ?? p.provider, 1);
+        break;
       case 'retry':
         if (c.kind === 'comments') p.sources[0].load();
         else load(p, 'main', p.provider.list ?? p.provider, p.pages.size + 1);
         break;
+      case 'ruleAction': {
+        const action = p.provider.actions?.[0];
+        if (action) callback(p, 'ruleAction', () => action.run());
+        break;
+      }
       case 'tapItem': {
         const item = items(p).find((i) => i.itemKey === c.itemKey);
-        if (item) open(p.provider.target(item));
+        if (item) open(p.provider.target(snapshot(item, 'event.item')));
         break;
       }
       case 'openReader':
@@ -281,6 +420,6 @@ export default function dispatch(raw) {
         throw new Error('未知操作 ' + c.type);
     }
   } catch (e) {
-    diagnostic(p, e);
+    diagnostic(p, e, c.type);
   }
 }

@@ -3,16 +3,22 @@ const native = globalThis.__native;
 export const globalSend = native;
 delete globalThis.__native;
 export const clock = () => native();
-export const runtimeId = String(clock());
+export const runtimeId = globalThis.__session;
+export let actionId;
+export function begin(id) {
+  actionId = id;
+}
 export function emit(type, data = {}) {
-  native(JSON.stringify({ type, runtimeId, ...data }));
+  native(JSON.stringify({ type, runtimeId, actionId, ...data }));
 }
 const dom = (...args) => JSON.parse(native(JSON.stringify(args)));
 export const nodes = new WeakSet();
 function documentFor(owner, html, url) {
   const doc = dom('parse', owner, html, url);
+  const lease = native(doc);
   function wrap([node, nodeType, text]) {
-    const call = (op, arg = '') => dom(op, doc, node, arg);
+    const call = (op, arg = '') =>
+      JSON.parse(native(JSON.stringify([op, doc, node, arg]), lease));
     const value = {
       nodeType,
       get textContent() {
@@ -39,12 +45,16 @@ const held = new Set(['comments']),
   shared = new Map(),
   cache = new Map();
 let next = 0;
+export function resourceCounts() {
+  return { pending: pending.size, shared: shared.size, cache: cache.size };
+}
 function trace(r, state) {
   emit('requestTrace', {
     instanceId: r.owner,
     operationId: r.operationId,
+    origin: r.origin,
     requestId: r.id,
-    readId: r.group.id,
+    readId: r.readId,
     kind: r.kind,
     url: r.url,
     state,
@@ -68,12 +78,24 @@ export function request(owner, operationId, kind, url, seconds) {
     const id = ++next;
     const existing = seconds && shared.get(url);
     const group = existing || { id, seconds, url, waiters: new Map() };
-    const r = { owner, operationId, kind, id, url, group, resolve, reject };
+    const cached = seconds && cache.get(url);
+    const hit = cached && cached.until > clock();
+    const r = {
+      owner,
+      operationId,
+      kind,
+      id,
+      url,
+      group,
+      resolve,
+      reject,
+      origin: actionId,
+      readId: hit ? cached.readId : group.id,
+    };
     group.waiters.set(id, r);
     pending.set(id, r);
     trace(r, 'pending');
-    const cached = seconds && cache.get(url);
-    if (cached && cached.until > clock()) {
+    if (hit) {
       trace(r, 'hit');
       finish(r, cached.body);
       return;
@@ -89,7 +111,14 @@ export function request(owner, operationId, kind, url, seconds) {
 function release(r) {
   if (!r || r.group.sent) return;
   r.group.sent = true;
-  emit('read', { url: r.url, requestId: r.group.id });
+  emit('read', {
+    url: r.url,
+    requestId: r.group.id,
+    readId: r.group.id,
+    instanceId: r.owner,
+    operationId: r.operationId,
+    origin: r.origin,
+  });
 }
 export function control(cmd) {
   const { kind, action, requestId } = cmd;
@@ -122,6 +151,7 @@ export function respond(cmd) {
     if (!cmd.error)
       cache.set(group.url, {
         body: cmd.body,
+        readId: group.id,
         until: clock() + group.seconds * 1e6,
       });
   }

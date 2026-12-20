@@ -10,7 +10,22 @@ import Reader from './gallery.reader';
 import Favorites from './favorites.list';
 
 const params = defineParams<GalleryParams>();
+let commentsReady!: () => void;
+const received = new Promise<void>((resolve) => {
+  commentsReady = resolve;
+});
 const gallery = defineGallery({
+  actions: [
+    {
+      title: '合批测试',
+      async run(): Promise<void> {
+        gallery.page.title = '星河 · 同步修改';
+        gallery.page.cover = { url: 'https://fixture.invalid/img/105.png' };
+        await received;
+        throw new Error('PHASE2_AFTER_COMMENTS');
+      },
+    },
+  ],
   params,
   url: '/g/{id}/{token}/',
   query: { p: 0 },
@@ -36,6 +51,7 @@ gallery.source({
     })),
   apply(comments) {
     gallery.page.comments = comments;
+    commentsReady();
   },
 });
 export default gallery;

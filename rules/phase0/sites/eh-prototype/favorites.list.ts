@@ -3,7 +3,15 @@ import Gallery from './album.gallery';
 import { parseItems } from '../eh/parser';
 import { initial } from '../eh/navigation';
 
-export default defineList({
+const favorites = defineList({
+  actions: [
+    {
+      title: '收藏首项',
+      async run(): Promise<void> {
+        favorites.main.pages.get(1)![0]!.favorite = true;
+      },
+    },
+  ],
   url: '/favorites.php',
   pagination: { type: 'nextUrl' },
   query: ({ query }) => ({ favcat: query.favcat }),
@@ -24,3 +32,4 @@ export default defineList({
     initial: initial(item),
   }),
 });
+export default favorites;

@@ -1,28 +1,7 @@
+import { snapshot } from './data';
 import { watch, effectScope } from '@vue/reactivity';
-import { globalSend, emit, nodes, runtimeId, clock } from './transport';
+import { actionId, globalSend, emit, runtimeId, clock } from './transport';
 let batchId = 0;
-function snapshot(value, path, seen = new Set()) {
-  if (
-    value === null ||
-    typeof value === 'string' ||
-    typeof value === 'boolean' ||
-    Number.isFinite(value)
-  )
-    return value;
-  if (
-    typeof value !== 'object' ||
-    nodes.has(value) ||
-    seen.has(value) ||
-    (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype)
-  )
-    throw new Error('无法传递 ' + path);
-  seen.add(value);
-  const result = Array.isArray(value) ? [] : Object.create(null);
-  for (const key of Object.keys(value))
-    result[key] = snapshot(value[key], path + '.' + key, seen);
-  seen.delete(value);
-  return result;
-}
 export function observe(p) {
   const dirty = new Map();
   let scheduled = false;
@@ -30,11 +9,14 @@ export function observe(p) {
     scheduled = false;
     if (!p.alive || !dirty.size) return;
     try {
+      const before = clock();
       const changes = Array.from(dirty.values(), (read) => read());
       const start = clock(),
         id = ++batchId;
       const bytes = JSON.stringify({
         type: 'updateBatch',
+        actionId,
+        operationIds: [...p.operations],
         runtimeId,
         instanceId: p.id,
         batchId: id,
@@ -44,13 +26,20 @@ export function observe(p) {
         instanceId: p.id,
         batchId: id,
         at: start,
+        snapshotUs: start - before,
         serializationUs: clock() - start,
       });
       globalSend(bytes);
     } catch (e) {
-      emit('diagnostic', { instanceId: p.id, message: String(e) });
+      emit('diagnostic', {
+        instanceId: p.id,
+        source: 'updateBatch',
+        operationIds: [...p.operations],
+        message: String(e),
+      });
     } finally {
       dirty.clear();
+      p.operations.clear();
     }
   }
   function mark(key, read) {
@@ -65,7 +54,12 @@ export function observe(p) {
     mark(id, () => ({
       type,
       itemKey,
-      fields: { [key]: snapshot(obj[key], key) },
+      fields: {
+        [key]: snapshot(
+          obj[key],
+          (itemKey ? 'items[' + itemKey + ']' : type) + '.' + key,
+        ),
+      },
     }));
   }
   function track(obj, type, itemKey, immediate, scope = p.scope) {
@@ -120,7 +114,11 @@ export function observe(p) {
         mark('page' + page, () => ({
           type: prior ? 'replacePage' : 'appendPage',
           page,
-          items: items.map(({ context, ...rest }) => snapshot(rest, 'items')),
+          items: items.map((item, i) => {
+            const copy = snapshot(item, 'page.items[' + i + ']');
+            delete copy.context;
+            return copy;
+          }),
         }));
       }
     },

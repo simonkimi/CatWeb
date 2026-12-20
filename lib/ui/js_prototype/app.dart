@@ -49,7 +49,10 @@ class _PrototypeState extends State<PrototypeApp> {
           key: drawerKey,
           appBar: AppBar(
             leading: c.stores.length > 1
-                ? BackButton(onPressed: () => c.send('dispose'))
+                ? BackButton(
+                    key: const ValueKey('back'),
+                    onPressed: () => c.send('dispose'),
+                  )
                 : null,
             title: Text(switch (p?.kind) {
               'gallery' => '画廊',
@@ -139,6 +142,7 @@ class _Page extends StatelessWidget {
   Widget next() => p.config['hasNext'] == true
       ? TextButton(
           onPressed: () => c.send('loadNextPage'),
+          key: const ValueKey('next'),
           child: const Text('下一页'),
         )
       : const SizedBox.shrink();
@@ -148,11 +152,16 @@ class _Page extends StatelessWidget {
     children: [
       for (final (i, item) in items.indexed)
         InkWell(
+          key: ValueKey('thumb-$i'),
           onTap: () => c.send(
             p.kind == 'reader' ? 'selectImage' : 'openReader',
             {'index': i},
           ),
-          child: picture(item['cover'], height: 116),
+          child: SizedBox(
+            width: 87,
+            height: 116,
+            child: picture(item['cover'], height: 116),
+          ),
         ),
     ],
   );
@@ -161,46 +170,62 @@ class _Page extends StatelessWidget {
     final items = p.items;
     final f = p.fields;
     final selected = p.config['selected'] as int?;
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 820),
-        child: ListView(
-          key: PageStorageKey(p.id),
-          padding: const EdgeInsets.all(20),
-          children: [
-            status('main'),
-            if (p.kind == 'list') ...[
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    for (final cat in p.config['tabs'] ?? [])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ActionChip(
-                          label: Text(cat['title']),
-                          onPressed: () =>
-                              c.send('selectCategory', {'value': cat['value']}),
+    if (p.kind == 'list') {
+      return Column(
+        children: [
+          status('main'),
+          Row(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text('${items.length} 项'),
+              ),
+              Expanded(
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      for (final cat in p.config['tabs'] ?? [])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            key: ValueKey('category-${cat["value"]}'),
+                            selected: p.config['category'] == cat['value'],
+                            label: Text(cat['title']),
+                            onSelected: (_) => c.send('selectCategory', {
+                              'value': cat['value'],
+                            }),
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 16),
-              for (final item in items)
-                Card(
+              next(),
+            ],
+          ),
+          Expanded(
+            child: ListView.builder(
+              key: PageStorageKey(p.id),
+              itemExtent: 128,
+              itemCount: items.length,
+              itemBuilder: (context, i) {
+                final item = items[i];
+                return Card(
+                  key: ValueKey(item['itemKey']),
                   elevation: 0,
                   color: Colors.white,
                   child: InkWell(
+                    key: ValueKey('row-$i'),
                     onTap: () =>
                         c.send('tapItem', {'itemKey': item['itemKey']}),
                     child: Padding(
-                      padding: const EdgeInsets.all(14),
+                      padding: const EdgeInsets.all(10),
                       child: Row(
                         children: [
                           ClipRRect(
                             borderRadius: BorderRadius.circular(8),
-                            child: picture(item['cover'], height: 104),
+                            child: picture(item['cover'], height: 100),
                           ),
                           const SizedBox(width: 20),
                           Expanded(
@@ -209,17 +234,49 @@ class _Page extends StatelessWidget {
                               style: Theme.of(context).textTheme.titleLarge,
                             ),
                           ),
-                          const Icon(Icons.chevron_right),
+                          if (c.measure && i == 0)
+                            IconButton(
+                              key: const ValueKey('favorite'),
+                              onPressed: () => c.send('ruleAction'),
+                              icon: Icon(
+                                item['favorite'] == true
+                                    ? Icons.favorite
+                                    : Icons.favorite_border,
+                              ),
+                            )
+                          else
+                            Icon(
+                              item['favorite'] == true
+                                  ? Icons.favorite
+                                  : Icons.chevron_right,
+                              key: ValueKey('marker-$i'),
+                            ),
                         ],
                       ),
                     ),
                   ),
-                ),
-              next(),
-            ] else if (p.kind == 'gallery') ...[
+                );
+              },
+            ),
+          ),
+        ],
+      );
+    }
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820),
+        child: ListView(
+          key: PageStorageKey(p.id),
+          padding: const EdgeInsets.all(20),
+          children: [
+            status('main'),
+            if (p.kind == 'gallery') ...[
               Row(
                 children: [
-                  picture(f['cover']),
+                  KeyedSubtree(
+                    key: ValueKey("cover-${f['cover']?['url']}"),
+                    child: picture(f['cover']),
+                  ),
                   const SizedBox(width: 20),
                   Expanded(
                     child: Column(
@@ -233,6 +290,7 @@ class _Page extends StatelessWidget {
                         const SizedBox(height: 12),
                         if (p.status['main'] == 'ready')
                           FilledButton(
+                            key: const ValueKey('read'),
                             onPressed: () => c.send('openReader', {'index': 0}),
                             child: const Text('阅读'),
                           ),
@@ -245,8 +303,15 @@ class _Page extends StatelessWidget {
               previews(f['thumbnails'] ?? []),
               if (f['thumbnails'] != null)
                 TextButton(
+                  key: const ValueKey('more'),
                   onPressed: () => c.send('openReader'),
                   child: const Text('加载更多'),
+                ),
+              if (c.measure)
+                TextButton(
+                  key: const ValueKey('batch'),
+                  onPressed: () => c.send('ruleAction'),
+                  child: const Text('测试合批'),
                 ),
               const Divider(),
               const Text('评论'),
@@ -257,6 +322,14 @@ class _Page extends StatelessWidget {
                   subtitle: Text(comment['content']),
                 ),
             ] else if (selected == null || selected >= items.length) ...[
+              if (p.config['lastPosition'] != null)
+                TextButton(
+                  key: const ValueKey('resume'),
+                  onPressed: () => c.send('selectImage', {
+                    'index': p.config['lastPosition'],
+                  }),
+                  child: Text('继续阅读第 ${p.config['lastPosition'] + 1} 张'),
+                ),
               previews(items),
               next(),
             ] else ...[
@@ -265,10 +338,12 @@ class _Page extends StatelessWidget {
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   TextButton(
+                    key: const ValueKey('preview'),
                     onPressed: () => c.send('selectImage', {'index': null}),
                     child: const Text('预览'),
                   ),
                   IconButton(
+                    key: const ValueKey('prevImage'),
                     onPressed: selected > 0
                         ? () => c.send('selectImage', {'index': selected - 1})
                         : null,
@@ -276,6 +351,7 @@ class _Page extends StatelessWidget {
                   ),
                   Text('${selected + 1} / ${items.length}'),
                   IconButton(
+                    key: const ValueKey('nextImage'),
                     onPressed: selected + 1 < items.length
                         ? () => c.send('selectImage', {'index': selected + 1})
                         : null,
@@ -285,9 +361,12 @@ class _Page extends StatelessWidget {
                 ],
               ),
               if (items[selected]['image'] != null)
-                picture(
-                  items[selected]['image'],
-                  height: MediaQuery.sizeOf(context).height * .64,
+                KeyedSubtree(
+                  key: ValueKey('image-${items[selected]["image"]["url"]}'),
+                  child: picture(
+                    items[selected]['image'],
+                    height: MediaQuery.sizeOf(context).height * .64,
+                  ),
                 )
               else
                 TextButton(

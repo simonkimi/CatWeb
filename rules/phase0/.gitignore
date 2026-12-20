@@ -3,3 +3,7 @@ dist/
 **/*.public.ts
 **/settings.generated.ts
 .verify/
+
+# Local EH acceptance archives (raw events, screenshots and summaries).
+/validation/phase2/
+/validation/phase3/
