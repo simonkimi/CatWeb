@@ -212,7 +212,7 @@ export const pagePlugin = {
     build.onResolve({ filter: /^catweb$/ }, () => ({ path: 'catweb', namespace: 'host' }));
     build.onLoad({ filter: /.*/, namespace: 'host' }, () => ({ contents:
       `const sdk = globalThis.__catweb;\n` +
-      ['registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','mirrorURL','crypto','bytes','cookies','ui','dict','search','getSettings'].map(n => `export const ${n} = sdk.${n};`).join('\n'), loader: 'js' }));
+      ['registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','defineMirror','json','storage','crypto','bytes','cookies','ui','dict','search','getSettings'].map(n => `export const ${n} = sdk.${n};`).join('\n'), loader: 'js' }));
   }
 };
 export async function bundle(site, output = `dist/${site}`) {

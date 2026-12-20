@@ -170,6 +170,24 @@ fn prefix_upper(text: &str) -> Option<String> {
 
 impl Dictionary {
     #[flutter_rust_bridge::frb(ignore)]
+    pub(crate) fn lookup(&self, table: &str, key: &str) -> Result<Option<String>, String> {
+        use rusqlite::OptionalExtension;
+        if !identifier(table) || !self.tables.contains(table) {
+            return Err("unknown dictionary table".into());
+        }
+        self.connection
+            .lock()
+            .map_err(|e| e.to_string())?
+            .query_row(
+                &format!(r#"SELECT value FROM "{table}" WHERE key=?1"#),
+                [key],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(|e| e.to_string())
+    }
+
+    #[flutter_rust_bridge::frb(ignore)]
     pub fn entry_count(&self) -> u64 {
         self.entry_count
     }

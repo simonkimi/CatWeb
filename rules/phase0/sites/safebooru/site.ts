@@ -1,4 +1,4 @@
-import { defineMeta, defineSite } from 'catweb';
+import { defineMeta, defineSite, http } from 'catweb';
 import Home from './home.list';
 
 export const meta = defineMeta({
@@ -12,8 +12,8 @@ export const meta = defineMeta({
   connect: ['safebooru.org', '*.safebooru.org'],
 });
 
+http.configure({ baseURL: 'https://safebooru.org/' });
 export default defineSite({
   meta,
   entries: [{ title: '图片', page: Home }],
-  http: { baseURL: 'https://safebooru.org/' },
 });

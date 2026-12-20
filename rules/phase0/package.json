@@ -15,7 +15,8 @@
     "build": "node tools/cli.mjs build",
     "verify": "node tools/verify.mjs",
     "watch": "node tools/cli.mjs watch",
-    "format": "prettier --write \"**/*.ts\""
+    "format": "prettier --write \"**/*.ts\"",
+    "verify:phase4": "node tools/phase4.mjs"
   },
   "devDependencies": {
     "@jridgewell/trace-mapping": "0.3.31",

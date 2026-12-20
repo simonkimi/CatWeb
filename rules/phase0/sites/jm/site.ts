@@ -1,4 +1,4 @@
-import { defineMeta, defineSite, mirrorURL } from 'catweb';
+import { defineMeta, defineSite, http } from 'catweb';
 import Category from './category.list';
 import Ranking from './ranking.list';
 import Search from './search.list';
@@ -32,6 +32,19 @@ export const meta = defineMeta({
   grant: ['cookies'],
 });
 
+http.configure({
+  baseURL: 'https://www.cdnutc.club/',
+  headers: { 'User-Agent': '' },
+  image: {
+    headers: {
+      'X-Requested-With': 'com.JMComic3.app',
+      Referer: 'https://www.cdnutc.club/',
+      Accept: 'image/webp,image/png,image/jpeg,image/gif',
+    },
+  },
+  beforeRequest,
+  afterResponse,
+});
 export default defineSite({
   meta,
   entries: [
@@ -39,56 +52,4 @@ export default defineSite({
     { title: '热门', page: Ranking },
     { title: '搜索', page: Search },
   ],
-  http: {
-    baseURL: 'https://www.cdnutc.club/',
-    headers: { 'User-Agent': '' },
-    imageHeaders: {
-      'X-Requested-With': 'com.JMComic3.app',
-      Referer: mirrorURL('api', '/'),
-      Accept: 'image/webp,image/png,image/jpeg,image/gif',
-    },
-    cookies: [
-      {
-        domain: 'cdnutc.club',
-        value: 'ipcountry=CN',
-      },
-      {
-        domain: 'cdnutc.cc',
-        value: 'ipcountry=CN',
-      },
-      {
-        domain: 'cdngwc.net',
-        value: 'ipcountry=CN',
-      },
-      {
-        domain: 'cdngwc.club',
-        value: 'ipcountry=CN',
-      },
-      {
-        domain: 'cdnutc.me',
-        value: 'ipcountry=CN',
-      },
-    ],
-    mirrors: {
-      api: [
-        'https://www.cdnutc.club',
-        'https://www.cdnutc.cc',
-        'https://www.cdngwc.net',
-        'https://www.cdngwc.club',
-        'https://www.cdnutc.me',
-      ],
-      cdn: [
-        'https://cdn-msp.jmdanjonproxy.vip',
-        'https://cdn-msp2.jmdanjonproxy.vip',
-        'https://cdn-msp.jmdanjonproxy.xyz',
-        'https://cdn-msp12.jmdanjonproxy.xyz',
-        'https://cdn-msp.jmapiproxy3.cc',
-        'https://cdn-msp2.jmapiproxy3.cc',
-        'https://cdn-msp.jmapiproxy1.cc',
-        'https://cdn-msp.jmapiproxy2.cc',
-      ],
-    },
-    beforeRequest,
-    afterResponse,
-  },
 });

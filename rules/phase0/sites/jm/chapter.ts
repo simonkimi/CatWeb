@@ -1,4 +1,5 @@
-import { mirrorURL, type ListItem } from 'catweb';
+import { cdn } from './mirrors';
+import { type ListItem } from 'catweb';
 
 export interface Chapter {
   id: number;
@@ -22,8 +23,7 @@ export function chapterItems(
       id: String(index),
       title: chapter.name,
       image: {
-        url: mirrorURL(
-          'cdn',
+        url: cdn.url(
           `/media/photos/${encodeURIComponent(id)}/${encodeURIComponent(file)}`,
         ),
       },

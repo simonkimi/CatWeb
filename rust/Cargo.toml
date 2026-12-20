@@ -8,6 +8,11 @@ rust-version = "1.97"
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
+cookie = "0.18"
+psl = "2"
+uuid = "1"
+tokio = {version="1", features=["rt-multi-thread","sync","time","macros"]}
+tokio-util = "0.7"
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"] }
 flutter_rust_bridge = "=2.13.0"
 serde = { version = "1.0.229", features = ["derive"] }

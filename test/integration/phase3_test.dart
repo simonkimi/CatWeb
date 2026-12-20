@@ -281,5 +281,5 @@ const ref=registerPage('probe.list.ts',()=>{
  const list=defineList({url:'/favorites.php',$extra parse(doc){$body}});
  return list;
 });
-defineSite({entries:[{page:ref}],http:{baseURL:'https://fixture.invalid/'}});
+__catweb.http.configure({baseURL:'https://fixture.invalid/'});defineSite({entries:[{page:ref}]});
 ''';

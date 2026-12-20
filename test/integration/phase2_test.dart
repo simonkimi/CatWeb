@@ -8,7 +8,15 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:catweb/ui/js_prototype/http_replay.dart';
+import 'package:catweb/ui/js_prototype/network_checks.dart';
+
+class _LocalIO extends HttpOverrides {
+  HttpClient connect() => super.createHttpClient(null);
+}
+
 void main() {
+  const http = bool.fromEnvironment('CATWEB_HTTP');
   const lib = String.fromEnvironment('CATWEB_TEST_RUST_LIBRARY');
   const dir = String.fromEnvironment('PHASE2_DIR');
   String read(String file) =>
@@ -18,21 +26,48 @@ void main() {
       await RustLib.init(externalLibrary: ExternalLibrary.open(lib));
     });
     tearDownAll(RustLib.dispose);
+    if (http) {
+      test('network checks', () async {
+        await networkChecks(
+          read('catweb.runtime.js'),
+          read('samples.js'),
+          File('$dir/checks.jsonl'),
+          client: _LocalIO().connect,
+        );
+      }, timeout: const Timeout(Duration(minutes: 3)));
+    }
     for (final id in cases) {
       testWidgets(id, (tester) async {
         final key = GlobalKey();
-        final c = (await tester.runAsync(
-          () => JsRuntimeClient.create(
-            read('catweb.runtime.js'),
-            read('eh.site.js'),
-            sample(
-              read('fixtures.json'),
-              id == '2.6-append' || id == '2.6-favorite',
-            ),
-            read('images.json'),
-            measure: true,
-          ),
-        ))!;
+        final transport = http
+            ? (await tester.runAsync(
+                () => HttpReplay.open(
+                  read('catweb.runtime.js'),
+                  read('eh.site.js'),
+                  sample(
+                    read('fixtures.json'),
+                    id == '2.6-append' || id == '2.6-favorite',
+                  ),
+                  read('images.json'),
+                  httpClient: _LocalIO().connect,
+                  failComments: id == '2.4-fail',
+                ),
+              ))!
+            : null;
+        final c =
+            transport?.client ??
+            (await tester.runAsync(
+              () => JsRuntimeClient.create(
+                read('catweb.runtime.js'),
+                read('eh.site.js'),
+                sample(
+                  read('fixtures.json'),
+                  id == '2.6-append' || id == '2.6-favorite',
+                ),
+                read('images.json'),
+                measure: true,
+              ),
+            ))!;
         await tester.pumpWidget(
           RepaintBoundary(key: key, child: PrototypeApp(c)),
         );
@@ -52,10 +87,15 @@ void main() {
             (_) async {},
           ).run(id);
           await work(() async {
-            await File('$dir/$id.jsonl').writeAsString(c.jsonLines);
+            final output = File('$dir/$id.jsonl');
+            if (transport != null) {
+              await transport.save(output);
+            } else {
+              await output.writeAsString(c.jsonLines);
+            }
           });
         } finally {
-          await tester.runAsync(c.close);
+          await tester.runAsync(transport?.close ?? c.close);
         }
       }, timeout: const Timeout(Duration(minutes: 4)));
     }

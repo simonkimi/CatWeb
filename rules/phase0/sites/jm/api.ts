@@ -1,7 +1,8 @@
+import { cdn, api } from './mirrors';
 import {
   bytes,
+  cookies,
   crypto,
-  mirrorURL,
   type Request,
   type Provider,
   type ListItem,
@@ -12,7 +13,10 @@ const secret = '185Hcomic3PAPP7R';
 
 export const pageSize = 80;
 
-export function beforeRequest(request: Request): Request {
+export async function beforeRequest(request: Request): Promise<Request> {
+  const targets =
+    typeof request.url === 'string' ? [request.url] : request.url.mirrors;
+  await Promise.all(targets.map((url) => cookies.set('ipcountry', 'CN', url)));
   const ts = String(Math.floor(Date.now() / 1000));
   return {
     ...request,
@@ -23,7 +27,12 @@ export function beforeRequest(request: Request): Request {
     },
     query: {
       ...request.query,
-      ...(request.url.includes('chapter_view_template') ? { v: ts } : {}),
+      ...((typeof request.url === 'string'
+        ? request.url
+        : request.url.path
+      ).includes('chapter_view_template')
+        ? { v: ts }
+        : {}),
     },
     context: { ...request.context, ts },
   };
@@ -31,7 +40,9 @@ export function beforeRequest(request: Request): Request {
 
 export function afterResponse(value: unknown, request: Request): unknown {
   if (
-    request.url.includes('chapter_view_template') ||
+    (typeof request.url === 'string' ? request.url : request.url.path).includes(
+      'chapter_view_template',
+    ) ||
     typeof value !== 'object' ||
     !value ||
     !('data' in value) ||
@@ -65,7 +76,7 @@ export interface Listing {
 }
 
 export const cover = (id: string) => ({
-  url: mirrorURL('cdn', `/media/albums/${id}_3x4.jpg`),
+  url: cdn.url(`/media/albums/${id}_3x4.jpg`),
 });
 
 export function toItem(row: AlbumRow): ListItem {
@@ -108,7 +119,7 @@ export function parseListing(res: Listing): ListResult<ListItem> {
 }
 
 export const listing: Provider<Listing, ListResult<ListItem>> = {
-  url: () => mirrorURL('api', '/categories/filter'),
+  url: () => api.url('/categories/filter'),
   format: 'json',
   pagination: { type: 'fixed', start: 1, step: 1, pageSize },
   query: ({ cursor, query }) => ({

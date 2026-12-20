@@ -30,8 +30,8 @@ const gallery = defineGallery({
   url: '/g/{id}/{token}/',
   query: { p: 0 },
   cache: 60,
-  parse(doc: Document) {
-    const { comments, ...page } = parseGallery(doc).page;
+  async parse(doc: Document) {
+    const { comments, ...page } = (await parseGallery(doc)).page;
     return { page };
   },
   target: {

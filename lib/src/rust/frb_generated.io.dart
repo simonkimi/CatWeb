@@ -31,6 +31,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.portManager,
   });
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_InstallationSessionPtr =>
+      wire._rust_arc_decrement_strong_count_RustOpaque_InstallationSessionPtr;
+
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_JsRuntimePtr =>
       wire._rust_arc_decrement_strong_count_RustOpaque_JsRuntimePtr;
 
@@ -73,6 +77,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Map<String, SelectorRule> dco_decode_Map_String_selector_rule_None(
     dynamic raw,
   );
+
+  @protected
+  InstallationSession dco_decode_RustOpaque_InstallationSession(dynamic raw);
 
   @protected
   JsRuntime dco_decode_RustOpaque_JsRuntime(dynamic raw);
@@ -178,6 +185,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 dco_decode_isize(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
 
   @protected
   List<AutoCompleteResultItem> dco_decode_list_auto_complete_result_item(
@@ -406,6 +416,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  InstallationSession sse_decode_RustOpaque_InstallationSession(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   JsRuntime sse_decode_RustOpaque_JsRuntime(SseDeserializer deserializer);
 
   @protected
@@ -537,6 +552,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_isize(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
   List<AutoCompleteResultItem> sse_decode_list_auto_complete_result_item(
@@ -819,6 +837,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_InstallationSession(
+    InstallationSession self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_RustOpaque_JsRuntime(
     JsRuntime self,
     SseSerializer serializer,
@@ -982,6 +1006,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_isize(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_auto_complete_result_item(
@@ -1294,6 +1321,34 @@ class RustLibWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void rust_arc_increment_strong_count_RustOpaque_InstallationSession(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_InstallationSession(ptr);
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_InstallationSessionPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_catweb_rust_arc_increment_strong_count_RustOpaque_InstallationSession',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_InstallationSession =
+      _rust_arc_increment_strong_count_RustOpaque_InstallationSessionPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void rust_arc_decrement_strong_count_RustOpaque_InstallationSession(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_InstallationSession(ptr);
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_InstallationSessionPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_catweb_rust_arc_decrement_strong_count_RustOpaque_InstallationSession',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_InstallationSession =
+      _rust_arc_decrement_strong_count_RustOpaque_InstallationSessionPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void rust_arc_increment_strong_count_RustOpaque_JsRuntime(
     ffi.Pointer<ffi.Void> ptr,

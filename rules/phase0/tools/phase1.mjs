@@ -1,4 +1,4 @@
-import { generate, check, bundle, root } from './cli.mjs';
+import { generate, check, bundle, root, pagePlugin } from './cli.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { build } from 'esbuild';
@@ -84,6 +84,33 @@ for (const match of Object.values(fixtures)
     ).toString('base64');
 }
 await fs.writeFile(dir + '/images.json', JSON.stringify(images));
+// Exercise the real JM and Safebooru parsers against local, sanitized responses.
+await build({
+  stdin: {
+    contents:
+      "export { parsePosts } from './sites/safebooru/posts';export { parseListing } from './sites/jm/api';export { parseItems } from './sites/eh/parser';",
+    resolveDir: root,
+    loader: 'ts',
+  },
+  bundle: true,
+  format: 'iife',
+  globalName: 'samples',
+  outfile: dir + '/samples.js',
+  plugins: [
+    {
+      name: 'enable-translation-sample',
+      setup(build) {
+        build.onLoad({ filter: /settings\.generated\.ts$/ }, () => ({
+          contents: 'export const settings={translateTags:true}',
+          loader: 'ts',
+        }));
+      },
+    },
+    pagePlugin,
+  ],
+  target: 'es2022',
+});
+const sampleArg = (await fs.readFile(dir + '/samples.js')).toString('base64');
 const parts = await Promise.all(
   ['catweb.runtime.js', 'eh.site.js', 'fixtures.json', 'images.json'].map((f) =>
     fs.readFile(dir + '/' + f),
@@ -102,6 +129,9 @@ await fs.writeFile(
   dir + '/profile.dart',
   "import 'dart:convert';\nimport 'package:catweb/ui/js_prototype/acceptance.dart';\nFuture<void> main()=>runDesktop(" +
     args +
+    ",utf8.decode(base64Decode('" +
+    sampleArg +
+    "'))" +
     ');\n',
 );
 if (process.argv.includes('--verify')) {

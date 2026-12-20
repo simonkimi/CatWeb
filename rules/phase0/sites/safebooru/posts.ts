@@ -1,8 +1,14 @@
-import type { Document, Image, ListItem, ListResult, Provider } from 'catweb';
+import type {
+  XMLDocument,
+  Image,
+  ListItem,
+  ListResult,
+  Provider,
+} from 'catweb';
 
 export type Post = ListItem<{ tags: string }>;
 
-export function parsePosts(doc: Document): ListResult<Post> {
+export function parsePosts(doc: XMLDocument): ListResult<Post> {
   const count = doc.xpathNumber('/posts/@count');
   return {
     items: doc.querySelectorAll('post').map((post) => {
@@ -32,7 +38,7 @@ export function parsePosts(doc: Document): ListResult<Post> {
   };
 }
 
-export const posts: Provider<Document, ListResult<Post>> = {
+export const posts: Provider<XMLDocument, ListResult<Post>> = {
   url: '/index.php',
   format: 'xml',
   pagination: { type: 'fixed', start: 0, step: 1, pageSize: 50 },

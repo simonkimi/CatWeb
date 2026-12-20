@@ -10,8 +10,72 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `error`
+// These functions are ignored because they are not marked as `pub`: `error`, `session`, `task_key`, `worker`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `Message`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `drop`
+
+Future<InstallationSession> openInstallation({
+  required String uuid,
+  required String directory,
+  required List<String> connect,
+  required bool cookies,
+}) => RustLib.instance.api.crateApiJsRuntimeOpenInstallation(
+  uuid: uuid,
+  directory: directory,
+  connect: connect,
+  cookies: cookies,
+);
+
+Future<void> releaseInstallation({required InstallationSession installation}) =>
+    RustLib.instance.api.crateApiJsRuntimeReleaseInstallation(
+      installation: installation,
+    );
+
+Future<String> installationStats({required InstallationSession installation}) =>
+    RustLib.instance.api.crateApiJsRuntimeInstallationStats(
+      installation: installation,
+    );
+
+Future<void> bindDictionary({
+  required InstallationSession installation,
+  required String name,
+  String? path,
+  required String table,
+}) => RustLib.instance.api.crateApiJsRuntimeBindDictionary(
+  installation: installation,
+  name: name,
+  path: path,
+  table: table,
+);
+
+Future<bool> installationLogin({
+  required InstallationSession installation,
+  required String url,
+  required List<String> names,
+}) => RustLib.instance.api.crateApiJsRuntimeInstallationLogin(
+  installation: installation,
+  url: url,
+  names: names,
+);
+
+/// Prepare a task, submit one response or cancel by task id. Only the native image client sees the headers.
+Future<String> imageStep({
+  required InstallationSession installation,
+  required String request,
+}) => RustLib.instance.api.crateApiJsRuntimeImageStep(
+  installation: installation,
+  request: request,
+);
+
+Future<JsRuntime> createInstalledRuntime({
+  required InstallationSession installation,
+  required String sdk,
+  required String site,
+}) => RustLib.instance.api.crateApiJsRuntimeCreateInstalledRuntime(
+  installation: installation,
+  sdk: sdk,
+  site: site,
+);
 
 Future<JsRuntime> createJsRuntime({
   required String sdk,
@@ -36,6 +100,9 @@ Future<void> dispatchJsRuntime({
 
 Future<void> closeJsRuntime({required JsRuntime runtime}) =>
     RustLib.instance.api.crateApiJsRuntimeCloseJsRuntime(runtime: runtime);
+
+// Rust type: RustOpaqueMoi<InstallationSession>
+abstract class InstallationSession implements RustOpaqueInterface {}
 
 // Rust type: RustOpaqueMoi<JsRuntime>
 abstract class JsRuntime implements RustOpaqueInterface {}

@@ -136,7 +136,7 @@ void main() {
             return list;
           });
           if(count||!Object.isFrozen(ref)||Reflect.ownKeys(ref).join()!=='kind')throw Error('exposed');
-          defineSite({entries:[{page:ref}],http:{baseURL:'https://fixture.invalid/'}});
+          __catweb.http.configure({baseURL:'https://fixture.invalid/'});defineSite({entries:[{page:ref}]});
         """);
         addTearDown(c.close);
         await until(c, () => c.current?.items.length == 1);

@@ -24,7 +24,7 @@ export type Preview = ListItem<{ url: string }> & { context: { url: string } };
 const thumbnails =
   "//*[@id='gdt']/a | //*[@id='gdt']//*[contains(concat(' ', normalize-space(@class), ' '), ' gdtm ') or contains(concat(' ', normalize-space(@class), ' '), ' gdtl ')]";
 
-const text = (doc: Document, selector: string) =>
+const text = (doc: Document | Element, selector: string) =>
   doc.querySelector(selector)?.textContent.trim() ?? '';
 
 const attribute = (node: Element | null, name: string) =>
@@ -32,10 +32,24 @@ const attribute = (node: Element | null, name: string) =>
 
 const number = (value: string) => Number(/\d+(?:\.\d+)?/.exec(value)?.[0] ?? 0);
 
-function translated(raw: string, key: string): Badge {
-  const display = settings.translateTags
-    ? dict.search('translate', key)[0]?.display
-    : undefined;
+type Translations = Map<string, string | null>;
+async function translations(
+  doc: Document,
+  gallery: boolean,
+): Promise<Translations> {
+  if (!settings.translateTags) return new Map();
+  const keys = [
+    ...new Set([
+      ...doc.querySelectorAll('.gt, .gtl').map((n) => badgeKey(n, gallery)),
+      ...doc.querySelectorAll('.cn,.cs').map(categoryKey),
+    ]),
+  ];
+  if (!keys.length) return new Map();
+  const values = await dict.getMany('translate', keys);
+  return new Map(keys.map((k, i) => [k, values[i] ?? null]));
+}
+function translated(raw: string, key: string, table: Translations): Badge {
+  const display = table.get(key);
   return { text: raw.trim(), ...(display ? { display } : {}) };
 }
 
@@ -67,25 +81,30 @@ const dark: Record<string, string> = {
   cta: '#AB9F60',
 };
 
-function category(node: Element): Badge {
+function categoryKey(node: Element) {
   const key =
     /hentai\.org\/([^'"\s]+)/.exec(attribute(node, 'onclick'))?.[1] ?? '';
+  return `reclass:${key}`;
+}
+function category(node: Element, table: Translations): Badge {
   const cls = /\bct[0-9a]\b/.exec(attribute(node, 'class'))?.[0] ?? '';
   return {
-    ...translated(node.textContent, `reclass:${key}`),
+    ...translated(node.textContent, categoryKey(node), table),
     color: light[cls] ?? '',
     darkColor: dark[cls] ?? '',
   };
 }
 
-function badge(node: Element, gallery: boolean): Badge {
+function badgeKey(node: Element, gallery: boolean) {
   const path = node.querySelector('a')?.getAttribute('href') ?? '';
   const raw = (path.split('/tag/')[1] ?? '').split(/[?#]/)[0] ?? '';
-  const key = gallery
+  return gallery
     ? decodeURIComponent(raw.replace(/\+/g, ' '))
     : attribute(node, 'title');
+}
+function badge(node: Element, gallery: boolean, table: Translations): Badge {
   return {
-    ...translated(node.textContent, key),
+    ...translated(node.textContent, badgeKey(node, gallery), table),
     category: gallery
       ? node
           .xpathString("ancestor::tr[1]/td[contains(@class,'tc')][1]")
@@ -121,7 +140,10 @@ export function favoriteCategories(doc: Document) {
   ];
 }
 
-export function parseItems(doc: Document): ListResult<GalleryItem> {
+export async function parseItems(
+  doc: Document,
+): Promise<ListResult<GalleryItem>> {
+  const table = await translations(doc, false);
   check(doc);
   const items = doc
     .xpathAll("//div[@class='gl1t'] | //*[starts-with(@class, 'gl2')]/..")
@@ -153,10 +175,12 @@ export function parseItems(doc: Document): ListResult<GalleryItem> {
             width: number(/width:\s*([\d.]+)/.exec(style)?.[1] ?? ''),
             height: number(/height:\s*([\d.]+)/.exec(style)?.[1] ?? ''),
           },
-          badges: row.querySelectorAll('.gt, .gtl').map((n) => badge(n, false)),
+          badges: row
+            .querySelectorAll('.gt, .gtl')
+            .map((n) => badge(n, false, table)),
           tags: row
             .querySelectorAll('.glcat .cn, .glcat .cs, .gl3e > .cn, .gl5t .cs')
-            .map(category),
+            .map((n) => category(n, table)),
         },
       ];
     });
@@ -223,7 +247,10 @@ export function parsePreviews(doc: Document): ListResult<Preview> {
   };
 }
 
-export function parseGallery(doc: Document): { page: GalleryData } {
+export async function parseGallery(
+  doc: Document,
+): Promise<{ page: GalleryData }> {
+  const table = await translations(doc, true);
   check(doc);
   const style = attribute(doc.querySelector('#fav > .i[style]'), 'style');
   const offset = /background-position:\s*0(?:px)?\s+-(\d+)px/i.exec(style);
@@ -250,22 +277,20 @@ export function parseGallery(doc: Document): { page: GalleryData } {
       description: doc.xpathString(
         '//a[@name="ulcomment"]/ancestor::div[@class="c1"]//div[@id="comment_0"]',
       ),
-      tags: doc.querySelectorAll('#gdc .cs').map(category),
+      tags: doc.querySelectorAll('#gdc .cs').map((n) => category(n, table)),
       badges: doc
         .querySelectorAll('#taglist .gt, #taglist .gtl')
-        .map((n) => badge(n, true)),
-      comments: doc
-        .querySelectorAll('#cdiv .c1')
-        .map((n) => ({
-          username: text(n, '.c3 a'),
-          content: text(n, '.c6'),
-          time: /Posted on (.+?) by:/.exec(text(n, '.c3'))?.[1] ?? '',
-          score: number(text(n, '.c5 span')),
-          avatar:
-            n.querySelector('.c3 img, img.avatar')?.url('data-src') ||
-            n.querySelector('.c3 img, img.avatar')?.url('src') ||
-            '',
-        })),
+        .map((n) => badge(n, true, table)),
+      comments: doc.querySelectorAll('#cdiv .c1').map((n) => ({
+        username: text(n, '.c3 a'),
+        content: text(n, '.c6'),
+        time: /Posted on (.+?) by:/.exec(text(n, '.c3'))?.[1] ?? '',
+        score: number(text(n, '.c5 span')),
+        avatar:
+          n.querySelector('.c3 img, img.avatar')?.url('data-src') ||
+          n.querySelector('.c3 img, img.avatar')?.url('src') ||
+          '',
+      })),
       thumbnails: parsePreviews(doc).items,
       favorite: favoriteIndex >= 0 && favoriteIndex < 10,
       favoriteIndex,

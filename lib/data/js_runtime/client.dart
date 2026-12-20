@@ -5,6 +5,8 @@ import 'package:catweb/src/rust/api/js_runtime.dart' as native;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'images.dart';
+
 typedef RecordData = Map<String, dynamic>;
 
 class JsPageStore {
@@ -58,6 +60,62 @@ class JsPageStore {
 class JsRuntimeClient extends ChangeNotifier {
   JsRuntimeClient._(this._runtime, this.images);
   final native.JsRuntime _runtime;
+  InstallationImages? downloads;
+  String origin = 'https://fixture.invalid';
+  final _ioZone = Zone.current;
+  final _pictures = <String, Future<void>>{};
+  final _failed = <String>{};
+  final _active = <int>{};
+  Completer<void>? _idle;
+  Future<void> get idle async {
+    while (_active.isNotEmpty) {
+      await (_idle ??= Completer<void>()).future.timeout(
+        const Duration(seconds: 60),
+      );
+    }
+  }
+
+  Future<void> get painted async {
+    while (_pictures.isNotEmpty) {
+      await Future.wait(_pictures.values.toList())
+          .timeout(const Duration(seconds: 30));
+    }
+  }
+
+  Uint8List? picture(RecordData? image, {bool refresh = false}) {
+    final url = image?['url'];
+    if (image == null || url == null || url == '') return null;
+    final loader = downloads;
+    if (loader == null) return images[url];
+    final key = loader.identity(image);
+    if (refresh) {
+      _failed.remove(key);
+      images.remove(key);
+    }
+    if (!_closed && !images.containsKey(key) && !_failed.contains(key)) {
+      _pictures.putIfAbsent(
+        key,
+        () => _ioZone.run(() async {
+          try {
+            images[key] = await loader.read(image, refresh: refresh);
+          } catch (_) {
+            _failed.add(key);
+            events.add({'type': 'imageFailure', 'actionId': lastAction});
+          } finally {
+            _pictures.remove(key);
+            if (!_closed) notifyListeners();
+          }
+        }),
+      );
+    }
+    return images[key];
+  }
+
+  bool failedImage(RecordData? image) =>
+      image != null &&
+      downloads != null &&
+      _failed.contains(downloads!.identity(image));
+
   final Map<String, Uint8List> images;
   final stores = <int, JsPageStore>{};
   final pending = <int, RecordData>{};
@@ -84,20 +142,34 @@ class JsRuntimeClient extends ChangeNotifier {
     String site,
     String fixtures,
     String images, {
+    native.InstallationSession? installation,
+    InstallationImages? downloads,
+    String origin = 'https://fixture.invalid',
+    bool awaitEntry = true,
     bool measure = false,
     bool performance = false,
   }) async {
-    final runtime = await native.createJsRuntime(
-      sdk: sdk,
-      site: site,
-      fixtures: fixtures,
-    );
+    final runtime = installation != null
+        ? await native.createInstalledRuntime(
+            installation: installation,
+            sdk: sdk,
+            site: site,
+          )
+        : await native.createJsRuntime(
+            sdk: sdk,
+            site: site,
+            fixtures: fixtures,
+          );
     final c = JsRuntimeClient._(
       runtime,
-      (jsonDecode(images) as RecordData).map(
-        (k, v) => MapEntry(k, base64Decode(v as String)),
-      ),
+      installation != null
+          ? {}
+          : (jsonDecode(images) as RecordData).map(
+              (k, v) => MapEntry(k, base64Decode(v as String)),
+            ),
     );
+    c.origin = origin;
+    c.downloads = downloads;
     c.measure = measure;
     c.performance = performance;
     c._subscription = native
@@ -115,7 +187,10 @@ class JsRuntimeClient extends ChangeNotifier {
         'measure': measure,
         if (performance) 'performance': true,
       });
-      if (measure) await c.send('openEntry');
+      if (measure) {
+        await c.send('openEntry');
+        if (awaitEntry) await c.idle;
+      }
       return c;
     } catch (_) {
       await c.close();
@@ -136,6 +211,7 @@ class JsRuntimeClient extends ChangeNotifier {
       _waiting[id] = Completer<void>();
       events.add({
         'type': 'command',
+        'at': clock.elapsedMicroseconds,
         'actionId': id,
         'command': type,
         'args': args,
@@ -179,7 +255,7 @@ class JsRuntimeClient extends ChangeNotifier {
 
   void _receive(Uint8List bytes) {
     if (_closed) {
-      if (performance && !terminal.isCompleted) {
+      if ((performance || downloads != null) && !terminal.isCompleted) {
         final event = jsonDecode(utf8.decode(bytes)) as RecordData;
         if (event['type'] == 'runtimeClosed') terminal.complete(event);
       }
@@ -192,6 +268,10 @@ class JsRuntimeClient extends ChangeNotifier {
           : bytes;
       final event = jsonDecode(utf8.decode(raw)) as RecordData;
       final type = event['type'], id = event['instanceId'];
+      if (type == 'imageDefaults') {
+        downloads?.defaults.addAll(event['headers'] as RecordData);
+        return;
+      }
       if (type == 'listening') {
         if (performance) events.add(event);
         _listening.complete();
@@ -216,7 +296,18 @@ class JsRuntimeClient extends ChangeNotifier {
       }
       if (!measure && events.length > 500) events.removeRange(0, 100);
       switch (type) {
+        case 'asyncStart':
+          _active.add(event['task'] as int);
+        case 'asyncDone':
+          _active.remove(event['task']);
+          if (_active.isEmpty) {
+            _idle?.complete();
+            _idle = null;
+          }
         case 'runtimeReady':
+          _active.clear();
+          _idle?.complete();
+          _idle = null;
           runtimeId = event['runtimeId'] as String;
           stores.clear();
           pending.clear();
@@ -328,7 +419,8 @@ class JsRuntimeClient extends ChangeNotifier {
     _waiting.clear();
     try {
       await native.closeJsRuntime(runtime: _runtime);
-      if (performance) {
+      await downloads?.close();
+      if (performance || downloads != null) {
         await terminal.future.timeout(const Duration(seconds: 10));
       }
     } finally {

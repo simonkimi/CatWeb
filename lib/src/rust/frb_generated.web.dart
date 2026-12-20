@@ -33,6 +33,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.portManager,
   });
 
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_InstallationSessionPtr =>
+      wire.rust_arc_decrement_strong_count_RustOpaque_InstallationSession;
+
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_JsRuntimePtr =>
       wire.rust_arc_decrement_strong_count_RustOpaque_JsRuntime;
 
@@ -75,6 +79,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Map<String, SelectorRule> dco_decode_Map_String_selector_rule_None(
     dynamic raw,
   );
+
+  @protected
+  InstallationSession dco_decode_RustOpaque_InstallationSession(dynamic raw);
 
   @protected
   JsRuntime dco_decode_RustOpaque_JsRuntime(dynamic raw);
@@ -180,6 +187,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 dco_decode_isize(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
 
   @protected
   List<AutoCompleteResultItem> dco_decode_list_auto_complete_result_item(
@@ -408,6 +418,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  InstallationSession sse_decode_RustOpaque_InstallationSession(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   JsRuntime sse_decode_RustOpaque_JsRuntime(SseDeserializer deserializer);
 
   @protected
@@ -539,6 +554,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_isize(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
   List<AutoCompleteResultItem> sse_decode_list_auto_complete_result_item(
@@ -821,6 +839,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_RustOpaque_InstallationSession(
+    InstallationSession self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_RustOpaque_JsRuntime(
     JsRuntime self,
     SseSerializer serializer,
@@ -984,6 +1008,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_isize(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_auto_complete_result_item(
@@ -1288,6 +1315,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 class RustLibWire implements BaseWire {
   RustLibWire.fromExternalLibrary(ExternalLibrary lib);
 
+  void rust_arc_increment_strong_count_RustOpaque_InstallationSession(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_InstallationSession(ptr);
+
+  void rust_arc_decrement_strong_count_RustOpaque_InstallationSession(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_InstallationSession(ptr);
+
   void rust_arc_increment_strong_count_RustOpaque_JsRuntime(int ptr) =>
       wasmModule.rust_arc_increment_strong_count_RustOpaque_JsRuntime(ptr);
 
@@ -1315,6 +1352,14 @@ external RustLibWasmModule get wasmModule;
 @JS()
 @anonymous
 extension type RustLibWasmModule._(JSObject _) implements JSObject {
+  external void rust_arc_increment_strong_count_RustOpaque_InstallationSession(
+    int ptr,
+  );
+
+  external void rust_arc_decrement_strong_count_RustOpaque_InstallationSession(
+    int ptr,
+  );
+
   external void rust_arc_increment_strong_count_RustOpaque_JsRuntime(int ptr);
 
   external void rust_arc_decrement_strong_count_RustOpaque_JsRuntime(int ptr);

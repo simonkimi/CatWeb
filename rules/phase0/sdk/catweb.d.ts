@@ -47,7 +47,9 @@ export type Navigation<T extends Ref, P = IdParams> = {
 } & (T extends Ref ? { page: T; params: NoInfer<ParamsOf<T, P>> } : never);
 
 export interface Image {
-  url: string;
+  url: TargetURL;
+  headers?: Record<string, string>;
+  cacheKey?: string;
   width?: number;
   height?: number;
   crop?: { x: number; y: number; width: number; height: number };
@@ -150,7 +152,11 @@ export interface Element extends ReadonlyQueries {
 export type ReadonlyNode =
   Element | { readonly nodeType: 2 | 3; readonly textContent: string };
 
-export type Document = ReadonlyQueries;
+export type Document = ReadonlyQueries & {
+  readonly nodeType: 9;
+  readonly textContent: string;
+};
+export type XMLDocument = Document;
 
 export const Node: {
   readonly ELEMENT_NODE: 1;
@@ -162,23 +168,48 @@ export const html: {
   parse(text: string, options?: { baseURL: string }): Document;
 };
 
-export const xml: typeof html;
+export const xml: {
+  parse(text: string, options?: { baseURL: string }): XMLDocument;
+};
 
+declare const mirrorBrand: unique symbol;
+export interface MirrorURL {
+  readonly [mirrorBrand]: true;
+  readonly path: string;
+  readonly mirrors: readonly string[];
+}
+export type TargetURL = string | MirrorURL;
+export type Format = 'auto' | 'html' | 'xml' | 'json' | 'text' | 'bytes';
+export interface ResponseInfo {
+  readonly status: number;
+  readonly url: string;
+  readonly headers: Readonly<Record<string, string>>;
+  readonly cancelled: boolean;
+  readonly requestId: number;
+}
 export interface Request {
-  url: string;
-  method?: 'GET' | 'POST';
+  url: TargetURL;
+  method?: 'GET' | 'POST' | 'HEAD' | 'PUT' | 'DELETE' | 'PATCH' | 'OPTIONS';
+  timeout?: number;
+  refresh?: boolean;
+
   query?: Record<string, Json | undefined>;
   headers?: Record<string, string>;
-  body?: Json;
-  format?: 'html' | 'xml' | 'json' | 'text';
+  body?: Json | Uint8Array;
+  format?: Format;
   cache?: number;
   cacheKey?: string;
   context?: Record<string, Json>;
 }
 
 export interface Provider<R, O, P = IdParams> {
-  url: string | ((ctx: LoadContext<P>) => string);
-  format?: 'html' | 'xml' | 'json' | 'text';
+  url: TargetURL | ((ctx: LoadContext<P>) => TargetURL);
+  cacheKey?: string;
+  headers?: Request['headers'];
+  body?: Request['body'];
+  method?: Request['method'];
+  timeout?: number;
+  format?: Format;
   query?:
     | Record<string, Json | undefined>
     | ((ctx: LoadContext<P>) => Record<string, Json | undefined>);
@@ -186,7 +217,14 @@ export interface Provider<R, O, P = IdParams> {
   pagination?:
     | { type: 'fixed'; start: number; step?: number; pageSize?: number }
     | { type: 'nextUrl' };
-  parse: (response: R, ctx: LoadContext<P>) => O | Promise<O>;
+  parse: (
+    response: R,
+    ctx: LoadContext<P> &
+      ResponseInfo & {
+        readonly response: ResponseInfo;
+        readonly context: Request['context'];
+      },
+  ) => O | Promise<O>;
   load?: (ctx: LoadContext<P>) => Promise<O>;
 }
 
@@ -357,7 +395,7 @@ export interface Meta {
   supportURL?: string;
   icon?: string;
   connect: string[];
-  grant?: ('cookies' | 'insecureTLS')[];
+  grant?: 'cookies'[];
   downloadURL?: string;
   updateURL?: string;
 }
@@ -377,25 +415,41 @@ export function defineSite(config: {
   meta: Meta;
   settings?: Record<string, Setting>;
   entries: { title: string; page: AnyPage; visible?: boolean }[];
-  http: {
-    baseURL: string;
-    headers?: Record<string, string>;
-    imageHeaders?: Record<string, string>;
-    cookies?: { domain: string; value: string }[];
-    mirrors?: Record<string, string[]>;
-    beforeRequest?: (request: Request) => Request | Promise<Request>;
-    afterResponse?: (value: unknown, request: Request) => unknown;
-  };
 }): unknown;
-
-export const http: {
-  document(request: Request): Promise<Document>;
-  json<T>(request: Request): Promise<T>;
-  text(request: Request): Promise<string>;
+export function defineMirror(bases: readonly string[]): {
+  url(path: string): MirrorURL;
 };
-
-export function mirrorURL(group: string, path: string): string;
-
+export const http: {
+  configure(options: {
+    baseURL?: string;
+    headers?: Record<string, string>;
+    image?: { headers?: Record<string, string> };
+    beforeRequest?: (request: Request) => Request | Promise<Request>;
+    afterResponse?: (
+      value: unknown,
+      request: Request & { response: ResponseInfo },
+    ) => unknown | Promise<unknown>;
+  }): void;
+  request<T = unknown>(request: Request): Promise<T>;
+  get<T = unknown>(
+    url: TargetURL,
+    options?: Omit<Request, 'url' | 'method'>,
+  ): Promise<T>;
+  post<T = unknown>(
+    url: TargetURL,
+    options?: Omit<Request, 'url' | 'method'>,
+  ): Promise<T>;
+};
+export const json: { query(data: Json, path: string): Json[] };
+export const storage: {
+  get<T = Json>(key: string): Promise<T | undefined>;
+  get<T = Json>(key: string, fallback: T): Promise<T>;
+  set(key: string, value: Json): Promise<void>;
+  has(key: string): Promise<boolean>;
+  keys(): Promise<string[]>;
+  remove(key: string): Promise<void>;
+  clear(): Promise<void>;
+};
 export const crypto: {
   md5(text: string): string;
   aesDecrypt(
@@ -411,7 +465,10 @@ export const bytes: {
 };
 
 export const cookies: {
-  has(names: string[], domain: string): Promise<boolean>;
+  has(names: string[], url: string): Promise<boolean>;
+  get(name: string, url: string): Promise<string | null>;
+  set(name: string, value: string, url: string, path?: string): Promise<void>;
+  remove(name: string, url: string, path?: string): Promise<void>;
 };
 
 export const ui: {
@@ -423,7 +480,17 @@ export const ui: {
 };
 
 export const dict: {
-  search(table: string, key: string): { display: string }[];
+  get(name: string, key: string): Promise<string | null>;
+  getMany(name: string, keys: string[]): Promise<(string | null)[]>;
+  search(
+    name: string,
+    text: string,
+    options?: {
+      field?: 'raw' | 'display' | 'any';
+      mode?: 'exact' | 'prefix' | 'contains';
+      limit?: number;
+    },
+  ): Promise<{ raw: string; display: string }[]>;
 };
 
 export function search(page: AnyPage, keyword: string): void;

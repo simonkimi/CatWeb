@@ -7,3 +7,4 @@ dist/
 # Local EH acceptance archives (raw events, screenshots and summaries).
 /validation/phase2/
 /validation/phase3/
+/validation/phase4/

@@ -44,10 +44,11 @@ export function homeQuery(query: Query) {
 }
 
 export async function suggest(keyword: string) {
-  const res = await http.json<{
+  const res = await http.request<{
     tags: Record<string, { ns: string; tn: string; mns: string; mtn: string }>;
   }>({
     url: 'https://api.e-hentai.org/api.php',
+    format: 'json',
     method: 'POST',
     body: { method: 'tagsuggest', text: keyword },
   });

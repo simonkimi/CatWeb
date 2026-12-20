@@ -1,4 +1,5 @@
-import { defineGallery, mirrorURL, type Comment } from 'catweb';
+import { api } from './mirrors';
+import { defineGallery, type Comment } from 'catweb';
 import Reader from './chapter.reader';
 import { cover, type AlbumRow } from './api';
 
@@ -11,7 +12,7 @@ interface Album extends AlbumRow {
 }
 
 const gallery = defineGallery({
-  url: () => mirrorURL('api', '/album'),
+  url: () => api.url('/album'),
   format: 'json',
   query: ({ params }) => ({ id: params.id }),
   parse: (res: Album) => ({
@@ -38,7 +39,7 @@ const gallery = defineGallery({
 });
 
 gallery.source({
-  url: () => mirrorURL('api', '/forum'),
+  url: () => api.url('/forum'),
   format: 'json',
   query: ({ params }) => ({ mode: 'all', page: 1, aid: params.id }),
   parse: (res: {

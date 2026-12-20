@@ -96,6 +96,12 @@ impl SiteRuntime {
             perf: false,
         }
     }
+    pub(crate) fn take_upload(&self, task: u64) -> Option<Vec<u8>> {
+        LOCAL.with_borrow_mut(|h| h.uploads.remove(&task))
+    }
+    pub(crate) fn download(&self, bytes: Option<Vec<u8>>) {
+        LOCAL.with_borrow_mut(|h| h.download = bytes);
+    }
     pub(crate) fn clear(&mut self) {
         self.engine = None;
         LOCAL.with_borrow_mut(|h| *h = Host::default());
@@ -186,6 +192,7 @@ impl SiteRuntime {
                     if raw.starts_with(br#"{"type":"read""#)
                         && let Ok(mut request) = serde_json::from_slice::<Value>(raw)
                         && request["runtimeId"] == self.id
+                        && request.get("status").is_none()
                     {
                         request["type"] = json!("respond");
                         queue.push_back(request);

@@ -79,7 +79,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1375142490;
+  int get rustContentHash => 1480545593;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -91,7 +91,20 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  Future<void> crateApiJsRuntimeBindDictionary({
+    required InstallationSession installation,
+    required String name,
+    String? path,
+    required String table,
+  });
+
   Future<void> crateApiJsRuntimeCloseJsRuntime({required JsRuntime runtime});
+
+  Future<JsRuntime> crateApiJsRuntimeCreateInstalledRuntime({
+    required InstallationSession installation,
+    required String sdk,
+    required String site,
+  });
 
   Future<JsRuntime> crateApiJsRuntimeCreateJsRuntime({
     required String sdk,
@@ -110,6 +123,11 @@ abstract class RustLibApi extends BaseApi {
 
   String crateApiSimpleGreet({required String name});
 
+  Future<String> crateApiJsRuntimeImageStep({
+    required InstallationSession installation,
+    required String request,
+  });
+
   Future<int> crateApiDictionaryImportDictionary({
     required String jsonPath,
     required String sqlitePath,
@@ -117,7 +135,24 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiSimpleInitApp();
 
+  Future<bool> crateApiJsRuntimeInstallationLogin({
+    required InstallationSession installation,
+    required String url,
+    required List<String> names,
+  });
+
+  Future<String> crateApiJsRuntimeInstallationStats({
+    required InstallationSession installation,
+  });
+
   Future<Dictionary> crateApiDictionaryOpenDictionary({required String path});
+
+  Future<InstallationSession> crateApiJsRuntimeOpenInstallation({
+    required String uuid,
+    required String directory,
+    required List<String> connect,
+    required bool cookies,
+  });
 
   Future<AutoCompleteResult> crateApiParserParseAutoComplete({
     required ParseDocuments documents,
@@ -145,6 +180,10 @@ abstract class RustLibApi extends BaseApi {
     required ParserConfig config,
     ParserRuntimeContext? runtime,
     Dictionary? dictionary,
+  });
+
+  Future<void> crateApiJsRuntimeReleaseInstallation({
+    required InstallationSession installation,
   });
 
   Future<Uint8List?> crateApiParserRunImageTransformer({
@@ -191,6 +230,15 @@ abstract class RustLibApi extends BaseApi {
   });
 
   RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_InstallationSession;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_InstallationSession;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_InstallationSessionPtr;
+
+  RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_JsRuntime;
 
   RustArcDecrementStrongCountFnType
@@ -216,6 +264,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  Future<void> crateApiJsRuntimeBindDictionary({
+    required InstallationSession installation,
+    required String name,
+    String? path,
+    required String table,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          sse_encode_String(name, serializer);
+          sse_encode_opt_String(path, serializer);
+          sse_encode_String(table, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeBindDictionaryConstMeta,
+        argValues: [installation, name, path, table],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeBindDictionaryConstMeta =>
+      const TaskConstMeta(
+        debugName: "bind_dictionary",
+        argNames: ["installation", "name", "path", "table"],
+      );
+
+  @override
   Future<void> crateApiJsRuntimeCloseJsRuntime({required JsRuntime runtime}) {
     return handler.executeNormal(
       NormalTask(
@@ -225,7 +312,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 1,
+            funcId: 2,
             port: port_,
           );
         },
@@ -244,6 +331,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "close_js_runtime", argNames: ["runtime"]);
 
   @override
+  Future<JsRuntime> crateApiJsRuntimeCreateInstalledRuntime({
+    required InstallationSession installation,
+    required String sdk,
+    required String site,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          sse_encode_String(sdk, serializer);
+          sse_encode_String(site, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_RustOpaque_JsRuntime,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeCreateInstalledRuntimeConstMeta,
+        argValues: [installation, sdk, site],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeCreateInstalledRuntimeConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_installed_runtime",
+        argNames: ["installation", "sdk", "site"],
+      );
+
+  @override
   Future<JsRuntime> crateApiJsRuntimeCreateJsRuntime({
     required String sdk,
     required String site,
@@ -259,7 +383,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 4,
             port: port_,
           );
         },
@@ -295,7 +419,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 5,
             port: port_,
           );
         },
@@ -330,7 +454,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 6,
             port: port_,
           );
         },
@@ -358,7 +482,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(name, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -375,6 +499,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "greet", argNames: ["name"]);
 
   @override
+  Future<String> crateApiJsRuntimeImageStep({
+    required InstallationSession installation,
+    required String request,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          sse_encode_String(request, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeImageStepConstMeta,
+        argValues: [installation, request],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeImageStepConstMeta => const TaskConstMeta(
+    debugName: "image_step",
+    argNames: ["installation", "request"],
+  );
+
+  @override
   Future<int> crateApiDictionaryImportDictionary({
     required String jsonPath,
     required String sqlitePath,
@@ -388,7 +546,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 9,
             port: port_,
           );
         },
@@ -418,7 +576,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 10,
             port: port_,
           );
         },
@@ -437,6 +595,76 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
   @override
+  Future<bool> crateApiJsRuntimeInstallationLogin({
+    required InstallationSession installation,
+    required String url,
+    required List<String> names,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          sse_encode_String(url, serializer);
+          sse_encode_list_String(names, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeInstallationLoginConstMeta,
+        argValues: [installation, url, names],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeInstallationLoginConstMeta =>
+      const TaskConstMeta(
+        debugName: "installation_login",
+        argNames: ["installation", "url", "names"],
+      );
+
+  @override
+  Future<String> crateApiJsRuntimeInstallationStats({
+    required InstallationSession installation,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeInstallationStatsConstMeta,
+        argValues: [installation],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeInstallationStatsConstMeta =>
+      const TaskConstMeta(
+        debugName: "installation_stats",
+        argNames: ["installation"],
+      );
+
+  @override
   Future<Dictionary> crateApiDictionaryOpenDictionary({required String path}) {
     return handler.executeNormal(
       NormalTask(
@@ -446,7 +674,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 13,
             port: port_,
           );
         },
@@ -463,6 +691,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiDictionaryOpenDictionaryConstMeta =>
       const TaskConstMeta(debugName: "open_dictionary", argNames: ["path"]);
+
+  @override
+  Future<InstallationSession> crateApiJsRuntimeOpenInstallation({
+    required String uuid,
+    required String directory,
+    required List<String> connect,
+    required bool cookies,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(uuid, serializer);
+          sse_encode_String(directory, serializer);
+          sse_encode_list_String(connect, serializer);
+          sse_encode_bool(cookies, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_RustOpaque_InstallationSession,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeOpenInstallationConstMeta,
+        argValues: [uuid, directory, connect, cookies],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeOpenInstallationConstMeta =>
+      const TaskConstMeta(
+        debugName: "open_installation",
+        argNames: ["uuid", "directory", "connect", "cookies"],
+      );
 
   @override
   Future<AutoCompleteResult> crateApiParserParseAutoComplete({
@@ -488,7 +755,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 15,
             port: port_,
           );
         },
@@ -533,7 +800,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 16,
             port: port_,
           );
         },
@@ -577,7 +844,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 17,
             port: port_,
           );
         },
@@ -621,7 +888,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 18,
             port: port_,
           );
         },
@@ -640,6 +907,39 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     debugName: "parse_reader",
     argNames: ["documents", "config", "runtime", "dictionary"],
   );
+
+  @override
+  Future<void> crateApiJsRuntimeReleaseInstallation({
+    required InstallationSession installation,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeReleaseInstallationConstMeta,
+        argValues: [installation],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeReleaseInstallationConstMeta =>
+      const TaskConstMeta(
+        debugName: "release_installation",
+        argNames: ["installation"],
+      );
 
   @override
   Future<Uint8List?> crateApiParserRunImageTransformer({
@@ -661,7 +961,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 20,
             port: port_,
           );
         },
@@ -706,7 +1006,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 21,
             port: port_,
           );
         },
@@ -760,7 +1060,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 22,
             port: port_,
           );
         },
@@ -823,7 +1123,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 23,
             port: port_,
           );
         },
@@ -860,7 +1160,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 24,
             port: port_,
           );
         },
@@ -896,7 +1196,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 18,
+              funcId: 25,
               port: port_,
             );
           },
@@ -953,6 +1253,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
     };
   }
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_InstallationSession =>
+      wire.rust_arc_increment_strong_count_RustOpaque_InstallationSession;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_InstallationSession =>
+      wire.rust_arc_decrement_strong_count_RustOpaque_InstallationSession;
 
   RustArcIncrementStrongCountFnType
   get rust_arc_increment_strong_count_JsRuntime =>
@@ -1047,6 +1355,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       dco_decode_list_record_string_selector_rule(raw)
           .map((e) => MapEntry(e.$1, e.$2)),
     );
+  }
+
+  @protected
+  InstallationSession dco_decode_RustOpaque_InstallationSession(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return InstallationSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -1369,6 +1683,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 dco_decode_isize(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeI64(raw);
+  }
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_String).toList();
   }
 
   @protected
@@ -2020,6 +2340,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  InstallationSession sse_decode_RustOpaque_InstallationSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return InstallationSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   JsRuntime sse_decode_RustOpaque_JsRuntime(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return JsRuntimeImpl.frbInternalSseDecode(
@@ -2427,6 +2758,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PlatformInt64 sse_decode_isize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getPlatformInt64();
+  }
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <String>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_String(deserializer));
+    }
+    return ans_;
   }
 
   @protected
@@ -3314,6 +3657,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_RustOpaque_InstallationSession(
+    InstallationSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as InstallationSessionImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_RustOpaque_JsRuntime(
     JsRuntime self,
     SseSerializer serializer,
@@ -3652,6 +4007,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_isize(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putPlatformInt64(self);
+  }
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_String(item, serializer);
+    }
   }
 
   @protected
@@ -4344,6 +4708,35 @@ class DictionaryImpl extends RustOpaque implements Dictionary {
         RustLib.instance.api.rust_arc_decrement_strong_count_Dictionary,
     rustArcDecrementStrongCountPtr:
         RustLib.instance.api.rust_arc_decrement_strong_count_DictionaryPtr,
+  );
+}
+
+@sealed
+class InstallationSessionImpl extends RustOpaque
+    implements InstallationSession {
+  // Not to be used by end users
+  InstallationSessionImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  InstallationSessionImpl.frbInternalSseDecode(
+    BigInt ptr,
+    int externalSizeOnNative,
+  ) : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount: RustLib
+        .instance
+        .api
+        .rust_arc_increment_strong_count_InstallationSession,
+    rustArcDecrementStrongCount: RustLib
+        .instance
+        .api
+        .rust_arc_decrement_strong_count_InstallationSession,
+    rustArcDecrementStrongCountPtr: RustLib
+        .instance
+        .api
+        .rust_arc_decrement_strong_count_InstallationSessionPtr,
   );
 }
 

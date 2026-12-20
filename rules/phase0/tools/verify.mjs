@@ -86,7 +86,7 @@ const current = { id: '123', token: 'gallery-token' };
 const identity = value => value;
 const sdk = {
   registerPage(id, setup) { setups.set(id, setup); return id; },
-  defineSite: identity, defineMeta: identity, defineReader: identity,
+  http:{configure:identity}, defineSite: identity, defineMeta: identity, defineReader: identity,
   defineParams: () => ({ value: current }),
   defineGallery: config => ({ ...config, params: current, on() {} }),
   getSettings: () => ({}), self: Symbol('self'),

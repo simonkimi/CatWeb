@@ -1,6 +1,6 @@
 # TS 规则阶段 0 实验工程
 
-此工程把现有 EH、JM、Safebooru 规则改写成多文件 TS，用于检查作者体验和构建链路。SDK 是类型原型，JS 产物依赖尚未实现的 `globalThis.__catweb`；不能导入当前 Flutter 应用。完整结论见 [阶段 0 调研结果](../../CatWeb_JS站点规则阶段0调研结果.md)。
+此工程把现有 EH、JM、Safebooru 规则改写成多文件 TS，用于检查作者体验和构建链路。独立 Flutter 入口提供 `globalThis.__catweb` 供受控原型使用。主应用尚未接入新规则。完整结论见 [阶段 0 调研结果](../../CatWeb_JS站点规则阶段0调研结果.md)。
 
 使用 Node.js 22 或更高版本。分页验证会调用 libxml2 的 `xmllint`，macOS 已自带，Debian 和 Ubuntu 可安装 `libxml2-utils`。从仓库根目录执行：
 
@@ -58,4 +58,16 @@ cargo run --manifest-path rust/Cargo.toml --example check_site_syntax -- \
   rules/phase0/dist/safebooru.site.js
 ```
 
-产物是 `dist/{eh,jm,safebooru}.site.js`、对应 `.meta.js` 和外置 source map。每站只有一个可执行 JS 文件；`.meta.js` 只含相同静态文件头。宿主可只读文件头，不执行规则。网络、页面实例隔离、响应式、缓存和 Flutter 展示均留待后续阶段。
+产物是 `dist/{eh,jm,safebooru}.site.js`、对应 `.meta.js` 和外置 source map。每站只有一个可执行 JS 文件；`.meta.js` 只含相同静态文件头。宿主可只读文件头，不执行规则。三站都进行类型检查和打包。EH 原型另有完整的页面交互回归，JM 与 Safebooru 使用脱敏响应检查解析。
+
+## 阶段 4 本地 HTTP 回归
+
+在本目录运行下列命令。先按仓库指南准备 Flutter 与 Rust 工具链。证书专项使用支持 `-addext` 的 OpenSSL 生成一次性自签名证书，仅测试客户端信任该证书。
+
+```sh
+npm run verify:phase4
+npm run verify:phase4 -- --profile
+npm run verify:phase4 -- --audit validation/phase4
+```
+
+前两条命令把结果写入单独的 `dist/phase4-*`。每个 EH 用例使用随机回环端口和独立临时安装。Profile 在 macOS 独立入口预热一次，再运行五轮。验收档案仅在本机保存，不提交到 Git。若本机没有 `validation/phase4`，先运行 Profile 验收，再把审计命令中的路径换成输出的 `PHASE4_OUTPUT` 目录。内存样本仍由 `verify:phase2` 和 `verify:phase3` 覆盖。参见[阶段 4 报告](../../CatWeb_JS站点规则阶段4宿主网络与安装隔离验收报告.md)。

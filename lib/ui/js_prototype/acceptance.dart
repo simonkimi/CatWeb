@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:catweb/data/js_runtime/client.dart';
+import 'package:crypto/crypto.dart';
 import 'package:catweb/src/rust/frb_generated.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -11,6 +12,8 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
+import 'http_replay.dart';
+import 'network_checks.dart';
 part 'benchmark.dart';
 
 void require(bool ok, String detail) {
@@ -83,20 +86,32 @@ class Replay {
             orElse: () => throw StateError('missing $name on ${p.kind}'),
           );
   void picture(String type, String file) {
-    final element = lookup('$type-https://fixture.invalid/img/$file.png');
+    final path = type == 'image' && c.downloads != null ? 'full' : 'img';
+    final url = '${c.origin}/$path/$file.png';
+    final element = lookup('$type-$url');
     final img = tree(element).map((e) => e.widget).whereType<Image>().single;
     require(
       identical(
         (img.image as MemoryImage).bytes,
-        c.images['https://fixture.invalid/img/$file.png'],
+        c.images[c.downloads == null ? url : jsonEncode(url)],
       ),
       'wrong $file',
     );
+    if (c.downloads != null) {
+      c.events.add({
+        'type': 'picture',
+        'sha256': sha256.convert((img.image as MemoryImage).bytes).toString(),
+        'actionId': c.lastAction,
+        'url': url,
+        'bytes': (img.image as MemoryImage).bytes.length,
+      });
+    }
   }
 
   void log(String step) {
     c.events.add({
       'type': 'ui',
+      'at': c.clock.elapsedMicroseconds,
       'actionId': c.lastAction,
       'step': step,
       'instanceId': p.id,
@@ -121,8 +136,9 @@ class Replay {
         if (stop.elapsed.inSeconds > 60) throw StateError('no marker');
         await Future<void>.delayed(const Duration(milliseconds: 2));
       }
+      await c.idle;
     });
-    await frame();
+    await paint();
     require(c.failure == null, '$name ${c.failure}');
     log(name);
   }
@@ -184,8 +200,16 @@ class Replay {
     log('scroll-$number');
   }
 
-  Future<void> run(String id) async {
+  Future<void> paint() async {
     await frame();
+    if (c.downloads != null) {
+      await work(() => c.painted);
+      await frame();
+    }
+  }
+
+  Future<void> run(String id) async {
+    await paint();
     require(c.failure == null, 'launch ${c.failure}');
     log('first');
     final list = p;
@@ -305,7 +329,10 @@ class Replay {
     if (id == '2.4-fail') {
       await release('comments', fail: true);
       require(
-        textIs('阅读') && p.status['comments'].toString().contains('模拟请求失败'),
+        textIs('阅读') &&
+            p.status['comments'].toString().contains(
+              c.downloads == null ? '模拟请求失败' : 'HTTP 503',
+            ),
         'failure',
       );
       await click('read');
@@ -454,6 +481,7 @@ Future<void> runDesktop(
   String site,
   String fixtures,
   String images,
+  String parsers,
 ) async {
   WidgetsFlutterBinding.ensureInitialized();
   final dir = await Directory.systemTemp.createTemp('catweb-phase2-');
@@ -487,16 +515,35 @@ Future<void> runDesktop(
     if (Platform.environment['CATWEB_BENCH'] == '1') {
       await benchmark(sdk, site, fixtures, images, frame, tap);
     }
-    for (final round in [0, 1, 2, 3]) {
+    final http = Platform.environment['CATWEB_HTTP'] == '1';
+    for (int round = 0; round <= (http ? 5 : 3); round++) {
+      if (http) {
+        await networkChecks(
+          sdk,
+          parsers,
+          File('${dir.path}/$round-checks.jsonl'),
+        );
+      }
       for (final id in cases) {
         stdout.writeln('REPLAY $round $id');
-        final c = await JsRuntimeClient.create(
-          sdk,
-          site,
-          sample(fixtures, id == '2.6-append' || id == '2.6-favorite'),
-          images,
-          measure: true,
-        );
+        final transport = http
+            ? await HttpReplay.open(
+                sdk,
+                site,
+                sample(fixtures, id == '2.6-append' || id == '2.6-favorite'),
+                images,
+                failComments: id == '2.4-fail',
+              )
+            : null;
+        final c =
+            transport?.client ??
+            await JsRuntimeClient.create(
+              sdk,
+              site,
+              sample(fixtures, id == '2.6-append' || id == '2.6-favorite'),
+              images,
+              measure: true,
+            );
         final key = GlobalKey();
         runApp(
           RepaintBoundary(
@@ -519,12 +566,21 @@ Future<void> runDesktop(
 
         try {
           await Replay(c, key, frame, (fn) => fn(), tap, shot).run(id);
-          await File('${dir.path}/$round-$id.jsonl').writeAsString(c.jsonLines);
+          final output = File('${dir.path}/$round-$id.jsonl');
+          if (transport != null) {
+            await transport.save(output);
+          } else {
+            await output.writeAsString(c.jsonLines);
+          }
         } catch (e) {
           stderr.writeln(c.events.take(12));
           rethrow;
         }
-        await c.close();
+        if (transport != null) {
+          await transport.close();
+        } else {
+          await c.close();
+        }
       }
     }
     stdout.writeln('PHASE2_OK');

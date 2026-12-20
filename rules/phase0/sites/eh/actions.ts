@@ -1,4 +1,4 @@
-import { cookies, http, ui, type GalleryData } from 'catweb';
+import { cookies, http, ui, type Document, type GalleryData } from 'catweb';
 import { favoriteCategories, type GalleryParams } from './parser';
 
 export async function changeFavorite(
@@ -7,10 +7,19 @@ export async function changeFavorite(
 ): Promise<void> {
   if (!/^\d+$/.test(params.id) || !/^\w+$/.test(params.token))
     throw new Error('画廊 ID 无效');
-  if (!(await cookies.has(['ipb_member_id', 'ipb_pass_hash'], 'e-hentai.org')))
+  if (
+    !(await cookies.has(
+      ['ipb_member_id', 'ipb_pass_hash'],
+      'https://e-hentai.org/',
+    ))
+  )
     throw new Error('请先登录 E 站');
   const query = { gid: params.id, t: params.token, act: 'addfav' };
-  const popup = await http.document({ url: '/gallerypopups.php', query });
+  const popup = await http.request<Document>({
+    format: 'html',
+    url: '/gallerypopups.php',
+    query,
+  });
   const current = page.favorite ? String(page.favoriteIndex) : null;
   const categories = favoriteCategories(popup)
     .slice(1)
@@ -33,7 +42,8 @@ export async function changeFavorite(
     note = textarea.textContent;
   }
   const body = `favcat=${choice}&favnote=${encodeURIComponent(note)}&apply=${remove ? 'Apply+Changes' : 'Add+to+Favorites'}&update=1`;
-  const result = await http.document({
+  const result = await http.request<Document>({
+    format: 'html',
     url: '/gallerypopups.php',
     method: 'POST',
     query,
@@ -46,7 +56,8 @@ export async function changeFavorite(
     .querySelectorAll('script')
     .some((s) => /\b(?:window|self)\.close\s*\(/i.test(s.textContent));
   if (!closed || result.querySelector('form')) {
-    const check = await http.document({
+    const check = await http.request<Document>({
+      format: 'html',
       url: `/g/${params.id}/${params.token}/`,
       query: { p: 0 },
     });

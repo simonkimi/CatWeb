@@ -18,6 +18,9 @@ struct Dom {
 pub(super) struct Host {
     docs: HashMap<u64, Dom>,
     next: u64,
+    pub uploads: HashMap<u64, Vec<u8>>,
+    pub download: Option<Vec<u8>>,
+    pub scope: (u64, u64),
     pub(super) events: Vec<Vec<u8>>,
 }
 thread_local! {
@@ -42,11 +45,46 @@ fn dom_op(state: &mut Host, input: Value) -> Result<Value, String> {
         return Ok(Value::Null);
     }
     let arg = input[3].as_str().unwrap_or_default();
-    if op == "parse" {
-        let doc =
-            parse_html5(input[2].as_str().ok_or("HTML missing")?).map_err(|e| e.to_string())?;
-        let base = reqwest::Url::parse(arg).map_err(|e| e.to_string())?;
-        let root = doc.root_element().ok_or("missing HTML root")?;
+    if op == "scope" {
+        if input[1].is_number() {
+            state.scope = (key, input[2].as_u64().unwrap_or_default());
+        }
+        return Ok(json!(state.scope));
+    }
+    if op == "join" {
+        let raw = input[2].as_str().ok_or("missing url")?;
+        let url = reqwest::Url::parse(raw)
+            .or_else(|_| reqwest::Url::parse(arg)?.join(raw))
+            .map_err(|_| "invalid URL")?;
+        return Ok(json!(url.as_str()));
+    }
+    if op == "json" {
+        let path =
+            serde_json_path::JsonPath::parse(arg).map_err(|e| format!("json.query({arg}): {e}"))?;
+        return Ok(json!(path.query(&input[2]).all()));
+    }
+    if matches!(op, "parse" | "xml") {
+        let source = input[2].as_str().ok_or("missing source")?;
+        let doc = if op == "xml" {
+            Document::parse_str(source).map_err(|e| e.to_string())?
+        } else {
+            parse_html5(source).map_err(|e| e.to_string())?
+        };
+        let mut base = reqwest::Url::parse(arg).map_err(|e| e.to_string())?;
+        let root = doc.root_element().ok_or("missing root")?;
+        if op == "parse"
+            && let Ok(bases) = css::select(&doc, root, "base[href]")
+            && let Some(u) = bases
+                .into_iter()
+                .filter_map(|n| doc.attribute(n, "href"))
+                .find_map(|href| {
+                    base.join(href)
+                        .ok()
+                        .filter(|v| matches!(v.scheme(), "http" | "https"))
+                })
+        {
+            base = u;
+        }
         state.next += 1;
         state.docs.insert(
             state.next,
@@ -78,14 +116,23 @@ fn dom_op(state: &mut Host, input: Value) -> Result<Value, String> {
                     .map(|u| u.to_string())
             ));
         }
-        "css" => css::select(doc, id, arg).map_err(|e| e.to_string())?,
+        "css" => css::select(doc, id, arg).map_err(|e| format!("querySelector({arg}): {e}"))?,
         "nodes" | "number" | "boolean" | "string" => {
             let expr = if op == "nodes" {
                 arg.to_owned()
             } else {
                 format!("{op}({arg})")
             };
-            match xpath::evaluate(doc, id, &expr).map_err(|e| e.to_string())? {
+            match xpath::evaluate(doc, id, &expr).map_err(|e| format!("xpath({arg}): {e}"))? {
+                XPathValue::Boolean(_) if op == "nodes" => {
+                    return Err(format!("xpath({arg}): use xpathBoolean()"));
+                }
+                XPathValue::Number(_) if op == "nodes" => {
+                    return Err(format!("xpath({arg}): use xpathNumber()"));
+                }
+                XPathValue::String(_) if op == "nodes" => {
+                    return Err(format!("xpath({arg}): use xpathString()"));
+                }
                 XPathValue::Boolean(x) => return Ok(json!(x)),
                 XPathValue::String(x) => return Ok(json!(x)),
                 XPathValue::Number(x) => return Ok(json!(x)),

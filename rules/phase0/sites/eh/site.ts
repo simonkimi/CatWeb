@@ -1,4 +1,5 @@
-import { defineMeta, defineSite } from 'catweb';
+import { cookies } from 'catweb';
+import { defineMeta, defineSite, http } from 'catweb';
 import Favorites from './favorites.list';
 import Home from './home.list';
 import Popular from './popular.list';
@@ -24,6 +25,13 @@ export const meta = defineMeta({
   grant: ['cookies'],
 });
 
+http.configure({
+  baseURL: 'https://e-hentai.org/',
+  async beforeRequest(req) {
+    await cookies.set('nw', '1', 'https://e-hentai.org/');
+    return req;
+  },
+});
 export default defineSite({
   meta,
   settings: {
@@ -44,8 +52,4 @@ export default defineSite({
     { title: '热门', page: Popular },
     { title: '关注', page: Watched },
   ],
-  http: {
-    baseURL: 'https://e-hentai.org/',
-    cookies: [{ domain: 'e-hentai.org', value: 'nw=1' }],
-  },
 });

@@ -35,6 +35,12 @@ fn native(_: &JsValue, args: &[JsValue], ctx: &mut Context) -> JsResult<JsValue>
     let Some(arg) = args.first() else {
         return Ok((micros() as f64).into());
     };
+    if arg.as_boolean() == Some(true) {
+        let bytes = LOCAL
+            .with_borrow_mut(|h| h.download.take())
+            .ok_or_else(JsNativeError::typ)?;
+        return Ok(JsUint8Array::from_iter(bytes, ctx)?.into());
+    }
     if let Some(id) = arg.as_number() {
         let token = LOCAL
             .with_borrow_mut(|h| h.lease(id as u64))
@@ -45,6 +51,10 @@ fn native(_: &JsValue, args: &[JsValue], ctx: &mut Context) -> JsResult<JsValue>
         // Binary fixture round trip: no string conversion or shared buffer.
         let array = JsUint8Array::from_object(obj)?;
         let bytes: Vec<u8> = array.iter(ctx).collect();
+        if let Some(task) = args.get(1).and_then(JsValue::as_number) {
+            LOCAL.with_borrow_mut(|h| h.uploads.insert(task as u64, bytes));
+            return Ok(JsValue::undefined());
+        }
         return Ok(JsUint8Array::from_iter(bytes, ctx)?.into());
     }
     let raw = arg
@@ -58,7 +68,7 @@ fn native(_: &JsValue, args: &[JsValue], ctx: &mut Context) -> JsResult<JsValue>
 }
 
 struct Jobs {
-    queue: RefCell<VecDeque<Job>>,
+    queue: RefCell<VecDeque<(Job, (u64, u64))>>,
     rejected: RefCell<HashSet<JsObject>>,
     control: Arc<Control>,
     budget: usize,
@@ -80,7 +90,9 @@ impl JobExecutor for Jobs {
     fn enqueue_job(self: Rc<Self>, job: Job, _: &mut Context) {
         // Cleanup callbacks are optional and may otherwise wait forever.
         if !matches!(job, Job::FinalizationRegistryCleanupJob(_)) {
-            self.queue.borrow_mut().push_back(job);
+            self.queue
+                .borrow_mut()
+                .push_back((job, LOCAL.with_borrow(|h| h.scope)));
         }
     }
     fn run_jobs(self: Rc<Self>, ctx: &mut Context) -> JsResult<()> {
@@ -98,7 +110,8 @@ impl JobExecutor for Jobs {
                         .into());
                 }
             }
-            let job = self.queue.borrow_mut().pop_front().expect("queued");
+            let (job, scope) = self.queue.borrow_mut().pop_front().expect("queued");
+            LOCAL.with_borrow_mut(|h| h.scope = scope);
             match job {
                 Job::PromiseJob(j) => j.call(ctx)?,
                 Job::GenericJob(j) => j.call(ctx)?,

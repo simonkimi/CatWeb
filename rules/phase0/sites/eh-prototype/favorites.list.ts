@@ -15,8 +15,8 @@ const favorites = defineList({
   url: '/favorites.php',
   pagination: { type: 'nextUrl' },
   query: ({ query }) => ({ favcat: query.favcat }),
-  parse(doc: Document) {
-    const { items, pagination, categories } = parseItems(doc);
+  async parse(doc: Document) {
+    const { items, pagination, categories } = await parseItems(doc);
     const tabs = doc.querySelector('.ido .nosel .fp .i')
       ? categories
       : undefined;

@@ -2,8 +2,10 @@ import { snapshot, localOnly, packPages, unpackPages } from './data';
 import { reactive, effectScope } from '@vue/reactivity';
 import {
   globalSend,
+  scope,
+  activate,
+  hostResult,
   begin,
-  request,
   cancel,
   resourceCounts,
   clock,
@@ -11,12 +13,27 @@ import {
   respond,
   control,
 } from './transport';
+import {
+  http,
+  html,
+  xml,
+  json,
+  Node,
+  defineMirror,
+  storage,
+  dict,
+  cookies,
+  configureRuntime,
+  join,
+  send,
+} from './services';
 import { observe } from './updates';
 
 const active = new Map(),
   references = new Map();
 function startOperation(p, kind) {
   const id = ++operation;
+  scope(p.id, id);
   active.set(id, { owner: p.id, kind });
   return id;
 }
@@ -88,7 +105,15 @@ globalThis.__catweb = Object.freeze({
   defineReader: define,
   self,
   getSettings: () => Object.freeze({ translateTags: false }),
-  dict: { search: () => [] },
+  http,
+  html,
+  xml,
+  json,
+  Node,
+  defineMirror,
+  storage,
+  dict,
+  cookies,
   search: (page) => {
     if (stack.at(-1)?.visible) open({ page });
   },
@@ -148,8 +173,11 @@ function open(nav, query = {}, position = null, imported) {
     handlers: {},
     loading: new Set(),
     operations: new Set(),
+    refresh: nav.refresh,
     position,
   };
+  activate(p.id);
+  scope(p.id, 0);
   building = p;
   try {
     p.scope.run(() => {
@@ -174,6 +202,7 @@ function open(nav, query = {}, position = null, imported) {
     p.status.main = 'ready';
   } else load(p, 'main', p.provider.list ?? p.provider, 1);
   for (const src of p.sources) src.load();
+  p.refresh = false;
 }
 // Only the query builder may omit an explicitly undefined value.
 function queryFields(query) {
@@ -194,21 +223,18 @@ function queryFields(query) {
   return fields;
 }
 function urlFor(p, provider, page, ctx) {
-  if (provider.pagination?.type === 'nextUrl' && page > 1) return p.next;
-  const url = provider.url.replace(/\{(\w+)\}/g, (_, key) => {
-    if (p.params[key] == null) throw new Error('缺少 ' + key);
-    return encodeURIComponent(p.params[key]);
-  });
+  if (provider.pagination?.type === 'nextUrl' && page > 1)
+    return { url: p.next };
+  const url =
+    typeof provider.url === 'function'
+      ? provider.url(ctx)
+      : provider.url.replace(/\{(\w+)\}/g, (_, key) => {
+          if (p.params[key] == null) throw Error('缺少 ' + key);
+          return encodeURIComponent(p.params[key]);
+        });
   const query =
     typeof provider.query === 'function' ? provider.query(ctx) : provider.query;
-  const pairs = Object.entries(snapshot(queryFields(query), 'query'))
-    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-    .map(([k, v]) => encodeURIComponent(k) + '=' + encodeURIComponent(v));
-  return (
-    site.http.baseURL.replace(/\/$/, '') +
-    url +
-    (pairs.length ? '?' + pairs.join('&') : '')
-  );
+  return { url, query: snapshot(queryFields(query), 'query') };
 }
 async function load(p, kind, provider, page, source, item) {
   if (!p.alive || p.loading.has(kind)) return;
@@ -225,20 +251,38 @@ async function load(p, kind, provider, page, source, item) {
       isFirst: page === 1,
       cursor: (pagination?.start ?? 1) + (page - 1) * (pagination?.step ?? 1),
     };
-    const url = item ? provider.url(item) : urlFor(p, provider, page, ctx);
-    const doc = await request(
-      p.id,
-      operationId,
+    const target = item
+      ? { url: provider.url(item) }
+      : urlFor(p, provider, page, ctx);
+    const { data: doc, meta } = await send(
+      {
+        ...target,
+        cache: provider.cache,
+        format: provider.format,
+        headers: provider.headers,
+        cacheKey: provider.cacheKey,
+        method: provider.method,
+        body: provider.body,
+        timeout: provider.timeout,
+        refresh: p.refresh,
+      },
       kind === 'main' ? p.ref.kind : kind.startsWith('image:') ? 'image' : kind,
-      url,
-      provider.cache,
+      [p.id, operationId],
     );
     if (!p.alive) return;
     p.operations.add(operationId);
     emit('parse', { instanceId: p.id, operationId, kind });
     const started = clock();
-    const parsed = await provider.parse(doc, ctx);
-    if (benchmark) emit('parseTime', { parseUs: clock() - started });
+    const parsed = await provider.parse(
+      doc,
+      Object.freeze({ ...ctx, ...meta, response: meta }),
+    );
+    emit('parseTime', {
+      instanceId: p.id,
+      operationId,
+      kind,
+      parseUs: clock() - started,
+    });
     if (!p.alive) return;
     const result = snapshot(
       parsed,
@@ -253,7 +297,7 @@ async function load(p, kind, provider, page, source, item) {
       p.pages.set(page, items);
       if (categories) p.config.tabs = categories;
       if (p.ref.kind === 'list') p.config.category = p.query.favcat ?? null;
-      p.next = info.nextUrl;
+      p.next = info.nextUrl ? join(info.nextUrl, meta.url) : null;
       p.config.hasNext =
         provider.pagination?.type === 'nextUrl'
           ? !!p.next
@@ -316,7 +360,11 @@ export default function dispatch(raw) {
         });
         return;
       }
+      case 'hostResult':
+        hostResult(c);
+        return;
       case 'start':
+        configureRuntime(c);
         benchmark = !!c.performance;
         if (!site || !definitions.has(site.entries[0]?.page))
           throw new Error('缺少入口');
@@ -377,7 +425,7 @@ export default function dispatch(raw) {
         }
         break;
       case 'refresh': {
-        const nav = { page: p.ref, params: p.params };
+        const nav = { page: p.ref, params: p.params, refresh: true };
         dispose(false);
         open(nav, p.query);
         break;

@@ -89,7 +89,13 @@ class _Page extends StatelessWidget {
   final JsRuntimeClient c;
   final JsPageStore p;
   Widget picture(dynamic image, {double height = 140}) {
-    final bytes = c.images[image?['url']];
+    final bytes = c.picture(image);
+    if (bytes == null && c.failedImage(image)) {
+      return IconButton(
+        icon: const Icon(Icons.refresh),
+        onPressed: () => c.picture(image, refresh: true),
+      );
+    }
     if (bytes == null) {
       return SizedBox(
         height: height,

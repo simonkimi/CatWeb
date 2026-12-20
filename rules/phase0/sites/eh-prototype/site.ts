@@ -1,4 +1,4 @@
-import { defineMeta, defineSite } from 'catweb';
+import { defineMeta, defineSite, http } from 'catweb';
 import Favorites from './favorites.list';
 export const meta = defineMeta({
   namespace: 'https://fixture.invalid',
@@ -8,8 +8,8 @@ export const meta = defineMeta({
   api: 1,
   connect: ['fixture.invalid'],
 });
+http.configure({ baseURL: 'https://fixture.invalid/' });
 export default defineSite({
   meta,
   entries: [{ title: '收藏', page: Favorites }],
-  http: { baseURL: 'https://fixture.invalid/' },
 });
