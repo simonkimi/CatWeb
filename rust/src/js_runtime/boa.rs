@@ -10,7 +10,7 @@ use boa_engine::{
         promise::{OperationType, PromiseState},
     },
     context::HostHooks,
-    job::{Job, JobExecutor},
+    job::{Job, JobCallback, JobExecutor},
     js_string,
     object::{
         JsObject,
@@ -73,7 +73,36 @@ struct Jobs {
     control: Arc<Control>,
     budget: usize,
 }
+#[derive(Debug, Trace, Finalize, JsData)]
+struct Origin(u64, u64);
+
 impl HostHooks for Jobs {
+    // Capture at registration: a shared promise can resume handlers from different pages.
+    fn make_job_callback(
+        &self,
+        callback: boa_engine::object::builtins::JsFunction,
+        _: &mut Context,
+    ) -> JobCallback {
+        let (owner, operation) = LOCAL.with_borrow(|h| h.scope);
+        JobCallback::new(callback, Origin(owner, operation))
+    }
+
+    fn call_job_callback(
+        &self,
+        job: &JobCallback,
+        this: &JsValue,
+        args: &[JsValue],
+        ctx: &mut Context,
+    ) -> JsResult<JsValue> {
+        let previous = LOCAL.with_borrow(|h| h.scope);
+        if let Some(origin) = job.host_defined().downcast_ref::<Origin>() {
+            LOCAL.with_borrow_mut(|h| h.scope = (origin.0, origin.1));
+        }
+        let result = job.callback().call(this, args, ctx);
+        LOCAL.with_borrow_mut(|h| h.scope = previous);
+        result
+    }
+
     fn promise_rejection_tracker(&self, p: &JsObject<Promise>, op: OperationType, _: &mut Context) {
         let key = p.clone().upcast();
         match op {

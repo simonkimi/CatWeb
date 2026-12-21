@@ -71,3 +71,24 @@ npm run verify:phase4 -- --audit validation/phase4
 ```
 
 前两条命令把结果写入单独的 `dist/phase4-*`。每个 EH 用例使用随机回环端口和独立临时安装。Profile 在 macOS 独立入口预热一次，再运行五轮。验收档案仅在本机保存，不提交到 Git。若本机没有 `validation/phase4`，先运行 Profile 验收，再把审计命令中的路径换成输出的 `PHASE4_OUTPUT` 目录。内存样本仍由 `verify:phase2` 和 `verify:phase3` 覆盖。参见[阶段 4 报告](../../CatWeb_JS站点规则阶段4宿主网络与安装隔离验收报告.md)。
+
+## 阶段 5 独立前台
+
+在仓库根目录生成并打开本地 EH 样本。保持窗口可见，以便桌面回放获取真实 Flutter 帧。
+
+```sh
+npm --prefix rules/phase0 run build:phase1
+flutter run -d macos -t rules/phase0/dist/phase1/main.dart
+```
+
+入口使用新建的临时安装和回环服务器。打开第二项「星河」可测试收藏、预览和阅读。菜单里的 Cookie 管理可以切换测试登录状态。重载后按入口声明重新计算可见性。设置保存在该安装中，重新启动演示程序会创建新安装。不要输入真实账号信息。
+
+```sh
+npm --prefix rules/phase0 run verify:phase5
+npm --prefix rules/phase0 run verify:phase5 -- --profile
+npm --prefix rules/phase0 run verify:phase5 -- --audit validation/phase5
+```
+
+前两条命令使用独立的 `dist/phase5-*` 目录。第三条命令也可将路径换成控制台的 `PHASE5_OUTPUT`。Profile 记录第 0 轮预热和第 1 至 5 轮正式回放。`summary.json` 汇总请求、界面操作、增量、前台专项及文件摘要。原始记录和截图只在本机保留。
+
+`dist/phase1/full.site.js` 和 `dist/phase1/eh.site.js` 都从 `sites/eh` 构建。前者供独立入口与收藏写入测试使用。后者通过 `tools/eh-acceptance.js` 接入 13 项历史回归所需的独立评论、受控异常与首项收藏操作。旧原型仅保留历史报告与本地审计材料。参见[阶段 5 验收报告](../../CatWeb_JS站点规则阶段5前台SDK与原生页面验收报告.md)。

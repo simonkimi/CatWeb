@@ -35,7 +35,7 @@ const gallery = defineGallery({
       })),
     },
   }),
-  target: { reader: Reader },
+  target: { read: Reader, chapter: Reader },
 });
 
 gallery.source({
@@ -50,21 +50,21 @@ gallery.source({
       addtime: string;
       likes: number;
     }[];
-  }): Comment[] =>
-    (res.list ?? []).map((row) => ({
-      username: row.nickname || row.username || '',
-      content: row.content
-        .replace(/<br\s*\/?\s*>/gi, '\n')
-        .replace(/<[^>]*>/g, '')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&'),
-      time: row.addtime,
-      score: row.likes,
-    })),
-  apply(comments) {
-    gallery.page.comments = comments;
-  },
+  }) => ({
+    page: {
+      comments: (res.list ?? []).map((row) => ({
+        username: row.nickname || row.username || '',
+        content: row.content
+          .replace(/<br\s*\/?\s*>/gi, '\n')
+          .replace(/<[^>]*>/g, '')
+          .replace(/&lt;/g, '<')
+          .replace(/&gt;/g, '>')
+          .replace(/&amp;/g, '&'),
+        time: row.addtime,
+        score: row.likes,
+      })) as Comment[],
+    },
+  }),
 });
 
 export default gallery;

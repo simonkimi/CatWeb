@@ -94,10 +94,10 @@ const sdk = {
 runInNewContext(js, { __catweb: sdk }, { timeout: 2000 });
 const gallery = setups.get('sites/eh/album.gallery.ts')();
 const preview = { id: 'key/123-7', context: { url: '/s/key/123-7' } };
-const navigation = gallery.target.reader(preview);
+const navigation = gallery.target.preview(preview);
 assert.equal(navigation.page, 'sites/eh/gallery.reader.ts');
 assert.deepEqual({ ...navigation.params }, current);
-assert.deepEqual({ ...gallery.target.reader().params }, current);
+assert.deepEqual({ ...gallery.target.read().params }, current);
 const recommendation = gallery.target.recommendation({ id: '456', context: { token: 'other' } });
 assert.equal(recommendation.page, sdk.self);
 assert.deepEqual({ ...recommendation.params }, { id: '456', token: 'other' });
@@ -116,7 +116,7 @@ function previewPageCount(xml) {
       return Number.isFinite(value) ? value : undefined;
     },
   });
-  return parsed.pagination.pageCount;
+  return parsed.page.pagination.totalPages;
 }
 assert.equal(previewPageCount('<table class="ptt"><tr><td><a>1</a></td><td><a>2</a></td><td><a>3</a></td><td><a>&gt;</a></td></tr></table>'), 3);
 assert.equal(previewPageCount('<div id="gdt"/>'), 1);
@@ -173,9 +173,9 @@ try {
   assert.ok(publicMembers.includes('kind'));
   for (const member of ['page','main','source','on','params']) assert.ok(!publicMembers.includes(member), member);
   passed('编辑器公开引用补全', publicMembers);
-  const params = await completions(prefix + `defineList({url:'/',parse: (_:Document)=>({items:[{id:'1'}]}),target:item=>({page:Gallery,params:{ /*cursor*/ }})});`);
+  const params = await completions(prefix + `defineList({url:'/',parse: (_:Document)=>({page:{items:[{id:'1'}]}}),target:item=>({page:Gallery,params:{ /*cursor*/ }})});`);
   passed('未注解导航回调的补全边界', params);
-  const annotatedParams = await completions(prefix + `import type {Navigation} from 'catweb';\ndefineList({url:'/',parse: (_:Document)=>({items:[{id:'1'}]}),target:(item):Navigation<typeof Gallery>=>({page:Gallery,params:{ /*cursor*/ }})});`);
+  const annotatedParams = await completions(prefix + `import type {Navigation} from 'catweb';\ndefineList({url:'/',parse: (_:Document)=>({page:{items:[{id:'1'}]}}),target:(item):Navigation<typeof Gallery>=>({page:Gallery,params:{ /*cursor*/ }})});`);
   assert.ok(annotatedParams.includes('id') && annotatedParams.includes('token'), annotatedParams.join(','));
   passed('显式返回类型后的导航参数补全', annotatedParams);
   const sdkNames = await completions(`import { /*cursor*/ } from 'catweb';`);
@@ -201,7 +201,7 @@ try {
 
   // 修改页面本身的参数声明，验证 generate 后同一个 Language Service 增量跟进。
   const changed = galleryText.replace('defineParams<GalleryParams>()', 'defineParams<{ id: string; token: number }>()');
-  await setFile(editorFile, prefix + `defineList({url:'/',parse: (_:Document)=>({items:[{id:'1'}]}),target:item=>({page:Gallery,params:{id:item.id,token:'abc'}})});`);
+  await setFile(editorFile, prefix + `defineList({url:'/',parse: (_:Document)=>({page:{items:[{id:'1'}]}}),target:item=>({page:Gallery,params:{id:item.id,token:'abc'}})});`);
   assert.equal(service.getSemanticDiagnostics(editorFile).length, 0);
   await setFile(galleryFile, changed);
   result = cli('tools/cli.mjs','generate'); assert.equal(result.status, 0, result.stderr); projectVersion++;

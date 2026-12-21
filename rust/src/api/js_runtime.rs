@@ -53,6 +53,16 @@ pub fn bind_dictionary(
         .bind(name, path, table)
         .map_err(error)
 }
+/// Native UI only. Script storage has a separate namespace.
+pub fn installation_preferences(
+    installation: RustOpaque<InstallationSession>,
+    display: bool,
+    value: Option<String>,
+) -> Result<String, ParseError> {
+    session(&installation)?
+        .preferences(if display { "display" } else { "settings" }, value)
+        .map_err(error)
+}
 pub fn installation_login(
     installation: RustOpaque<InstallationSession>,
     url: String,

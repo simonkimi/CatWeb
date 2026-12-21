@@ -21,7 +21,7 @@ function run(bin, args, options = {}) {
   return r.stdout;
 }
 const capture = (bin, args) => run(bin, args, { stdio: 'pipe' }).trim();
-export function replay(out, desktop, http = false) {
+export function replay(out, desktop, http = false, front = false) {
   const debug = path.join(out, 'debug'),
     profile = path.join(out, 'profile');
   fs.mkdirSync(debug);
@@ -49,6 +49,15 @@ export function replay(out, desktop, http = false) {
     '--dart-define=CATWEB_HTTP=' + http,
     'test/integration/phase2_test.dart',
   ]);
+  if (front)
+    run('flutter', [
+      'test',
+      '--no-pub',
+      '--reporter=expanded',
+      '--dart-define=CATWEB_TEST_RUST_LIBRARY=' + lib,
+      '--dart-define=PHASE5_DIR=' + debug,
+      'test/integration/phase5_test.dart',
+    ]);
   fs.writeFileSync(
     path.join(out, 'environment.json'),
     JSON.stringify(
@@ -92,7 +101,11 @@ export function replay(out, desktop, http = false) {
       {
         stdio: ['ignore', 'pipe', 'inherit'],
         timeout: 480000,
-        env: { ...process.env, CATWEB_HTTP: http ? '1' : '0' },
+        env: {
+          ...process.env,
+          CATWEB_HTTP: http ? '1' : '0',
+          CATWEB_FRONT: front ? '1' : '0',
+        },
       },
     );
     assert(log.includes('PHASE2_OK'));

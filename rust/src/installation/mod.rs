@@ -66,6 +66,12 @@ impl Session {
     ) -> Result<(), String> {
         self.store.lock().unwrap().bind(&name, path, table)
     }
+    pub(crate) fn preferences(&self, key: &str, value: Option<String>) -> Result<String, String> {
+        self.store
+            .lock()
+            .map_err(|_| "store closed")?
+            .preferences(key, value)
+    }
     pub(crate) fn login(&self, url: &str, names: &[String]) -> Result<bool, String> {
         let pairs = self
             .store

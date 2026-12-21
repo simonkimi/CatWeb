@@ -38,7 +38,10 @@ export function parsePosts(doc: XMLDocument): ListResult<Post> {
   };
 }
 
-export const posts: Provider<XMLDocument, ListResult<Post>> = {
+export const posts: Provider<
+  XMLDocument,
+  import('catweb').Result<ListResult<Post>>
+> = {
   url: '/index.php',
   format: 'xml',
   pagination: { type: 'fixed', start: 0, step: 1, pageSize: 50 },
@@ -50,5 +53,5 @@ export const posts: Provider<XMLDocument, ListResult<Post>> = {
     pid: cursor,
     tags: query.keyword,
   }),
-  parse: parsePosts,
+  parse: (doc) => ({ page: parsePosts(doc) }),
 };

@@ -18,7 +18,7 @@ import type { GalleryParams } from '../sites/eh/parser';
 import type { ImageContext } from '../sites/jm/chapter.reader';
 
 const parse = (_: Document) => ({
-  items: [{ id: '1', context: { token: 'abc' } }],
+  page: { items: [{ id: '1', context: { token: 'abc' } }] },
 });
 
 defineList({ url: '/', parse, target: Album });
@@ -141,7 +141,7 @@ defineGallery<Document>({
   url: '/',
   parse: parseGallery,
   // @ts-expect-error 显式响应泛型不能让 Reader 漏传 token
-  target: { reader: Reader },
+  target: { read: Reader },
 });
 
 defineGallery({

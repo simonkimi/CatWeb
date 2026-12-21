@@ -48,6 +48,17 @@ Future<void> bindDictionary({
   table: table,
 );
 
+/// Native UI only. Script storage has a separate namespace.
+Future<String> installationPreferences({
+  required InstallationSession installation,
+  required bool display,
+  String? value,
+}) => RustLib.instance.api.crateApiJsRuntimeInstallationPreferences(
+  installation: installation,
+  display: display,
+  value: value,
+);
+
 Future<bool> installationLogin({
   required InstallationSession installation,
   required String url,

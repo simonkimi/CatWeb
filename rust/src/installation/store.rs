@@ -28,12 +28,35 @@ impl Store {
     pub(super) fn open(path: &Path) -> Result<Self, String> {
         let db = Connection::open(path).map_err(database)?;
         db.execute_batch("PRAGMA journal_mode=WAL;
+ CREATE TABLE IF NOT EXISTS preferences(k TEXT PRIMARY KEY,v TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS storage(k TEXT PRIMARY KEY,v TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS cookies(name TEXT,domain TEXT,path TEXT,value TEXT,host_only INTEGER,secure INTEGER,http_only INTEGER,expires INTEGER,PRIMARY KEY(name,domain,path));").map_err(database)?;
         Ok(Self {
             db,
             dictionaries: HashMap::new(),
         })
+    }
+    pub(super) fn preferences(&self, key: &str, data: Option<String>) -> Result<String, String> {
+        if let Some(value) = data {
+            if !serde_json::from_str::<Value>(&value).is_ok_and(|v| v.is_object()) {
+                return Err("invalid preferences".into());
+            }
+            self.db
+                .execute(
+                    "INSERT OR REPLACE INTO preferences(k,v) VALUES(?,?)",
+                    params![key, value],
+                )
+                .map_err(database)?;
+            return Ok(value);
+        }
+        Ok(self
+            .db
+            .query_row("SELECT v FROM preferences WHERE k=?", [key], |row| {
+                row.get(0)
+            })
+            .optional()
+            .map_err(database)?
+            .unwrap_or_else(|| "{}".into()))
     }
     pub(super) fn bind(
         &mut self,

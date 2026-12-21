@@ -203,16 +203,22 @@ export function respond(cmd) {
   }
   for (const r of group.waiters.values()) finish(r, cmd.body, cmd.error);
 }
-export function cancel(owner) {
-  owners.delete(owner);
+export function cancel(owner, operation) {
+  if (operation == null) owners.delete(owner);
   for (const [task, job] of jobs)
-    if (job.owner === owner) {
+    if (
+      job.owner === owner &&
+      (operation == null || job.operationId === operation)
+    ) {
       jobs.delete(task);
       emit('hostCancel', { task });
       job.reject(new Error('cancelled'));
     }
   for (const r of pending.values())
-    if (r.owner === owner) {
+    if (
+      r.owner === owner &&
+      (operation == null || r.operationId === operation)
+    ) {
       r.stash?.();
       pending.delete(r.id);
       r.group?.waiters.delete(r.id);
@@ -221,7 +227,7 @@ export function cancel(owner) {
       trace(r, 'cancelled');
       r.reject(new Error('cancelled'));
     }
-  dom('release', owner);
+  if (operation == null) dom('release', owner);
 }
 
 const jobs = new Map(),
@@ -232,7 +238,12 @@ export function activate(owner) {
 let late;
 let taskId = 0;
 export const scope = (...args) => dom('scope', ...args);
-export function hostCall(request, binding = scope()) {
+export const parents = new Map();
+export function bindingForScope() {
+  const [owner, id] = scope();
+  return [owner, parents.get(id) ?? id];
+}
+export function hostCall(request, binding = bindingForScope()) {
   const [owner, operationId] = binding;
   if (!owners.has(owner)) throw Error('cancelled');
   if (!owner) throw Error('host call outside page');

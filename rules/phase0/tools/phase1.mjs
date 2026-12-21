@@ -8,7 +8,8 @@ import { spawnSync } from 'node:child_process';
 await generate();
 await check();
 const dir = 'dist/phase1';
-await bundle('eh-prototype', dir + '/eh');
+await bundle('eh', dir + '/eh', true);
+await bundle('eh', dir + '/full');
 await build({
   entryPoints: ['runtime/index.js'],
   outfile: dir + '/catweb.runtime.js',
@@ -121,8 +122,11 @@ const args = parts
   .join(',\n');
 await fs.writeFile(
   dir + '/main.dart',
-  "import 'dart:convert';\nimport 'package:catweb/ui/js_prototype/app.dart';\nFuture<void> main() => launchPrototype(" +
-    args +
+  "import 'dart:convert';\nimport 'package:catweb/ui/js_prototype/demo.dart';\nFuture<void> main() => launchDemo(" +
+    args.replace(
+      parts[1].toString('base64'),
+      (await fs.readFile(dir + '/full.site.js')).toString('base64'),
+    ) +
     ');\n',
 );
 await fs.writeFile(
@@ -131,6 +135,8 @@ await fs.writeFile(
     args +
     ",utf8.decode(base64Decode('" +
     sampleArg +
+    "')),utf8.decode(base64Decode('" +
+    (await fs.readFile(dir + '/full.site.js')).toString('base64') +
     "'))" +
     ');\n',
 );

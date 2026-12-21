@@ -9,7 +9,10 @@ export default defineList({
   suggest,
   query: ({ query }) => homeQuery(query),
   filters: Object.fromEntries(
-    filterNames.map((key) => [`b_${key}`, { title: key, default: true }]),
+    filterNames.map((key) => [
+      `b_${key}`,
+      { title: key, type: 'switch' as const, default: true },
+    ]),
   ),
   target: (item): Navigation<typeof Gallery> => ({
     page: Gallery,

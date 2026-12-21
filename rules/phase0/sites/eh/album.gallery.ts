@@ -1,12 +1,6 @@
-import {
-  defineParams,
-  defineGallery,
-  self,
-  search,
-  type Navigation,
-} from 'catweb';
+import { defineParams, defineGallery, self, ui, type Navigation } from 'catweb';
 import Reader from './gallery.reader';
-import Home from './home.list';
+
 import { parseGallery, tokenOf, type GalleryParams } from './parser';
 import { initial } from './navigation';
 import { changeFavorite } from './actions';
@@ -26,7 +20,11 @@ const gallery = defineGallery({
       initial: initial(item),
     }),
     // 预览项只标识阅读位置，Reader 从当前画廊的参数独立加载。
-    reader: (): Navigation<typeof Reader> => ({
+    preview: (): Navigation<typeof Reader> => ({
+      page: Reader,
+      params: gallery.params,
+    }),
+    read: (): Navigation<typeof Reader> => ({
       page: Reader,
       params: gallery.params,
     }),
@@ -35,10 +33,10 @@ const gallery = defineGallery({
     badge(badge) {
       const raw = badge.text.trim();
       if (!raw) throw new Error('标签为空');
-      search(Home, badge.category ? `${badge.category}:"${raw}$"` : raw);
+      ui.search(badge.category ? `${badge.category}:"${raw}$"` : raw);
     },
     user(name) {
-      if (name.trim()) search(Home, `uploader:"${name.trim()}"`);
+      if (name.trim()) ui.search(`uploader:"${name.trim()}"`);
     },
   },
   actions: [
@@ -57,13 +55,13 @@ const gallery = defineGallery({
           .replace(/\s+/g, ' ')
           .trim();
         if (!title) throw new Error('未找到可搜索的画廊标题');
-        search(Home, `title:"${title}"`);
+        ui.search(`title:"${title}"`);
       },
     },
   ],
 });
 
-// 页面内部保留实例补全；Home 反向导入本页，作为真实循环引用样本。
+// 页面内部保留实例补全。
 gallery.on('load', () => {
   gallery.page.title = gallery.page.title?.trim() ?? '';
 });

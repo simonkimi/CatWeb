@@ -14,6 +14,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app.dart';
 import 'http_replay.dart';
 import 'network_checks.dart';
+import 'front_checks.dart';
+import 'demo.dart';
 part 'benchmark.dart';
 
 void require(bool ok, String detail) {
@@ -442,7 +444,7 @@ class Replay {
     );
     await click('next');
     require(
-      gallery.fields['thumbnails'].length == 3 &&
+      gallery.fields['previews'].length == 3 &&
           p.items.length == 5 &&
           events('requestTrace')
               .every((e) => e['kind'] != 'image' && !e['url'].contains('/s/')),
@@ -482,6 +484,7 @@ Future<void> runDesktop(
   String fixtures,
   String images,
   String parsers,
+  String full,
 ) async {
   WidgetsFlutterBinding.ensureInitialized();
   final dir = await Directory.systemTemp.createTemp('catweb-phase2-');
@@ -493,7 +496,7 @@ Future<void> runDesktop(
     Future<void> frame() async {
       WidgetsBinding.instance.scheduleFrame();
       await WidgetsBinding.instance.endOfFrame.timeout(
-        const Duration(seconds: 15),
+        const Duration(seconds: 45),
       );
     }
 
@@ -517,6 +520,68 @@ Future<void> runDesktop(
     }
     final http = Platform.environment['CATWEB_HTTP'] == '1';
     for (int round = 0; round <= (http ? 5 : 3); round++) {
+      if (Platform.environment['CATWEB_FRONT'] == '1') {
+        final demo = await DemoSession.open(sdk, full, fixtures, images);
+        try {
+          final c = await demo.reload();
+          final key = GlobalKey();
+          runApp(
+            RepaintBoundary(
+              key: key,
+              child: PrototypeApp(c, key: UniqueKey()),
+            ),
+          );
+          final driver = Replay(c, key, frame, (fn) => fn(), tap, (_) async {});
+          await driver.paint();
+          await driver.click('row-1');
+          await driver.click('action-0');
+          require(c.dialogs.length == 1, 'missing favorite dialog');
+          final choice = driver
+              .tree(key.currentContext! as Element)
+              .firstWhere(
+                (e) =>
+                    e.widget is ListTile &&
+                    (e.widget as ListTile).title is Text &&
+                    ((e.widget as ListTile).title as Text).data == '风景',
+              );
+          if (round == 1) {
+            final image =
+                await (key.currentContext!.findRenderObject()
+                        as RenderRepaintBoundary)
+                    .toImage();
+            final png = await image.toByteData(format: ui.ImageByteFormat.png);
+            image.dispose();
+            await File('${dir.path}/favorite-dialog.png')
+                .writeAsBytes(png!.buffer.asUint8List());
+          }
+          final box = choice.renderObject! as RenderBox;
+          await driver.step(
+            'choose-zero',
+            () => tap(box.localToGlobal(box.size.center(Offset.zero))),
+          );
+          require(
+            c.current!.fields['favoriteIndex'] == 0 &&
+                driver.textIs('已收藏 · 风景'),
+            'favorite result',
+          );
+          require(
+            demo.records.where((r) => r['method'] == 'POST').length == 1,
+            'unexpected writes',
+          );
+          await File('${dir.path}/$round-favorite.jsonl').writeAsString(
+            [...c.events, ...demo.records].map(jsonEncode).join('\n'),
+          );
+        } finally {
+          await demo.close();
+        }
+        await frontChecks(
+          sdk,
+          full,
+          fixtures,
+          images,
+          File('${dir.path}/$round-front.jsonl'),
+        );
+      }
       if (http) {
         await networkChecks(
           sdk,

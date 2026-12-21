@@ -1,3 +1,4 @@
+import { within } from './interactions';
 import { snapshot } from './data';
 import {
   scope,
@@ -8,6 +9,7 @@ import {
   hostCall,
   request,
   enableNetwork,
+  bindingForScope,
 } from './transport';
 let config = {},
   installed = false;
@@ -59,14 +61,19 @@ function headers(...groups) {
     }
   return out;
 }
-export async function send(options, kind = 'manual', binding = scope()) {
+export async function send(
+  options,
+  kind = 'manual',
+  binding = bindingForScope(),
+) {
   let req = {
     ...options,
     method: options.method ?? 'GET',
     headers: headers(config.headers, options.headers),
     context: snapshot(options.context ?? {}, 'request.context'),
   };
-  if (config.beforeRequest) req = await config.beforeRequest(req);
+  if (config.beforeRequest)
+    req = await within('beforeRequest', () => config.beforeRequest(req));
   const h = headers(req.headers);
   const base = join(req.url),
     query = params(req.query);
@@ -145,7 +152,9 @@ export async function send(options, kind = 'manual', binding = scope()) {
     );
   }
   if (config.afterResponse)
-    data = await config.afterResponse(data, { ...req, response: meta });
+    data = await within('afterResponse', () =>
+      config.afterResponse(data, { ...req, response: meta }),
+    );
   return { data, meta };
 }
 const manual = async (options) => (await send(options)).data;

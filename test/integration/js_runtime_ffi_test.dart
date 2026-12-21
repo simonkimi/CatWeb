@@ -129,7 +129,7 @@ void main() {
           let count=0;
           const ref=registerPage('probe.list.ts',()=>{
             const n=++count;
-            const list=defineList({url:'/favorites.php',parse:()=>({items:[{id:'1'}]}),
+            const list=defineList({url:'/favorites.php',parse:()=>({page:{items:[{id:'1'}]}}),
               target:()=>({page:ref})});
             list.on('load',()=>{list.page.title='instance '+n;list.page.cover={url:'probe'};});
             list.on('show',()=>{if(n===2)list.page.bad={value:undefined};});
@@ -187,7 +187,7 @@ void main() {
           requestId: c.pending.keys.firstWhere((id) => id != comment),
         );
         await until(c, () => gallery.fields['title'] == '星河 · 作品详情');
-        expect(gallery.fields['thumbnails'], hasLength(3));
+        expect(gallery.fields['previews'], hasLength(3));
         await c.send('openReader');
         await until(
           c,

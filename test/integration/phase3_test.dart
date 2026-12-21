@@ -98,7 +98,9 @@ void main() {
       final results = <RecordData>[];
       for (final entry in expressions.entries) {
         final c = await create(
-          site: probe('return {items:[{id:"1",context:{node:${entry.key}}}]}'),
+          site: probe(
+            'return {page:{items:[{id:"1",context:{node:${entry.key}}}]}}',
+          ),
         );
         try {
           final d = last(c, 'diagnostic');
@@ -128,7 +130,7 @@ void main() {
      saved=link;
      for(let i=0;i<20;i++)doc.querySelector('#unext');
      const v={n:0,f:false,empty:'',nil:null};
-     return {items:[{id:'1',title:link.url('href')??'',value:[v,v],context:{url:link.url('href')}}]};
+     return {page:{items:[{id:'1',title:link.url('href')??'',value:[v,v],context:{url:link.url('href')}}]}};
    ''',
           extra: r'''
    query:()=>({missing:undefined}),
@@ -169,11 +171,11 @@ void main() {
       // The source SDK exports a real empty page, including its non-contiguous number.
       final source = await create(
         site: probe(
-          'return {items:[{id:"1"}]}',
+          'return {page:{items:[{id:"1"}]}}',
           extra: 'actions:[{run(){list.main.pages.set(7,[]);}}],',
         ),
       );
-      final target = await create(site: probe('return {items:[]}'));
+      final target = await create(site: probe('return {page:{items:[]}}'));
       addTearDown(source.close);
       addTearDown(target.close);
       await source.send('ruleAction');
@@ -240,7 +242,7 @@ void main() {
       final other = await create();
       final c = await create(
         site: probe(
-          'return {items:[{id:"1"}]}',
+          'return {page:{items:[{id:"1"}]}}',
           extra: '''
    actions:[{run(){let n=20000;function spin(){if(--n)Promise.resolve().then(spin)} spin();}}],
    ''',

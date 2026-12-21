@@ -112,13 +112,16 @@ export function parseListing(res: Listing): ListResult<ListItem> {
     items,
     pagination: {
       totalCount: total,
-      pageCount: Math.ceil(total / pageSize),
+      totalPages: Math.ceil(total / pageSize),
       pageSize,
     },
   };
 }
 
-export const listing: Provider<Listing, ListResult<ListItem>> = {
+export const listing: Provider<
+  Listing,
+  import('catweb').Result<ListResult<ListItem>>
+> = {
   url: () => api.url('/categories/filter'),
   format: 'json',
   pagination: { type: 'fixed', start: 1, step: 1, pageSize },
@@ -128,7 +131,7 @@ export const listing: Provider<Listing, ListResult<ListItem>> = {
     c: query.c ?? 0,
     o: query.o ?? 'mr',
   }),
-  parse: parseListing,
+  parse: (res) => ({ page: parseListing(res) }),
 };
 
 export const categories = [

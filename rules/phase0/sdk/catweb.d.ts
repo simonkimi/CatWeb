@@ -1,4 +1,4 @@
-/** 阶段 0 类型实验；声明不代表宿主已有实现。 */
+/** CatWeb 前台脚本接口。像素转换器由后续离线阶段接入。 */
 
 export type Json =
   null | boolean | number | string | Json[] | { [key: string]: Json };
@@ -73,6 +73,9 @@ export interface Comment {
 
 export interface ListItem<C extends object = object> {
   id: string;
+  key?: string;
+  uploader?: string;
+  comments?: Comment[];
   title?: string;
   subtitle?: string;
   cover?: Image;
@@ -92,6 +95,8 @@ export interface ListItem<C extends object = object> {
 
 export interface GalleryData {
   title?: string;
+  uploader?: string;
+  info?: Record<string, string>;
   subtitle?: string;
   cover?: Image;
   description?: string;
@@ -102,7 +107,7 @@ export interface GalleryData {
   tags?: Badge[];
   badges?: Badge[];
   comments?: Comment[];
-  thumbnails?: ListItem[];
+  previews?: ListItem[];
   chapters?: { id: string; title: string }[];
   recommendations?: ListItem[];
   favorite?: boolean;
@@ -116,8 +121,11 @@ export interface Query {
 }
 
 export interface LoadContext<P> {
+  readonly page: number;
+  readonly isFirst: boolean;
+  readonly signal: { readonly aborted: boolean };
   params: P;
-  cursor: number;
+  cursor: string | number;
   query: Query;
 }
 
@@ -126,7 +134,10 @@ export interface ListResult<I extends ListItem> {
   pagination?: {
     nextUrl?: string | null;
     totalCount?: number;
-    pageCount?: number;
+    prevUrl?: string | null;
+    nextCursor?: Json;
+    prevCursor?: Json;
+    totalPages?: number;
     pageSize?: number;
   };
   categories?: { title: string; value?: string | number }[];
@@ -202,7 +213,14 @@ export interface Request {
   context?: Record<string, Json>;
 }
 
+export interface Result<T = Partial<GalleryData>, C = Json> {
+  page?: T;
+  config?: Record<string, Json>;
+  context?: C;
+}
 export interface Provider<R, O, P = IdParams> {
+  immediate?: boolean;
+  name?: string;
   url: TargetURL | ((ctx: LoadContext<P>) => TargetURL);
   cacheKey?: string;
   headers?: Request['headers'];
@@ -215,8 +233,9 @@ export interface Provider<R, O, P = IdParams> {
     | ((ctx: LoadContext<P>) => Record<string, Json | undefined>);
   cache?: number;
   pagination?:
-    | { type: 'fixed'; start: number; step?: number; pageSize?: number }
-    | { type: 'nextUrl' };
+    | { type: 'fixed'; start?: number; step?: number; pageSize?: number }
+    | { type: 'nextUrl' }
+    | { type: 'cursor'; start?: string | number };
   parse: (
     response: R,
     ctx: LoadContext<P> &
@@ -229,8 +248,12 @@ export interface Provider<R, O, P = IdParams> {
 }
 
 export interface Source<O> {
-  load(): Promise<O>;
-  readonly data?: O;
+  load(): Promise<O | undefined>;
+  readonly loading: boolean;
+  readonly error: unknown;
+  readonly context: O extends Result<unknown, infer C>
+    ? C | undefined
+    : undefined;
 }
 
 export interface PageInstance<
@@ -240,14 +263,32 @@ export interface PageInstance<
 > extends PageRef<P, I, K> {
   readonly params: P;
   page: GalleryData;
-  main: { pages: Map<number, I[]>; load(): Promise<void> };
-  source<R, O>(
-    provider: Provider<R, O, P> & { apply(data: O): void },
-  ): Source<O>;
-  on(
-    event: 'load' | 'dispose' | 'show' | 'hide',
-    callback: () => void | Promise<void>,
-  ): void;
+  config: Record<string, Json>;
+  main: Source<Result> &
+    (K extends 'gallery'
+      ? {}
+      : {
+          pages: Map<number, I[]>;
+          page: number;
+          hasMore: boolean;
+          loadMore(): Promise<void>;
+        });
+  source: {
+    <R, O extends Result>(provider: Provider<R, O, P>): Source<O>;
+    after<R, O extends Result, U>(
+      upstream: Source<U>,
+      factory: (result: U) => Provider<R, O, P> | null,
+    ): Source<O>;
+  };
+  on: {
+    items: {
+      tap(fn: (event: { item: I; page: number }) => void | Promise<void>): void;
+    };
+    (
+      event: 'load' | 'dispose' | 'show' | 'hide',
+      callback: () => void | Promise<void>,
+    ): void;
+  };
 }
 
 // 联合目标必须每一项都能仅凭 id 跳转。
@@ -268,16 +309,28 @@ type MappedTarget<T extends Ref, P, I extends ListItem> = (
   item: I,
 ) => Navigation<T, P>;
 
-type ListConfig<R, I extends ListItem, P> = Provider<R, ListResult<I>, P> & {
-  actions?: { title: string; run(): Promise<void> }[];
+type ListConfig<R, I extends ListItem, P> = Provider<
+  R,
+  Result<ListResult<I>>,
+  P
+> & {
+  actions?: {
+    title: string;
+    position?: 'primary' | 'toolbar';
+    run(): void | Promise<void>;
+  }[];
   params?: Params<P>;
   layout?: 'waterfall' | 'grid' | 'list';
+  events?: { badge?(badge: Badge): void; user?(name: string): void };
+  categoryKey?: string;
+  config?: Record<string, Json>;
+  sort?: { title: string; value: string }[];
   search?: boolean;
   suggest?: (
     keyword: string,
   ) => Promise<{ title: string; subtitle?: string }[]>;
   categories?: { title: string; value?: string | number }[];
-  filters?: Record<string, { title: string; default: boolean }>;
+  filters?: Record<string, Setting>;
 };
 
 export function defineList<
@@ -297,10 +350,18 @@ export function defineList<
   config: ListConfig<R, I, P> & { target: DirectTarget<T, NoInfer<P>, I> },
 ): PageInstance<P, I, 'list'>;
 
-type GalleryConfig<R, P> = Provider<R, { page: GalleryData }, P> & {
+type GalleryConfig<R, P> = Provider<R, Result<GalleryData>, P> & {
   params?: Params<P>;
-  actions?: { title: string; run(): Promise<void> }[];
-  events?: { badge?(badge: Badge): void; user?(name: string): void };
+  actions?: {
+    title: string;
+    position?: 'primary' | 'toolbar';
+    run(): void | Promise<void>;
+  }[];
+  events?: {
+    submit?(text: string): void | Promise<void>;
+    badge?(badge: Badge): void;
+    user?(name: string): void;
+  };
 };
 
 export function defineGallery<
@@ -312,7 +373,9 @@ export function defineGallery<
   config: GalleryConfig<R, P> & {
     target?: {
       recommendation?: MappedTarget<T, NoInfer<P>, ListItem>;
-      reader?: MappedTarget<U, NoInfer<P>, ListItem>;
+      read?: MappedTarget<U, NoInfer<P>, ListItem>;
+      preview?: MappedTarget<U, NoInfer<P>, ListItem>;
+      chapter?: MappedTarget<U, NoInfer<P>, ListItem>;
     };
   },
 ): PageInstance<P, ListItem, 'gallery'>;
@@ -325,7 +388,9 @@ export function defineGallery<
   config: GalleryConfig<R, P> & {
     target?: {
       recommendation?: MappedTarget<T, NoInfer<P>, ListItem>;
-      reader?: DirectTarget<U, NoInfer<P>, ListItem>;
+      read?: DirectTarget<U, NoInfer<P>, ListItem>;
+      preview?: DirectTarget<U, NoInfer<P>, ListItem>;
+      chapter?: DirectTarget<U, NoInfer<P>, ListItem>;
     };
   },
 ): PageInstance<P, ListItem, 'gallery'>;
@@ -338,7 +403,9 @@ export function defineGallery<
   config: GalleryConfig<R, P> & {
     target?: {
       recommendation?: DirectTarget<T, NoInfer<P>, ListItem>;
-      reader?: MappedTarget<U, NoInfer<P>, ListItem>;
+      read?: MappedTarget<U, NoInfer<P>, ListItem>;
+      preview?: MappedTarget<U, NoInfer<P>, ListItem>;
+      chapter?: MappedTarget<U, NoInfer<P>, ListItem>;
     };
   },
 ): PageInstance<P, ListItem, 'gallery'>;
@@ -351,7 +418,9 @@ export function defineGallery<
   config: GalleryConfig<R, P> & {
     target?: {
       recommendation?: DirectTarget<T, NoInfer<P>, ListItem>;
-      reader?: DirectTarget<U, NoInfer<P>, ListItem>;
+      read?: DirectTarget<U, NoInfer<P>, ListItem>;
+      preview?: DirectTarget<U, NoInfer<P>, ListItem>;
+      chapter?: DirectTarget<U, NoInfer<P>, ListItem>;
     };
   },
 ): PageInstance<P, ListItem, 'gallery'>;
@@ -362,7 +431,9 @@ export function defineReader<
   P extends object = IdParams,
 >(config: {
   params?: Params<P>;
-  list: Provider<R, ListResult<I>, P>;
+  direction?: 'ltr' | 'rtl' | 'ttb';
+  fit?: 'contain' | 'cover' | 'width';
+  list: Provider<R, Result<ListResult<I>>, P>;
   image?: {
     url(item: I): string;
     parse(response: Document): Partial<ListItem>;
@@ -402,19 +473,44 @@ export interface Meta {
 
 export function defineMeta<const M extends Meta>(meta: M): Readonly<M>;
 
-export type Setting =
+export type Setting = {
+  title: string;
+  description?: string;
+  group?: string;
+} & (
+  | { type: 'text'; default: string }
+  | { type: 'number'; default: number; min?: number; max?: number }
+  | {
+      type: 'range';
+      default: readonly [number, number];
+      min: number;
+      max: number;
+    }
+  | {
+      type: 'multi';
+      default: readonly string[];
+      options: readonly { title: string; value: string }[];
+    }
   | { title: string; default: boolean; type: 'switch' }
   | {
       title: string;
       default: string;
       type: 'select';
       options: readonly { title: string; value: string }[];
-    };
+    }
+);
 
 export function defineSite(config: {
   meta: Meta;
+  login?: { cookies: string[] };
+  search?: AnyPage;
   settings?: Record<string, Setting>;
-  entries: { title: string; page: AnyPage; visible?: boolean }[];
+  entries: {
+    title: string;
+    page: AnyPage;
+    params?: Record<string, Json>;
+    visible?: boolean;
+  }[];
 }): unknown;
 export function defineMirror(bases: readonly string[]): {
   url(path: string): MirrorURL;
@@ -472,10 +568,18 @@ export const cookies: {
 };
 
 export const ui: {
-  select(
-    title: string,
-    items: { title: string; value: string }[],
-  ): Promise<string | null>;
+  alert(text: string): Promise<void>;
+  confirm(text: string): Promise<boolean>;
+  prompt(config: {
+    title: string;
+    placeholder?: string;
+  }): Promise<string | null>;
+  select<T extends Json>(config: {
+    title: string;
+    options: readonly { label: string; value: T }[];
+  }): Promise<T | null>;
+  search(keyword?: string): void;
+  open<T extends AnyPage>(target: Navigation<T>): void;
   toast(text: string): void;
 };
 
@@ -493,6 +597,12 @@ export const dict: {
   ): Promise<{ raw: string; display: string }[]>;
 };
 
-export function search(page: AnyPage, keyword: string): void;
+export const loggedIn: boolean;
+export function useAction(action: {
+  title: string;
+  position?: 'primary' | 'toolbar';
+  onTap: (item?: ListItem) => void | Promise<void>;
+}): void;
+export { ref, reactive, computed, watch } from '@vue/reactivity';
 
 export function getSettings<T extends object>(): Readonly<T>;

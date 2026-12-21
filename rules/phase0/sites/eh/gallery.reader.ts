@@ -10,7 +10,7 @@ export default defineReader({
     query: ({ cursor }) => ({ p: cursor }),
     cache: 60,
     pagination: { type: 'fixed', start: 0, step: 1 },
-    parse: parsePreviews,
+    parse: (doc: import('catweb').Document) => ({ page: parsePreviews(doc) }),
   },
   image: { url: (item) => item.context.url, parse: parseImage },
 });

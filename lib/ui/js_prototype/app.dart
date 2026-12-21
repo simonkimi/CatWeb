@@ -1,26 +1,22 @@
 import 'dart:async';
+
+import 'package:waterfall_flow/waterfall_flow.dart';
+import 'package:catweb/ui/widgets/badge.dart';
+
 import 'dart:convert';
 
 import 'package:catweb/data/js_runtime/client.dart';
-import 'package:catweb/src/rust/frb_generated.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-Future<void> launchPrototype(
-  String sdk,
-  String site,
-  String fixtures,
-  String images,
-) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  await RustLib.init();
-  final client = await JsRuntimeClient.create(sdk, site, fixtures, images);
-  runApp(PrototypeApp(client));
-}
+part 'controls.dart';
+part 'reader.dart';
 
 class PrototypeApp extends StatefulWidget {
-  const PrototypeApp(this.client, {super.key});
+  const PrototypeApp(this.client, {super.key, this.reload, this.toggleSession});
   final JsRuntimeClient client;
+  final Future<void> Function(RecordData?)? reload;
+  final Future<void> Function()? toggleSession;
   @override
   State<PrototypeApp> createState() => _PrototypeState();
 }
@@ -28,56 +24,226 @@ class PrototypeApp extends StatefulWidget {
 class _PrototypeState extends State<PrototypeApp> {
   JsRuntimeClient get c => widget.client;
   final drawerKey = GlobalKey<ScaffoldState>();
+  final messenger = GlobalKey<ScaffoldMessengerState>();
   @override
   void dispose() {
     unawaited(c.close());
     super.dispose();
   }
 
+  Future<void> menu(BuildContext context, String item) async {
+    try {
+      if (item == 'settings') {
+        final values = await editOptions(
+          context,
+          '站点设置',
+          c.siteInfo['settings'],
+          c.preferences,
+        );
+        if (values != null && mounted) await widget.reload?.call(values);
+      } else if (item == 'cookie') {
+        final change = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Cookie 管理'),
+            content: Text(
+              c.siteInfo['loggedIn'] == true ? '样本会话已登录' : '样本会话未登录',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text('切换样本会话并重载'),
+              ),
+            ],
+          ),
+        );
+        if (change == true && mounted) await widget.toggleSession?.call();
+      } else if (item == 'reload') {
+        await widget.reload?.call(null);
+      } else if (item == 'debug') {
+        drawerKey.currentState?.openEndDrawer();
+      } else if (item == 'refresh') {
+        await c.send('refresh');
+      } else if (item == 'filter') {
+        final p = c.current!;
+        final query = await editOptions(
+          context,
+          '筛选',
+          p.config['filters'],
+          p.config['query'] ?? {},
+        );
+        if (query != null && mounted) {
+          await c.send('query', {'query': query, 'instanceId': p.id});
+        }
+      } else if (item.startsWith('layout:')) {
+        await c.preference('layout', item.substring(7));
+      } else {
+        await c.send('openEntry', {'index': int.parse(item)});
+      }
+    } catch (e) {
+      messenger.currentState?.showSnackBar(SnackBar(content: Text('操作失败 $e')));
+    }
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
+    scaffoldMessengerKey: messenger,
     debugShowCheckedModeBanner: false,
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff15665e)),
-      scaffoldBackgroundColor: const Color(0xfff7f8f6),
+    theme: ThemeData(colorSchemeSeed: const Color(0xff1762ba)),
+    darkTheme: ThemeData(
+      brightness: Brightness.dark,
+      colorSchemeSeed: const Color(0xff72a7ee),
     ),
     home: ListenableBuilder(
       listenable: c,
       builder: (context, _) {
         final p = c.current;
-        return Scaffold(
-          key: drawerKey,
-          appBar: AppBar(
-            leading: c.stores.length > 1
-                ? BackButton(
-                    key: const ValueKey('back'),
-                    onPressed: () => c.send('dispose'),
-                  )
-                : null,
-            title: Text(switch (p?.kind) {
-              'gallery' => '画廊',
-              'reader' => '阅读器',
-              _ => '我的收藏',
-            }),
-            actions: [
-              TextButton.icon(
-                onPressed: () => drawerKey.currentState?.openEndDrawer(),
-                icon: const Icon(Icons.tune),
-                label: Text('调试 · ${c.pending.length}'),
-              ),
-              const SizedBox(width: 12),
-            ],
-          ),
-          endDrawer: Drawer(width: 420, child: SafeArea(child: _Debug(c))),
-          body: p == null
-              ? Center(child: Text(c.failure ?? '正在打开收藏…'))
-              : IndexedStack(
-                  index: c.stores.length - 1,
-                  children: [
-                    for (final page in c.stores.values)
-                      _Page(c, page, key: ValueKey(page.id)),
+        final entries = c.siteInfo['entries'] as List? ?? [];
+        if (c.notices.isNotEmpty) {
+          final text = c.notices.removeAt(0);
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && p == c.current) {
+              messenger.currentState?.showSnackBar(
+                SnackBar(content: Text(text)),
+              );
+            }
+          });
+        }
+        return PopScope(
+          canPop: c.stores.length <= 1 && c.dialogs.isEmpty,
+          onPopInvokedWithResult: (popped, _) {
+            if (popped) return;
+            if (c.dialogs.isNotEmpty) {
+              final e = c.dialogs.removeAt(0);
+              c.send('dialogResult', {
+                'dialogId': e['dialogId'],
+                'value': e['kind'] == 'confirm' ? false : null,
+              });
+              c.changed();
+            } else if (c.stores.length > 1) {
+              c.send('dispose');
+            }
+          },
+          child: Stack(
+            children: [
+              Scaffold(
+                key: drawerKey,
+                appBar: AppBar(
+                  automaticallyImplyLeading: false,
+                  leading: c.stores.length > 1
+                      ? BackButton(
+                          key: const ValueKey('back'),
+                          onPressed: () => c.send('dispose'),
+                        )
+                      : null,
+                  title: Text(
+                    p?.config['title'] ??
+                        switch (p?.kind) {
+                          'gallery' => '画廊',
+                          'reader' => '阅读器',
+                          _ => 'E-Hentai',
+                        },
+                  ),
+                  actions: [
+                    if (p?.config['filters'] != null)
+                      IconButton(
+                        onPressed: () => menu(context, 'filter'),
+                        icon: const Icon(Icons.tune),
+                      ),
+                    for (final (i, a)
+                        in (p?.config['actions'] as List? ?? []).indexed)
+                      if (a['position'] == 'toolbar')
+                        TextButton(
+                          onPressed: p!.busy.contains(i)
+                              ? null
+                              : () => c.send('ruleAction', {'index': i}),
+                          child: Text(a['title']),
+                        ),
+                    PopupMenuButton<String>(
+                      onSelected: (v) => menu(context, v),
+                      itemBuilder: (_) => [
+                        for (final (i, title) in entries.indexed)
+                          PopupMenuItem(value: '$i', child: Text(title)),
+                        const PopupMenuDivider(),
+                        if (p?.kind == 'list')
+                          for (final e in {
+                            'grid': '网格',
+                            'waterfall': '瀑布流',
+                            'list': '图文列表',
+                          }.entries)
+                            PopupMenuItem(
+                              value: 'layout:${e.key}',
+                              child: Text(e.value),
+                            ),
+                        if (p != null)
+                          const PopupMenuItem(
+                            value: 'refresh',
+                            child: Text('刷新'),
+                          ),
+                        if (widget.reload != null) ...[
+                          const PopupMenuItem(
+                            value: 'settings',
+                            child: Text('站点设置'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'cookie',
+                            child: Text('Cookie 管理'),
+                          ),
+                          const PopupMenuItem(
+                            value: 'reload',
+                            child: Text('重新加载'),
+                          ),
+                        ],
+                        if (c.measure && widget.reload == null)
+                          const PopupMenuItem(
+                            value: 'debug',
+                            child: Text('调试'),
+                          ),
+                      ],
+                    ),
                   ],
                 ),
+                endDrawer: c.measure && widget.reload == null
+                    ? Drawer(width: 420, child: SafeArea(child: _Debug(c)))
+                    : null,
+                body: p == null
+                    ? Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              c.failure ??
+                                  (c.runtimeId == null ? '正在加载…' : '当前没有可用入口'),
+                            ),
+                            if (widget.reload != null)
+                              for (final e in {
+                                'settings': '站点设置',
+                                'cookie': 'Cookie 管理',
+                                'reload': '重新加载',
+                              }.entries)
+                                TextButton(
+                                  onPressed: () => menu(context, e.key),
+                                  child: Text(e.value),
+                                ),
+                          ],
+                        ),
+                      )
+                    : IndexedStack(
+                        index: c.stores.length - 1,
+                        children: [
+                          for (final page in c.stores.values)
+                            _Page(c, page, key: ValueKey(page.id)),
+                        ],
+                      ),
+              ),
+              if (c.dialogs.isNotEmpty)
+                _Interaction(
+                  c,
+                  c.dialogs.first,
+                  key: ValueKey(c.dialogs.first['dialogId']),
+                ),
+            ],
+          ),
         );
       },
     ),
@@ -88,7 +254,15 @@ class _Page extends StatelessWidget {
   const _Page(this.c, this.p, {super.key});
   final JsRuntimeClient c;
   final JsPageStore p;
-  Widget picture(dynamic image, {double height = 140}) {
+  Future<void> send(String command, [RecordData args = const {}]) =>
+      c.send(command, {...args, 'instanceId': p.id});
+
+  Widget picture(
+    dynamic image, {
+    double height = 140,
+    BoxFit fit = BoxFit.contain,
+  }) {
+    if (image is String) image = {'url': image};
     final bytes = c.picture(image);
     if (bytes == null && c.failedImage(image)) {
       return IconButton(
@@ -105,7 +279,12 @@ class _Page extends StatelessWidget {
     }
     final crop = image['crop'];
     if (crop == null) {
-      return Image.memory(bytes, height: height, fit: BoxFit.contain);
+      return Image.memory(
+        bytes,
+        width: fit == BoxFit.contain ? null : double.infinity,
+        height: height,
+        fit: fit,
+      );
     }
     return SizedBox(
       height: height,
@@ -130,6 +309,41 @@ class _Page extends StatelessWidget {
     );
   }
 
+  Widget metadata(RecordData item) => GestureDetector(
+    onTap: () => send('user', {'itemKey': item['itemKey']}),
+    child: Text(
+      [
+        item['uploader'] ?? item['subtitle'],
+        item['language'],
+        item['uploadTime'],
+        if ((item['rating'] ?? 0) > 0) '★ ${item['rating']}',
+        if ((item['imageCount'] ?? 0) > 0) '${item['imageCount']} 张',
+      ].where((v) => v != null && v != '').join(' · '),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    ),
+  );
+  Widget badges(RecordData item) => SingleChildScrollView(
+    scrollDirection: Axis.horizontal,
+    child: Row(
+      children: [
+        for (final key in ['tags', 'badges'])
+          for (final (i, b) in (item[key] as List? ?? []).indexed)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: GestureDetector(
+                onTap: key == 'tags'
+                    ? null
+                    : () => send('badge', {
+                        'itemKey': item['itemKey'],
+                        'index': i,
+                      }),
+                child: SlimBadge(text: displayText(b), fontSize: 12),
+              ),
+            ),
+      ],
+    ),
+  );
   Widget status(String kind) {
     final value = p.status[kind];
     if (value == null || value == 'ready') return const SizedBox.shrink();
@@ -140,14 +354,14 @@ class _Page extends StatelessWidget {
       );
     }
     return TextButton(
-      onPressed: () => c.send('retry', {'kind': kind}),
+      onPressed: () => send('retry', {'kind': kind}),
       child: Text('$value · 重试'),
     );
   }
 
   Widget next() => p.config['hasNext'] == true
       ? TextButton(
-          onPressed: () => c.send('loadNextPage'),
+          onPressed: () => send('loadNextPage'),
           key: const ValueKey('next'),
           child: const Text('下一页'),
         )
@@ -159,10 +373,10 @@ class _Page extends StatelessWidget {
       for (final (i, item) in items.indexed)
         InkWell(
           key: ValueKey('thumb-$i'),
-          onTap: () => c.send(
-            p.kind == 'reader' ? 'selectImage' : 'openReader',
-            {'index': i},
-          ),
+          onTap: () => send(p.kind == 'reader' ? 'selectImage' : 'openReader', {
+            'index': i,
+            'preview': true,
+          }),
           child: SizedBox(
             width: 87,
             height: 116,
@@ -176,9 +390,14 @@ class _Page extends StatelessWidget {
     final items = p.items;
     final f = p.fields;
     final selected = p.config['selected'] as int?;
+    if (p.kind == 'reader' && selected != null && selected < items.length) {
+      return _Reader(this, selected);
+    }
     if (p.kind == 'list') {
+      final layout = c.display['layout'] ?? p.config['layout'] ?? 'list';
       return Column(
         children: [
+          if (p.config['search'] == true) _Search(c, p),
           status('main'),
           Row(
             children: [
@@ -198,71 +417,162 @@ class _Page extends StatelessWidget {
                             key: ValueKey('category-${cat["value"]}'),
                             selected: p.config['category'] == cat['value'],
                             label: Text(cat['title']),
-                            onSelected: (_) => c.send('selectCategory', {
-                              'value': cat['value'],
-                            }),
+                            onSelected: (_) =>
+                                send('selectCategory', {'value': cat['value']}),
                           ),
                         ),
                     ],
                   ),
                 ),
               ),
+              if (p.config['sort'] != null)
+                PopupMenuButton(
+                  onSelected: (v) => send('query', {
+                    'query': {'sort': v},
+                  }),
+                  itemBuilder: (_) => [
+                    for (final sort in p.config['sort'])
+                      PopupMenuItem(
+                        value: sort['value'],
+                        child: Text(sort['title']),
+                      ),
+                  ],
+                ),
+              if (p.config['hasPrev'] == true)
+                IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  onPressed: () => send('loadPrevPage'),
+                ),
+              if (p.config['totalPages'] != null)
+                PopupMenuButton<int>(
+                  icon: const Icon(Icons.numbers),
+                  onSelected: (v) => send('jump', {'page': v}),
+                  itemBuilder: (_) => [
+                    for (int i = 1; i <= p.config['totalPages']; i++)
+                      PopupMenuItem(value: i, child: Text('第 $i 页')),
+                  ],
+                ),
               next(),
             ],
           ),
           Expanded(
-            child: ListView.builder(
-              key: PageStorageKey(p.id),
-              itemExtent: 128,
-              itemCount: items.length,
-              itemBuilder: (context, i) {
-                final item = items[i];
-                return Card(
-                  key: ValueKey(item['itemKey']),
-                  elevation: 0,
-                  color: Colors.white,
-                  child: InkWell(
-                    key: ValueKey('row-$i'),
-                    onTap: () =>
-                        c.send('tapItem', {'itemKey': item['itemKey']}),
-                    child: Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Row(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(8),
-                            child: picture(item['cover'], height: 100),
-                          ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: Text(
-                              item['title'],
-                              style: Theme.of(context).textTheme.titleLarge,
+            child: _AnchoredList(
+              p,
+              layout,
+              child: RefreshIndicator(
+                onRefresh: () => send('refresh'),
+                child: layout != 'list'
+                    ? WaterfallFlow.builder(
+                        gridDelegate:
+                            const SliverWaterfallFlowDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 210,
                             ),
-                          ),
-                          if (c.measure && i == 0)
-                            IconButton(
-                              key: const ValueKey('favorite'),
-                              onPressed: () => c.send('ruleAction'),
-                              icon: Icon(
-                                item['favorite'] == true
-                                    ? Icons.favorite
-                                    : Icons.favorite_border,
+                        itemCount: items.length,
+                        itemBuilder: (ctx, i) {
+                          final row = items[i], cover = row['cover'];
+                          final ratio =
+                              cover is Map && (cover['width'] ?? 0) > 0
+                              ? cover['height'] / cover['width']
+                              : 1.33;
+                          return Card(
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              onTap: () =>
+                                  send('tapItem', {'itemKey': row['itemKey']}),
+                              child: Column(
+                                children: [
+                                  picture(
+                                    cover,
+                                    height: layout == 'grid'
+                                        ? 210
+                                        : (150.0 * ratio)
+                                              .clamp(80.0, 380.0)
+                                              .toDouble(),
+                                  ),
+                                  Text(displayText(row['title']), maxLines: 2),
+                                  badges(row),
+                                ],
                               ),
-                            )
-                          else
-                            Icon(
-                              item['favorite'] == true
-                                  ? Icons.favorite
-                                  : Icons.chevron_right,
-                              key: ValueKey('marker-$i'),
                             ),
-                        ],
+                          );
+                        },
+                      )
+                    : ListView.builder(
+                        primary: true,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        key: PageStorageKey(p.id),
+                        itemExtent: 128,
+                        itemCount: items.length,
+                        itemBuilder: (context, i) {
+                          final item = items[i];
+                          return Card(
+                            key: ValueKey(item['itemKey']),
+                            elevation: 0,
+
+                            child: InkWell(
+                              key: ValueKey('row-$i'),
+                              onTap: () =>
+                                  send('tapItem', {'itemKey': item['itemKey']}),
+                              child: Padding(
+                                padding: const EdgeInsets.all(10),
+                                child: Row(
+                                  children: [
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: picture(
+                                        item['cover'],
+                                        height: 100,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 20),
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            displayText(item['title']),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium,
+                                          ),
+                                          metadata(item),
+                                          badges(item),
+                                        ],
+                                      ),
+                                    ),
+                                    if (c.measure &&
+                                        i == 0 &&
+                                        p.config['actions']?.first?['title'] ==
+                                            '收藏首项')
+                                      IconButton(
+                                        key: const ValueKey('favorite'),
+                                        onPressed: () => send('ruleAction'),
+                                        icon: Icon(
+                                          item['favorite'] == true
+                                              ? Icons.favorite
+                                              : Icons.favorite_border,
+                                        ),
+                                      )
+                                    else
+                                      Icon(
+                                        item['favorite'] == true
+                                            ? Icons.favorite
+                                            : Icons.chevron_right,
+                                        key: ValueKey('marker-$i'),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        },
                       ),
-                    ),
-                  ),
-                );
-              },
+              ),
             ),
           ),
         ],
@@ -292,12 +602,13 @@ class _Page extends StatelessWidget {
                           f['title'] ?? '',
                           style: Theme.of(context).textTheme.headlineSmall,
                         ),
-                        Text(f['subtitle'] ?? ''),
+                        metadata(f),
                         const SizedBox(height: 12),
-                        if (p.status['main'] == 'ready')
+                        if (p.status['main'] == 'ready' &&
+                            p.config['readable'] == true)
                           FilledButton(
                             key: const ValueKey('read'),
-                            onPressed: () => c.send('openReader', {'index': 0}),
+                            onPressed: () => send('openReader', {'index': 0}),
                             child: const Text('阅读'),
                           ),
                       ],
@@ -305,82 +616,72 @@ class _Page extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
-              previews(f['thumbnails'] ?? []),
-              if (f['thumbnails'] != null)
+              if (f['favorite'] == true)
+                Text('已收藏 · ${f['favoriteName'] ?? ''}'),
+              badges(f),
+              if (f['description']?.isNotEmpty == true) Text(f['description']),
+              for (final entry in (f['info'] as Map? ?? {}).entries)
+                Text('${entry.key}  ${entry.value}'),
+              Wrap(
+                children: [
+                  for (final (i, a)
+                      in (p.config['actions'] as List? ?? []).indexed)
+                    if (a['position'] == 'primary' && a['title'] != '合批测试')
+                      TextButton(
+                        key: ValueKey('action-$i'),
+                        onPressed: p.busy.contains(i)
+                            ? null
+                            : () => send('ruleAction', {'index': i}),
+                        child: Text(a['title']),
+                      ),
+                  for (final (i, ch) in (f['chapters'] as List? ?? []).indexed)
+                    ActionChip(
+                      label: Text(ch['title']),
+                      onPressed: () => send('chapter', {'index': i}),
+                    ),
+                ],
+              ),
+              previews(f['previews'] ?? []),
+              if (f['previews']?.isNotEmpty == true)
                 TextButton(
                   key: const ValueKey('more'),
-                  onPressed: () => c.send('openReader'),
+                  onPressed: () => send('openReader'),
                   child: const Text('加载更多'),
                 ),
-              if (c.measure)
+              if (c.measure && p.config['actions']?.first?['title'] == '合批测试')
                 TextButton(
                   key: const ValueKey('batch'),
-                  onPressed: () => c.send('ruleAction'),
+                  onPressed: () => send('ruleAction'),
                   child: const Text('测试合批'),
                 ),
               const Divider(),
               const Text('评论'),
-              status('comments'),
+              for (final kind in p.status.keys.where((k) => k != 'main'))
+                status(kind),
               for (final comment in f['comments'] ?? [])
                 ListTile(
                   title: Text(comment['username']),
                   subtitle: Text(comment['content']),
                 ),
-            ] else if (selected == null || selected >= items.length) ...[
+              if (p.config['submit'] == true)
+                _Composer(c, p, key: ValueKey(p.submitted)),
+              for (final (i, r)
+                  in (f['recommendations'] as List? ?? []).indexed)
+                ListTile(
+                  leading: picture(r['cover'], height: 48),
+                  title: Text(displayText(r['title'])),
+                  onTap: () => send('recommendation', {'index': i}),
+                ),
+            ] else ...[
               if (p.config['lastPosition'] != null)
                 TextButton(
                   key: const ValueKey('resume'),
-                  onPressed: () => c.send('selectImage', {
-                    'index': p.config['lastPosition'],
-                  }),
+                  onPressed: () =>
+                      send('selectImage', {'index': p.config['lastPosition']}),
                   child: Text('继续阅读第 ${p.config['lastPosition'] + 1} 张'),
                 ),
               previews(items),
               next(),
-            ] else ...[
-              Wrap(
-                alignment: WrapAlignment.center,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  TextButton(
-                    key: const ValueKey('preview'),
-                    onPressed: () => c.send('selectImage', {'index': null}),
-                    child: const Text('预览'),
-                  ),
-                  IconButton(
-                    key: const ValueKey('prevImage'),
-                    onPressed: selected > 0
-                        ? () => c.send('selectImage', {'index': selected - 1})
-                        : null,
-                    icon: const Icon(Icons.navigate_before),
-                  ),
-                  Text('${selected + 1} / ${items.length}'),
-                  IconButton(
-                    key: const ValueKey('nextImage'),
-                    onPressed: selected + 1 < items.length
-                        ? () => c.send('selectImage', {'index': selected + 1})
-                        : null,
-                    icon: const Icon(Icons.navigate_next),
-                  ),
-                  next(),
-                ],
-              ),
-              if (items[selected]['image'] != null)
-                KeyedSubtree(
-                  key: ValueKey('image-${items[selected]["image"]["url"]}'),
-                  child: picture(
-                    items[selected]['image'],
-                    height: MediaQuery.sizeOf(context).height * .64,
-                  ),
-                )
-              else
-                TextButton(
-                  onPressed: () => c.send('selectImage', {'index': selected}),
-                  child: Text(
-                    p.status['image:${items[selected]['itemKey']}'] ?? '加载中…',
-                  ),
-                ),
             ],
           ],
         ),

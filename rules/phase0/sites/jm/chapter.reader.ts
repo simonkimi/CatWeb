@@ -10,7 +10,9 @@ const reader = defineReader({
     format: 'json',
     query: ({ params }) => ({ id: params.id }),
     // 章节和模板共同提供 context；只在本 Reader 内组装，不从画廊搬运原始响应。
-    async load({ params }): Promise<{ items: ListItem<ImageContext>[] }> {
+    async load({
+      params,
+    }): Promise<{ page: { items: ListItem<ImageContext>[] } }> {
       const [chapter, template] = await Promise.all([
         http.request<Chapter>({
           format: 'json',
@@ -32,9 +34,11 @@ const reader = defineReader({
       const scrambleId = Number(
         /\bvar\s+scramble_id\s*=\s*([0-9]+)/.exec(template)?.[1] ?? 220980,
       );
-      return chapterItems(chapter, params.id, scrambleId);
+      return { page: chapterItems(chapter, params.id, scrambleId) };
     },
-    parse: (res: Chapter, { params }) => chapterItems(res, params.id, 220980),
+    parse: (res: Chapter, { params }) => ({
+      page: chapterItems(res, params.id, 220980),
+    }),
   },
   transform({ width, height, url, context }) {
     const { chapterId, scrambleId, filename } = context;

@@ -1,5 +1,5 @@
 import { cookies } from 'catweb';
-import { defineMeta, defineSite, http } from 'catweb';
+import { defineMeta, defineSite, http, loggedIn } from 'catweb';
 import Favorites from './favorites.list';
 import Home from './home.list';
 import Popular from './popular.list';
@@ -46,10 +46,12 @@ export default defineSite({
       ],
     },
   },
+  login: { cookies: ['ipb_member_id', 'ipb_pass_hash'] },
+  search: Home,
   entries: [
-    { title: '收藏', page: Favorites },
+    { title: '收藏', page: Favorites, visible: loggedIn },
     { title: '主页', page: Home },
     { title: '热门', page: Popular },
-    { title: '关注', page: Watched },
+    { title: '关注', page: Watched, visible: loggedIn },
   ],
 });

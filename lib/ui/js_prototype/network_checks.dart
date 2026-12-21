@@ -181,7 +181,7 @@ Future<void> networkChecks(
  http.configure({baseURL:root,headers:{'X-API':'test'},$intercept});
  const page=registerPage('check.list.ts',()=>defineList({url:'$url',$options async parse(data,request){
  $code
- return {items:[{id:'ok',title:'passed'}]};
+ return {page:{items:[{id:'ok',title:'passed'}]}};
  }}));
  defineSite({entries:[{page}]});
  ''',
@@ -470,7 +470,7 @@ Future<void> networkChecks(
     });
     await run('4.4-C', () async {
       final c = await probe(
-        "if(request.page===1)return {items:[{id:'ok',title:'passed'}],pagination:{nextUrl:'page2'}};",
+        "if(request.page===1)return {page:{items:[{id:'ok',title:'passed'}],pagination:{nextUrl:'page2'}}};",
         options: "pagination:{type:'nextUrl'},",
       );
       await c.send('loadNextPage');
@@ -537,7 +537,7 @@ Future<void> networkChecks(
   assert(await dict.get('translate','Language:chinese')===null,'case');
   const list=await samples.parseItems(html.parse('<div class="gl1t"><div class="gl3t"><a href="/g/1/t/"><span class="glink">passed</span></a></div><span class="gt" title="language:chinese">chinese</span></div>'));
   assert(list.items[0].badges[0].display==='中文','EH tags');
-  return list;
+  return {page:list};
   """);
       await bind('简体');
       await probe(

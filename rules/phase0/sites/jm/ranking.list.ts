@@ -10,6 +10,7 @@ export default defineList({
     c: '0',
     o: query.o ?? 'mv_t',
   }),
+  categoryKey: 'o',
   categories: [
     { title: '日榜', value: 'mv_t' },
     { title: '周榜', value: 'mv_w' },

@@ -1,3 +1,4 @@
+const exportsForHost=['registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','defineMirror','json','storage','crypto','bytes','cookies','ui','dict','loggedIn','useAction','ref','reactive','computed','watch','getSettings'];
 import ts from 'typescript';
 import MagicString from 'magic-string';
 import * as esbuild from 'esbuild';
@@ -134,11 +135,16 @@ export function siteInfo(source) {
   const fields = Object.entries(settings).map(([key, s]) => {
     let type;
     if (s.type === 'switch' && typeof s.default === 'boolean') type = 'boolean';
+    else if(s.type==='text' && typeof s.default==='string')type='string';
+    else if(s.type==='number'&&Number.isFinite(s.default)&&s.default>=(s.min??-Infinity)&&s.default<=(s.max??Infinity))type='number';
+    else if(s.type==='range'&&Array.isArray(s.default)&&s.default.length===2&&s.default.every(Number.isFinite)&&s.min<=s.default[0]&&s.default[0]<=s.default[1]&&s.default[1]<=s.max)type='readonly [number,number]';
+    else if(s.type==='multi'&&Array.isArray(s.default)&&s.options?.length&&s.options.every(o=>typeof o.value==='string')&&s.default.every(v=>s.options.some(o=>o.value===v)))type='ReadonlyArray<'+s.options.map(o=>JSON.stringify(o.value)).join(' | ')+'>';
     else if (s.type === 'select' && Array.isArray(s.options) && s.options.every(o => typeof o.value === 'string') && s.options.some(o => o.value === s.default)) type = s.options.map(o => JSON.stringify(o.value)).join(' | ');
     else fail(settingsProp, source, `不支持或无效的设置 ${key}`);
     return `  readonly ${JSON.stringify(key)}: ${type};`;
   });
-  return { meta, settings: `// 自动生成；修改 site.ts 后运行 npm run generate\nimport { getSettings } from 'catweb';\nexport const settings = getSettings<{\n${fields.join('\n')}\n}>();\n` };
+  const login=property(config,'login');
+  return { meta, bootstrap:{settings,login:login?staticValue(login.initializer,source):null}, settings: `// 自动生成；修改 site.ts 后运行 npm run generate\nimport { getSettings } from 'catweb';\nexport const settings = getSettings<{\n${fields.join('\n')}\n}>();\n` };
 }
 async function writeChanged(file, text) {
   if (await fs.readFile(file, 'utf8').catch(() => null) !== text) await fs.writeFile(file, text);
@@ -212,20 +218,25 @@ export const pagePlugin = {
     build.onResolve({ filter: /^catweb$/ }, () => ({ path: 'catweb', namespace: 'host' }));
     build.onLoad({ filter: /.*/, namespace: 'host' }, () => ({ contents:
       `const sdk = globalThis.__catweb;\n` +
-      ['registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','defineMirror','json','storage','crypto','bytes','cookies','ui','dict','search','getSettings'].map(n => `export const ${n} = sdk.${n};`).join('\n'), loader: 'js' }));
+      exportsForHost.map(n => `export const ${n} = sdk.${n};`).join('\n'), loader: 'js' }));
   }
 };
-export async function bundle(site, output = `dist/${site}`) {
+export async function bundle(site, output = `dist/${site}`, acceptance=false) {
   const file = path.join(root, 'sites', site, 'site.ts');
-  const { meta } = siteInfo(parse(file, await fs.readFile(file, 'utf8')));
+  const { meta,bootstrap } = siteInfo(parse(file, await fs.readFile(file, 'utf8')));
   // 单行 JSON 注释，防止静态字符串包含换行或 */ 提前结束文件头。
   const header = '// ==CatWeb==\n// ' + JSON.stringify(meta).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029') + '\n// ==/CatWeb==';
   return esbuild.build({ absWorkingDir: root, entryPoints: [file], bundle: true,
     outfile: `${output}.site.js`, format: 'iife', globalName: 'CatWebSite', platform: 'neutral',
     target: 'es2022', sourcemap: true, sourcesContent: true, metafile: true,
     // 声明 sidecar 仅供 TS；打包器必须解析真正的 .ts。
-    tsconfigRaw: { compilerOptions: { target: 'ES2022' } }, plugins: [pagePlugin],
-    banner: { js: header }, write: true,
+    tsconfigRaw: { compilerOptions: { target: 'ES2022' } }, plugins: [...(acceptance ? [{name:'eh-acceptance',setup(build){
+      build.onLoad({filter:/^catweb$/,namespace:'host'},()=>({
+        contents:"export const loggedIn=true;export {defineList,defineGallery,http} from './tools/eh-acceptance.js'; const sdk=globalThis.__catweb;"+exportsForHost.filter(n=>!['defineList','defineGallery','http','loggedIn'].includes(n)).map(n=>'export const '+n+'=sdk.'+n+';').join(''),
+        resolveDir:root,loader:'js'
+      }));
+    }}] : []),pagePlugin],
+    banner: { js: header+'\n// bootstrap '+JSON.stringify(bootstrap) }, write: true,
   }).then(async result => {
     await fs.writeFile(path.join(root, `${output}.meta.js`), header + '\n');
     return result;

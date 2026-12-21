@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection';
 import 'dart:convert';
 
 import 'package:catweb/src/rust/api/js_runtime.dart' as native;
@@ -16,7 +17,11 @@ class JsPageStore {
   final fields = <String, dynamic>{},
       config = <String, dynamic>{},
       status = <String, dynamic>{};
-  final pages = <int, List<RecordData>>{};
+  final pages = SplayTreeMap<int, List<RecordData>>();
+  final busy = <Object>{};
+  List suggestions = [];
+  int submitted = 0;
+  int? jumpPage;
   final index = <String, RecordData>{};
   bool visible = false;
   final items = <RecordData>[];
@@ -32,22 +37,34 @@ class JsPageStore {
         config.addAll(change['fields'] as RecordData);
       case 'appendPage':
       case 'replacePage':
+      case 'removePage':
+      case 'pageOrder':
         final number = change['page'] as int;
-        for (final item in pages[number] ?? <RecordData>[]) {
-          index.remove(item['itemKey']);
+        final old = pages[number];
+        final start = pages.entries
+            .where((e) => e.key < number)
+            .fold<int>(0, (i, e) => i + e.value.length);
+        final fresh = (change['items'] as List? ?? []).cast<RecordData>();
+        final next = change['type'] == 'pageOrder'
+            ? (change['order'] as List)
+                  .map(
+                    (key) =>
+                        index[key] ??
+                        fresh.firstWhere((row) => row['itemKey'] == key),
+                  )
+                  .toList()
+            : fresh;
+        items.replaceRange(start, start + (old?.length ?? 0), next);
+        for (final row in old ?? <RecordData>[]) {
+          index.remove(row['itemKey']);
         }
-        final items = (change['items'] as List).cast<RecordData>();
-        if (pages.containsKey(number)) {
-          pages[number] = items;
-          this.items
-            ..clear()
-            ..addAll(pages.values.expand((p) => p));
+        if (change['type'] == 'removePage') {
+          pages.remove(number);
         } else {
-          pages[number] = items;
-          this.items.addAll(items);
+          pages[number] = next;
         }
-        for (final item in items) {
-          index[item['itemKey'] as String] = item;
+        for (final row in next) {
+          index[row['itemKey']] = row;
         }
       case 'itemFields':
         index[change['itemKey']]?.addAll(change['fields'] as RecordData);
@@ -134,6 +151,26 @@ class JsRuntimeClient extends ChangeNotifier {
   final terminal = Completer<RecordData>();
   bool _closed = false;
   Future<void>? _closing;
+  RecordData preferences = {}, display = {};
+  void changed() {
+    if (!_closed) notifyListeners();
+  }
+
+  Future<void> preference(String key, String value) async {
+    display[key] = value;
+    changed();
+    if (downloads != null) {
+      await native.installationPreferences(
+        installation: downloads!.installation,
+        display: true,
+        value: jsonEncode(display),
+      );
+    }
+  }
+
+  RecordData siteInfo = {};
+  final dialogs = <RecordData>[];
+  final notices = <String>[];
   String? failure;
   JsPageStore? get current => stores.isEmpty ? null : stores.values.last;
 
@@ -304,7 +341,32 @@ class JsRuntimeClient extends ChangeNotifier {
             _idle?.complete();
             _idle = null;
           }
+        case 'jumpTarget':
+          stores[id]?.jumpPage = event['page'];
+        case 'actionState':
+          final store = stores[id];
+          if (event['busy'] == true) {
+            store?.busy.add(event['key']);
+          } else {
+            store?.busy.remove(event['key']);
+          }
+          if (store != null &&
+              event['key'] == 'submit' &&
+              event['ok'] == true) {
+            store.submitted++;
+          }
+        case 'suggestions':
+          stores[id]?.suggestions = event['results'];
+        case 'dialog':
+          if (current?.id == id) dialogs.add(event);
+        case 'dismiss':
+          dialogs.removeWhere((d) => d['dialogId'] == event['dialogId']);
+        case 'toast':
+          if (current?.id == id) notices.add(event['text']);
         case 'runtimeReady':
+          siteInfo = event;
+          dialogs.clear();
+          notices.clear();
           _active.clear();
           _idle?.complete();
           _idle = null;
@@ -385,6 +447,11 @@ class JsRuntimeClient extends ChangeNotifier {
       }
       if (!measure ||
           [
+            'actionState',
+            'dialog',
+            'dismiss',
+            'toast',
+            'suggestions',
             'navigation',
             'updateBatch',
             'diagnostic',

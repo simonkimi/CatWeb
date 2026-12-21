@@ -235,7 +235,7 @@ export function parsePreviews(doc: Document): ListResult<Preview> {
     items,
     pagination: {
       pageSize: items.length,
-      pageCount:
+      totalPages:
         doc.xpathNumber(
           "((//table[contains(@class,'ptt')])[1]//a[number(normalize-space(.))=number(normalize-space(.))])[last()]",
         ) ?? 1,
@@ -291,7 +291,7 @@ export async function parseGallery(
           n.querySelector('.c3 img, img.avatar')?.url('src') ||
           '',
       })),
-      thumbnails: parsePreviews(doc).items,
+      previews: parsePreviews(doc).items,
       favorite: favoriteIndex >= 0 && favoriteIndex < 10,
       favoriteIndex,
       favoriteName:
@@ -304,7 +304,9 @@ export async function parseGallery(
 export function parseImage(doc: Document): Partial<ListItem> {
   return {
     image: { url: doc.querySelector('#i3 img')?.url('src') ?? '' },
-    rawImage: { url: doc.querySelector('#i7 a')?.url('href') ?? '' },
+    ...(doc.querySelector('#i7 a')?.url('href')
+      ? { rawImage: { url: doc.querySelector('#i7 a')!.url('href')! } }
+      : {}),
   };
 }
 

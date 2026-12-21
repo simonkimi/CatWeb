@@ -4,11 +4,14 @@ import { actionId, globalSend, emit, runtimeId, clock } from './transport';
 let batchId = 0;
 export function observe(p) {
   const dirty = new Map();
+  const structural = new Map();
   let scheduled = false;
   function flush() {
     scheduled = false;
-    if (!p.alive || !dirty.size) return;
+    if (!p.alive) return;
     try {
+      for (const reconcile of structural.values()) reconcile();
+      if (!dirty.size) return;
       const before = clock();
       const changes = Array.from(dirty.values(), (read) => read());
       const start = clock(),
@@ -38,16 +41,32 @@ export function observe(p) {
         message: String(e),
       });
     } finally {
+      structural.clear();
       dirty.clear();
       p.operations.clear();
     }
   }
   function mark(key, read) {
-    dirty.set(key, read);
+    if (read) dirty.set(key, read);
     if (!scheduled) {
       scheduled = true;
       Promise.resolve().then(flush);
     }
+  }
+  function display(value, path) {
+    const copy = snapshot(value, path);
+    // Validate before removing private business context from native display data.
+    function strip(data) {
+      if (!data || typeof data !== 'object') return;
+      if (Array.isArray(data)) {
+        for (const child of data) strip(child);
+        return;
+      }
+      delete data.context;
+      for (const child of Object.values(data)) strip(child);
+    }
+    strip(copy);
+    return copy;
   }
   function field(obj, key, type, itemKey) {
     const id = type + ':' + (itemKey ?? '') + ':' + key;
@@ -55,7 +74,7 @@ export function observe(p) {
       type,
       itemKey,
       fields: {
-        [key]: snapshot(
+        [key]: display(
           obj[key],
           (itemKey ? 'items[' + itemKey + ']' : type) + '.' + key,
         ),
@@ -94,31 +113,80 @@ export function observe(p) {
   track(p.config, 'configFields', null, true);
   track(p.status, 'sourceState', null, true);
   const scopes = new Map();
+  function row(item, i) {
+    const copy = display(item, 'page.items[' + i + ']');
+
+    return copy;
+  }
+  function attach(record, item) {
+    const scope = effectScope();
+    item.itemKey =
+      item.key != null
+        ? String(p.id) + ':' + record.page + ':' + String(item.key)
+        : String(p.id) + '-' + ++p.itemSeq;
+    record.rows.set(item, scope);
+    scope.run(() => track(item, 'itemFields', item.itemKey, false, scope));
+  }
+  function reconcile(page, record) {
+    const { items, rows, scope } = record;
+    const current = new Set(items),
+      added = [];
+    for (const [item, sub] of rows)
+      if (!current.has(item)) {
+        sub.stop();
+        rows.delete(item);
+        for (const k of dirty.keys())
+          if (k.startsWith('itemFields:' + item.itemKey + ':')) dirty.delete(k);
+      }
+    scope.run(() =>
+      items.forEach((item) => {
+        if (!rows.has(item)) {
+          attach(record, item);
+          added.push(item);
+        }
+      }),
+    );
+    mark('page' + page, () => ({
+      type: 'pageOrder',
+      page,
+      order: items.map((i) => i.itemKey),
+      items: added.map(row),
+    }));
+  }
   watch(
     () => Array.from(p.pages.entries()),
     (entries) => {
+      for (const [page, record] of scopes)
+        if (!p.pages.has(page)) {
+          record.scope.stop();
+          scopes.delete(page);
+          structural.delete(page);
+          mark('page' + page, () => ({ type: 'removePage', page }));
+        }
       for (const [page, items] of entries) {
         const prior = scopes.get(page);
         if (prior?.items === items) continue;
         prior?.scope.stop();
+        structural.delete(page);
         p.scope.run(() => {
-          const scope = effectScope();
-          scopes.set(page, { scope, items });
+          const scope = effectScope(),
+            record = { page, items, scope, rows: new Map() };
+          scopes.set(page, record);
           scope.run(() => {
-            for (const item of items) {
-              item.itemKey = String(p.id) + '-' + ++p.itemSeq;
-              track(item, 'itemFields', item.itemKey, false, scope);
-            }
+            for (const item of items) attach(record, item);
+            watch(
+              () => items.slice(),
+              () => {
+                structural.set(page, () => reconcile(page, record));
+                mark();
+              },
+            );
           });
         });
         mark('page' + page, () => ({
           type: prior ? 'replacePage' : 'appendPage',
           page,
-          items: items.map((item, i) => {
-            const copy = snapshot(item, 'page.items[' + i + ']');
-            delete copy.context;
-            return copy;
-          }),
+          items: items.map(row),
         }));
       }
     },

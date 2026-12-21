@@ -28,7 +28,10 @@ export async function changeFavorite(
       value: String(i),
     }));
   if (page.favorite) categories.push({ title: '取消收藏', value: 'favdel' });
-  const choice = await ui.select('选择收藏夹', categories);
+  const choice = await ui.select({
+    title: '选择收藏夹',
+    options: categories.map(({ title, value }) => ({ label: title, value })),
+  });
   if (choice === null || choice === current) return;
   const remove = choice === 'favdel';
   if (remove ? !page.favorite : !/^[0-9]$/.test(choice))
