@@ -41,7 +41,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1244221651;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1924995172;
 
 // Section: executor
 
@@ -301,15 +301,15 @@ fn wire__crate__api__simple__greet_impl(
         },
     )
 }
-fn wire__crate__api__js_runtime__image_step_impl(
+fn wire__crate__api__js_runtime__image_command_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "image_step",
+            debug_name: "image_command",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -327,12 +327,16 @@ fn wire__crate__api__js_runtime__image_step_impl(
                 <RustOpaqueMoi<InstallationSession>>::sse_decode(&mut deserializer);
             let api_request = <String>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::errors::ParseError>((move || {
-                    let output_ok =
-                        crate::api::js_runtime::image_step(api_installation, api_request)?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::errors::ParseError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::js_runtime::image_command(api_installation, api_request)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1087,6 +1091,46 @@ fn wire__crate__api__js_runtime__subscribe_js_runtime_impl(
                         crate::api::js_runtime::subscribe_js_runtime(api_runtime, api_sink)?;
                     std::result::Result::Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__crate__api__js_runtime__thumbnail_bytes_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "thumbnail_bytes",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_installation =
+                <RustOpaqueMoi<InstallationSession>>::sse_decode(&mut deserializer);
+            let api_lease = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::errors::ParseError>(
+                    (move || async move {
+                        let output_ok =
+                            crate::api::js_runtime::thumbnail_bytes(api_installation, api_lease)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -2443,7 +2487,7 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__js_runtime__image_step_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__js_runtime__image_command_impl(port, ptr, rust_vec_len, data_len),
         9 => {
             wire__crate__api__dictionary__import_dictionary_impl(port, ptr, rust_vec_len, data_len)
         }
@@ -2496,6 +2540,7 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
+        27 => wire__crate__api__js_runtime__thumbnail_bytes_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }

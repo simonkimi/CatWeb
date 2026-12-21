@@ -73,6 +73,8 @@ let benchmark = false;
 let site,
   building,
   instance = 0;
+const initializing = new Map();
+const owner = () => building ?? initializing.get(scope()[0]);
 const self = Symbol('self');
 function registerPage(id, setup) {
   const kind = id.split('.').at(-2);
@@ -83,7 +85,7 @@ function registerPage(id, setup) {
   return ref;
 }
 function define(config) {
-  const p = building;
+  const p = owner();
   if (!p || p.provider) throw new Error('页面只能在 setup 中定义一次');
   p.provider = config;
   const { main, source } = sources(p, load);
@@ -109,7 +111,12 @@ function define(config) {
 }
 globalThis.__catweb = Object.freeze({
   registerPage,
-  defineParams: () => ({ value: building.params }),
+  crypto: globalThis.$crypto,
+  bytes: globalThis.$bytes,
+  defineImageTransform(id) {
+    return Object.freeze({ id });
+  },
+  defineParams: () => ({ value: owner().params }),
   defineMeta: (m) => Object.freeze(m),
   defineSite: (s) => {
     site = s;
@@ -128,7 +135,7 @@ globalThis.__catweb = Object.freeze({
   watch: (getter, fn, options) =>
     watch(getter, (...args) => within('watch', () => fn(...args)), options),
   useAction(action) {
-    (building.provider.actions ??= []).push({ ...action, run: action.onTap });
+    (owner().provider.actions ??= []).push({ ...action, run: action.onTap });
   },
   http,
   html,
@@ -156,12 +163,30 @@ function lifecycle(p, event) {
   emit('navigation', {
     action: event,
     pageId: p.definition.id,
+    ...(p.ref.kind === 'reader' && event === 'load'
+      ? {
+          offlineSource: {
+            readerId: p.definition.id,
+            params: p.params,
+            query: p.query,
+          },
+        }
+      : {}),
     instanceId: p.id,
     kind: p.ref.kind,
   });
   for (const fn of p.handlers[event] ?? []) callback(p, event, fn);
 }
+function cancelSetup() {
+  for (const p of initializing.values()) {
+    if (p.background || stack.includes(p)) continue;
+    initializing.delete(p.id);
+    p.alive = false;
+    release(p);
+  }
+}
 function dispose(resume = true) {
+  cancelSetup();
   const p = stack.pop();
   if (!p) return;
   p.alive = false;
@@ -169,7 +194,8 @@ function dispose(resume = true) {
   release(p);
   if (resume) lifecycle(stack.at(-1), 'show');
 }
-function open(nav, query = {}, position = null, imported) {
+function open(nav, query = {}, position = null, imported, background = false) {
+  if (!background) cancelSetup();
   const ref = nav.page === self ? stack.at(-1).ref : nav.page;
   const definition = definitions.get(ref);
   if (!definition) throw new Error('无效页面引用');
@@ -183,6 +209,7 @@ function open(nav, query = {}, position = null, imported) {
     query: snapshot(query, 'query'),
     scope: effectScope(true),
     alive: true,
+    background,
     visible: false,
     page: localOnly(
       reactive(snapshot('initial' in nav ? nav.initial : {}, 'initial')),
@@ -209,28 +236,56 @@ function open(nav, query = {}, position = null, imported) {
   activate(p.id);
   scope(p.id, 0);
   building = p;
+  initializing.set(p.id, p);
   try {
     p.scope.run(() => {
       const started = clock();
-      definition.setup();
+      const setup = definition.setup();
+      if (background) {
+        p.ready = Promise.resolve(setup).finally(() =>
+          initializing.delete(p.id),
+        );
+        return;
+      }
+      if (setup?.then) {
+        p.ready = setup
+          .then(() => {
+            if (p.alive) p.scope.run(() => mount(p, imported, position));
+          })
+          .catch((e) => {
+            if (p.alive) {
+              p.alive = false;
+              diagnostic(p, e, 'setup');
+              release(p);
+            }
+          })
+          .finally(() => initializing.delete(p.id));
+        return;
+      }
+      initializing.delete(p.id);
       if (benchmark) emit('setupTime', { setupUs: clock() - started });
-      if (p.provider.actions?.length)
-        p.config.actions = p.provider.actions.map(({ title, position }) => ({
-          title: title ?? '',
-          position: position ?? 'primary',
-        }));
-      if (p.provider.events?.submit) p.config.submit = true;
-      if (p.provider.target?.read || definitions.has(p.provider.target))
-        p.config.readable = true;
-      observe(p);
+      mount(p, imported, position);
     });
   } catch (e) {
+    initializing.delete(p.id);
     p.alive = false;
     release(p);
     throw e;
   } finally {
     building = null;
   }
+  return p;
+}
+function mount(p, imported, position) {
+  if (p.provider.actions?.length)
+    p.config.actions = p.provider.actions.map(({ title, position }) => ({
+      title: title ?? '',
+      position: position ?? 'primary',
+    }));
+  if (p.provider.events?.submit) p.config.submit = true;
+  if (p.provider.target?.read || definitions.has(p.provider.target))
+    p.config.readable = true;
+  observe(p);
   if (stack.at(-1)?.visible) lifecycle(stack.at(-1), 'hide');
   stack.push(p);
   lifecycle(p, 'load');
@@ -458,7 +513,8 @@ async function load(
         src.loading = [...p.running.keys()].some((k) =>
           kind === 'main' ? k.startsWith('main') : k === kind,
         );
-      if (follow) load(p, kind, provider, page + dir, src, null, dir);
+      if (follow && !p.background)
+        load(p, kind, provider, page + dir, src, null, dir);
     }
     scope(...before);
   }
@@ -481,7 +537,7 @@ function navigate(p, target, item, position = null) {
   const imported = nav.passPages ? unpackPages(packPages(p.pages)) : undefined;
   const child = open(
     nav,
-    imported ? p.query : {},
+    p.ref.kind === 'list' && nav.page?.kind === 'reader' ? p.query : {},
     nav.passPages ? items(p).indexOf(item) : position,
     imported,
   );
@@ -508,6 +564,66 @@ function select(p, index) {
   if (!item.image && p.provider.image)
     load(p, 'image:' + item.itemKey, p.provider.image, 1, null, item);
 }
+// Collection runs in a dedicated worker. No view is mounted and no UI diffs are observed.
+async function collect(c) {
+  const ref = references.get(c.readerId);
+  if (ref?.kind !== 'reader') throw Error('unknown Reader');
+  const p = open({ page: ref, params: c.params }, c.query, null, null, true);
+  try {
+    await p.ready;
+    emit('offlineHook', { name: 'load' });
+    for (const fn of p.handlers.load ?? []) await fn();
+    for (const [kind, s] of p.sources)
+      if (kind !== 'main' && s.immediate) s.src.load();
+    const provider = p.provider.list;
+    const choices = {
+      image: ['image', 'largerImage', 'rawImage'],
+      largerImage: ['largerImage', 'image', 'rawImage'],
+      rawImage: ['rawImage', 'largerImage', 'image'],
+    }[c.quality];
+    if (!choices) throw Error('unknown quality');
+    let page = 1;
+    do {
+      if (page > 10000) throw Error('offline page limit');
+      await load(p, 'main', provider, page);
+      if (!p.pages.has(page)) throw Error(p.status.main);
+      for (const item of p.pages.get(page)) {
+        if (p.provider.image && !item.image) {
+          const kind = 'image:' + page;
+          await load(p, kind, p.provider.image, 1, null, item);
+          if (p.status[kind] !== 'ready') throw Error(p.status[kind]);
+        }
+        const quality = choices.find((k) =>
+          typeof item[k] === 'string' ? item[k] : item[k]?.url,
+        );
+        if (!quality) throw Error('no available image on page ' + page);
+        const data =
+          typeof item[quality] === 'string'
+            ? { url: item[quality] }
+            : item[quality];
+        const image = { ...data, quality };
+        if (p.provider.transform)
+          image.transform = {
+            id: p.provider.transform.id,
+            context: item.context ?? {},
+          };
+        emit('offlineItem', { image: snapshot(image, 'image') });
+      }
+      if (p.repeated) throw Error('pagination did not advance');
+      page++;
+    } while (p.config.hasNext);
+  } finally {
+    try {
+      for (const fn of p.handlers.dispose ?? []) await fn();
+    } finally {
+      p.alive = false;
+      release(p);
+      emit('offlineHook', { name: 'dispose' });
+    }
+  }
+  emit('manifestReady');
+}
+
 export default function dispatch(raw) {
   const c = JSON.parse(raw),
     p = stack.at(-1);
@@ -551,6 +667,9 @@ export default function dispatch(raw) {
           loggedIn: globalThis.__loggedIn ?? false,
         });
         return;
+      case 'collect':
+        collect(c).catch((e) => emit('offlineError', { message: String(e) }));
+        return;
       case 'openEntry': {
         const entry = site.entries[c.index ?? 0];
         if (entry) {
@@ -569,6 +688,7 @@ export default function dispatch(raw) {
         control(c);
         return;
       case 'shutdown':
+        cancelSetup();
         while (stack.length) dispose(false);
         return;
     }

@@ -16,6 +16,7 @@
     "verify": "node tools/verify.mjs",
     "watch": "node tools/cli.mjs watch",
     "format": "prettier --write \"**/*.ts\"",
+    "verify:phase6": "node tools/phase5.mjs --phase6",
     "verify:phase5": "node tools/phase5.mjs",
     "verify:phase4": "node tools/phase4.mjs"
   },

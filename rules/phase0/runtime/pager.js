@@ -87,6 +87,7 @@ export function commitPage(p, provider, page, rows, info, url, dir) {
       const key = JSON.stringify(next);
       if (!p.visited.has(key) || p.visited.get(key) === page + d)
         links[d] = next;
+      else if (d > 0 && p.background) p.repeated = true;
     }
   }
   p.links.set(page, links);

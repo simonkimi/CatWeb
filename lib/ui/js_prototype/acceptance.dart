@@ -1,4 +1,5 @@
 // Shared live desktop and Widget-test driver. All business mutations go through the rule.
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -16,6 +17,9 @@ import 'http_replay.dart';
 import 'network_checks.dart';
 import 'front_checks.dart';
 import 'demo.dart';
+import 'phase6_checks.dart';
+import 'offline_panel.dart';
+import 'restart_check.dart';
 part 'benchmark.dart';
 
 void require(bool ok, String detail) {
@@ -92,20 +96,23 @@ class Replay {
     final url = '${c.origin}/$path/$file.png';
     final element = lookup('$type-$url');
     final img = tree(element).map((e) => e.widget).whereType<Image>().single;
-    require(
-      identical(
-        (img.image as MemoryImage).bytes,
-        c.images[c.downloads == null ? url : jsonEncode(url)],
-      ),
-      'wrong $file',
-    );
+    final provider = img.image;
+    final bytes = provider is FileImage
+        ? provider.file.readAsBytesSync()
+        : (provider as MemoryImage).bytes;
+    if (c.downloads == null) {
+      require(identical(bytes, c.images[url]), 'wrong $file');
+    }
+    if (c.downloads != null) {
+      require((provider is FileImage) == (type == 'image'), 'wrong transport');
+    }
     if (c.downloads != null) {
       c.events.add({
         'type': 'picture',
-        'sha256': sha256.convert((img.image as MemoryImage).bytes).toString(),
+        'sha256': sha256.convert(bytes).toString(),
         'actionId': c.lastAction,
         'url': url,
-        'bytes': (img.image as MemoryImage).bytes.length,
+        'bytes': bytes.length,
       });
     }
   }
@@ -485,6 +492,8 @@ Future<void> runDesktop(
   String images,
   String parsers,
   String full,
+  String safe,
+  String jm,
 ) async {
   WidgetsFlutterBinding.ensureInitialized();
   final dir = await Directory.systemTemp.createTemp('catweb-phase2-');
@@ -492,12 +501,36 @@ Future<void> runDesktop(
   try {
     require(kProfileMode, 'requires Profile');
     await RustLib.init();
-    int pointer = 1;
-    Future<void> frame() async {
-      WidgetsBinding.instance.scheduleFrame();
-      await WidgetsBinding.instance.endOfFrame.timeout(
-        const Duration(seconds: 45),
+    final restart = Platform.environment['CATWEB_RESTART'];
+    if (restart != null) {
+      final folder = restart == 'start' ? dir : Directory(restart);
+      final result = await restartCheck(
+        sdk,
+        jm,
+        images,
+        folder,
+        restart != 'start',
       );
+      stdout.writeln('RESTART_RESULT=${jsonEncode(result)}');
+      await stdout.flush();
+      exit(0);
+    }
+    int pointer = 1;
+    int frameRetries = 0;
+    Future<void> frame() async {
+      final binding = WidgetsBinding.instance;
+      binding.scheduleFrame();
+      // macOS may drop a pending vsync while the test window changes visibility.
+      // Re-request the same frame. Only a real post-frame callback completes it.
+      final retry = Timer.periodic(const Duration(milliseconds: 250), (_) {
+        frameRetries++;
+        binding.scheduleWarmUpFrame();
+      });
+      try {
+        await binding.endOfFrame.timeout(const Duration(seconds: 45));
+      } finally {
+        retry.cancel();
+      }
     }
 
     Future<void> tap(Offset p) async {
@@ -520,6 +553,56 @@ Future<void> runDesktop(
     }
     final http = Platform.environment['CATWEB_HTTP'] == '1';
     for (int round = 0; round <= (http ? 5 : 3); round++) {
+      if (Platform.environment['CATWEB_PHASE6'] == '1') {
+        await phase6Checks(
+          sdk,
+          full,
+          safe,
+          jm,
+          fixtures,
+          images,
+          File('${dir.path}/$round-offline.jsonl'),
+          display: (site, path) async {
+            final key = GlobalKey();
+            final decoded = Completer<void>();
+            runApp(
+              RepaintBoundary(
+                key: key,
+                child: MaterialApp(
+                  home: Scaffold(
+                    appBar: AppBar(title: Text('$site · 离线阅读')),
+                    body: Center(
+                      child: OfflinePicture(
+                        path,
+                        onDecoded: () {
+                          if (!decoded.isCompleted) decoded.complete();
+                        },
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await decoded.future.timeout(const Duration(seconds: 15));
+            await frame();
+            if (round == 1) {
+              final image =
+                  await (key.currentContext!.findRenderObject()
+                          as RenderRepaintBoundary)
+                      .toImage();
+              final png = await image.toByteData(
+                format: ui.ImageByteFormat.png,
+              );
+              image.dispose();
+              await File('${dir.path}/offline-$site.png')
+                  .writeAsBytes(png!.buffer.asUint8List());
+            }
+            runApp(const SizedBox.shrink());
+            await frame();
+            await FileImage(File(path)).evict();
+          },
+        );
+      }
       if (Platform.environment['CATWEB_FRONT'] == '1') {
         final demo = await DemoSession.open(sdk, full, fixtures, images);
         try {
@@ -648,6 +731,8 @@ Future<void> runDesktop(
         }
       }
     }
+    await File('${dir.path}/frame-retries.json')
+        .writeAsString(jsonEncode({'retries': frameRetries}));
     stdout.writeln('PHASE2_OK');
     await stdout.flush();
     exit(0);

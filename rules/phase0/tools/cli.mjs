@@ -1,4 +1,5 @@
-const exportsForHost=['registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','defineMirror','json','storage','crypto','bytes','cookies','ui','dict','loggedIn','useAction','ref','reactive','computed','watch','getSettings'];
+import {transformEntries} from './transforms.mjs';
+const exportsForHost=['defineImageTransform','registerPage','defineParams','defineList','defineGallery','defineReader','defineSite','defineMeta','self','Node','html','xml','http','defineMirror','json','storage','crypto','bytes','cookies','ui','dict','loggedIn','useAction','ref','reactive','computed','watch','getSettings'];
 import ts from 'typescript';
 import MagicString from 'magic-string';
 import * as esbuild from 'esbuild';
@@ -66,13 +67,14 @@ export function pageInfo(source) {
     if (!expr || !ts.isCallExpression(expr) || expr.expression.getText(source) !== imported(source, 'defineParams') || expr.typeArguments?.length !== 1) fail(paramProperty, source, 'params 必须显式来自 defineParams<T>()');
     params = expr.typeArguments[0].getText(source);
   }
+  let asynchronous=false;
   function checkAwait(n) {
     if (ts.isFunctionLike(n)) return;
-    if (ts.isAwaitExpression(n) || (ts.isForOfStatement(n) && n.awaitModifier)) fail(n, source, '页面顶层 await 暂不支持；移到 on(load) 或异步 load');
+    if (ts.isAwaitExpression(n) || (ts.isForOfStatement(n) && n.awaitModifier)) {if(kind!=='reader')fail(n,source,'仅 Reader 支持顶层 await');asynchronous=true;}
     ts.forEachChild(n, checkAwait);
   }
   checkAwait(source);
-  return { kind, params, exported };
+  return { kind, params, exported, asynchronous };
 }
 export function staticValue(node, source) {
   if (!node) fail(source, source, '缺少静态声明');
@@ -210,7 +212,7 @@ export const pagePlugin = {
         }
       }
       const imports = importNodes.map(s => s.getText(source)).join('\n');
-      body.prepend(`${imports}\nimport { registerPage as __register } from 'catweb';\nexport default __register(${JSON.stringify(path.relative(root, file))}, () => {\n`);
+      body.prepend(`${imports}\nimport { registerPage as __register } from 'catweb';\nexport default __register(${JSON.stringify(path.relative(root, file))}, ${info.asynchronous?'async ':''}() => {\n`);
       body.append(`\nreturn ${defaultName};\n});`);
       const map = body.generateMap({ source: file, includeContent: true, hires: true });
       return { contents: body.toString() + '\n//# sourceMappingURL=' + map.toUrl(), loader: 'ts' };
@@ -224,6 +226,7 @@ export const pagePlugin = {
 export async function bundle(site, output = `dist/${site}`, acceptance=false) {
   const file = path.join(root, 'sites', site, 'site.ts');
   const { meta,bootstrap } = siteInfo(parse(file, await fs.readFile(file, 'utf8')));
+  const transforms=await transformEntries(root,await walk(path.dirname(file)));
   // 单行 JSON 注释，防止静态字符串包含换行或 */ 提前结束文件头。
   const header = '// ==CatWeb==\n// ' + JSON.stringify(meta).replaceAll('\u2028', '\\u2028').replaceAll('\u2029', '\\u2029') + '\n// ==/CatWeb==';
   return esbuild.build({ absWorkingDir: root, entryPoints: [file], bundle: true,
@@ -236,7 +239,7 @@ export async function bundle(site, output = `dist/${site}`, acceptance=false) {
         resolveDir:root,loader:'js'
       }));
     }}] : []),pagePlugin],
-    banner: { js: header+'\n// bootstrap '+JSON.stringify(bootstrap) }, write: true,
+    banner: { js: header+'\n// bootstrap '+JSON.stringify(bootstrap)+'\n// transforms '+JSON.stringify(transforms) }, write: true,
   }).then(async result => {
     await fs.writeFile(path.join(root, `${output}.meta.js`), header + '\n');
     return result;

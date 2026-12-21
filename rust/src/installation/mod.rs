@@ -1,4 +1,6 @@
+mod media;
 mod network;
+mod offline;
 mod route;
 mod store;
 use reqwest::Url;
@@ -26,7 +28,12 @@ pub(crate) struct Session {
     store: Mutex<Store>,
     client: reqwest::Client,
     preferred: Mutex<HashMap<String, usize>>,
-    images: Mutex<HashMap<u64, Route>>,
+    images: Mutex<media::Repository>,
+    root: std::path::PathBuf,
+    offline: offline::Manager,
+    transforms: Mutex<HashMap<String, String>>,
+    transform_worker: Mutex<Arc<crate::parser::image_transform::TransformRuntime>>,
+    cpu: Arc<tokio::sync::Semaphore>,
     serial: AtomicU64,
     cache: Mutex<network::Cache>,
 }
@@ -53,6 +60,15 @@ impl Session {
             store: Mutex::new(db),
             client,
             preferred: Mutex::default(),
+            root: std::path::Path::new(&dir).join(id.to_string()),
+            offline: offline::Manager::new(
+                std::path::Path::new(&dir)
+                    .join("js-offline")
+                    .join(id.to_string()),
+            )?,
+            transforms: Mutex::default(),
+            transform_worker: Default::default(),
+            cpu: Arc::new(tokio::sync::Semaphore::new(2)),
             images: Mutex::default(),
             serial: AtomicU64::new(1),
             cache: Mutex::default(),
@@ -95,36 +111,8 @@ impl Session {
         }
         Ok(json!(store.matching(&u, true)?))
     }
-    pub(crate) fn image(&self, q: Value) -> Result<Value, String> {
-        let mut images = self.images.lock().unwrap();
-        let (id, route) = if let Some(id) = q["task"].as_u64() {
-            let mut route = images.remove(&id).ok_or("invalid image task")?;
-            if q["cancel"] == true {
-                return Ok(Value::Null);
-            }
-            let cookies =
-                serde_json::from_value::<Vec<String>>(q["cookies"].clone()).unwrap_or_default();
-            if !route.advance(
-                self,
-                q["status"].as_u64().ok_or("status")? as u16,
-                q["location"].as_str(),
-                &cookies,
-            )? {
-                return Ok(Value::Null);
-            }
-            (id, route)
-        } else {
-            (
-                self.serial.fetch_add(1, Ordering::Relaxed),
-                Route::new(self, &q)?,
-            )
-        };
-        let result = json!({"task":id,"url":route.url.as_str(),"headers":route.prepare(self)?});
-        images.insert(id, route);
-        Ok(result)
-    }
     pub(crate) fn stats(&self) -> Value {
-        let images = self.images.lock().unwrap().len();
+        let images = self.images.lock().unwrap().running();
         self.cache.lock().unwrap().stats(images)
     }
     pub(crate) async fn run(

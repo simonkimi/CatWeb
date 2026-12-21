@@ -1,6 +1,6 @@
 //! Rules describe rectangles only. Neither compressed data nor pixels enter Boa.
 use super::{page_tools, processor_tools::MAX_BYTES};
-use boa_engine::{Context, JsValue, Source, js_string, property::Attribute};
+use boa_engine::{Context, JsValue, Source, js_string};
 use image::{
     ImageDecoder, ImageEncoder, ImageFormat, Limits,
     codecs::{
@@ -23,27 +23,92 @@ struct Block {
     dy: u32,
 }
 
+type Reply = std::sync::mpsc::Sender<std::result::Result<Vec<Block>, String>>;
+type Job = (String, serde_json::Value, u32, u32, Reply);
+/// Each installation serializes pure plans. Pixel buffers stay on the bounded CPU pool.
+#[derive(Default)]
+pub(crate) struct TransformRuntime {
+    sender: std::sync::Mutex<Option<std::sync::mpsc::Sender<Job>>>,
+}
+impl TransformRuntime {
+    fn calculate(
+        &self,
+        source: &str,
+        info: serde_json::Value,
+        w: u32,
+        h: u32,
+    ) -> Result<Vec<Block>> {
+        let mut queue = self.sender.lock().unwrap();
+        if queue.is_none() {
+            let (tx, rx) = std::sync::mpsc::channel::<Job>();
+            std::thread::Builder::new()
+                .name("catweb-transform".into())
+                .stack_size(16 << 20)
+                .spawn(move || {
+                    let mut context = Context::default();
+                    let mut programs = std::collections::HashMap::new();
+                    for (script, input, width, height, reply) in rx {
+                        let result =
+                            compute(&mut context, &mut programs, &script, input, width, height);
+                        let _ = reply.send(result.map_err(|e| e.to_string()));
+                    }
+                })?;
+            *queue = Some(tx);
+        }
+        let (reply, rx) = std::sync::mpsc::channel();
+        queue
+            .as_ref()
+            .unwrap()
+            .send((source.to_owned(), info, w, h, reply))
+            .map_err(|_| "transform worker stopped")?;
+        drop(queue);
+        Ok(rx.recv()??)
+    }
+}
 fn plan(source: &str, info: serde_json::Value, w: u32, h: u32) -> Result<Vec<Block>> {
-    let mut ctx = Context::default();
-    ctx.runtime_limits_mut().set_loop_iteration_limit(1_000_000);
-    ctx.runtime_limits_mut().set_recursion_limit(128);
-    page_tools::install_crypto(&mut ctx)?;
-    let image = JsValue::from_json(&info, &mut ctx)?;
-    ctx.register_global_property(js_string!("$image"), image, Attribute::empty())?;
-    let body = format!(
-        r#"
-        (function freeze(obj) {{
+    compute(
+        &mut Context::default(),
+        &mut Default::default(),
+        source,
+        info,
+        w,
+        h,
+    )
+}
+fn compute(
+    mut ctx: &mut Context,
+    programs: &mut std::collections::HashMap<String, JsValue>,
+    source: &str,
+    info: serde_json::Value,
+    w: u32,
+    h: u32,
+) -> Result<Vec<Block>> {
+    if programs.is_empty() {
+        ctx.runtime_limits_mut().set_loop_iteration_limit(1_000_000);
+        ctx.runtime_limits_mut().set_recursion_limit(128);
+        ctx.runtime_limits_mut().set_stack_size_limit(10240);
+        page_tools::install_crypto(ctx)?;
+    }
+    let image = JsValue::from_json(&info, ctx)?;
+    if !programs.contains_key(source) {
+        let body = format!(
+            r#"(function($image) {{
+          "use strict";
+          (function freeze(obj) {{
             if (obj && typeof obj === 'object') {{
                 Object.values(obj).forEach(freeze);
                 Object.freeze(obj);
             }}
-        }})($image);
-        (function(){{"use strict";
-        {source}
-        }})()
-    "#
-    );
-    let result = ctx.eval(Source::from_bytes(&body))?;
+          }})($image);
+          {source}
+        }})"#
+        );
+        programs.insert(source.to_owned(), ctx.eval(Source::from_bytes(&body))?);
+    }
+    let result = programs[source]
+        .as_callable()
+        .ok_or("invalid transform")?
+        .call(&JsValue::undefined(), &[image], ctx)?;
     if result.is_null() {
         return Ok(vec![]);
     }
@@ -102,7 +167,7 @@ struct Output(Vec<u8>);
 impl Write for Output {
     fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
         if buf.len() > MAX_BYTES - self.0.len() {
-            return Err(std::io::Error::other("PNG exceeds 64 MiB"));
+            return Err(std::io::Error::other("encoded image exceeds 64 MiB"));
         }
         self.0.write(buf)
     }
@@ -117,6 +182,27 @@ pub(crate) fn run(
     url: &str,
     variant: &str,
     context_json: &str,
+) -> Result<Option<Vec<u8>>> {
+    run_inner(source, bytes, url, variant, context_json, None)
+}
+
+pub(crate) fn restore(
+    runtime: &TransformRuntime,
+    source: &str,
+    bytes: &[u8],
+    url: &str,
+    variant: &str,
+    context_json: &str,
+) -> Result<Option<Vec<u8>>> {
+    run_inner(source, bytes, url, variant, context_json, Some(runtime))
+}
+fn run_inner(
+    source: &str,
+    bytes: &[u8],
+    url: &str,
+    variant: &str,
+    context_json: &str,
+    runtime: Option<&TransformRuntime>,
 ) -> Result<Option<Vec<u8>>> {
     if bytes.len() > MAX_BYTES {
         return Err("image exceeds 64 MiB".into());
@@ -153,9 +239,14 @@ pub(crate) fn run(
         return Err("decoded image outside 1 byte..64 MiB".into());
     }
     let context: serde_json::Map<String, serde_json::Value> = serde_json::from_str(context_json)?;
-    let blocks = plan(
+    let same_format = runtime.is_some();
+    let calculate = |src: &str, data, w, h| match runtime {
+        Some(r) => r.calculate(src, data, w, h),
+        None => plan(src, data, w, h),
+    };
+    let blocks = calculate(
         source,
-        serde_json::json!({ "width":width, "height":height,"format":format, "url":url, "variant":variant, "context":context }),
+        serde_json::json!({ "width":width, "height":height,"format":format, "url":url, "quality":variant,"variant":variant, "context":context }),
         width,
         height,
     )?;
@@ -177,8 +268,24 @@ pub(crate) fn run(
     }
     drop(pixels);
     let mut png = Output(Vec::new());
-    PngEncoder::new_with_quality(&mut png, CompressionType::Fast, FilterType::Adaptive)
-        .write_image(&out, width, height, color.into())?;
+    if same_format && format == "jpeg" {
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut png, 100).write_image(
+            &out,
+            width,
+            height,
+            color.into(),
+        )?;
+    } else if same_format && format == "webp" {
+        image::codecs::webp::WebPEncoder::new_lossless(&mut png).write_image(
+            &out,
+            width,
+            height,
+            color.into(),
+        )?;
+    } else {
+        PngEncoder::new_with_quality(&mut png, CompressionType::Fast, FilterType::Adaptive)
+            .write_image(&out, width, height, color.into())?;
+    }
     Ok(Some(png.0))
 }
 
@@ -275,5 +382,51 @@ mod tests {
             assert!(run(source, &input, "", "reader", "{}").is_err(), "{source}");
         }
         assert!(run("return null", b"broken", "", "reader", "{}").is_err());
+    }
+}
+
+#[cfg(test)]
+mod same_format_tests {
+    use super::*;
+    #[test]
+    fn codecs_and_uneven_bands() {
+        let runtime = TransformRuntime::default();
+        for fmt in [ImageFormat::Jpeg, ImageFormat::Png, ImageFormat::WebP] {
+            let src = image::RgbImage::from_fn(173, 211, |x, y| {
+                image::Rgb([x as u8, y as u8, ((x + y) / 2) as u8])
+            });
+            let mut file = Cursor::new(Vec::new());
+            src.write_to(&mut file, fmt).unwrap();
+            let raw = file.into_inner();
+            let decoded = image::load_from_memory(&raw).unwrap().to_rgb8();
+            let out=restore(&runtime,"return [{sx:0,sy:100,width:173,height:111,dx:0,dy:0},{sx:0,sy:0,width:173,height:100,dx:0,dy:111}]",&raw,"url","image","{}").unwrap().unwrap();
+            assert_eq!(image::guess_format(&out).unwrap(), fmt);
+            let actual = image::load_from_memory(&out).unwrap().to_rgb8();
+            assert_eq!(actual.dimensions(), decoded.dimensions());
+            let mut sum = 0.0;
+            for (x, y, pixel) in actual.enumerate_pixels() {
+                let original = decoded.get_pixel(x, (y + 100) % 211);
+                for (v, t) in pixel.0.iter().zip(original.0) {
+                    sum += (*v as f64 - t as f64).powi(2);
+                }
+            }
+            let mse = sum / actual.len() as f64;
+            if fmt == ImageFormat::Jpeg {
+                let psnr = 10.0 * (255.0 * 255.0 / mse).log10();
+                println!(
+                    "JPEG100 input={} output={} mse={mse} psnr={psnr}",
+                    raw.len(),
+                    out.len()
+                );
+                assert!(psnr > 35.);
+            } else {
+                assert_eq!(sum, 0.);
+            }
+            assert!(
+                restore(&runtime, "return null", &raw, "url", "image", "{}")
+                    .unwrap()
+                    .is_none()
+            );
+        }
     }
 }

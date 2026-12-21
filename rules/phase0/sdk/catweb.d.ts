@@ -438,13 +438,26 @@ export function defineReader<
     url(item: I): string;
     parse(response: Document): Partial<ListItem>;
   };
-  transform?: (image: {
-    url: string;
-    width: number;
-    height: number;
-    context: NonNullable<I['context']>;
-  }) => Rect[] | null;
+  transform?: ImageTransformer<NonNullable<I['context']>>;
 }): PageInstance<P, I, 'reader'>;
+
+declare const transformBrand: unique symbol;
+export interface ImageTransformer<C> {
+  readonly id: string;
+  readonly [transformBrand]: (context: C) => void;
+}
+export interface TransformInput<C> {
+  readonly width: number;
+  readonly height: number;
+  readonly url: string;
+  readonly format: string;
+  readonly quality: 'image' | 'largerImage' | 'rawImage';
+  readonly context: Readonly<C>;
+}
+export function defineImageTransform<C>(
+  id: string,
+  calculate: (input: TransformInput<C>) => Rect[] | null,
+): ImageTransformer<C>;
 
 export interface Rect {
   sx: number;

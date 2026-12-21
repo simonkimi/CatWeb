@@ -10,6 +10,39 @@ class _Reader extends StatefulWidget {
 
 class _ReaderState extends State<_Reader> {
   bool controls = true;
+  final neighbors = <String, ImageLease>{};
+
+  @override
+  void initState() {
+    super.initState();
+    preload();
+  }
+
+  // Only known addresses. Never invoke the Reader image provider here.
+  void preload() {
+    final service = c.downloads;
+    if (service == null || service.closed) return;
+    final wanted = <String>{};
+    for (final i in [index - 1, index + 1]) {
+      if (i < 0 || i >= p.items.length) continue;
+      final row = p.items[i];
+      if (p.suppliedImage[row] != true || row[quality(row)] == null) {
+        continue;
+      }
+      final data = descriptor(row);
+      final key = jsonEncode(data);
+      wanted.add(key);
+      neighbors.putIfAbsent(key, () {
+        final lease = service.acquire(data, large: true, priority: 2);
+        c.track(lease);
+        return lease;
+      });
+    }
+    for (final key in neighbors.keys.toSet().difference(wanted)) {
+      unawaited(neighbors.remove(key)!.release());
+    }
+  }
+
   final transform = TransformationController();
   late final scroll = ScrollController(initialScrollOffset: 0);
   JsRuntimeClient get c => widget.page.c;
@@ -29,6 +62,9 @@ class _ReaderState extends State<_Reader> {
 
   @override
   void dispose() {
+    for (final l in neighbors.values) {
+      unawaited(l.release());
+    }
     scroll.dispose();
     transform.dispose();
     super.dispose();
@@ -37,6 +73,7 @@ class _ReaderState extends State<_Reader> {
   @override
   void didUpdateWidget(_Reader old) {
     super.didUpdateWidget(old);
+    preload();
     if (old.index != index && mode != 'ttb') {
       transform.value = Matrix4.identity();
     }
@@ -45,6 +82,14 @@ class _ReaderState extends State<_Reader> {
   String quality(RecordData row) {
     final requested = c.display['quality'] ?? 'image';
     return row[requested] != null ? requested : 'image';
+  }
+
+  RecordData descriptor(RecordData item) {
+    final key = quality(item), data = item[key];
+    return {
+      if (data is String) 'url': data else ...data as RecordData,
+      'quality': key,
+    };
   }
 
   Widget image(int i) {
@@ -61,7 +106,8 @@ class _ReaderState extends State<_Reader> {
       child: KeyedSubtree(
         key: ValueKey('image-${url is Map ? url["url"] : url}'),
         child: widget.page.picture(
-          url,
+          descriptor(item),
+          large: true,
           height: height,
           fit: switch (c.display['fit'] ?? p.config['fit']) {
             'width' => BoxFit.fitWidth,
@@ -159,7 +205,7 @@ class _ReaderState extends State<_Reader> {
                   icon: const Icon(Icons.refresh),
                   onPressed: item[quality(item)] == null
                       ? null
-                      : () => c.picture(item[quality(item)], refresh: true),
+                      : () => c.refreshImage(descriptor(item)),
                 ),
                 IconButton(
                   icon: const Icon(Icons.info_outline),

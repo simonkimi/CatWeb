@@ -11,9 +11,8 @@ Future<void> frontChecks(
   String site,
   String fixtures,
   String images,
-  File output, {
-  HttpClient Function()? httpClient,
-}) async {
+  File output,
+) async {
   final watch = Stopwatch()..start();
   final evidence = <RecordData>[];
   void check(String name, bool pass, [Object? details]) {
@@ -25,13 +24,7 @@ Future<void> frontChecks(
     });
   }
 
-  final demo = await DemoSession.open(
-    sdk,
-    site,
-    fixtures,
-    images,
-    httpClient: httpClient,
-  );
+  final demo = await DemoSession.open(sdk, site, fixtures, images);
   try {
     var c = await demo.reload();
     JsPageStore getPage() => c.current!;

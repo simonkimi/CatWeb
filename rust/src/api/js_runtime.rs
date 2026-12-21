@@ -70,22 +70,42 @@ pub fn installation_login(
 ) -> Result<bool, ParseError> {
     session(&installation)?.login(&url, &names).map_err(error)
 }
-/// Prepare a task, submit one response or cancel by task id. Only the native image client sees the headers.
-pub fn image_step(
+/// Commands on native image leases and offline tasks. Image contents never enter JSON.
+pub async fn image_command(
     installation: RustOpaque<InstallationSession>,
     request: String,
 ) -> Result<String, ParseError> {
-    Ok(session(&installation)?
-        .image(serde_json::from_str(&request).map_err(error)?)
+    let s = session(&installation)?;
+    let q = serde_json::from_str(&request).map_err(error)?;
+    IO.spawn(s.media(q))
+        .await
         .map_err(error)?
-        .to_string())
+        .map(|v| v.to_string())
+        .map_err(error)
+}
+pub async fn thumbnail_bytes(
+    installation: RustOpaque<InstallationSession>,
+    lease: u64,
+) -> Result<Vec<u8>, ParseError> {
+    let s = session(&installation)?;
+    IO.spawn(async move {
+        let v = s.wait_image(lease).await?;
+        tokio::fs::read(v["path"].as_str().ok_or("file unavailable")?)
+            .await
+            .map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(error)?
+    .map_err(error)
 }
 pub fn create_installed_runtime(
     installation: RustOpaque<InstallationSession>,
     sdk: String,
     site: String,
 ) -> Result<RustOpaque<JsRuntime>, ParseError> {
-    worker(sdk, site, "{}".into(), Some(session(&installation)?))
+    let s = session(&installation)?;
+    s.bind_bundle(&sdk, &site).map_err(error)?;
+    worker(sdk, site, "{}".into(), Some(s))
 }
 enum Message {
     Delivery(Value, Option<Vec<u8>>),

@@ -69,13 +69,21 @@ Future<bool> installationLogin({
   names: names,
 );
 
-/// Prepare a task, submit one response or cancel by task id. Only the native image client sees the headers.
-Future<String> imageStep({
+/// Commands on native image leases and offline tasks. Image contents never enter JSON.
+Future<String> imageCommand({
   required InstallationSession installation,
   required String request,
-}) => RustLib.instance.api.crateApiJsRuntimeImageStep(
+}) => RustLib.instance.api.crateApiJsRuntimeImageCommand(
   installation: installation,
   request: request,
+);
+
+Future<Uint8List> thumbnailBytes({
+  required InstallationSession installation,
+  required int lease,
+}) => RustLib.instance.api.crateApiJsRuntimeThumbnailBytes(
+  installation: installation,
+  lease: lease,
 );
 
 Future<JsRuntime> createInstalledRuntime({

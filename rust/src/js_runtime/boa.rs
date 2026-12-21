@@ -197,6 +197,7 @@ impl Engine for Boa {
             NativeFunction::from_fn_ptr(native),
         )
         .map_err(|e| e.to_string())?;
+        crate::parser::install_rule_tools(&mut ctx).map_err(|e|e.to_string())?;
         let one = micros();
         let handler = ctx
             .eval(Source::from_bytes(sdk))

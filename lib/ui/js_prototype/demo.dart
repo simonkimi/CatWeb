@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -11,8 +12,9 @@ import 'package:flutter/widgets.dart';
 import 'package:uuid/uuid.dart';
 
 import 'app.dart';
+import 'offline_panel.dart';
 
-/// An isolated EH installation. Only loopback is authorized.
+/// An isolated sample installation. Only loopback is authorized.
 class DemoSession {
   DemoSession._(
     this.sdk,
@@ -21,27 +23,43 @@ class DemoSession {
     this.root,
     this.id,
     this.installation,
-    this.httpClient,
   );
   final String sdk, site, id;
   final HttpServer server;
   final Directory root;
   final native.InstallationSession installation;
-  final HttpClient Function()? httpClient;
   bool audit = true;
   final records = <RecordData>[];
   String get origin => 'http://127.0.0.1:${server.port}';
   late final prefs = InstallationPreferences(installation, site, origin);
   JsRuntimeClient? current;
   bool failWrite = false, missingNote = false, failHome = false;
-  String? favorite;
+  String? favorite, gatePath, failurePath;
+  Completer<void> arrived = Completer(), gate = Completer();
+  void hold(String path) {
+    gatePath = path;
+    arrived = Completer();
+    gate = Completer();
+  }
+
+  void release() {
+    gatePath = null;
+    if (!gate.isCompleted) gate.complete();
+  }
+
+  String get localSite => site.replaceAll(
+    RegExp(
+      r'https://(?:api\.)?e-hentai\.org|https://safebooru\.org|https://(?:www\.cdn[a-z]+|cdn-msp\d*\.jmapiproxy\d*|cdn-msp\d*\.jmdanjonproxy)\.[a-z]+',
+    ),
+    origin,
+  );
+
   static Future<DemoSession> open(
     String sdk,
     String site,
     String fixtures,
-    String images, {
-    HttpClient Function()? httpClient,
-  }) async {
+    String images,
+  ) async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final root = await Directory.systemTemp.createTemp('catweb-eh-');
     final id = const Uuid().v4();
@@ -51,23 +69,81 @@ class DemoSession {
       connect: ['127.0.0.1'],
       cookies: true,
     );
-    final demo = DemoSession._(
-      sdk,
-      site,
-      server,
-      root,
-      id,
-      installation,
-      httpClient,
-    );
+    final demo = DemoSession._(sdk, site, server, root, id, installation);
     final routes = jsonDecode(
       fixtures.replaceAll('https://fixture.invalid', demo.origin),
     ) as RecordData;
     final pictures = jsonDecode(images) as RecordData;
     server.listen((req) async {
       final path = req.uri.path, res = req.response;
-      final bytes = pictures['https://fixture.invalid$path'];
+      var bytes = pictures['https://fixture.invalid$path'];
       String? html = routes[req.uri.toString()];
+      final query = req.uri.queryParameters;
+      final sample = pictures.values.first;
+      if (path == '/index.php') {
+        final pid = int.parse(query['pid']!);
+        final count = query['tags'] == 'gap' && pid == 1
+            ? 0
+            : pid == 3
+            ? 2
+            : 50;
+        html =
+            '<posts count="152">${List.generate(count, (i) {
+              final n = pid * 50 + i + 1;
+              return '<post id="$n" preview_url="/thumb/$n" sample_url="/sample/$n" file_url="/original/$n" width="120" height="160" tags="sky" />';
+            }).join()}</posts>';
+        res.headers.contentType = ContentType(
+          'application',
+          'xml',
+          charset: 'utf-8',
+        );
+      }
+      if (path.startsWith('/media/')) {
+        bytes = pictures['https://fixture.invalid/jm-scrambled.png'];
+      } else if (RegExp(r'^/(thumb|sample|original)/').hasMatch(path)) {
+        bytes = sample;
+      }
+      final aid = int.tryParse(query['id'] ?? '') ?? 230000;
+      final jsonBody = switch (path) {
+        '/categories/filter' => {
+          'total': 2,
+          'content': [
+            {'id': 230000, 'name': '春山'},
+            {'id': 230001, 'name': '云海'},
+          ],
+        },
+        '/search' => {'redirect_aid': 230000, 'search_query': '春山'},
+        '/album' => {
+          'id': aid,
+          'name': '春山',
+          if (aid == 230000)
+            'series': [
+              {'id': 230002, 'name': '第一章'},
+              {'id': 230003, 'name': '第二章'},
+            ],
+        },
+        '/forum' => {
+          'list': [
+            {'username': '作者', 'content': '本地评论', 'addtime': 'today'},
+          ],
+        },
+        '/chapter' => {
+          'id': aid,
+          'name': '第 $aid 章',
+          'images': ['a.png', 'b.png', 'c.png'],
+        },
+        _ => null,
+      };
+      if (jsonBody != null) {
+        html = jsonEncode(jsonBody);
+        res.headers.contentType = ContentType.json;
+      }
+      if (path == '/chapter_view_template') html = 'var scramble_id = 220980;';
+      if (demo.gatePath == path) {
+        if (!demo.arrived.isCompleted) demo.arrived.complete();
+        await demo.gate.future;
+      }
+      if (demo.failurePath == path) res.statusCode = 410;
       if (['/', '/popular', '/watched'].contains(path)) {
         html = routes['/favorites.php'];
       }
@@ -95,7 +171,7 @@ class DemoSession {
               ..maxAge = req.uri.query == 'on' ? 3600 : 0,
           );
         }
-        html = 'ok';
+        bytes = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
       }
       bool? note;
       if (path == '/gallerypopups.php') {
@@ -116,7 +192,7 @@ class DemoSession {
       }
       if (path == '/favorites.php' && demo.failHome) res.statusCode = 503;
       if (bytes == null && html == null) res.statusCode = 404;
-      if (path != '/api.php') {
+      if (path != '/api.php' && path != '/index.php' && jsonBody == null) {
         res.headers.contentType = bytes == null
             ? ContentType.html
             : ContentType('image', 'png');
@@ -125,6 +201,9 @@ class DemoSession {
         demo.records.add({
           'type': 'server',
           'path': path,
+          if (query['pid'] != null) 'pid': query['pid'],
+          if (query['tags'] != null) 'tags': query['tags'],
+          if (query['id'] != null) 'id': query['id'],
           'method': req.method,
           'status': res.statusCode,
           'preserved': ?note,
@@ -155,12 +234,7 @@ class DemoSession {
   }
 
   Future<void> login(bool enabled) async {
-    final images = InstallationImages(
-      installation,
-      id,
-      root,
-      client: httpClient,
-    );
+    final images = InstallationImages(installation);
     try {
       await images.read({
         'url': '$origin/session?${enabled ? 'on' : 'off'}',
@@ -176,13 +250,11 @@ class DemoSession {
     await current?.close();
     final c = await JsRuntimeClient.create(
       'globalThis.__preferences=${jsonEncode(values)};globalThis.__loggedIn=$logged;\n$sdk',
-      site
-          .replaceAll('https://api.e-hentai.org', origin)
-          .replaceAll('https://e-hentai.org', origin),
+      localSite,
       '{}',
       '{}',
       installation: installation,
-      downloads: InstallationImages(installation, id, root, client: httpClient),
+      downloads: InstallationImages(installation),
       origin: origin,
       measure: audit,
     );
@@ -194,6 +266,7 @@ class DemoSession {
 
   Future<void> close() async {
     await current?.close();
+    release();
     await server.close(force: true);
     await native.releaseInstallation(installation: installation);
     installation.dispose();
@@ -206,10 +279,19 @@ Future<void> launchDemo(
   String site,
   String fixtures,
   String images,
+  String safe,
+  String jm,
 ) async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
-  final session = await DemoSession.open(sdk, site, fixtures, images);
+  final samples = {'EH': site, 'Safebooru': safe, 'JM': jm};
+  final sessions = <String, DemoSession>{};
+  var session = sessions['EH'] = await DemoSession.open(
+    sdk,
+    site,
+    fixtures,
+    images,
+  );
   session.audit = false;
   Future<void> show(RecordData? values) async {
     final client = await session.reload(values);
@@ -218,6 +300,17 @@ Future<void> launchDemo(
         client,
         key: UniqueKey(),
         reload: show,
+        offline: (_) => OfflinePanel(session, (key) async {
+          await session.current?.close();
+          session = sessions[key] ??= await DemoSession.open(
+            sdk,
+            samples[key]!,
+            fixtures,
+            images,
+          );
+          session.audit = false;
+          await show(null);
+        }),
         toggleSession: () async {
           await session.login(!await session.prefs.loggedIn);
           await show(null);

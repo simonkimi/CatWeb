@@ -136,9 +136,13 @@ impl Session {
             }
         }
     }
-    async fn transfer(&self, mut route: Route, timeout: Duration, read: u64) -> Outcome {
-        let mut attempts = vec![];
-        let mut reason = "initial";
+    pub(super) async fn next_response(
+        &self,
+        route: &mut Route,
+        timeout: Duration,
+        attempts: &mut Vec<Value>,
+        reason: &mut &'static str,
+    ) -> Result<reqwest::Response, String> {
         loop {
             let mut req = self
                 .client
@@ -169,7 +173,7 @@ impl Session {
                     }
                     attempts.push(json!({"url":route.url.as_str(),"status":0,"reason":reason}));
                     if (e.is_connect() || e.is_timeout()) && route.advance(self, 0, None, &[])? {
-                        reason = "mirror";
+                        *reason = "mirror";
                         continue;
                     }
                     return Err(if e.is_timeout() {
@@ -194,9 +198,21 @@ impl Session {
                 headers.get("location").and_then(|v| v.to_str().ok()),
                 &cookies,
             )? {
-                reason = if status >= 500 { "mirror" } else { "redirect" };
+                *reason = if status >= 500 { "mirror" } else { "redirect" };
                 continue;
             }
+            return Ok(response);
+        }
+    }
+    async fn transfer(&self, mut route: Route, timeout: Duration, read: u64) -> Outcome {
+        let mut attempts = vec![];
+        let mut reason = "initial";
+        loop {
+            let response = self
+                .next_response(&mut route, timeout, &mut attempts, &mut reason)
+                .await?;
+            let status = response.status().as_u16();
+            let headers = response.headers();
             let headers = headers
                 .iter()
                 .filter(|(k, _)| {

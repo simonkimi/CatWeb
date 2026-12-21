@@ -17,11 +17,15 @@ class JsPageStore {
   final fields = <String, dynamic>{},
       config = <String, dynamic>{},
       status = <String, dynamic>{};
+  // Only addresses delivered with a list row may be prefetched. A late
+  // single-image response must never trigger downloads in a remounted Reader.
+  final suppliedImage = Expando<bool>();
   final pages = SplayTreeMap<int, List<RecordData>>();
   final busy = <Object>{};
   List suggestions = [];
   int submitted = 0;
   int? jumpPage;
+  RecordData? offlineSource;
   final index = <String, RecordData>{};
   bool visible = false;
   final items = <RecordData>[];
@@ -45,6 +49,11 @@ class JsPageStore {
             .where((e) => e.key < number)
             .fold<int>(0, (i, e) => i + e.value.length);
         final fresh = (change['items'] as List? ?? []).cast<RecordData>();
+        if (kind == 'reader') {
+          for (final row in fresh) {
+            suppliedImage[row] = row['image'] != null;
+          }
+        }
         final next = change['type'] == 'pageOrder'
             ? (change['order'] as List)
                   .map(
@@ -79,9 +88,33 @@ class JsRuntimeClient extends ChangeNotifier {
   final native.JsRuntime _runtime;
   InstallationImages? downloads;
   String origin = 'https://fixture.invalid';
-  final _ioZone = Zone.current;
-  final _pictures = <String, Future<void>>{};
-  final _failed = <String>{};
+  final _pictures = <Future<void>>{};
+  final refreshes = <String>{};
+  final versions = <String, int>{};
+  void refreshImage(RecordData data) {
+    final key = jsonEncode(data);
+    refreshes.add(key);
+    versions[key] = (versions[key] ?? 0) + 1;
+    changed();
+  }
+
+  void track(ImageLease lease) {
+    _pictures.add(lease.ready);
+    lease.ready.then((_) {
+      _pictures.remove(lease.ready);
+      if (!_closed && !lease.released) {
+        if (lease.failure != null) {
+          events.add({
+            'type': 'imageFailure',
+            'actionId': lastAction,
+            'error': lease.failure.toString(),
+          });
+        }
+        notifyListeners();
+      }
+    });
+  }
+
   final _active = <int>{};
   Completer<void>? _idle;
   Future<void> get idle async {
@@ -94,44 +127,10 @@ class JsRuntimeClient extends ChangeNotifier {
 
   Future<void> get painted async {
     while (_pictures.isNotEmpty) {
-      await Future.wait(_pictures.values.toList())
+      await Future.wait(_pictures.toList())
           .timeout(const Duration(seconds: 30));
     }
   }
-
-  Uint8List? picture(RecordData? image, {bool refresh = false}) {
-    final url = image?['url'];
-    if (image == null || url == null || url == '') return null;
-    final loader = downloads;
-    if (loader == null) return images[url];
-    final key = loader.identity(image);
-    if (refresh) {
-      _failed.remove(key);
-      images.remove(key);
-    }
-    if (!_closed && !images.containsKey(key) && !_failed.contains(key)) {
-      _pictures.putIfAbsent(
-        key,
-        () => _ioZone.run(() async {
-          try {
-            images[key] = await loader.read(image, refresh: refresh);
-          } catch (_) {
-            _failed.add(key);
-            events.add({'type': 'imageFailure', 'actionId': lastAction});
-          } finally {
-            _pictures.remove(key);
-            if (!_closed) notifyListeners();
-          }
-        }),
-      );
-    }
-    return images[key];
-  }
-
-  bool failedImage(RecordData? image) =>
-      image != null &&
-      downloads != null &&
-      _failed.contains(downloads!.identity(image));
 
   final Map<String, Uint8List> images;
   final stores = <int, JsPageStore>{};
@@ -207,6 +206,7 @@ class JsRuntimeClient extends ChangeNotifier {
     );
     c.origin = origin;
     c.downloads = downloads;
+    downloads?.audit = measure;
     c.measure = measure;
     c.performance = performance;
     c._subscription = native
@@ -401,6 +401,7 @@ class JsRuntimeClient extends ChangeNotifier {
               id as int,
               () => JsPageStore(id, event['kind'] as String),
             );
+            store.offlineSource ??= event['offlineSource'];
             store.visible = event['action'] == 'show';
           }
         case 'updateBatch':

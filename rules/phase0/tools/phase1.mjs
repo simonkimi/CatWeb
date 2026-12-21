@@ -10,6 +10,7 @@ await check();
 const dir = 'dist/phase1';
 await bundle('eh', dir + '/eh', true);
 await bundle('eh', dir + '/full');
+for (const name of ['jm', 'safebooru']) await bundle(name, dir + '/' + name);
 await build({
   entryPoints: ['runtime/index.js'],
   outfile: dir + '/catweb.runtime.js',
@@ -42,14 +43,17 @@ function chunk(tag, data) {
   const bytes = Buffer.concat([Buffer.from(tag), data]);
   return Buffer.concat([u32(data.length), bytes, u32(crc32(bytes))]);
 }
-function png(seed, sprite) {
+function png(seed, sprite, scramble = false) {
   const w = sprite ? 240 : 120,
     h = 160,
     stride = 1 + w * 3;
   const raw = Buffer.alloc(stride * h);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
-      const i = y * stride + 1 + x * 3,
+      // JM's sample chapter uses ten equal strips. Write source rows in
+      // reverse strip order, retaining row order inside each strip.
+      const dest = scramble ? (9 - Math.floor(y / 16)) * 16 + (y % 16) : y;
+      const i = dest * stride + 1 + x * 3,
         tile = seed + Math.floor(x / 120);
       const light =
         ((x % 120) - 38) ** 2 + (y - 52) ** 2 < 440 ||
@@ -84,6 +88,11 @@ for (const match of Object.values(fixtures)
       key.endsWith('sprite.png'),
     ).toString('base64');
 }
+images['https://fixture.invalid/jm-scrambled.png'] = png(
+  1,
+  false,
+  true,
+).toString('base64');
 await fs.writeFile(dir + '/images.json', JSON.stringify(images));
 // Exercise the real JM and Safebooru parsers against local, sanitized responses.
 await build({
@@ -117,6 +126,16 @@ const parts = await Promise.all(
     fs.readFile(dir + '/' + f),
   ),
 );
+const additional = (
+  await Promise.all(
+    ['safebooru', 'jm'].map(
+      async (name) =>
+        ",utf8.decode(base64Decode('" +
+        (await fs.readFile(dir + '/' + name + '.site.js')).toString('base64') +
+        "'))",
+    ),
+  )
+).join('');
 const args = parts
   .map((b) => "utf8.decode(base64Decode('" + b.toString('base64') + "'))")
   .join(',\n');
@@ -127,6 +146,7 @@ await fs.writeFile(
       parts[1].toString('base64'),
       (await fs.readFile(dir + '/full.site.js')).toString('base64'),
     ) +
+    additional +
     ');\n',
 );
 await fs.writeFile(
@@ -138,6 +158,7 @@ await fs.writeFile(
     "')),utf8.decode(base64Decode('" +
     (await fs.readFile(dir + '/full.site.js')).toString('base64') +
     "'))" +
+    additional +
     ');\n',
 );
 if (process.argv.includes('--verify')) {

@@ -9,12 +9,10 @@ import 'package:catweb/src/rust/api/js_runtime.dart';
 import 'package:uuid/uuid.dart';
 
 /// Local-only acceptance probes shared by the debug and Profile entry points.
-Future<void> networkChecks(
-  String sdk,
-  String parsers,
-  File output, {
-  HttpClient Function()? client,
-}) async {
+final samplePng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+);
+Future<void> networkChecks(String sdk, String parsers, File output) async {
   final dir = await Directory.systemTemp.createTemp('site-checks-');
   final first = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
   final second = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
@@ -80,7 +78,7 @@ Future<void> networkChecks(
           if (server == first) {
             res.statusCode = 502;
           } else {
-            res.add([42]);
+            res.add(samplePng);
           }
         case '/picture':
           if (!has('doc') ||
@@ -94,7 +92,7 @@ Future<void> networkChecks(
         case '/pixels':
           if (!has('picture')) res.statusCode = 403;
           set('returned');
-          res.add([0, 1, 255]);
+          res.add(samplePng);
         case '/verify':
           res.write(has('returned') ? 'yes' : 'no');
         case '/external':
@@ -222,14 +220,14 @@ Future<void> networkChecks(
         "assert(!('set-cookie' in request.headers),'raw header')",
         url: '/seed',
       );
-      final images = InstallationImages(a, uuid, dir, client: client);
+      final images = InstallationImages(a);
       images.defaults['X-Image'] = 'default';
       final image = {
         'url': '$base/picture',
         'headers': {'x-image': 'one'},
       };
       final bytes = await images.read(image);
-      check(bytes.join(',') == '0,1,255', 'image bytes');
+      check(base64Encode(bytes) == base64Encode(samplePng), 'image bytes');
       await probe("assert(data==='yes','image to document')", url: '/verify');
       check(
         await installationLogin(
@@ -252,8 +250,9 @@ Future<void> networkChecks(
         },
       });
       check(
-        mirrored.single == 42 && counts['/mirror-image'] == 2,
-        'Dio mirror',
+        base64Encode(mirrored) == base64Encode(samplePng) &&
+            counts['/mirror-image'] == 2,
+        'reqwest mirror',
       );
       for (final target in ['$base/failed-image', '$base/external']) {
         var failed = false;

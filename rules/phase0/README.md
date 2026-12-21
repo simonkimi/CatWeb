@@ -92,3 +92,19 @@ npm --prefix rules/phase0 run verify:phase5 -- --audit validation/phase5
 前两条命令使用独立的 `dist/phase5-*` 目录。第三条命令也可将路径换成控制台的 `PHASE5_OUTPUT`。Profile 记录第 0 轮预热和第 1 至 5 轮正式回放。`summary.json` 汇总请求、界面操作、增量、前台专项及文件摘要。原始记录和截图只在本机保留。
 
 `dist/phase1/full.site.js` 和 `dist/phase1/eh.site.js` 都从 `sites/eh` 构建。前者供独立入口与收藏写入测试使用。后者通过 `tools/eh-acceptance.js` 接入 13 项历史回归所需的独立评论、受控异常与首项收藏操作。旧原型仅保留历史报告与本地审计材料。参见[阶段 5 验收报告](../../CatWeb_JS站点规则阶段5前台SDK与原生页面验收报告.md)。
+
+## 阶段 6 图片仓库与离线测试
+
+在仓库根目录运行。独立入口仅连接本机样本，使用临时测试安装。菜单「离线测试与切站」可以切换 EH、Safebooru 和 JM。在 Reader 中打开该菜单，选择画质并提交，可暂停、继续、清除在线缓存、查看离线文件及删除任务。跨进程恢复用例复用同一个测试目录，手动重启独立入口会创建新安装。
+
+```sh
+npm --prefix rules/phase0 run build:phase1
+flutter run -d macos -t rules/phase0/dist/phase1/main.dart
+npm --prefix rules/phase0 run verify:phase6
+npm --prefix rules/phase0 run verify:phase6 -- --profile
+npm --prefix rules/phase0 run verify:phase6 -- --audit validation/phase6
+```
+
+验证输出在命令打印的 `PHASE6_OUTPUT` 目录。审计参数也可直接指向该目录。完整 Profile 包含一轮预热、五轮正式回放和单独的进程恢复验证。原始证据目录不提交 Git。新规则的图片请求统一由 Rust 负责，历史阶段 4、5 的本地 Dio 记录仍可独立审计。
+
+转换器见 [JM 示例](sites/jm/transform.ts)。在普通 TS 文件顶层直接调用 `defineImageTransform` 并具名导出，使用唯一字符串字面量 ID。计算只依赖传入的图片信息、纯函数和允许的计算工具。离线恢复按 ID 从当前包载入，页面闭包和旧版本脚本不会写入清单。

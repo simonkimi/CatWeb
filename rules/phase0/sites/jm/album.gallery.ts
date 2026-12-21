@@ -48,7 +48,7 @@ gallery.source({
       username?: string;
       content: string;
       addtime: string;
-      likes: number;
+      likes?: number;
     }[];
   }) => ({
     page: {
@@ -61,7 +61,7 @@ gallery.source({
           .replace(/&gt;/g, '>')
           .replace(/&amp;/g, '&'),
         time: row.addtime,
-        score: row.likes,
+        score: row.likes ?? 0,
       })) as Comment[],
     },
   }),

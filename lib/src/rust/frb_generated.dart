@@ -79,7 +79,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1244221651;
+  int get rustContentHash => -1924995172;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -123,7 +123,7 @@ abstract class RustLibApi extends BaseApi {
 
   String crateApiSimpleGreet({required String name});
 
-  Future<String> crateApiJsRuntimeImageStep({
+  Future<String> crateApiJsRuntimeImageCommand({
     required InstallationSession installation,
     required String request,
   });
@@ -233,6 +233,11 @@ abstract class RustLibApi extends BaseApi {
 
   Stream<Uint8List> crateApiJsRuntimeSubscribeJsRuntime({
     required JsRuntime runtime,
+  });
+
+  Future<Uint8List> crateApiJsRuntimeThumbnailBytes({
+    required InstallationSession installation,
+    required int lease,
   });
 
   RustArcIncrementStrongCountFnType
@@ -505,7 +510,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "greet", argNames: ["name"]);
 
   @override
-  Future<String> crateApiJsRuntimeImageStep({
+  Future<String> crateApiJsRuntimeImageCommand({
     required InstallationSession installation,
     required String request,
   }) {
@@ -526,17 +531,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: sse_decode_parse_error,
         ),
-        constMeta: kCrateApiJsRuntimeImageStepConstMeta,
+        constMeta: kCrateApiJsRuntimeImageCommandConstMeta,
         argValues: [installation, request],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiJsRuntimeImageStepConstMeta => const TaskConstMeta(
-    debugName: "image_step",
-    argNames: ["installation", "request"],
-  );
+  TaskConstMeta get kCrateApiJsRuntimeImageCommandConstMeta =>
+      const TaskConstMeta(
+        debugName: "image_command",
+        argNames: ["installation", "request"],
+      );
 
   @override
   Future<int> crateApiDictionaryImportDictionary({
@@ -1260,6 +1266,41 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(
         debugName: "subscribe_js_runtime",
         argNames: ["runtime", "sink"],
+      );
+
+  @override
+  Future<Uint8List> crateApiJsRuntimeThumbnailBytes({
+    required InstallationSession installation,
+    required int lease,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_RustOpaque_InstallationSession(installation, serializer);
+          sse_encode_CastedPrimitive_u_64(lease, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 27,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_parse_error,
+        ),
+        constMeta: kCrateApiJsRuntimeThumbnailBytesConstMeta,
+        argValues: [installation, lease],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiJsRuntimeThumbnailBytesConstMeta =>
+      const TaskConstMeta(
+        debugName: "thumbnail_bytes",
+        argNames: ["installation", "lease"],
       );
 
   Future<void> Function(int, dynamic)

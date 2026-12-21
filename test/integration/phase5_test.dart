@@ -12,10 +12,6 @@ import 'package:catweb/ui/js_prototype/front_checks.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class _LocalIO extends HttpOverrides {
-  HttpClient connect() => super.createHttpClient(null);
-}
-
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const path = String.fromEnvironment('PHASE5_DIR');
@@ -40,7 +36,6 @@ void main() {
         read('fixtures.json'),
         read('images.json'),
         File('$path/front.jsonl'),
-        httpClient: _LocalIO().connect,
       );
     },
     skip: path.isEmpty ? 'use verify:phase5' : false,
@@ -55,7 +50,6 @@ void main() {
         read('full.site.js'),
         read('fixtures.json'),
         read('images.json'),
-        httpClient: _LocalIO().connect,
       ),
     ))!;
     final c = (await tester.runAsync(() => demo.reload()))!;

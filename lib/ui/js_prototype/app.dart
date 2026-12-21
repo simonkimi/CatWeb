@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import 'package:catweb/data/js_runtime/images.dart';
+
 import 'dart:async';
 
 import 'package:waterfall_flow/waterfall_flow.dart';
@@ -13,7 +17,14 @@ part 'controls.dart';
 part 'reader.dart';
 
 class PrototypeApp extends StatefulWidget {
-  const PrototypeApp(this.client, {super.key, this.reload, this.toggleSession});
+  const PrototypeApp(
+    this.client, {
+    super.key,
+    this.reload,
+    this.toggleSession,
+    this.offline,
+  });
+  final WidgetBuilder? offline;
   final JsRuntimeClient client;
   final Future<void> Function(RecordData?)? reload;
   final Future<void> Function()? toggleSession;
@@ -33,7 +44,12 @@ class _PrototypeState extends State<PrototypeApp> {
 
   Future<void> menu(BuildContext context, String item) async {
     try {
-      if (item == 'settings') {
+      if (item == 'offline') {
+        await Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: widget.offline!),
+        );
+      } else if (item == 'settings') {
         final values = await editOptions(
           context,
           '站点设置',
@@ -180,6 +196,11 @@ class _PrototypeState extends State<PrototypeApp> {
                             value: 'refresh',
                             child: Text('刷新'),
                           ),
+                        if (widget.offline != null)
+                          const PopupMenuItem(
+                            value: 'offline',
+                            child: Text('离线测试与切站'),
+                          ),
                         if (widget.reload != null) ...[
                           const PopupMenuItem(
                             value: 'settings',
@@ -260,52 +281,23 @@ class _Page extends StatelessWidget {
   Widget picture(
     dynamic image, {
     double height = 140,
+    bool large = false,
     BoxFit fit = BoxFit.contain,
   }) {
     if (image is String) image = {'url': image};
-    final bytes = c.picture(image);
-    if (bytes == null && c.failedImage(image)) {
-      return IconButton(
-        icon: const Icon(Icons.refresh),
-        onPressed: () => c.picture(image, refresh: true),
-      );
+    if (image == null || image['url'] == null) return SizedBox(height: height);
+    if (c.downloads == null) {
+      return _thumbnail(image, c.images[image['url']], height, fit);
     }
-    if (bytes == null) {
-      return SizedBox(
-        height: height,
-        width: height * .75,
-        child: const Icon(Icons.photo_outlined),
-      );
-    }
-    final crop = image['crop'];
-    if (crop == null) {
-      return Image.memory(
-        bytes,
-        width: fit == BoxFit.contain ? null : double.infinity,
-        height: height,
-        fit: fit,
-      );
-    }
-    return SizedBox(
-      height: height,
-      width: height * .75,
-      child: FittedBox(
-        child: ClipRect(
-          child: SizedBox(
-            width: (crop['width'] as num).toDouble(),
-            height: (crop['height'] as num).toDouble(),
-            child: Stack(
-              children: [
-                Positioned(
-                  left: -(crop['x'] as num).toDouble(),
-                  top: -(crop['y'] as num).toDouble(),
-                  child: Image.memory(bytes),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    if (!p.visible) return SizedBox(height: height, width: height * .75);
+    final key = jsonEncode(image);
+    return _NativePicture(
+      c,
+      image,
+      height,
+      fit,
+      large,
+      key: ValueKey((key, c.versions[key], large)),
     );
   }
 
@@ -809,4 +801,104 @@ class _Debug extends StatelessWidget {
         ],
       ),
   ];
+}
+
+class _NativePicture extends StatefulWidget {
+  const _NativePicture(
+    this.client,
+    this.data,
+    this.height,
+    this.fit,
+    this.large, {
+    super.key,
+  });
+  final JsRuntimeClient client;
+  final RecordData data;
+  final double height;
+  final BoxFit fit;
+  final bool large;
+  @override
+  State<_NativePicture> createState() => _NativePictureState();
+}
+
+class _NativePictureState extends State<_NativePicture> {
+  late final ImageLease lease;
+  @override
+  void initState() {
+    super.initState();
+    final c = widget.client;
+    lease = c.downloads!.acquire(
+      widget.data,
+      large: widget.large,
+      priority: widget.large ? 0 : 1,
+      refresh: c.refreshes.remove(jsonEncode(widget.data)),
+    );
+    c.track(lease);
+  }
+
+  @override
+  void dispose() {
+    unawaited(lease.release());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (lease.failure != null) {
+      return IconButton(
+        icon: const Icon(Icons.refresh),
+        onPressed: () => widget.client.refreshImage(widget.data),
+      );
+    }
+    final path = lease.path;
+    if (path != null) {
+      return Image.file(File(path), height: widget.height, fit: widget.fit);
+    }
+    return _thumbnail(widget.data, lease.bytes, widget.height, widget.fit);
+  }
+}
+
+Widget _thumbnail(
+  RecordData image,
+  Uint8List? bytes,
+  double height,
+  BoxFit fit,
+) {
+  if (bytes == null) {
+    return SizedBox(
+      height: height,
+      width: height * .75,
+      child: const Icon(Icons.photo_outlined),
+    );
+  }
+  final crop = image['crop'];
+  if (crop == null) {
+    return Image.memory(
+      bytes,
+      width: fit == BoxFit.contain ? null : double.infinity,
+      height: height,
+      fit: fit,
+    );
+  }
+  return SizedBox(
+    height: height,
+    width: height * .75,
+    child: FittedBox(
+      child: ClipRect(
+        child: SizedBox(
+          width: (crop['width'] as num).toDouble(),
+          height: (crop['height'] as num).toDouble(),
+          child: Stack(
+            children: [
+              Positioned(
+                left: -(crop['x'] as num).toDouble(),
+                top: -(crop['y'] as num).toDouble(),
+                child: Image.memory(bytes),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

@@ -14,6 +14,10 @@ mod mixed_context;
 mod network_processor;
 mod page_script;
 mod page_tools;
+pub(crate) fn install_rule_tools(ctx:&mut boa_engine::Context)->boa_engine::JsResult<()>{
+    page_tools::install_crypto(ctx)?;
+    processor_tools::install(ctx)
+}
 mod post_process;
 mod processor_tools;
 mod reader_parser;

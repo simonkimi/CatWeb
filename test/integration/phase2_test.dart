@@ -11,10 +11,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:catweb/ui/js_prototype/http_replay.dart';
 import 'package:catweb/ui/js_prototype/network_checks.dart';
 
-class _LocalIO extends HttpOverrides {
-  HttpClient connect() => super.createHttpClient(null);
-}
-
 void main() {
   const http = bool.fromEnvironment('CATWEB_HTTP');
   const lib = String.fromEnvironment('CATWEB_TEST_RUST_LIBRARY');
@@ -32,7 +28,6 @@ void main() {
           read('catweb.runtime.js'),
           read('samples.js'),
           File('$dir/checks.jsonl'),
-          client: _LocalIO().connect,
         );
       }, timeout: const Timeout(Duration(minutes: 3)));
     }
@@ -49,7 +44,6 @@ void main() {
                     id == '2.6-append' || id == '2.6-favorite',
                   ),
                   read('images.json'),
-                  httpClient: _LocalIO().connect,
                   failComments: id == '2.4-fail',
                 ),
               ))!

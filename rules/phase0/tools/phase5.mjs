@@ -5,25 +5,33 @@ import { execFileSync } from 'node:child_process';
 import { replay } from './replay.mjs';
 import { audit4 } from './audit4.mjs';
 import { cases } from './audit.mjs';
+import { checkTransformBuild } from './transform-checks.mjs';
+import { audit6 } from './audit6.mjs';
+const phase6 = process.argv.includes('--phase6');
 const audit = process.argv.includes('--audit');
 if (!audit) fs.mkdirSync('dist', { recursive: true });
 const out = audit
   ? path.resolve(process.argv.at(-1))
-  : fs.mkdtempSync(path.resolve('dist/phase5-'));
+  : fs.mkdtempSync(path.resolve(phase6 ? 'dist/phase6-' : 'dist/phase5-'));
 const file = path.join(out, 'summary.json');
 const prior = audit ? JSON.parse(fs.readFileSync(file)) : null;
 const profile = audit
   ? prior.mode === 'profile'
   : process.argv.includes('--profile');
-console.log('PHASE5_OUTPUT=' + out);
+console.log((phase6 ? 'PHASE6_OUTPUT=' : 'PHASE5_OUTPUT=') + out);
 if (!audit) {
+  if (phase6)
+    fs.writeFileSync(
+      path.join(out, 'transform-build.json'),
+      JSON.stringify(await checkTransformBuild()),
+    );
   const log = execFileSync(
     'cargo',
     ['test', '--locked', '--manifest-path', '../../rust/Cargo.toml', '--lib'],
     { encoding: 'utf8' },
   );
   fs.writeFileSync(path.join(out, 'tests.log'), log);
-  replay(out, profile, true, true);
+  replay(out, profile, true, true, phase6);
   for (const name of ['eh', 'full']) {
     const bundle = fs.readFileSync('dist/phase1/' + name + '.site.js', 'utf8');
     assert(
@@ -129,6 +137,10 @@ if (profile) {
     assert(rows.some((e) => e.type === 'ui' && e.step === 'choose-zero'));
     assert(rows.some((e) => e.type === 'dialog' && e.kind === 'select'));
   }
+}
+if (phase6) {
+  assert.equal(result.env.imageTransport, 'reqwest');
+  result.offline = audit6(out, profile);
 }
 if (audit) assert.deepEqual(result, prior);
 else fs.writeFileSync(file, JSON.stringify(result, null, 2) + '\n');

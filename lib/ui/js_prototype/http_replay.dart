@@ -22,7 +22,6 @@ class HttpReplay {
     String site,
     String fixtures,
     String images, {
-    HttpClient Function()? httpClient,
     bool failComments = false,
   }) async {
     final watch = Stopwatch()..start();
@@ -71,12 +70,7 @@ class HttpReplay {
       response.add(bytes);
       await response.close();
     });
-    final downloads = InstallationImages(
-      installation,
-      id,
-      root,
-      client: httpClient,
-    );
+    final downloads = InstallationImages(installation);
     run.client = await JsRuntimeClient.create(
       sdk,
       site.replaceAll(old, run.origin),

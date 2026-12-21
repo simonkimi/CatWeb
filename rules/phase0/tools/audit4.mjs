@@ -35,7 +35,7 @@ function resources(e) {
   assert.equal(e.waiters, 0);
   assert.equal(e.images, 0);
 }
-function special(events) {
+function special(events, transport) {
   const tests = events.filter((e) => e.type === 'check');
   assert.deepEqual(tests.map((t) => t.id).sort(), checks);
   assert(tests.every((t) => t.passed === true && Number.isFinite(t.elapsedUs)));
@@ -100,7 +100,7 @@ function special(events) {
   assert(at('fixed')[0].method === 'POST' && at('fixed')[0].status === 503);
   assert.deepEqual(
     events.filter((e) => e.type === 'imageBytes').map((e) => e.source),
-    ['dio', 'disk', 'dio', 'dio'],
+    [transport, 'disk', transport, transport],
   );
   for (const state of ['hit', 'joined', 'cancelled'])
     assert(
@@ -119,7 +119,7 @@ function special(events) {
   );
   return { tests, requests: requests.length };
 }
-function http(events, id) {
+function http(events, id, transport) {
   const of = (type) => events.filter((e) => e.type === type);
   const only = (type) => {
     const list = of(type);
@@ -148,9 +148,18 @@ function http(events, id) {
   const routes = (list) =>
     list.map((e) => e.url + ' ' + (e.status ?? 200)).sort();
   assert.deepEqual(routes(server), routes([...sent, ...docs]), id);
-  assert.equal(sent.length, images.filter((e) => e.source === 'dio').length);
+  const downloaded = images.filter((e) => e.source === transport);
+  assert.equal(
+    sent.length,
+    transport === 'dio'
+      ? downloaded.length
+      : new Set(downloaded.map((e) => e.flight)).size,
+  );
+  if (transport === 'reqwest')
+    for (const image of images)
+      assert.equal(image.bridgeBytes, image.file ? 0 : image.bytes);
   for (const image of images) {
-    assert(['disk', 'dio'].includes(image.source));
+    assert(['disk', transport].includes(image.source));
     assert(
       server.some(
         (r) =>
@@ -230,7 +239,7 @@ function http(events, id) {
     bootUs: only('httpBoot').elapsedUs,
     requests: starts.length,
     http: docs.length,
-    dio: sent.length,
+    [transport]: sent.length,
     server: server.length,
     parses: of('parse').length,
     parseUs: sum(of('parseTime'), 'parseUs'),
@@ -241,11 +250,11 @@ function http(events, id) {
     elapsed,
   };
 }
-function round(dir, prefix) {
+function round(dir, prefix, transport) {
   const source = (id) => read(path.join(dir, prefix + id + '.jsonl'));
   return {
-    checks: special(source('checks')),
-    scenarios: cases.map((id) => http(source(id), id)),
+    checks: special(source('checks'), transport),
+    scenarios: cases.map((id) => http(source(id), id, transport)),
     operations: auditRun(dir, prefix),
   };
 }
@@ -270,15 +279,17 @@ export function audit4(out, profile) {
   const env = JSON.parse(fs.readFileSync(path.join(out, 'environment.json')));
   for (const k of ['flutter', 'rust', 'device', 'system', 'arch', 'node'])
     assert(env[k]);
+  const transport = env.imageTransport ?? 'dio';
+  assert(['dio', 'reqwest'].includes(transport));
   const result = {
     mode: profile ? 'profile' : 'debug',
     env,
-    debug: round(path.join(out, 'debug'), ''),
+    debug: round(path.join(out, 'debug'), '', transport),
   };
   if (profile) {
     const dir = path.join(out, 'profile');
-    result.warmup = round(dir, '0-');
-    result.runs = [1, 2, 3, 4, 5].map((n) => round(dir, n + '-'));
+    result.warmup = round(dir, '0-', transport);
+    result.runs = [1, 2, 3, 4, 5].map((n) => round(dir, n + '-', transport));
     result.medians = cases.map((id, i) => {
       const group = result.runs.map((r) => r.scenarios[i]);
       return {
@@ -288,7 +299,7 @@ export function audit4(out, profile) {
             'bootUs',
             'requests',
             'http',
-            'dio',
+            transport,
             'server',
             'parses',
             'parseUs',

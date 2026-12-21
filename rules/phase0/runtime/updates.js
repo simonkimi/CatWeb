@@ -115,7 +115,15 @@ export function observe(p) {
   const scopes = new Map();
   function row(item, i) {
     const copy = display(item, 'page.items[' + i + ']');
-
+    if (p.provider.transform)
+      for (const k of ['image', 'largerImage', 'rawImage']) {
+        if (!copy[k]) continue;
+        if (typeof copy[k] === 'string') copy[k] = { url: copy[k] };
+        copy[k].transform = {
+          id: p.provider.transform.id,
+          context: snapshot(item.context ?? {}, 'transform.context'),
+        };
+      }
     return copy;
   }
   function attach(record, item) {
